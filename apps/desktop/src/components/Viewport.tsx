@@ -218,13 +218,13 @@ function Wires({ wires, parts, explode }: { wires: Wire[]; parts: Part[]; explod
   );
 }
 
-function Camera({ parts, request }: { parts: Part[]; request: number }) {
+function Camera({ parts, request, held }: { parts: Part[]; request: number; held: React.RefObject<boolean> }) {
   const camera = useThree((s) => s.camera);
   const controls = useThree((s) => s.controls) as unknown as { target: THREE.Vector3; update: () => void } | null;
   const invalidate = useThree((s) => s.invalidate);
   const aspect = useThree((s) => s.size.width / Math.max(1, s.size.height));
   useEffect(() => {
-    if (!controls) return;
+    if (!controls || held.current) return;
     const box = new THREE.Box3();
     const catalog = useStore.getState().catalog;
     for (const p of parts) {
@@ -257,6 +257,7 @@ export default function Viewport() {
   const [exploded, setExploded] = useState(false);
   const [showWires, setShowWires] = useState(true);
   const [fit, setFit] = useState(0);
+  const held = useRef(false);
   const running = useStore((s) => s.snapshot?.running ?? false);
   const faulty = useMemo(() => new Set(running ? [] : findings?.filter((f) => f.severity === "error").flatMap((f) => f.parts)), [findings, running]);
   const explode = exploded ? 1 : 0;
@@ -290,8 +291,8 @@ export default function Viewport() {
           />
         ))}
         {showWires && <Wires wires={wires} parts={parts} explode={explode} />}
-        <OrbitControls makeDefault enableDamping={false} maxPolarAngle={Math.PI / 1.9} />
-        <Camera parts={parts} request={fit} />
+        <OrbitControls makeDefault enableDamping={false} maxPolarAngle={Math.PI / 1.9} onStart={() => (held.current = true)} />
+        <Camera parts={parts} request={fit} held={held} />
       </Canvas>
 
       {parts.length === 0 && (
@@ -310,7 +311,12 @@ export default function Viewport() {
         <Button onClick={() => setExploded(!exploded)} className={tool(exploded)} aria-pressed={exploded} title="Take apart" aria-label="Take apart">
           <Expand size={16} />
         </Button>
-        <Button onClick={() => setFit(fit + 1)} className="w-8 !px-0" title="Re-centre" aria-label="Re-centre">
+        <Button
+          onClick={() => {
+            held.current = false;
+            setFit(fit + 1);
+          }}
+          className="w-8 !px-0" title="Re-centre" aria-label="Re-centre">
           <Focus size={16} />
         </Button>
       </div>

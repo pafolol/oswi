@@ -35,11 +35,9 @@ export function Presence() {
               <span className="block text-[11px] font-semibold" style={{ color: roles[t.role].color }}>
                 {roles[t.role].short}
               </span>
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.span key={t.doing} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.12 }} className="block truncate">
-                  {t.doing}
-                </motion.span>
-              </AnimatePresence>
+              <motion.span key={t.doing} initial={{ opacity: 0.35, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18 }} className="block truncate">
+                {t.doing}
+              </motion.span>
             </span>
           </motion.button>
         ))}

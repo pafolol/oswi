@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowUp, Check, ChevronDown } from "lucide-react";
+import { AlertTriangle, ArrowUp, Check, ChevronDown, CircleSlash } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import Markdown from "react-markdown";
@@ -48,7 +48,14 @@ function TurnCard({ turn, title, defaultOpen }: { turn: Turn; title: string | nu
           <p className="font-semibold">{roles[turn.role].short}</p>
           {title && <p className="truncate text-[12px] text-muted">{title}</p>}
         </div>
-        {turn.done && (turn.failed ? <AlertTriangle size={16} className="text-danger" /> : <Check size={16} style={{ color }} />)}
+        {turn.done &&
+          (turn.error === "cancelled" ? (
+            <CircleSlash size={16} className="text-faint" />
+          ) : turn.failed ? (
+            <AlertTriangle size={16} className="text-danger" />
+          ) : (
+            <Check size={16} style={{ color }} />
+          ))}
       </div>
 
       {!turn.done && (
@@ -238,7 +245,7 @@ export function Activity() {
           ) : item.kind === "checks" ? (
             <button key={item.seq} type="button" onClick={() => useStore.getState().setView("circuit")} className="flex w-full items-center justify-center gap-2 py-1 text-muted hover:text-ink">
               {item.errors ? <AlertTriangle size={15} className="text-danger" /> : <Check size={15} className="text-ok" />}
-              {item.errors ? `Circuit test found ${plural(item.errors, "problem")}` : "Circuit test passed"}
+              {item.errors ? `Wiring rules found ${plural(item.errors, "problem")}` : "Wiring rules: no problems found"}
             </button>
           ) : (
             <div key={item.seq} className="rounded-2xl bg-raised p-3 shadow-float ring-2 ring-warn">

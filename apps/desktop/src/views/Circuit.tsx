@@ -1,6 +1,6 @@
 import { BaseEdge, Controls, getSmoothStepPath, Handle, Position, ReactFlow, ReactFlowProvider, useReactFlow, useViewportStore, type Edge, type EdgeProps, type Node, type NodeProps } from "@xyflow/react";
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Findings } from "../components/Findings";
 import { PartArt } from "../components/PartArt";
 import { Presence } from "../components/Presence";
@@ -91,6 +91,7 @@ function Board() {
   const effects = useStore((s) => s.effects);
   const running = useStore((s) => s.snapshot!.running);
   const flow = useReactFlow();
+  const held = useRef(false);
   const width = useViewportStore((s) => s.width);
 
   const { nodes, edges } = useMemo(() => {
@@ -159,7 +160,7 @@ function Board() {
   }, [graph, catalog, findings, selected, effects, running]);
 
   useEffect(() => {
-    if (!width || !nodes.length) return;
+    if (!width || !nodes.length || held.current) return;
     const timer = setTimeout(() => {
       const left = Math.min(...nodes.map((n) => n.position.x));
       const top = Math.min(...nodes.map((n) => n.position.y));
@@ -180,12 +181,21 @@ function Board() {
       edgeTypes={edgeTypes}
       connectionMode={"loose" as never}
       minZoom={0.2}
+      onMoveStart={(event) => {
+        if (event) held.current = true;
+      }}
       nodesConnectable={false}
       nodesDraggable={false}
       onNodeClick={(_, n) => useStore.getState().select(selected === n.id ? null : n.id)}
       onPaneClick={() => useStore.getState().select(null)}
     >
-      <Controls showInteractive={false} position="bottom-left" />
+      <Controls
+        showInteractive={false}
+        position="bottom-left"
+        onFitView={() => {
+          held.current = false;
+        }}
+      />
     </ReactFlow>
   );
 }

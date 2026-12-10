@@ -112,7 +112,8 @@ let refreshTimer: ReturnType<typeof setTimeout> | undefined;
 let deltaBuffer: Record<string, { role: RoleId; text: string }> = {};
 let deltaFrame = 0;
 
-const initialTheme = (): Theme => (localStorage.getItem("oswi.appearance") as Theme | null) ?? "light";
+const initialTheme = (): Theme =>
+  (localStorage.getItem("oswi.appearance") as Theme | null) ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 
 export const useStore = create<State>((set, get) => {
   const scheduleRefresh = () => {

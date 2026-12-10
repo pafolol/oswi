@@ -26,7 +26,7 @@
   --grid-major: #c3c9de;
   --shadow: 0 1px 2px #181a2e0f, 0 10px 32px -8px #181a2e24;
   --role-chief: #7a5af8;
-  --role-electronics: #f0505f;
+  --role-electronics: #d6409f;
   --role-mechanical: #e99700;
   --role-firmware: #2478f0;
   --role-quality: #0ca678;
@@ -58,7 +58,7 @@
   --grid-major: #333857;
   --shadow: 0 1px 2px #0006, 0 12px 36px -8px #000a;
   --role-chief: #a28bff;
-  --role-electronics: #ff7582;
+  --role-electronics: #f27cc4;
   --role-mechanical: #ffb52e;
   --role-firmware: #5c9dff;
   --role-quality: #34cc9d;
