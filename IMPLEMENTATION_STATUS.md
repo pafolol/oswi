@@ -16,9 +16,12 @@ Last updated: 2026-12-10
 | Stop | Running agent process terminated, none left behind |
 | Electrical rule checks | Unit tests |
 | Workspace, Mission Control, 3D, schematic, firmware views | Visual review in a browser against the live backend |
-| Native macOS app | Built, launched, window captured, quit cleanly |
+| Native macOS app | A full project run from inside OSWI.app: create, approve, live conversation, 3D updates, code editor under the production security policy |
+| Quit during a run | No app, agent or PostgreSQL processes left behind |
 
-The project views were reviewed in a browser. In the native window only the start screen has been visually checked, and no agent run has been started from inside OSWI.app.
+In the native app, Mission Control, the schematic and the history view have not been visually checked; they were reviewed in the browser.
+
+macOS pauses rendering while the window is fully hidden, so the conversation and 3D view repaint when it is brought forward again.
 
 ## Implemented but not exercised
 

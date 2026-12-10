@@ -144,13 +144,17 @@ function Camera({ parts, request }: { parts: Part[]; request: number }) {
   useEffect(() => {
     if (!controls) return;
     const box = new THREE.Box3();
+    const catalog = useStore.getState().catalog;
     for (const p of parts) {
-      const centre = new THREE.Vector3(...p.position).multiplyScalar(SCALE);
-      box.expandByPoint(centre.clone().addScalar(0.35));
-      box.expandByPoint(centre.clone().subScalar(0.35));
+      const [w, h, d] = (p.catalog_id ? catalog[p.catalog_id]?.dimensions_mm : p.custom?.size) ?? [20, 20, 20];
+      const [x, y, z] = p.position;
+      const reach = Math.max(w, d) / 2;
+      box.expandByPoint(new THREE.Vector3(x - reach, y, z - reach).multiplyScalar(SCALE));
+      box.expandByPoint(new THREE.Vector3(x + reach, y + h, z + reach).multiplyScalar(SCALE));
     }
     const sphere = box.isEmpty() ? new THREE.Sphere(new THREE.Vector3(), 1.2) : box.getBoundingSphere(new THREE.Sphere());
-    const distance = Math.max(2, (sphere.radius * 2.4) / Math.min(1, aspect));
+    const halfFov = THREE.MathUtils.degToRad(16);
+    const distance = Math.max(2, (sphere.radius / Math.sin(halfFov) / Math.min(1, aspect)) * 0.95);
     controls.target.copy(sphere.center);
     camera.position.copy(sphere.center).add(new THREE.Vector3(0.72, 0.62, 0.75).normalize().multiplyScalar(distance));
     controls.update();
