@@ -1,0 +1,56 @@
+# Setup
+
+Requirements: macOS, Rust, Node 22 or newer, pnpm, PostgreSQL 15 or newer (`brew install postgresql@16`), and Claude Code or Codex, signed in.
+
+```sh
+pnpm install
+```
+
+## Run the desktop app
+
+```sh
+cd apps/desktop
+pnpm tauri dev
+```
+
+Build `OSWI.app`:
+
+```sh
+pnpm tauri build --debug
+open ../../target/debug/bundle/macos/OSWI.app
+```
+
+## Run in a browser (for UI work)
+
+Terminal 1, from the repository root:
+
+```sh
+OSWI_DEV_TOKEN=choose-a-long-token cargo run -p oswi-runtime --bin oswi-devserver
+```
+
+Terminal 2:
+
+```sh
+cd apps/desktop
+VITE_OSWI_DEV_URL=http://127.0.0.1:4317 VITE_OSWI_DEV_TOKEN=choose-a-long-token pnpm dev
+```
+
+Open http://localhost:1420. The development server keeps its data in `.oswi-dev/`.
+
+## Environment variables
+
+| Variable | Effect |
+|---|---|
+| `OSWI_DATA_DIR` | Data directory (default: the app data directory) |
+| `OSWI_DATABASE_URL` | Use an external PostgreSQL instead of the managed one |
+| `OSWI_PG_BIN` | Directory containing `pg_ctl` and `initdb` |
+
+## Tests
+
+```sh
+cargo test --workspace
+cargo clippy --workspace --all-targets
+pnpm --dir apps/desktop build
+```
+
+The storage test creates and removes a temporary PostgreSQL cluster. No test calls a model.
