@@ -160,12 +160,14 @@ impl Engine {
 
             let mut progressed = false;
             for task in tasks.iter().filter(|t| t.status == TaskStatus::Pending && batch.contains(&t.key)) {
+                if cancel.is_cancelled() {
+                    continue;
+                }
                 if let Some(bad) = task.depends_on.iter().find(|d| dead.contains(&d.as_str())) {
                     let reason = format!("Waiting on {bad}, which did not finish.");
                     self.store.set_task_status(id, &task.key, TaskStatus::Blocked, Some(reason)).await?;
                     progressed = true;
-                } else if !cancel.is_cancelled()
-                    && running.len() < MAX_CONCURRENT_AGENTS
+                } else if running.len() < MAX_CONCURRENT_AGENTS
                     && task.depends_on.iter().all(|d| done.contains(&d.as_str()))
                 {
                     self.store.set_task_status(id, &task.key, TaskStatus::Running, None).await?;
@@ -184,13 +186,12 @@ impl Engine {
             }
 
             let Some(joined) = running.join_next().await else {
-                if !cancel.is_cancelled() && corrections < MAX_CORRECTION_ROUNDS {
-                    if let Some(key) = self.create_correction_task(id).await? {
+                if !cancel.is_cancelled() && corrections < MAX_CORRECTION_ROUNDS
+                    && let Some(key) = self.create_correction_task(id).await? {
                         corrections += 1;
                         batch.push(key);
                         continue;
                     }
-                }
                 break;
             };
             let (key, result) = joined.context("agent task panicked")?;
