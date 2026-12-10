@@ -78,6 +78,8 @@ pub struct Component {
     pub supply_current_ma: Option<f32>,
     #[serde(default)]
     pub usb_powered: bool,
+    #[serde(default)]
+    pub fqbn: Option<String>,
     pub verification: Verification,
     #[serde(default)]
     pub references: Vec<String>,

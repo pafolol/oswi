@@ -2794,6 +2794,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "oswi-firmware"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "libc",
+ "oswi-core",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "oswi-mcp"
 version = "0.1.0"
 dependencies = [
@@ -2802,6 +2813,7 @@ dependencies = [
  "oswi-catalog",
  "oswi-core",
  "oswi-electronics",
+ "oswi-firmware",
  "oswi-storage",
  "serde",
  "serde_json",

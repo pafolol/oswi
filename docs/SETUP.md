@@ -6,6 +6,18 @@ Requirements: macOS, Rust, Node 22 or newer, pnpm, PostgreSQL 15 or newer (`brew
 pnpm install
 ```
 
+## Firmware compiling
+
+```sh
+brew install arduino-cli
+arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+arduino-cli core install arduino:avr
+arduino-cli core install esp32:esp32 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+arduino-cli lib install Servo ESP32Servo "Adafruit SSD1306" "Adafruit GFX Library" "Adafruit MPU6050"
+```
+
+The ESP32 package is several gigabytes.
+
 ## Run the desktop app
 
 ```sh

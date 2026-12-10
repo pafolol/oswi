@@ -105,6 +105,7 @@ pub async fn run(spec: AgentSpec, events: mpsc::Sender<AgentEvent>) -> Result<St
     let mut cmd = process::command("claude")?;
     cmd.current_dir(&spec.cwd)
         .env(TOKEN_ENV, &spec.mcp_token)
+        .env("MCP_TOOL_TIMEOUT", "600000")
         .args(["-p", "--verbose", "--include-partial-messages"])
         .args(["--input-format", "stream-json", "--output-format", "stream-json"])
         .args(["--setting-sources", "", "--strict-mcp-config"])

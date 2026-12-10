@@ -100,6 +100,17 @@ export interface Finding {
   parts: string[];
 }
 
+export interface CompileReport {
+  ok: boolean;
+  fqbn: string;
+  diagnostics: string;
+  flash_used: number | null;
+  flash_max: number | null;
+  ram_used: number | null;
+  ram_max: number | null;
+  outdated: boolean;
+}
+
 export type Payload =
   | { type: "ProjectCreated"; name: string; prompt: string }
   | { type: "ProjectStatusChanged"; status: ProjectStatus }
@@ -121,7 +132,8 @@ export type Payload =
   | { type: "WireConnected"; wire: Wire }
   | { type: "WireDisconnected"; wire_id: string }
   | { type: "FirmwareUpdated"; file: { path: string; content: string } }
-  | { type: "ValidationCompleted"; findings: Finding[] };
+  | { type: "ValidationCompleted"; findings: Finding[] }
+  | { type: "FirmwareCompiled"; report: CompileReport };
 
 export interface OswiEvent {
   seq: number;

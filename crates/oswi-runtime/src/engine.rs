@@ -24,6 +24,7 @@ pub struct Engine {
     pub catalog: Arc<Catalog>,
     mcp: McpServer,
     workspaces: PathBuf,
+    pub builds: PathBuf,
     runs: Arc<Mutex<HashMap<Uuid, CancellationToken>>>,
     approvals: Arc<Mutex<HashMap<Uuid, oneshot::Sender<bool>>>>,
     slots: Arc<Semaphore>,
@@ -52,12 +53,14 @@ fn harness(provider: ProviderKind) -> Harness {
 impl Engine {
     pub async fn new(store: Store, catalog: Arc<Catalog>, workspaces: PathBuf) -> Result<Self> {
         store.recover_interrupted().await?;
-        let mcp = McpServer::start(store.clone(), catalog.clone()).await?;
+        let builds = workspaces.with_file_name("builds");
+        let mcp = McpServer::start(store.clone(), catalog.clone(), builds.clone()).await?;
         Ok(Self {
             store,
             catalog,
             mcp,
             workspaces,
+            builds,
             runs: Default::default(),
             approvals: Default::default(),
             slots: Arc::new(Semaphore::new(MAX_CONCURRENT_AGENTS)),

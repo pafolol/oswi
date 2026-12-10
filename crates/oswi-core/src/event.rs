@@ -7,6 +7,18 @@ use serde_json::Value;
 use uuid::Uuid;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CompileReport {
+    pub ok: bool,
+    pub fqbn: String,
+    pub diagnostics: String,
+    pub flash_used: Option<u64>,
+    pub flash_max: Option<u64>,
+    pub ram_used: Option<u64>,
+    pub ram_max: Option<u64>,
+    pub outdated: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type")]
 pub enum EventPayload {
     ProjectCreated { name: String, prompt: String },
@@ -30,6 +42,7 @@ pub enum EventPayload {
     WireDisconnected { wire_id: String },
     FirmwareUpdated { file: FirmwareFile },
     ValidationCompleted { findings: Vec<Finding> },
+    FirmwareCompiled { report: CompileReport },
 }
 
 impl EventPayload {

@@ -46,6 +46,7 @@ pub fn definitions(role: Role) -> Vec<Value> {
         ("run_electrical_checks", "Run deterministic electrical rule checks on the current wiring.", object(json!({}), &[])),
         ("write_firmware_file", "Create or replace a firmware source file.", object(json!({ "path": text, "content": text }), &["path", "content"])),
         ("read_firmware_file", "Read a firmware source file.", object(json!({ "path": text }), &["path"])),
+        ("compile_firmware", "Compile the firmware for the product's microcontroller board. Returns success, memory use and compiler errors. The first compile for a board can take a few minutes.", object(json!({}), &[])),
     ];
     all.into_iter()
         .filter(|(name, _, _)| role.tools().contains(name))

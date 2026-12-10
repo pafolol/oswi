@@ -123,6 +123,7 @@ pub async fn run(spec: AgentSpec, events: mpsc::Sender<AgentEvent>) -> Result<St
     cmd.arg("-c").arg(format!("mcp_servers.oswi.url=\"{}\"", spec.mcp_url));
     cmd.arg("-c").arg(format!("mcp_servers.oswi.bearer_token_env_var=\"{TOKEN_ENV}\""));
     cmd.arg("-c").arg("mcp_servers.oswi.default_tools_approval_mode=\"approve\"");
+    cmd.arg("-c").arg("mcp_servers.oswi.tool_timeout_sec=600");
 
     let mut session = Session::spawn(cmd)?;
     let client = json!({ "clientInfo": { "name": "oswi", "title": "OSWI", "version": env!("CARGO_PKG_VERSION") }, "capabilities": null });

@@ -28,6 +28,8 @@ function made(turn: Turn): string {
     turn.wires && `made ${plural(turn.wires, "connection")}`,
     !turn.parts.length && turn.moves && `arranged ${plural(turn.moves, "part")}`,
     turn.files && "wrote the program",
+    turn.compiled === true && "compiled it",
+    turn.compiled === false && "found it doesn’t compile yet",
   ].filter(Boolean) as string[];
   if (!done.length) return "";
   const text = done.length > 1 ? `${done.slice(0, -1).join(", ")} and ${done.at(-1)}` : done[0];

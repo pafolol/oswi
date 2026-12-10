@@ -39,7 +39,7 @@ pub struct Wire {
     pub color: String,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct FirmwareFile {
     pub path: String,
     pub content: String,

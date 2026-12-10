@@ -14,6 +14,7 @@ oswi-electronics = { path = "crates/oswi-electronics" }
 oswi-storage = { path = "crates/oswi-storage" }
 oswi-providers = { path = "crates/oswi-providers" }
 oswi-mcp = { path = "crates/oswi-mcp" }
+oswi-firmware = { path = "crates/oswi-firmware" }
 anyhow = "1"
 axum = "0.8"
 chrono = { version = "0.4", features = ["serde"] }

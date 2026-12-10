@@ -40,6 +40,8 @@ export function sentence(tool: string, input: Record<string, unknown>, graph: Gr
       return "Testing the circuit";
     case "write_firmware_file":
       return "Writing the program";
+    case "compile_firmware":
+      return "Compiling the program";
     case "read_firmware_file":
       return "Reviewing the program";
     default:
@@ -61,6 +63,7 @@ export interface Turn {
   wires: number;
   moves: number;
   files: number;
+  compiled: boolean | null;
   report: string | null;
 }
 
@@ -85,6 +88,7 @@ export function turns(events: OswiEvent[], graph: Graph, catalog: Catalog, runni
         wires: 0,
         moves: 0,
         files: 0,
+        compiled: null,
         report: null,
       });
       continue;
@@ -112,6 +116,9 @@ export function turns(events: OswiEvent[], graph: Graph, catalog: Catalog, runni
         break;
       case "FirmwareUpdated":
         turn.files += 1;
+        break;
+      case "FirmwareCompiled":
+        turn.compiled = p.report.ok;
         break;
       case "AgentMessage":
         turn.report = p.text;

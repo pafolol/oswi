@@ -15,11 +15,13 @@ Last updated: 2026-12-10
 | Follow-up requests | Resumed the Chief Engineer session; only incremental tasks were created |
 | Stop | Running agent process terminated, none left behind |
 | Electrical rule checks | Unit tests |
+| Firmware compilation with Arduino CLI (Arduino Uno) | Compiled agent-written programs; a live run where the Firmware Engineer wrote and compiled its program |
+| Compiler sandbox | Manual test: a program including a file from the home folder gets "Operation not permitted" |
 | Product, Circuit and Team tabs, activity panel, live animations driven by agent events | Visual review in a browser during real agent runs |
 | Native macOS app | A full project run from inside OSWI.app: create, approve, live conversation, 3D updates, code editor under the production security policy |
 | Quit during a run | No app, agent or PostgreSQL processes left behind |
 
-The Code tab, parts library and history still use their earlier layouts.
+The parts library and history still use their earlier layouts.
 
 macOS pauses rendering while the window is fully hidden, so the conversation and 3D view repaint when it is brought forward again.
 
@@ -33,7 +35,7 @@ macOS pauses rendering while the window is fully hidden, so the conversation and
 
 ## Not built
 
-- Firmware compilation (Arduino CLI, PlatformIO) and serial console
+- PlatformIO, flashing a physical board and the serial console
 - Emulation, simulation (Rapier, ngspice), virtual instruments, Failure Lab
 - Blender worker and parametric CAD
 - Procurement and sourced prices. Any cost an agent mentions is its own unsourced estimate.
@@ -54,7 +56,9 @@ macOS pauses rendering while the window is fully hidden, so the conversation and
 - All 17 catalog components are unverified. Dimensions and pinouts have not been checked against datasheets.
 - 3D geometry is built from boxes and cylinders. It is not manufacturing geometry.
 - Electrical checks do not cover current limits, pull-ups or reset wiring. Passing them does not mean a circuit is safe.
-- Firmware has never been compiled.
+- A program that compiles has not been run, in simulation or on hardware.
+- The compiler runs under `sandbox-exec` with network access blocked and the home folder unreadable except the Arduino folders. `sandbox-exec` is deprecated by Apple.
+- Agents can only use the libraries already installed (see `docs/SETUP.md`).
 - Concurrent edits are serialised, so none are lost, but two agents moving the same part resolve as last write wins.
 - PostgreSQL must be installed on the machine (`brew install postgresql@16`).
 - Codex runs with a read-only sandbox and with shell, browser, computer-use, plugins, hooks and your other MCP servers disabled. This depends on Codex feature flag names and should be rechecked after Codex upgrades.

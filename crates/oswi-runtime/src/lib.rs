@@ -180,6 +180,14 @@ impl App {
                 store.apply_patch(&self.engine.catalog, moved.id, Origin::default(), patch).await?;
                 json!(null)
             }
+            "firmware.compile" => {
+                let by: ById = params(input)?;
+                if self.engine.is_running(by.id) {
+                    bail!("wait for your team to finish before compiling");
+                }
+                let report = oswi_mcp::compile_project(store, &self.engine.catalog, &self.engine.builds, by.id, Origin::default()).await?;
+                json!(report)
+            }
             "checks.run" => {
                 self.engine.run_checks(params::<ById>(input)?.id).await?;
                 json!(null)

@@ -1,3 +1,4 @@
+mod build;
 mod tools;
 
 use anyhow::Result;
@@ -8,13 +9,17 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::post;
 use oswi_catalog::Catalog;
 use oswi_core::Role;
-use oswi_storage::Store;
+use oswi_storage::{Origin, Store};
 use serde_json::{Value, json};
 use std::collections::HashMap;
-use std::sync::{Arc, RwLock};
+use std::path::PathBuf;
+use std::sync::{Arc, Mutex, RwLock};
 use uuid::Uuid;
 
+pub use build::compile_project;
 pub use tools::definitions;
+
+const COMPILES_PER_SESSION: u32 = 6;
 
 #[derive(Debug, Clone)]
 pub struct ToolContext {
@@ -28,7 +33,18 @@ pub struct ToolContext {
 struct Shared {
     store: Store,
     catalog: Arc<Catalog>,
+    builds: Arc<PathBuf>,
+    compiles: Arc<Mutex<HashMap<Uuid, u32>>>,
     grants: Arc<RwLock<HashMap<String, ToolContext>>>,
+}
+
+impl Shared {
+    fn allow_compile(&self, session: Uuid) -> bool {
+        let Ok(mut compiles) = self.compiles.lock() else { return false };
+        let used = compiles.entry(session).or_default();
+        *used += 1;
+        *used <= COMPILES_PER_SESSION
+    }
 }
 
 #[derive(Clone)]
@@ -51,9 +67,9 @@ impl Drop for Grant {
 }
 
 impl McpServer {
-    pub async fn start(store: Store, catalog: Arc<Catalog>) -> Result<Self> {
+    pub async fn start(store: Store, catalog: Arc<Catalog>, builds: PathBuf) -> Result<Self> {
         let grants = Arc::new(RwLock::new(HashMap::new()));
-        let shared = Shared { store, catalog, grants: grants.clone() };
+        let shared = Shared { store, catalog, builds: Arc::new(builds), compiles: Default::default(), grants: grants.clone() };
         let router = Router::new()
             .route("/mcp", post(handle))
             .layer(DefaultBodyLimit::max(1_000_000))
@@ -105,7 +121,17 @@ async fn handle(State(shared): State<Shared>, headers: HeaderMap, body: String) 
         Some("tools/call") => {
             let name = params["name"].as_str().unwrap_or_default();
             let input = params.get("arguments").cloned().unwrap_or_else(|| json!({}));
-            let (text, is_error) = match tools::call(&shared.store, &shared.catalog, &context, name, input).await {
+            let outcome = if name != "compile_firmware" {
+                tools::call(&shared.store, &shared.catalog, &context, name, input).await
+            } else if !context.role.tools().contains(&name) {
+                Err(anyhow::anyhow!("the {} role is not allowed to use `{name}`", context.role.title()))
+            } else if !shared.allow_compile(context.session_id) {
+                Err(anyhow::anyhow!("compile limit reached for this task. Finish and report the remaining errors."))
+            } else {
+                let origin = Origin { session_id: Some(context.session_id), task_key: context.task_key.as_deref() };
+                compile_project(&shared.store, &shared.catalog, &shared.builds, context.project_id, origin).await.map(|r| json!(r))
+            };
+            let (text, is_error) = match outcome {
                 Ok(value) => (value.to_string(), false),
                 Err(error) => (error.to_string(), true),
             };

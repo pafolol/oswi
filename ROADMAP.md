@@ -6,7 +6,7 @@
 | 2. Real agents: Codex, Claude Code, streaming, delegation, Team view | Done except API providers |
 | 3. Engineering state: Product Graph, events, revisions, validated patches, MCP server | Done except dependency invalidation |
 | 4. Physical products: catalog, 3D assembly, Blender, parametric CAD | Catalog and viewport started |
-| 5. Electronics and firmware | Wiring, circuit view and checks done; compilation not started |
+| 5. Electronics and firmware | Wiring, circuit view and checks done; compilation done |
 | 6. Simulation | Not started |
 | 7. Product delivery: procurement, BOM, renders, manual, exports | Not started |
 | 8. Sharing | Not started |
@@ -14,7 +14,7 @@
 
 ## Next, in order
 
-1. Compile firmware with Arduino CLI, feed diagnostics back to the firmware agent with bounded retries. Needs approval to download board packages.
+1. Flash a connected board, with explicit permission, and show its serial output.
 2. Verify the catalog against datasheets and mark entries accordingly.
 3. Blender worker that produces GLB assets for catalog components and product renders.
 4. CadQuery chassis and enclosure generation with STEP and STL export.
