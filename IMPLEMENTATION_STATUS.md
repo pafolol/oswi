@@ -15,11 +15,11 @@ Last updated: 2026-12-10
 | Follow-up requests | Resumed the Chief Engineer session; only incremental tasks were created |
 | Stop | Running agent process terminated, none left behind |
 | Electrical rule checks | Unit tests |
-| Workspace, Mission Control, 3D, schematic, firmware views | Visual review in a browser against the live backend |
+| Product, Circuit and Team tabs, activity panel, live animations driven by agent events | Visual review in a browser during real agent runs |
 | Native macOS app | A full project run from inside OSWI.app: create, approve, live conversation, 3D updates, code editor under the production security policy |
 | Quit during a run | No app, agent or PostgreSQL processes left behind |
 
-In the native app, Mission Control, the schematic and the history view have not been visually checked; they were reviewed in the browser.
+The Code tab, parts library and history still use their earlier layouts.
 
 macOS pauses rendering while the window is fully hidden, so the conversation and 3D view repaint when it is brought forward again.
 
@@ -28,7 +28,7 @@ macOS pauses rendering while the window is fully hidden, so the conversation and
 - Provider permission requests (approve or deny in the conversation). Agents have no tools that trigger them in normal runs.
 - Automatic retry of a failed task.
 - Codex session resume for follow-up requests.
-- Moving a part by editing its position in the inspector.
+- Moving a part by editing its position in the part card.
 - Command palette.
 
 ## Not built

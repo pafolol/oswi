@@ -1,6 +1,6 @@
 import { ArrowUp } from "lucide-react";
 import { useState } from "react";
-import { Button, Segmented } from "../components/ui";
+import { Button, RoleMark, Segmented } from "../components/ui";
 import { rpc } from "../lib/transport";
 import { useStore } from "../lib/store";
 import type { Mode, Project, ProviderKind } from "../lib/types";
@@ -49,16 +49,18 @@ export function NewProject() {
   };
 
   return (
-    <div className="flex h-full flex-col">
-      <div data-tauri-drag-region className="h-12 shrink-0" />
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto w-full max-w-3xl px-8 pt-[12vh] pb-12">
-          <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.02em]">What do you want to build?</h1>
-          <p className="mt-2 text-[14px] text-muted">
-            Describe a physical product. A team of engineering agents will plan it, choose parts, wire them and write the firmware.
-          </p>
+    <div className="flex min-h-0 flex-1 flex-col px-3 pb-3">
+      <div className="studio min-h-0 flex-1 overflow-y-auto rounded-3xl shadow-float">
+        <div className="mx-auto w-full max-w-3xl px-8 pt-[9vh] pb-12 text-center">
+          <div className="flex justify-center -space-x-1.5">
+            {(["chief", "electronics", "mechanical", "firmware", "quality"] as const).map((role) => (
+              <RoleMark key={role} role={role} size={40} />
+            ))}
+          </div>
+          <h1 className="mt-5 text-[40px] leading-[1.1] font-bold tracking-[-0.02em]">What do you want to make?</h1>
+          <p className="mx-auto mt-3 max-w-md text-[15px] text-muted">Describe it. Your team will design it, wire it and program it while you watch.</p>
 
-          <div className="mt-7 rounded-xl border border-line bg-canvas shadow-[0_8px_30px_#0000000d] focus-within:border-accent">
+          <div className="mt-8 rounded-3xl bg-raised text-left shadow-float focus-within:ring-2 focus-within:ring-accent">
             <textarea
               autoFocus
               value={prompt}
@@ -66,12 +68,12 @@ export function NewProject() {
               onKeyDown={(e) => {
                 if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) void create();
               }}
-              rows={5}
+              rows={4}
               maxLength={8000}
               aria-label="Product description"
               placeholder="A wearable that reads signs aloud, with parts costing under $100…"
               data-bare
-              className="selectable block w-full resize-none bg-transparent px-4 pt-3.5 text-[15px] leading-relaxed outline-none placeholder:text-faint"
+              className="selectable block w-full resize-none bg-transparent px-5 pt-4 text-[16px] leading-relaxed outline-none placeholder:text-faint"
             />
             <div className="flex flex-wrap items-center gap-2 px-3 pt-1 pb-3">
               <select
@@ -82,12 +84,12 @@ export function NewProject() {
                   setProvider(next);
                   setModel(next === "claude_code" ? "sonnet" : "");
                 }}
-                className="h-7 rounded-md border border-line bg-canvas px-1.5"
+                className="h-8 rounded-full bg-active px-3"
               >
                 <option value="claude_code">Claude Code</option>
                 <option value="codex">Codex</option>
               </select>
-              <select aria-label="Model" value={model} onChange={(e) => setModel(e.target.value)} className="h-7 rounded-md border border-line bg-canvas px-1.5">
+              <select aria-label="Model" value={model} onChange={(e) => setModel(e.target.value)} className="h-8 rounded-full bg-active px-3">
                 {models[provider].map((m) => (
                   <option key={m.id} value={m.id}>
                     {m.label}
@@ -103,20 +105,20 @@ export function NewProject() {
                 ]}
               />
               <Button variant="primary" className="ml-auto" disabled={!ready} onClick={() => void create()}>
-                Start engineering <ArrowUp size={14} />
+                Start designing <ArrowUp size={14} />
               </Button>
             </div>
           </div>
           {status && !status.authenticated && <p className="mt-2 text-danger">{status.help}</p>}
-          <p className="mt-2 text-[12px] text-faint">
+          <p className="mt-3 text-[12.5px] text-muted">
             {mode === "autopilot"
-              ? "Agents run the whole plan without stopping. They can only change this project."
-              : "You approve the plan before engineers start working."}
+              ? "Your team runs the whole plan without stopping. It can only change this project."
+              : "You approve the plan before anyone starts."}
           </p>
 
-          <div className="mt-8 flex flex-wrap gap-2">
+          <div className="mt-8 flex flex-wrap justify-center gap-2">
             {examples.map((e) => (
-              <Button key={e.label} variant="secondary" onClick={() => setPrompt(e.prompt)}>
+              <Button key={e.label} variant="secondary" className="!h-10 !px-5 !bg-raised shadow-float" onClick={() => setPrompt(e.prompt)}>
                 {e.label}
               </Button>
             ))}

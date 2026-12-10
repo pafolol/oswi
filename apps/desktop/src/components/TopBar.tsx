@@ -1,0 +1,104 @@
+import { Box, ChevronDown, CircuitBoard, Code2, Moon, PanelRight, Plus, Search, Square, Sun, Users } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { useState } from "react";
+import { useStore, type View } from "../lib/store";
+import { Button, Segmented, StatusDot } from "./ui";
+
+export const tabs: { id: View; label: string; icon: typeof Box }[] = [
+  { id: "product", label: "Product", icon: Box },
+  { id: "circuit", label: "Circuit", icon: CircuitBoard },
+  { id: "team", label: "Team", icon: Users },
+  { id: "code", label: "Code", icon: Code2 },
+];
+
+function ProjectMenu() {
+  const projects = useStore((s) => s.projects);
+  const activeId = useStore((s) => s.activeId);
+  const name = useStore((s) => s.snapshot?.project.name);
+  const [open, setOpen] = useState(false);
+  const pick = (id: string | null) => {
+    setOpen(false);
+    void useStore.getState().open(id);
+  };
+  const row = "flex h-9 w-full items-center gap-2.5 rounded-xl px-3 text-left hover:bg-active";
+  return (
+    <div className="relative min-w-0" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
+      <Button onClick={() => setOpen(!open)} aria-expanded={open} className="max-w-full !text-ink">
+        <span className="truncate font-display text-[15px] font-semibold">{name ?? "OSWI"}</span>
+        <ChevronDown size={14} className="shrink-0 text-muted" />
+      </Button>
+      <AnimatePresence>
+        {open && (
+          <>
+            <div className="fixed inset-0 z-30" onClick={() => setOpen(false)} />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: -4 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: -4 }}
+              className="absolute top-10 left-0 z-40 max-h-96 w-72 origin-top-left overflow-y-auto rounded-2xl bg-raised p-1.5 shadow-float"
+            >
+              <button type="button" onClick={() => pick(null)} className={`${row} font-medium text-accent`}>
+                <Plus size={15} /> New product
+              </button>
+              {projects.map((p) => (
+                <button key={p.id} type="button" onClick={() => pick(p.id)} className={`${row} ${p.id === activeId ? "bg-active" : ""}`}>
+                  <StatusDot status={p.status} />
+                  <span className="truncate">{p.name}</span>
+                </button>
+              ))}
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+export function TopBar() {
+  const view = useStore((s) => s.view);
+  const theme = useStore((s) => s.theme);
+  const activeId = useStore((s) => s.activeId);
+  const running = useStore((s) => s.snapshot?.running ?? false);
+  const { setView, setTheme, toggle, run } = useStore.getState();
+  return (
+    <header data-tauri-drag-region className="grid h-14 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-3 pr-3 pl-[84px]">
+      <div data-tauri-drag-region className="flex min-w-0 items-center">
+        <ProjectMenu />
+      </div>
+      {activeId ? (
+        <Segmented<View>
+          value={view}
+          onChange={setView}
+          options={tabs.map((t) => ({
+            id: t.id,
+            label: (
+              <span className="flex items-center gap-1.5">
+                <t.icon size={14} /> {t.label}
+              </span>
+            ),
+          }))}
+        />
+      ) : (
+        <span />
+      )}
+      <div data-tauri-drag-region className="flex items-center justify-end gap-1">
+        {running && activeId && (
+          <Button variant="secondary" onClick={() => void run("projects.cancel", { id: activeId })}>
+            <Square size={10} fill="currentColor" /> Stop
+          </Button>
+        )}
+        <Button onClick={() => toggle("paletteOpen")} aria-label="Search" title="Search  ⌘K">
+          <Search size={16} />
+        </Button>
+        <Button onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label="Switch appearance">
+          {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+        </Button>
+        {activeId && (
+          <Button onClick={() => toggle("activityOpen")} aria-label="Toggle activity panel" title="Activity  ⌘J">
+            <PanelRight size={16} />
+          </Button>
+        )}
+      </div>
+    </header>
+  );
+}

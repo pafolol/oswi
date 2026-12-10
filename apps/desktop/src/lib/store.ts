@@ -2,8 +2,14 @@ import { create } from "zustand";
 import { rpc, subscribe } from "./transport";
 import type { Component, OswiEvent, Project, RoleId, Snapshot, SystemStatus, Update } from "./types";
 
-export type View = "workspace" | "mission" | "assembly" | "electronics" | "firmware" | "components" | "history";
+export type View = "product" | "circuit" | "team" | "code" | "components" | "history";
 export type Theme = "light" | "dark";
+
+export interface Effect {
+  at: number;
+  role: RoleId;
+  kind: "add" | "touch" | "wire";
+}
 
 interface State {
   ready: boolean;
@@ -16,8 +22,9 @@ interface State {
   streaming: Record<string, { role: RoleId; text: string }>;
   view: View;
   selectedPart: string | null;
-  sidebarOpen: boolean;
-  inspectorOpen: boolean;
+  effects: Record<string, Effect>;
+  checked: { at: number; errors: number } | null;
+  activityOpen: boolean;
   paletteOpen: boolean;
   theme: Theme;
   boot: () => Promise<() => void>;
@@ -27,7 +34,7 @@ interface State {
   run: (method: string, params: Record<string, unknown>) => Promise<boolean>;
   setView: (view: View) => void;
   select: (part: string | null) => void;
-  toggle: (key: "sidebarOpen" | "inspectorOpen" | "paletteOpen") => void;
+  toggle: (key: "activityOpen" | "paletteOpen") => void;
   setTheme: (theme: Theme) => void;
   dismissError: () => void;
 }
@@ -83,12 +90,29 @@ function reduce(snapshot: Snapshot, event: OswiEvent): Snapshot {
   return next;
 }
 
+const sessionRoles = new Map<string, RoleId>();
+
+function effectsOf(event: OswiEvent, effects: Record<string, Effect>): Record<string, Effect> {
+  const p = event.payload;
+  const session = event.session_id ?? "";
+  if ("role" in p && session) sessionRoles.set(session, p.role);
+  const role = sessionRoles.get(session) ?? "chief";
+  const at = performance.now();
+  if (p.type === "ComponentAdded") return { ...effects, [p.part.id]: { at, role, kind: "add" } };
+  if (p.type === "WireConnected") return { ...effects, [p.wire.id]: { at, role, kind: "wire" } };
+  if (p.type === "ComponentMoved") return { ...effects, [p.part_id]: { at, role, kind: "touch" } };
+  if (p.type === "ToolCalled") {
+    const ids = [p.input?.part_id, p.input?.from_part, p.input?.to_part].filter((x): x is string => typeof x === "string");
+    if (ids.length) return { ...effects, ...Object.fromEntries(ids.map((id) => [id, { at, role, kind: "touch" as const }])) };
+  }
+  return effects;
+}
+
 let refreshTimer: ReturnType<typeof setTimeout> | undefined;
 let deltaBuffer: Record<string, { role: RoleId; text: string }> = {};
 let deltaFrame = 0;
 
-const initialTheme = (): Theme =>
-  (localStorage.getItem("oswi.theme") as Theme | null) ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+const initialTheme = (): Theme => (localStorage.getItem("oswi.appearance") as Theme | null) ?? "light";
 
 export const useStore = create<State>((set, get) => {
   const scheduleRefresh = () => {
@@ -127,7 +151,12 @@ export const useStore = create<State>((set, get) => {
       delete deltaBuffer[event.session_id];
       set({ streaming: { ...deltaBuffer } });
     }
-    set({ snapshot: reduce(snapshot, event) });
+    const p = event.payload;
+    set({
+      snapshot: reduce(snapshot, event),
+      effects: effectsOf(event, get().effects),
+      ...(p.type === "ValidationCompleted" ? { checked: { at: performance.now(), errors: p.findings.filter((f) => f.severity === "error").length } } : {}),
+    });
     if (graphEvents.has(type)) scheduleRefresh();
   };
 
@@ -140,10 +169,11 @@ export const useStore = create<State>((set, get) => {
     activeId: null,
     snapshot: null,
     streaming: {},
-    view: "workspace",
+    view: "product",
     selectedPart: null,
-    sidebarOpen: true,
-    inspectorOpen: true,
+    effects: {},
+    checked: null,
+    activityOpen: true,
     paletteOpen: false,
     theme: initialTheme(),
 
@@ -164,7 +194,7 @@ export const useStore = create<State>((set, get) => {
 
     open: async (id) => {
       deltaBuffer = {};
-      set({ activeId: id, snapshot: null, streaming: {}, selectedPart: null, view: "workspace" });
+      set({ activeId: id, snapshot: null, streaming: {}, selectedPart: null, effects: {}, checked: null, view: "product" });
       await get().refresh();
     },
 
@@ -206,7 +236,7 @@ export const useStore = create<State>((set, get) => {
     select: (selectedPart) => set({ selectedPart }),
     toggle: (key) => set((s) => ({ [key]: !s[key] }) as Partial<State>),
     setTheme: (theme) => {
-      localStorage.setItem("oswi.theme", theme);
+      localStorage.setItem("oswi.appearance", theme);
       set({ theme });
     },
     dismissError: () => set({ error: null }),

@@ -1,80 +1,30 @@
-import { PanelLeft, PanelRight, Search, Square, X } from "lucide-react";
+import { X } from "lucide-react";
+import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import { lazy, Suspense, useEffect } from "react";
-import { Group, Panel, Separator } from "react-resizable-panels";
+import { Activity } from "./components/Activity";
 import { CommandPalette } from "./components/CommandPalette";
-import { Inspector } from "./components/Inspector";
-import { Sidebar, views } from "./components/Sidebar";
-import { Button, Empty, StatusDot } from "./components/ui";
+import { tabs, TopBar } from "./components/TopBar";
+import { Button, Empty } from "./components/ui";
 import { useStore } from "./lib/store";
-import type { ProjectStatus } from "./lib/types";
 import { Components } from "./views/Components";
-import { Conversation } from "./views/Conversation";
-import { Electronics } from "./views/Electronics";
 import { HistoryView } from "./views/History";
 import { NewProject } from "./views/NewProject";
 
-const Viewport = lazy(() => import("./components/Viewport"));
-const MissionControl = lazy(() => import("./views/MissionControl"));
+const Product = lazy(() => import("./views/Product"));
+const Circuit = lazy(() => import("./views/Circuit"));
+const Team = lazy(() => import("./views/Team"));
 const Firmware = lazy(() => import("./views/Firmware"));
-
-const statusText: Record<ProjectStatus, string> = {
-  idle: "Ready",
-  planning: "Planning",
-  awaiting_approval: "Plan needs your approval",
-  executing: "Engineers working",
-  failed: "Stopped with errors",
-};
-
-function Toolbar() {
-  const snapshot = useStore((s) => s.snapshot);
-  const view = useStore((s) => s.view);
-  const sidebarOpen = useStore((s) => s.sidebarOpen);
-  const { toggle, run } = useStore.getState();
-  return (
-    <header data-tauri-drag-region className={`flex h-12 shrink-0 items-center gap-2 border-b border-line pr-3 ${sidebarOpen ? "pl-3" : "pl-20"}`}>
-      <Button onClick={() => toggle("sidebarOpen")} aria-label="Toggle sidebar" title="Toggle sidebar  ⌘B">
-        <PanelLeft size={15} />
-      </Button>
-      <h1 data-tauri-drag-region className="truncate font-semibold">
-        {snapshot?.project.name}
-      </h1>
-      <span data-tauri-drag-region className="text-muted">
-        {views.find((v) => v.id === view)?.label}
-      </span>
-      <div data-tauri-drag-region className="h-full flex-1" />
-      {snapshot && (
-        <span className="flex items-center gap-1.5 whitespace-nowrap text-muted">
-          <StatusDot status={snapshot.project.status} />
-          {statusText[snapshot.project.status]}
-        </span>
-      )}
-      {snapshot?.running && (
-        <Button variant="secondary" onClick={() => void run("projects.cancel", { id: snapshot.project.id })}>
-          <Square size={11} fill="currentColor" /> Stop
-        </Button>
-      )}
-      <Button onClick={() => toggle("paletteOpen")} aria-label="Search commands" title="Commands  ⌘K">
-        <Search size={15} />
-      </Button>
-      <Button onClick={() => toggle("inspectorOpen")} aria-label="Toggle inspector" title="Toggle preview  ⌘J">
-        <PanelRight size={15} />
-      </Button>
-    </header>
-  );
-}
 
 function CentralView() {
   const view = useStore((s) => s.view);
   switch (view) {
-    case "workspace":
-      return <Conversation />;
-    case "mission":
-      return <MissionControl />;
-    case "assembly":
-      return <Viewport />;
-    case "electronics":
-      return <Electronics />;
-    case "firmware":
+    case "product":
+      return <Product />;
+    case "circuit":
+      return <Circuit />;
+    case "team":
+      return <Team />;
+    case "code":
       return <Firmware />;
     case "components":
       return <Components />;
@@ -90,8 +40,7 @@ export default function App() {
   const activeId = useStore((s) => s.activeId);
   const loaded = useStore((s) => s.snapshot !== null);
   const view = useStore((s) => s.view);
-  const sidebarOpen = useStore((s) => s.sidebarOpen);
-  const inspectorOpen = useStore((s) => s.inspectorOpen);
+  const activityOpen = useStore((s) => s.activityOpen);
   const theme = useStore((s) => s.theme);
 
   useEffect(() => {
@@ -109,10 +58,9 @@ export default function App() {
       const s = useStore.getState();
       const index = Number(e.key) - 1;
       if (e.key === "k") s.toggle("paletteOpen");
-      else if (e.key === "b") s.toggle("sidebarOpen");
-      else if (e.key === "j") s.toggle("inspectorOpen");
+      else if (e.key === "j") s.toggle("activityOpen");
       else if (e.key === "n") void s.open(null);
-      else if (s.activeId && views[index]) s.setView(views[index].id);
+      else if (s.activeId && tabs[index]) s.setView(tabs[index].id);
       else return;
       e.preventDefault();
     };
@@ -120,52 +68,49 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  if (!ready) return <Empty title="Starting OSWI">Preparing the local database.</Empty>;
-  if (!system) return <Empty title="Backend not connected">{error}</Empty>;
-
-  const showInspector = inspectorOpen && view !== "assembly" && view !== "components" && view !== "mission";
+  if (!ready) return <Empty title="Starting OSWI">Preparing your workshop.</Empty>;
+  if (!system) return <Empty title="OSWI isn’t connected">{error}</Empty>;
 
   return (
-    <div className="flex h-full">
-      {sidebarOpen && <Sidebar />}
-      <main className="flex min-w-0 flex-1 flex-col">
+    <MotionConfig reducedMotion="user">
+      <div className="flex h-full flex-col">
+        <TopBar />
         {!activeId ? (
           <NewProject />
+        ) : !loaded ? (
+          <Empty title="Opening" />
         ) : (
-          <>
-            <Toolbar />
-            {!loaded ? (
-              <Empty title="Opening project" />
-            ) : (
-              <Group orientation="horizontal" className="min-h-0 flex-1">
-                <Panel id="center" minSize={360}>
-                  <Suspense fallback={<Empty title="Loading" />}>
-                    <CentralView />
-                  </Suspense>
-                </Panel>
-                {showInspector && (
-                  <>
-                    <Separator />
-                    <Panel id="inspector" defaultSize="42%" minSize={300}>
-                      <Inspector />
-                    </Panel>
-                  </>
-                )}
-              </Group>
-            )}
-          </>
+          <div className="flex min-h-0 flex-1 pb-3 pl-3">
+            <motion.main layout="position" className="relative min-w-0 flex-1 overflow-hidden rounded-3xl bg-canvas shadow-float">
+              <Suspense fallback={<Empty title="Loading" />}>
+                <motion.div key={view} initial={{ opacity: 0, scale: 0.985 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.25 }} className="h-full">
+                  <CentralView />
+                </motion.div>
+              </Suspense>
+            </motion.main>
+            <AnimatePresence initial={false}>
+              {activityOpen && (
+                <motion.div initial={{ width: 0, opacity: 0 }} animate={{ width: 340, opacity: 1 }} exit={{ width: 0, opacity: 0 }} className="shrink-0 overflow-hidden">
+                  <div className="h-full w-[340px]">
+                    <Activity />
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+            {!activityOpen && <div className="w-3" />}
+          </div>
         )}
-      </main>
-      <CommandPalette />
-      {error && (
-        <div role="alert" className="fixed bottom-4 left-1/2 z-50 flex max-w-xl -translate-x-1/2 items-center gap-3 rounded-lg border border-line bg-raised py-2 pr-2 pl-3.5 shadow-xl">
-          <span className="size-1.5 shrink-0 rounded-full bg-danger" />
-          <span className="selectable">{error}</span>
-          <Button onClick={() => useStore.getState().dismissError()} aria-label="Dismiss">
-            <X size={14} />
-          </Button>
-        </div>
-      )}
-    </div>
+        <CommandPalette />
+        {error && (
+          <div role="alert" className="fixed bottom-5 left-1/2 z-50 flex max-w-xl -translate-x-1/2 items-center gap-3 rounded-full bg-raised py-2 pr-2 pl-4 shadow-float">
+            <span className="size-2 shrink-0 rounded-full bg-danger" />
+            <span className="selectable">{error}</span>
+            <Button onClick={() => useStore.getState().dismissError()} aria-label="Dismiss">
+              <X size={14} />
+            </Button>
+          </div>
+        )}
+      </div>
+    </MotionConfig>
   );
 }

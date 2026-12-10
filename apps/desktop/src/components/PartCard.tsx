@@ -1,0 +1,77 @@
+import { X } from "lucide-react";
+import { motion } from "motion/react";
+import { partName } from "../lib/story";
+import { useStore } from "../lib/store";
+import type { Part, Vec3 } from "../lib/types";
+import { Button } from "./ui";
+
+function PositionEditor({ part }: { part: Part }) {
+  const projectId = useStore((s) => s.snapshot!.project.id);
+  const commit = (axis: number, raw: string) => {
+    const value = Number(raw);
+    if (raw.trim() === "" || !Number.isFinite(value) || value === part.position[axis]) return;
+    const position = part.position.map((v, i) => (i === axis ? value : v)) as Vec3;
+    void useStore.getState().run("parts.move", { id: projectId, partId: part.id, position });
+  };
+  return (
+    <div className="flex gap-2">
+      {["Across", "Up", "Depth"].map((label, axis) => (
+        <label key={label} className="min-w-0 flex-1 rounded-xl bg-active px-2.5 py-1">
+          <span className="block text-[11px] text-muted">{label}</span>
+          <input
+            key={`${part.id}-${part.position[axis]}`}
+            type="number"
+            defaultValue={Math.round(part.position[axis] * 10) / 10}
+            onBlur={(e) => commit(axis, e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+            className="selectable w-full bg-transparent tabular-nums outline-none"
+          />
+        </label>
+      ))}
+    </div>
+  );
+}
+
+export function PartCard({ part }: { part: Part }) {
+  const component = useStore((s) => (part.catalog_id ? s.catalog[part.catalog_id] : undefined));
+  const graph = useStore((s) => s.snapshot!.graph);
+  const size = component?.dimensions_mm ?? part.custom!.size;
+  const links = graph.wires.flatMap((w) =>
+    w.from.part === part.id ? [{ id: w.id, color: w.color, mine: w.from.pin, other: w.to }] : w.to.part === part.id ? [{ id: w.id, color: w.color, mine: w.to.pin, other: w.from }] : [],
+  );
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 12, scale: 0.97 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      className="absolute right-3 bottom-3 z-10 max-h-[calc(100%-24px)] w-72 overflow-y-auto rounded-2xl bg-glass p-4 shadow-float backdrop-blur-xl"
+    >
+      <div className="flex items-start gap-2">
+        <h2 className="selectable flex-1 text-[16px] leading-snug font-semibold">{part.name}</h2>
+        <Button onClick={() => useStore.getState().select(null)} aria-label="Close" className="w-8 !px-0">
+          <X size={15} />
+        </Button>
+      </div>
+      <p className="text-muted">{size.join(" × ")} mm</p>
+      {component && <p className="selectable mt-2">{component.description}</p>}
+      {component?.verification === "unverified" && <p className="mt-2 text-warn">Check size and pins against the real part before building.</p>}
+      {links.length > 0 && (
+        <ul className="selectable mt-3 space-y-1.5">
+          {links.map((l) => (
+            <li key={l.id} className="flex items-center gap-2">
+              <span className="h-1.5 w-5 shrink-0 rounded-full" style={{ background: l.color }} />
+              <span>
+                {l.mine} to {partName(graph, l.other.part)} <span className="text-muted">{l.other.pin}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <details className="mt-3">
+        <summary className="cursor-pointer text-muted">Move this part</summary>
+        <div className="mt-2">
+          <PositionEditor part={part} />
+        </div>
+      </details>
+    </motion.div>
+  );
+}

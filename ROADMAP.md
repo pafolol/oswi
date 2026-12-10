@@ -3,10 +3,10 @@
 | Milestone | State |
 |---|---|
 | 1. Foundation: monorepo, Tauri, design system, PostgreSQL, projects | Done |
-| 2. Real agents: Codex, Claude Code, streaming, delegation, Mission Control | Done except API providers |
+| 2. Real agents: Codex, Claude Code, streaming, delegation, Team view | Done except API providers |
 | 3. Engineering state: Product Graph, events, revisions, validated patches, MCP server | Done except dependency invalidation |
 | 4. Physical products: catalog, 3D assembly, Blender, parametric CAD | Catalog and viewport started |
-| 5. Electronics and firmware | Wiring, schematic and checks done; compilation not started |
+| 5. Electronics and firmware | Wiring, circuit view and checks done; compilation not started |
 | 6. Simulation | Not started |
 | 7. Product delivery: procurement, BOM, renders, manual, exports | Not started |
 | 8. Sharing | Not started |
