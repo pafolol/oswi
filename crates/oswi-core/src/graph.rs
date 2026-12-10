@@ -1,0 +1,350 @@
+use crate::event::EventPayload;
+use oswi_catalog::{Catalog, Shape};
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Requirement {
+    pub id: String,
+    pub text: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Geometry {
+    pub shape: Shape,
+    pub size: [f32; 3],
+    pub color: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Part {
+    pub id: String,
+    pub name: String,
+    pub catalog_id: Option<String>,
+    pub custom: Option<Geometry>,
+    pub position: [f32; 3],
+    pub rotation: [f32; 3],
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]
+pub struct PinRef {
+    pub part: String,
+    pub pin: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Wire {
+    pub id: String,
+    pub from: PinRef,
+    pub to: PinRef,
+    pub color: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct FirmwareFile {
+    pub path: String,
+    pub content: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ProductGraph {
+    pub requirements: Vec<Requirement>,
+    pub assumptions: Vec<String>,
+    pub parts: Vec<Part>,
+    pub wires: Vec<Wire>,
+    pub firmware: Vec<FirmwareFile>,
+    #[serde(default)]
+    pub counter: u32,
+}
+
+#[derive(Debug, Clone)]
+pub enum Patch {
+    AddRequirement { text: String },
+    AddAssumption { text: String },
+    AddComponent { catalog_id: String, name: Option<String>, position: Option<[f32; 3]> },
+    AddMechanicalPart { name: String, geometry: Geometry, position: [f32; 3], rotation: [f32; 3] },
+    MovePart { part_id: String, position: [f32; 3], rotation: Option<[f32; 3]> },
+    RemovePart { part_id: String },
+    Connect { from: PinRef, to: PinRef, color: Option<String> },
+    Disconnect { wire_id: String },
+    WriteFirmware { path: String, content: String },
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum PatchError {
+    #[error("no component `{0}` in the catalog; use search_components to find valid ids")]
+    UnknownComponent(String),
+    #[error("no part `{0}` in this project")]
+    UnknownPart(String),
+    #[error("part `{part}` has no pin `{pin}`; its pins are: {available}")]
+    UnknownPin { part: String, pin: String, available: String },
+    #[error("no wire `{0}` in this project")]
+    UnknownWire(String),
+    #[error("those two pins are already connected")]
+    DuplicateWire,
+    #[error("a pin cannot be wired to itself")]
+    SelfWire,
+    #[error("{0}")]
+    Invalid(String),
+}
+
+const MAX_PARTS: usize = 200;
+const MAX_FILE_BYTES: usize = 200_000;
+const COORDINATE_LIMIT: f32 = 5_000.0;
+
+fn check_vector(v: [f32; 3]) -> Result<[f32; 3], PatchError> {
+    if v.iter().all(|c| c.is_finite() && c.abs() <= COORDINATE_LIMIT) {
+        Ok(v)
+    } else {
+        Err(PatchError::Invalid(format!("coordinates must be finite and within ±{COORDINATE_LIMIT} mm")))
+    }
+}
+
+fn check_text(label: &str, value: &str) -> Result<String, PatchError> {
+    let trimmed = value.trim();
+    if trimmed.is_empty() || trimmed.len() > 2_000 {
+        return Err(PatchError::Invalid(format!("{label} must be between 1 and 2000 characters")));
+    }
+    Ok(trimmed.to_owned())
+}
+
+pub fn is_safe_relative_path(path: &str) -> bool {
+    !path.is_empty()
+        && path.len() <= 200
+        && !path.starts_with('/')
+        && !path.contains('\\')
+        && !path.contains('\0')
+        && path.split('/').all(|s| !s.is_empty() && s != "." && s != "..")
+}
+
+impl ProductGraph {
+    pub fn part(&self, id: &str) -> Option<&Part> {
+        self.parts.iter().find(|p| p.id == id)
+    }
+
+    fn next_id(&mut self, prefix: &str) -> String {
+        self.counter += 1;
+        format!("{prefix}{}", self.counter)
+    }
+
+    fn staging_position(&self) -> [f32; 3] {
+        let n = self.parts.iter().filter(|p| p.catalog_id.is_some()).count();
+        [((n % 4) as f32 - 1.5) * 85.0, 0.0, 110.0 + (n / 4) as f32 * 80.0]
+    }
+
+    fn resolve_pin(&self, catalog: &Catalog, pin: &PinRef) -> Result<PinRef, PatchError> {
+        let part = self.part(&pin.part).ok_or_else(|| PatchError::UnknownPart(pin.part.clone()))?;
+        let component = part.catalog_id.as_deref().and_then(|id| catalog.get(id));
+        match component.and_then(|c| c.pin(&pin.pin)) {
+            Some(found) => Ok(PinRef { part: part.id.clone(), pin: found.name.clone() }),
+            None => Err(PatchError::UnknownPin {
+                part: part.id.clone(),
+                pin: pin.pin.clone(),
+                available: component
+                    .map(|c| c.pins.iter().map(|p| p.name.as_str()).collect::<Vec<_>>().join(", "))
+                    .unwrap_or_else(|| "none".into()),
+            }),
+        }
+    }
+
+    pub fn apply(&mut self, catalog: &Catalog, patch: Patch) -> Result<Vec<EventPayload>, PatchError> {
+        match patch {
+            Patch::AddRequirement { text } => {
+                let text = check_text("requirement", &text)?;
+                let requirement = Requirement { id: self.next_id("R"), text };
+                self.requirements.push(requirement.clone());
+                Ok(vec![EventPayload::RequirementAdded { requirement }])
+            }
+            Patch::AddAssumption { text } => {
+                let text = check_text("assumption", &text)?;
+                self.assumptions.push(text.clone());
+                Ok(vec![EventPayload::AssumptionAdded { text }])
+            }
+            Patch::AddComponent { catalog_id, name, position } => {
+                let component = catalog
+                    .get(&catalog_id)
+                    .ok_or_else(|| PatchError::UnknownComponent(catalog_id.clone()))?;
+                if self.parts.len() >= MAX_PARTS {
+                    return Err(PatchError::Invalid(format!("a project is limited to {MAX_PARTS} parts")));
+                }
+                let position = check_vector(position.unwrap_or_else(|| self.staging_position()))?;
+                let part = Part {
+                    id: self.next_id("P"),
+                    name: name.filter(|n| !n.trim().is_empty()).unwrap_or_else(|| component.name.clone()),
+                    catalog_id: Some(component.id.clone()),
+                    custom: None,
+                    position,
+                    rotation: [0.0; 3],
+                };
+                self.parts.push(part.clone());
+                Ok(vec![EventPayload::ComponentAdded { part }])
+            }
+            Patch::AddMechanicalPart { name, geometry, position, rotation } => {
+                let name = check_text("name", &name)?;
+                if geometry.size.iter().any(|s| !s.is_finite() || *s <= 0.0 || *s > 2_000.0) {
+                    return Err(PatchError::Invalid("each size must be between 0 and 2000 mm".into()));
+                }
+                let hex = geometry.color.strip_prefix('#').unwrap_or("");
+                if hex.len() != 6 || !hex.chars().all(|c| c.is_ascii_hexdigit()) {
+                    return Err(PatchError::Invalid("color must look like #aabbcc".into()));
+                }
+                if self.parts.len() >= MAX_PARTS {
+                    return Err(PatchError::Invalid(format!("a project is limited to {MAX_PARTS} parts")));
+                }
+                let part = Part {
+                    id: self.next_id("M"),
+                    name,
+                    catalog_id: None,
+                    custom: Some(geometry),
+                    position: check_vector(position)?,
+                    rotation: check_vector(rotation)?,
+                };
+                self.parts.push(part.clone());
+                Ok(vec![EventPayload::ComponentAdded { part }])
+            }
+            Patch::MovePart { part_id, position, rotation } => {
+                let position = check_vector(position)?;
+                let rotation = rotation.map(check_vector).transpose()?;
+                let part = self
+                    .parts
+                    .iter_mut()
+                    .find(|p| p.id == part_id)
+                    .ok_or_else(|| PatchError::UnknownPart(part_id.clone()))?;
+                part.position = position;
+                if let Some(r) = rotation {
+                    part.rotation = r;
+                }
+                Ok(vec![EventPayload::ComponentMoved { part_id, position, rotation: part.rotation }])
+            }
+            Patch::RemovePart { part_id } => {
+                if self.part(&part_id).is_none() {
+                    return Err(PatchError::UnknownPart(part_id));
+                }
+                let mut events: Vec<EventPayload> = self
+                    .wires
+                    .iter()
+                    .filter(|w| w.from.part == part_id || w.to.part == part_id)
+                    .map(|w| EventPayload::WireDisconnected { wire_id: w.id.clone() })
+                    .collect();
+                self.wires.retain(|w| w.from.part != part_id && w.to.part != part_id);
+                self.parts.retain(|p| p.id != part_id);
+                events.push(EventPayload::ComponentRemoved { part_id });
+                Ok(events)
+            }
+            Patch::Connect { from, to, color } => {
+                let from = self.resolve_pin(catalog, &from)?;
+                let to = self.resolve_pin(catalog, &to)?;
+                if from == to {
+                    return Err(PatchError::SelfWire);
+                }
+                if self.wires.iter().any(|w| (w.from == from && w.to == to) || (w.from == to && w.to == from)) {
+                    return Err(PatchError::DuplicateWire);
+                }
+                let color = color.unwrap_or_else(|| self.default_wire_color(catalog, &from, &to));
+                let wire = Wire { id: self.next_id("W"), from, to, color };
+                self.wires.push(wire.clone());
+                Ok(vec![EventPayload::WireConnected { wire }])
+            }
+            Patch::Disconnect { wire_id } => {
+                let before = self.wires.len();
+                self.wires.retain(|w| w.id != wire_id);
+                if self.wires.len() == before {
+                    return Err(PatchError::UnknownWire(wire_id));
+                }
+                Ok(vec![EventPayload::WireDisconnected { wire_id }])
+            }
+            Patch::WriteFirmware { path, content } => {
+                if !is_safe_relative_path(&path) {
+                    return Err(PatchError::Invalid("path must be relative, without `..`".into()));
+                }
+                if content.len() > MAX_FILE_BYTES {
+                    return Err(PatchError::Invalid("file is too large".into()));
+                }
+                let file = FirmwareFile { path: path.clone(), content };
+                match self.firmware.iter_mut().find(|f| f.path == path) {
+                    Some(existing) => *existing = file.clone(),
+                    None => self.firmware.push(file.clone()),
+                }
+                Ok(vec![EventPayload::FirmwareUpdated { file }])
+            }
+        }
+    }
+
+    fn default_wire_color(&self, catalog: &Catalog, a: &PinRef, b: &PinRef) -> String {
+        use oswi_catalog::PinKind;
+        let kind = |p: &PinRef| {
+            self.part(&p.part)
+                .and_then(|part| part.catalog_id.as_deref())
+                .and_then(|id| catalog.get(id))
+                .and_then(|c| c.pin(&p.pin))
+                .map(|pin| pin.kind)
+        };
+        let kinds = [kind(a), kind(b)];
+        let has = |k: PinKind| kinds.contains(&Some(k));
+        if has(PinKind::Ground) {
+            "#2f3133".into()
+        } else if has(PinKind::PowerOut) || has(PinKind::PowerIn) {
+            "#e5484d".into()
+        } else if has(PinKind::MotorOut) {
+            "#f5a623".into()
+        } else {
+            const SIGNAL: [&str; 5] = ["#3b82f6", "#22a06b", "#8b5cf6", "#e8c21c", "#14b8a6"];
+            SIGNAL[self.wires.len() % SIGNAL.len()].into()
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn setup() -> (Catalog, ProductGraph) {
+        let catalog = Catalog::builtin().unwrap();
+        let mut graph = ProductGraph::default();
+        for id in ["esp32-devkitc", "hc-sr04"] {
+            graph
+                .apply(&catalog, Patch::AddComponent { catalog_id: id.into(), name: None, position: None })
+                .unwrap();
+        }
+        (catalog, graph)
+    }
+
+    fn pin(part: &str, pin: &str) -> PinRef {
+        PinRef { part: part.into(), pin: pin.into() }
+    }
+
+    #[test]
+    fn connects_pins_case_insensitively_and_rejects_duplicates() {
+        let (catalog, mut graph) = setup();
+        graph.apply(&catalog, Patch::Connect { from: pin("P1", "gnd"), to: pin("P2", "GND"), color: None }).unwrap();
+        assert_eq!(graph.wires[0].from.pin, "GND");
+        let reversed = Patch::Connect { from: pin("P2", "GND"), to: pin("P1", "GND"), color: None };
+        assert!(matches!(graph.apply(&catalog, reversed), Err(PatchError::DuplicateWire)));
+    }
+
+    #[test]
+    fn unknown_pin_lists_alternatives() {
+        let (catalog, mut graph) = setup();
+        let err = graph
+            .apply(&catalog, Patch::Connect { from: pin("P1", "D99"), to: pin("P2", "GND"), color: None })
+            .unwrap_err();
+        assert!(err.to_string().contains("GPIO23"));
+    }
+
+    #[test]
+    fn removing_a_part_removes_its_wires() {
+        let (catalog, mut graph) = setup();
+        graph.apply(&catalog, Patch::Connect { from: pin("P1", "GND"), to: pin("P2", "GND"), color: None }).unwrap();
+        let events = graph.apply(&catalog, Patch::RemovePart { part_id: "P2".into() }).unwrap();
+        assert_eq!(events.len(), 2);
+        assert!(graph.wires.is_empty());
+    }
+
+    #[test]
+    fn rejects_traversal_paths() {
+        let (catalog, mut graph) = setup();
+        for path in ["../x", "/etc/passwd", "a/../../b", ""] {
+            let patch = Patch::WriteFirmware { path: path.into(), content: String::new() };
+            assert!(graph.apply(&catalog, patch).is_err(), "{path}");
+        }
+    }
+}

@@ -1,0 +1,2556 @@
+[
+ {
+  "id": "esp32-devkitc",
+  "name": "ESP32-DevKitC V4",
+  "manufacturer": "Espressif",
+  "category": "microcontroller",
+  "description": "ESP32 development board with Wi-Fi and Bluetooth, 3.3 V logic, powered through its 5V pin or USB.",
+  "dimensions_mm": [
+   54.4,
+   13,
+   27.9
+  ],
+  "pins": [
+   {
+    "name": "3V3",
+    "kind": "power_out",
+    "position": [
+     -17.78,
+     1.6,
+     -12.7
+    ],
+    "voltage": 3.3
+   },
+   {
+    "name": "GPIO36",
+    "kind": "digital_in",
+    "position": [
+     -15.24,
+     1.6,
+     -12.7
+    ],
+    "max_voltage": 3.6
+   },
+   {
+    "name": "GPIO39",
+    "kind": "digital_in",
+    "position": [
+     -12.7,
+     1.6,
+     -12.7
+    ],
+    "max_voltage": 3.6
+   },
+   {
+    "name": "GPIO34",
+    "kind": "digital_in",
+    "position": [
+     -10.16,
+     1.6,
+     -12.7
+    ],
+    "max_voltage": 3.6
+   },
+   {
+    "name": "GPIO35",
+    "kind": "digital_in",
+    "position": [
+     -7.62,
+     1.6,
+     -12.7
+    ],
+    "max_voltage": 3.6
+   },
+   {
+    "name": "GPIO32",
+    "kind": "digital_io",
+    "position": [
+     -5.08,
+     1.6,
+     -12.7
+    ],
+    "max_voltage": 3.6
+   },
+   {
+    "name": "GPIO33",
+    "kind": "digital_io",
+    "position": [
+     -2.54,
+     1.6,
+     -12.7
+    ],
+    "max_voltage": 3.6
+   },
+   {
+    "name": "GPIO25",
+    "kind": "digital_io",
+    "position": [
+     0.0,
+     1.6,
+     -12.7
+    ],
+    "max_voltage": 3.6
+   },
+   {
+    "name": "GPIO26",
+    "kind": "digital_io",
+    "position": [
+     2.54,
+     1.6,
+     -12.7
+    ],
+    "max_voltage": 3.6
+   },
+   {
+    "name": "GPIO27",
+    "kind": "digital_io",
+    "position": [
+     5.08,
+     1.6,
+     -12.7
+    ],
+    "max_voltage": 3.6
+   },
+   {
+    "name": "GPIO14",
+    "kind": "digital_io",
+    "position": [
+     7.62,
+     1.6,
+     -12.7
+    ],
+    "max_voltage": 3.6
+   },
+   {
+    "name": "GPIO12",
+    "kind": "digital_io",
+    "position": [
+     10.16,
+     1.6,
+     -12.7
+    ],
+    "max_voltage": 3.6
+   },
+   {
+    "name": "GND",
+    "kind": "ground",
+    "position": [
+     12.7,
+     1.6,
+     -12.7
+    ]
+   },
+   {
+    "name": "GPIO13",
+    "kind": "digital_io",
+    "position": [
+     15.24,
+     1.6,
+     -12.7
+    ],
+    "max_voltage": 3.6
+   },
+   {
+    "name": "5V",
+    "kind": "power_in",
+    "position": [
+     17.78,
+     1.6,
+     -12.7
+    ],
+    "voltage": 5.0,
+    "max_voltage": 5.5,
+    "required": true
+   },
+   {
+    "name": "GND2",
+    "kind": "ground",
+    "position": [
+     -17.78,
+     1.6,
+     12.7
+    ]
+   },
+   {
+    "name": "GPIO23",
+    "kind": "digital_io",
+    "position": [
+     -15.24,
+     1.6,
+     12.7
+    ],
+    "max_voltage": 3.6
+   },
+   {
+    "name": "GPIO22",
+    "kind": "digital_io",
+    "position": [
+     -12.7,
+     1.6,
+     12.7
+    ],
+    "max_voltage": 3.6,
+    "functions": [
+     "i2c_scl"
+    ]
+   },
+   {
+    "name": "GPIO1",
+    "kind": "digital_io",
+    "position": [
+     -10.16,
+     1.6,
+     12.7
+    ],
+    "max_voltage": 3.6,
+    "functions": [
+     "uart_tx"
+    ]
+   },
+   {
+    "name": "GPIO3",
+    "kind": "digital_io",
+    "position": [
+     -7.62,
+     1.6,
+     12.7
+    ],
+    "max_voltage": 3.6,
+    "functions": [
+     "uart_rx"
+    ]
+   },
+   {
+    "name": "GPIO21",
+    "kind": "digital_io",
+    "position": [
+     -5.08,
+     1.6,
+     12.7
+    ],
+    "max_voltage": 3.6,
+    "functions": [
+     "i2c_sda"
+    ]
+   },
+   {
+    "name": "GND3",
+    "kind": "ground",
+    "position": [
+     -2.54,
+     1.6,
+     12.7
+    ]
+   },
+   {
+    "name": "GPIO19",
+    "kind": "digital_io",
+    "position": [
+     0.0,
+     1.6,
+     12.7
+    ],
+    "max_voltage": 3.6
+   },
+   {
+    "name": "GPIO18",
+    "kind": "digital_io",
+    "position": [
+     2.54,
+     1.6,
+     12.7
+    ],
+    "max_voltage": 3.6
+   },
+   {
+    "name": "GPIO5",
+    "kind": "digital_io",
+    "position": [
+     5.08,
+     1.6,
+     12.7
+    ],
+    "max_voltage": 3.6
+   },
+   {
+    "name": "GPIO17",
+    "kind": "digital_io",
+    "position": [
+     7.62,
+     1.6,
+     12.7
+    ],
+    "max_voltage": 3.6
+   },
+   {
+    "name": "GPIO16",
+    "kind": "digital_io",
+    "position": [
+     10.16,
+     1.6,
+     12.7
+    ],
+    "max_voltage": 3.6
+   },
+   {
+    "name": "GPIO4",
+    "kind": "digital_io",
+    "position": [
+     12.7,
+     1.6,
+     12.7
+    ],
+    "max_voltage": 3.6
+   },
+   {
+    "name": "GPIO2",
+    "kind": "digital_io",
+    "position": [
+     15.24,
+     1.6,
+     12.7
+    ],
+    "max_voltage": 3.6
+   },
+   {
+    "name": "GPIO15",
+    "kind": "digital_io",
+    "position": [
+     17.78,
+     1.6,
+     12.7
+    ],
+    "max_voltage": 3.6
+   }
+  ],
+  "geometry": [
+   {
+    "shape": "box",
+    "size": [
+     54.4,
+     1.6,
+     27.9
+    ],
+    "position": [
+     0,
+     0.8,
+     0
+    ],
+    "color": "#1c1f23"
+   },
+   {
+    "shape": "box",
+    "size": [
+     18,
+     3.1,
+     18
+    ],
+    "position": [
+     12,
+     3.15,
+     0
+    ],
+    "color": "#b9bec4",
+    "metal": true
+   },
+   {
+    "shape": "box",
+    "size": [
+     8,
+     2.8,
+     7.5
+    ],
+    "position": [
+     -23.5,
+     3,
+     0
+    ],
+    "color": "#c9ccd1",
+    "metal": true
+   },
+   {
+    "shape": "box",
+    "size": [
+     5,
+     1.6,
+     5
+    ],
+    "position": [
+     -8,
+     2.4,
+     0
+    ],
+    "color": "#0b0c0d"
+   },
+   {
+    "shape": "box",
+    "size": [
+     36,
+     8.5,
+     2.5
+    ],
+    "position": [
+     0,
+     -4.25,
+     -12.7
+    ],
+    "color": "#111213"
+   },
+   {
+    "shape": "box",
+    "size": [
+     36,
+     8.5,
+     2.5
+    ],
+    "position": [
+     0,
+     -4.25,
+     12.7
+    ],
+    "color": "#111213"
+   }
+  ],
+  "verification": "unverified",
+  "protocols": [
+   "wifi",
+   "bluetooth",
+   "i2c",
+   "spi",
+   "uart",
+   "pwm"
+  ],
+  "supply_current_ma": 240,
+  "references": [
+   "https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html"
+  ]
+ },
+ {
+  "id": "arduino-uno-r3",
+  "name": "Arduino Uno R3",
+  "manufacturer": "Arduino",
+  "category": "microcontroller",
+  "description": "ATmega328P development board with 5 V logic, powered through VIN or USB.",
+  "dimensions_mm": [
+   68.6,
+   15,
+   53.4
+  ],
+  "pins": [
+   {
+    "name": "D2",
+    "kind": "digital_io",
+    "position": [
+     -13.97,
+     10.1,
+     -24
+    ],
+    "max_voltage": 5.5
+   },
+   {
+    "name": "D3",
+    "kind": "digital_io",
+    "position": [
+     -11.43,
+     10.1,
+     -24
+    ],
+    "max_voltage": 5.5
+   },
+   {
+    "name": "D4",
+    "kind": "digital_io",
+    "position": [
+     -8.89,
+     10.1,
+     -24
+    ],
+    "max_voltage": 5.5
+   },
+   {
+    "name": "D5",
+    "kind": "digital_io",
+    "position": [
+     -6.35,
+     10.1,
+     -24
+    ],
+    "max_voltage": 5.5
+   },
+   {
+    "name": "D6",
+    "kind": "digital_io",
+    "position": [
+     -3.81,
+     10.1,
+     -24
+    ],
+    "max_voltage": 5.5
+   },
+   {
+    "name": "D7",
+    "kind": "digital_io",
+    "position": [
+     -1.27,
+     10.1,
+     -24
+    ],
+    "max_voltage": 5.5
+   },
+   {
+    "name": "D8",
+    "kind": "digital_io",
+    "position": [
+     1.27,
+     10.1,
+     -24
+    ],
+    "max_voltage": 5.5
+   },
+   {
+    "name": "D9",
+    "kind": "digital_io",
+    "position": [
+     3.81,
+     10.1,
+     -24
+    ],
+    "max_voltage": 5.5
+   },
+   {
+    "name": "D10",
+    "kind": "digital_io",
+    "position": [
+     6.35,
+     10.1,
+     -24
+    ],
+    "max_voltage": 5.5
+   },
+   {
+    "name": "D11",
+    "kind": "digital_io",
+    "position": [
+     8.89,
+     10.1,
+     -24
+    ],
+    "max_voltage": 5.5
+   },
+   {
+    "name": "D12",
+    "kind": "digital_io",
+    "position": [
+     11.43,
+     10.1,
+     -24
+    ],
+    "max_voltage": 5.5
+   },
+   {
+    "name": "D13",
+    "kind": "digital_io",
+    "position": [
+     13.97,
+     10.1,
+     -24
+    ],
+    "max_voltage": 5.5
+   },
+   {
+    "name": "5V",
+    "kind": "power_out",
+    "position": [
+     -12.7,
+     10.1,
+     24
+    ],
+    "voltage": 5.0
+   },
+   {
+    "name": "3V3",
+    "kind": "power_out",
+    "position": [
+     -10.16,
+     10.1,
+     24
+    ],
+    "voltage": 3.3
+   },
+   {
+    "name": "GND",
+    "kind": "ground",
+    "position": [
+     -7.62,
+     10.1,
+     24
+    ]
+   },
+   {
+    "name": "GND2",
+    "kind": "ground",
+    "position": [
+     -5.08,
+     10.1,
+     24
+    ]
+   },
+   {
+    "name": "VIN",
+    "kind": "power_in",
+    "position": [
+     -2.54,
+     10.1,
+     24
+    ],
+    "voltage": 9.0,
+    "max_voltage": 12.0,
+    "required": true
+   },
+   {
+    "name": "A0",
+    "kind": "analog_in",
+    "position": [
+     0.0,
+     10.1,
+     24
+    ],
+    "max_voltage": 5.5
+   },
+   {
+    "name": "A1",
+    "kind": "analog_in",
+    "position": [
+     2.54,
+     10.1,
+     24
+    ],
+    "max_voltage": 5.5
+   },
+   {
+    "name": "A2",
+    "kind": "analog_in",
+    "position": [
+     5.08,
+     10.1,
+     24
+    ],
+    "max_voltage": 5.5
+   },
+   {
+    "name": "A3",
+    "kind": "analog_in",
+    "position": [
+     7.62,
+     10.1,
+     24
+    ],
+    "max_voltage": 5.5
+   },
+   {
+    "name": "A4",
+    "kind": "digital_io",
+    "position": [
+     10.16,
+     10.1,
+     24
+    ],
+    "max_voltage": 5.5,
+    "functions": [
+     "i2c_sda"
+    ]
+   },
+   {
+    "name": "A5",
+    "kind": "digital_io",
+    "position": [
+     12.7,
+     10.1,
+     24
+    ],
+    "max_voltage": 5.5,
+    "functions": [
+     "i2c_scl"
+    ]
+   }
+  ],
+  "geometry": [
+   {
+    "shape": "box",
+    "size": [
+     68.6,
+     1.6,
+     53.4
+    ],
+    "position": [
+     0,
+     0.8,
+     0
+    ],
+    "color": "#00718f"
+   },
+   {
+    "shape": "box",
+    "size": [
+     12,
+     11,
+     12
+    ],
+    "position": [
+     -31,
+     7.1,
+     -14
+    ],
+    "color": "#c3c7cc",
+    "metal": true
+   },
+   {
+    "shape": "box",
+    "size": [
+     14,
+     11,
+     9
+    ],
+    "position": [
+     -30,
+     7.1,
+     17
+    ],
+    "color": "#101112"
+   },
+   {
+    "shape": "box",
+    "size": [
+     35,
+     3.5,
+     9
+    ],
+    "position": [
+     8,
+     3.35,
+     8
+    ],
+    "color": "#151617"
+   },
+   {
+    "shape": "box",
+    "size": [
+     32,
+     8.5,
+     2.5
+    ],
+    "position": [
+     2,
+     5.85,
+     -24
+    ],
+    "color": "#101112"
+   },
+   {
+    "shape": "box",
+    "size": [
+     30,
+     8.5,
+     2.5
+    ],
+    "position": [
+     2,
+     5.85,
+     24
+    ],
+    "color": "#101112"
+   }
+  ],
+  "verification": "unverified",
+  "protocols": [
+   "i2c",
+   "spi",
+   "uart",
+   "pwm"
+  ],
+  "supply_current_ma": 50,
+  "references": [
+   "https://docs.arduino.cc/hardware/uno-rev3/"
+  ]
+ },
+ {
+  "id": "hc-sr04",
+  "name": "HC-SR04 ultrasonic sensor",
+  "manufacturer": "Generic",
+  "category": "distance_sensor",
+  "description": "Ultrasonic distance sensor, 5 V supply. The ECHO output is 5 V and needs a divider before a 3.3 V input.",
+  "dimensions_mm": [
+   45,
+   20,
+   15
+  ],
+  "pins": [
+   {
+    "name": "VCC",
+    "kind": "power_in",
+    "position": [
+     -3.81,
+     1,
+     6
+    ],
+    "voltage": 5.0,
+    "max_voltage": 5.5,
+    "required": true
+   },
+   {
+    "name": "TRIG",
+    "kind": "digital_in",
+    "position": [
+     -1.27,
+     1,
+     6
+    ],
+    "max_voltage": 5.5
+   },
+   {
+    "name": "ECHO",
+    "kind": "digital_out",
+    "position": [
+     1.27,
+     1,
+     6
+    ],
+    "voltage": 5.0
+   },
+   {
+    "name": "GND",
+    "kind": "ground",
+    "position": [
+     3.81,
+     1,
+     6
+    ],
+    "required": true
+   }
+  ],
+  "geometry": [
+   {
+    "shape": "box",
+    "size": [
+     45,
+     20,
+     1.6
+    ],
+    "position": [
+     0,
+     10,
+     0
+    ],
+    "color": "#1b4f9c"
+   },
+   {
+    "shape": "cylinder",
+    "size": [
+     16,
+     12,
+     16
+    ],
+    "position": [
+     -13,
+     10,
+     -6.8
+    ],
+    "rotation": [
+     90,
+     0,
+     0
+    ],
+    "color": "#c5c9ce",
+    "metal": true
+   },
+   {
+    "shape": "cylinder",
+    "size": [
+     16,
+     12,
+     16
+    ],
+    "position": [
+     13,
+     10,
+     -6.8
+    ],
+    "rotation": [
+     90,
+     0,
+     0
+    ],
+    "color": "#c5c9ce",
+    "metal": true
+   },
+   {
+    "shape": "cylinder",
+    "size": [
+     10,
+     1,
+     10
+    ],
+    "position": [
+     -13,
+     10,
+     -13
+    ],
+    "rotation": [
+     90,
+     0,
+     0
+    ],
+    "color": "#2a2c2f"
+   },
+   {
+    "shape": "cylinder",
+    "size": [
+     10,
+     1,
+     10
+    ],
+    "position": [
+     13,
+     10,
+     -13
+    ],
+    "rotation": [
+     90,
+     0,
+     0
+    ],
+    "color": "#2a2c2f"
+   },
+   {
+    "shape": "box",
+    "size": [
+     10,
+     2,
+     6
+    ],
+    "position": [
+     0,
+     1,
+     4
+    ],
+    "color": "#101112"
+   }
+  ],
+  "verification": "unverified",
+  "supply_current_ma": 15,
+  "references": [
+   "https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf"
+  ]
+ },
+ {
+  "id": "tb6612fng",
+  "name": "TB6612FNG dual motor driver breakout",
+  "manufacturer": "Generic",
+  "category": "motor_driver",
+  "description": "Dual H-bridge for two DC motors. VM powers the motors, VCC powers the logic.",
+  "dimensions_mm": [
+   20.3,
+   4,
+   20.3
+  ],
+  "pins": [
+   {
+    "name": "VM",
+    "kind": "power_in",
+    "position": [
+     -8.89,
+     1.6,
+     -7.6
+    ],
+    "voltage": 6.0,
+    "max_voltage": 13.5,
+    "required": true
+   },
+   {
+    "name": "VCC",
+    "kind": "power_in",
+    "position": [
+     -6.35,
+     1.6,
+     -7.6
+    ],
+    "voltage": 3.3,
+    "max_voltage": 5.5,
+    "required": true
+   },
+   {
+    "name": "GND",
+    "kind": "ground",
+    "position": [
+     -3.81,
+     1.6,
+     -7.6
+    ],
+    "required": true
+   },
+   {
+    "name": "AO1",
+    "kind": "motor_out",
+    "position": [
+     -1.27,
+     1.6,
+     -7.6
+    ]
+   },
+   {
+    "name": "AO2",
+    "kind": "motor_out",
+    "position": [
+     1.27,
+     1.6,
+     -7.6
+    ]
+   },
+   {
+    "name": "BO2",
+    "kind": "motor_out",
+    "position": [
+     3.81,
+     1.6,
+     -7.6
+    ]
+   },
+   {
+    "name": "BO1",
+    "kind": "motor_out",
+    "position": [
+     6.35,
+     1.6,
+     -7.6
+    ]
+   },
+   {
+    "name": "GND2",
+    "kind": "ground",
+    "position": [
+     8.89,
+     1.6,
+     -7.6
+    ]
+   },
+   {
+    "name": "PWMA",
+    "kind": "digital_in",
+    "position": [
+     -8.89,
+     1.6,
+     7.6
+    ],
+    "max_voltage": 5.5
+   },
+   {
+    "name": "AIN2",
+    "kind": "digital_in",
+    "position": [
+     -6.35,
+     1.6,
+     7.6
+    ],
+    "max_voltage": 5.5
+   },
+   {
+    "name": "AIN1",
+    "kind": "digital_in",
+    "position": [
+     -3.81,
+     1.6,
+     7.6
+    ],
+    "max_voltage": 5.5
+   },
+   {
+    "name": "STBY",
+    "kind": "digital_in",
+    "position": [
+     -1.27,
+     1.6,
+     7.6
+    ],
+    "max_voltage": 5.5,
+    "required": true
+   },
+   {
+    "name": "BIN1",
+    "kind": "digital_in",
+    "position": [
+     1.27,
+     1.6,
+     7.6
+    ],
+    "max_voltage": 5.5
+   },
+   {
+    "name": "BIN2",
+    "kind": "digital_in",
+    "position": [
+     3.81,
+     1.6,
+     7.6
+    ],
+    "max_voltage": 5.5
+   },
+   {
+    "name": "PWMB",
+    "kind": "digital_in",
+    "position": [
+     6.35,
+     1.6,
+     7.6
+    ],
+    "max_voltage": 5.5
+   },
+   {
+    "name": "GND3",
+    "kind": "ground",
+    "position": [
+     8.89,
+     1.6,
+     7.6
+    ]
+   }
+  ],
+  "geometry": [
+   {
+    "shape": "box",
+    "size": [
+     20.3,
+     1.6,
+     20.3
+    ],
+    "position": [
+     0,
+     0.8,
+     0
+    ],
+    "color": "#a3262c"
+   },
+   {
+    "shape": "box",
+    "size": [
+     7,
+     1.8,
+     7
+    ],
+    "position": [
+     0,
+     2.5,
+     0
+    ],
+    "color": "#0d0e0f"
+   },
+   {
+    "shape": "box",
+    "size": [
+     20.3,
+     3,
+     2.2
+    ],
+    "position": [
+     0,
+     2.5,
+     -7.6
+    ],
+    "color": "#c8a64a",
+    "metal": true
+   },
+   {
+    "shape": "box",
+    "size": [
+     20.3,
+     3,
+     2.2
+    ],
+    "position": [
+     0,
+     2.5,
+     7.6
+    ],
+    "color": "#c8a64a",
+    "metal": true
+   }
+  ],
+  "verification": "unverified",
+  "references": [
+   "https://toshiba.semicon-storage.com/info/TB6612FNG_datasheet_en_20141001.pdf"
+  ]
+ },
+ {
+  "id": "tt-gear-motor",
+  "name": "TT gear motor",
+  "manufacturer": "Generic",
+  "category": "motor",
+  "description": "Yellow plastic DC gear motor, typically 3 to 6 V, with a double-D output shaft.",
+  "dimensions_mm": [
+   70,
+   22.5,
+   18.8
+  ],
+  "pins": [
+   {
+    "name": "M+",
+    "kind": "motor_terminal",
+    "position": [
+     -33,
+     11,
+     -5
+    ],
+    "required": true
+   },
+   {
+    "name": "M-",
+    "kind": "motor_terminal",
+    "position": [
+     -33,
+     11,
+     5
+    ],
+    "required": true
+   }
+  ],
+  "geometry": [
+   {
+    "shape": "box",
+    "size": [
+     45,
+     22.5,
+     18.8
+    ],
+    "position": [
+     4,
+     11.25,
+     0
+    ],
+    "color": "#f2c014"
+   },
+   {
+    "shape": "cylinder",
+    "size": [
+     20,
+     22,
+     20
+    ],
+    "position": [
+     -26,
+     11.25,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     90
+    ],
+    "color": "#b8bcc1",
+    "metal": true
+   },
+   {
+    "shape": "cylinder",
+    "size": [
+     5.4,
+     37,
+     5.4
+    ],
+    "position": [
+     14,
+     11.25,
+     0
+    ],
+    "rotation": [
+     90,
+     0,
+     0
+    ],
+    "color": "#eeeeea"
+   }
+  ],
+  "verification": "unverified",
+  "supply_current_ma": 150,
+  "references": [
+   "https://www.adafruit.com/product/3777"
+  ]
+ },
+ {
+  "id": "wheel-65mm",
+  "name": "65 mm robot wheel",
+  "manufacturer": "Generic",
+  "category": "wheel",
+  "description": "Rubber-tyred wheel that presses onto a TT motor shaft.",
+  "dimensions_mm": [
+   65,
+   65,
+   27
+  ],
+  "pins": [],
+  "geometry": [
+   {
+    "shape": "cylinder",
+    "size": [
+     65,
+     26,
+     65
+    ],
+    "position": [
+     0,
+     32.5,
+     0
+    ],
+    "rotation": [
+     90,
+     0,
+     0
+    ],
+    "color": "#202224"
+   },
+   {
+    "shape": "cylinder",
+    "size": [
+     48,
+     27,
+     48
+    ],
+    "position": [
+     0,
+     32.5,
+     0
+    ],
+    "rotation": [
+     90,
+     0,
+     0
+    ],
+    "color": "#f2c014"
+   },
+   {
+    "shape": "cylinder",
+    "size": [
+     10,
+     28,
+     10
+    ],
+    "position": [
+     0,
+     32.5,
+     0
+    ],
+    "rotation": [
+     90,
+     0,
+     0
+    ],
+    "color": "#d9d9d5"
+   }
+  ],
+  "verification": "unverified",
+  "references": [
+   "https://www.adafruit.com/product/3766"
+  ]
+ },
+ {
+  "id": "caster-ball",
+  "name": "Ball caster",
+  "manufacturer": "Generic",
+  "category": "caster",
+  "description": "Passive ball caster that supports the front or rear of a two-wheel chassis.",
+  "dimensions_mm": [
+   32,
+   22,
+   32
+  ],
+  "pins": [],
+  "geometry": [
+   {
+    "shape": "box",
+    "size": [
+     32,
+     3,
+     22
+    ],
+    "position": [
+     0,
+     20.5,
+     0
+    ],
+    "color": "#c9ccd1",
+    "metal": true
+   },
+   {
+    "shape": "cylinder",
+    "size": [
+     20,
+     8,
+     20
+    ],
+    "position": [
+     0,
+     15,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "color": "#b4b8bd",
+    "metal": true
+   },
+   {
+    "shape": "cylinder",
+    "size": [
+     14,
+     14,
+     14
+    ],
+    "position": [
+     0,
+     7,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "color": "#d6d9dd",
+    "metal": true
+   }
+  ],
+  "verification": "unverified",
+  "references": [
+   "https://www.pololu.com/category/45/pololu-ball-casters"
+  ]
+ },
+ {
+  "id": "sg90-servo",
+  "name": "SG90 micro servo",
+  "manufacturer": "Tower Pro",
+  "category": "servo",
+  "description": "9 g hobby servo with a three-wire connector, nominally 5 V.",
+  "dimensions_mm": [
+   22.8,
+   29,
+   12.2
+  ],
+  "pins": [
+   {
+    "name": "VCC",
+    "kind": "power_in",
+    "position": [
+     -13,
+     5,
+     0
+    ],
+    "voltage": 5.0,
+    "max_voltage": 6.0,
+    "required": true
+   },
+   {
+    "name": "GND",
+    "kind": "ground",
+    "position": [
+     -13,
+     5,
+     3
+    ],
+    "required": true
+   },
+   {
+    "name": "SIG",
+    "kind": "digital_in",
+    "position": [
+     -13,
+     5,
+     -3
+    ],
+    "max_voltage": 6.0,
+    "required": true
+   }
+  ],
+  "geometry": [
+   {
+    "shape": "box",
+    "size": [
+     22.8,
+     22.7,
+     12.2
+    ],
+    "position": [
+     0,
+     11.35,
+     0
+    ],
+    "color": "#2563c9"
+   },
+   {
+    "shape": "box",
+    "size": [
+     32.2,
+     2.5,
+     12.2
+    ],
+    "position": [
+     0,
+     17,
+     0
+    ],
+    "color": "#2563c9"
+   },
+   {
+    "shape": "cylinder",
+    "size": [
+     11.8,
+     4,
+     11.8
+    ],
+    "position": [
+     5,
+     24.7,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "color": "#2563c9"
+   },
+   {
+    "shape": "cylinder",
+    "size": [
+     4.8,
+     3,
+     4.8
+    ],
+    "position": [
+     5,
+     28,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "color": "#f1f1ee"
+   },
+   {
+    "shape": "box",
+    "size": [
+     20,
+     1.5,
+     4
+    ],
+    "position": [
+     10,
+     29,
+     0
+    ],
+    "color": "#f1f1ee"
+   }
+  ],
+  "verification": "unverified",
+  "supply_current_ma": 250,
+  "references": [
+   "http://www.ee.ic.ac.uk/pcheung/teaching/DE1_EE/stores/sg90_datasheet.pdf"
+  ]
+ },
+ {
+  "id": "battery-4aa",
+  "name": "4 × AA battery holder",
+  "manufacturer": "Generic",
+  "category": "power_source",
+  "description": "Holds four AA cells in series, about 6 V with alkaline cells.",
+  "dimensions_mm": [
+   62,
+   18,
+   58
+  ],
+  "pins": [
+   {
+    "name": "V+",
+    "kind": "power_out",
+    "position": [
+     31,
+     6,
+     -5
+    ],
+    "voltage": 6.0
+   },
+   {
+    "name": "GND",
+    "kind": "ground",
+    "position": [
+     31,
+     6,
+     5
+    ]
+   }
+  ],
+  "geometry": [
+   {
+    "shape": "box",
+    "size": [
+     62,
+     10,
+     58
+    ],
+    "position": [
+     0,
+     5,
+     0
+    ],
+    "color": "#17181a"
+   },
+   {
+    "shape": "cylinder",
+    "size": [
+     14.5,
+     50,
+     14.5
+    ],
+    "position": [
+     -22,
+     11,
+     0
+    ],
+    "rotation": [
+     90,
+     0,
+     0
+    ],
+    "color": "#8f9499",
+    "metal": true
+   },
+   {
+    "shape": "cylinder",
+    "size": [
+     14.5,
+     50,
+     14.5
+    ],
+    "position": [
+     -7.4,
+     11,
+     0
+    ],
+    "rotation": [
+     90,
+     0,
+     0
+    ],
+    "color": "#8f9499",
+    "metal": true
+   },
+   {
+    "shape": "cylinder",
+    "size": [
+     14.5,
+     50,
+     14.5
+    ],
+    "position": [
+     7.4,
+     11,
+     0
+    ],
+    "rotation": [
+     90,
+     0,
+     0
+    ],
+    "color": "#8f9499",
+    "metal": true
+   },
+   {
+    "shape": "cylinder",
+    "size": [
+     14.5,
+     50,
+     14.5
+    ],
+    "position": [
+     22,
+     11,
+     0
+    ],
+    "rotation": [
+     90,
+     0,
+     0
+    ],
+    "color": "#8f9499",
+    "metal": true
+   }
+  ],
+  "verification": "unverified"
+ },
+ {
+  "id": "buck-5v",
+  "name": "5 V step-down regulator module",
+  "manufacturer": "Generic",
+  "category": "regulator",
+  "description": "Fixed 5 V output buck regulator module for powering logic from a battery pack of 6 to 12 V.",
+  "dimensions_mm": [
+   22,
+   6,
+   17
+  ],
+  "pins": [
+   {
+    "name": "VIN",
+    "kind": "power_in",
+    "position": [
+     -9,
+     2,
+     -5
+    ],
+    "voltage": 7.0,
+    "max_voltage": 20.0,
+    "required": true
+   },
+   {
+    "name": "GND",
+    "kind": "ground",
+    "position": [
+     -9,
+     2,
+     5
+    ],
+    "required": true
+   },
+   {
+    "name": "VOUT",
+    "kind": "power_out",
+    "position": [
+     9,
+     2,
+     -5
+    ],
+    "voltage": 5.0
+   },
+   {
+    "name": "GND2",
+    "kind": "ground",
+    "position": [
+     9,
+     2,
+     5
+    ]
+   }
+  ],
+  "geometry": [
+   {
+    "shape": "box",
+    "size": [
+     22,
+     1.6,
+     17
+    ],
+    "position": [
+     0,
+     0.8,
+     0
+    ],
+    "color": "#14532d"
+   },
+   {
+    "shape": "box",
+    "size": [
+     7,
+     4,
+     7
+    ],
+    "position": [
+     0,
+     3.6,
+     0
+    ],
+    "color": "#35383c"
+   },
+   {
+    "shape": "cylinder",
+    "size": [
+     6,
+     5,
+     6
+    ],
+    "position": [
+     -6,
+     4,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "color": "#c9ccd1",
+    "metal": true
+   }
+  ],
+  "verification": "unverified"
+ },
+ {
+  "id": "ssd1306-oled",
+  "name": "0.96 inch SSD1306 OLED, I2C",
+  "manufacturer": "Generic",
+  "category": "display",
+  "description": "128 × 64 monochrome OLED module on the I2C bus.",
+  "dimensions_mm": [
+   27,
+   4,
+   27
+  ],
+  "pins": [
+   {
+    "name": "GND",
+    "kind": "ground",
+    "position": [
+     -3.81,
+     1.6,
+     -11.5
+    ],
+    "required": true
+   },
+   {
+    "name": "VCC",
+    "kind": "power_in",
+    "position": [
+     -1.27,
+     1.6,
+     -11.5
+    ],
+    "voltage": 3.3,
+    "max_voltage": 5.5,
+    "required": true
+   },
+   {
+    "name": "SCL",
+    "kind": "digital_in",
+    "position": [
+     1.27,
+     1.6,
+     -11.5
+    ],
+    "max_voltage": 5.5,
+    "functions": [
+     "i2c_scl"
+    ]
+   },
+   {
+    "name": "SDA",
+    "kind": "digital_io",
+    "position": [
+     3.81,
+     1.6,
+     -11.5
+    ],
+    "max_voltage": 5.5,
+    "functions": [
+     "i2c_sda"
+    ]
+   }
+  ],
+  "geometry": [
+   {
+    "shape": "box",
+    "size": [
+     27,
+     1.6,
+     27
+    ],
+    "position": [
+     0,
+     0.8,
+     0
+    ],
+    "color": "#1b4f9c"
+   },
+   {
+    "shape": "box",
+    "size": [
+     26,
+     1.8,
+     15
+    ],
+    "position": [
+     0,
+     2.5,
+     1
+    ],
+    "color": "#05070a"
+   },
+   {
+    "shape": "box",
+    "size": [
+     22,
+     0.2,
+     11
+    ],
+    "position": [
+     0,
+     3.5,
+     1
+    ],
+    "color": "#123a5c"
+   }
+  ],
+  "verification": "unverified",
+  "protocols": [
+   "i2c"
+  ],
+  "i2c_address": 60,
+  "supply_current_ma": 20,
+  "references": [
+   "https://cdn-shop.adafruit.com/datasheets/SSD1306.pdf"
+  ]
+ },
+ {
+  "id": "mpu6050",
+  "name": "MPU-6050 IMU breakout (GY-521)",
+  "manufacturer": "Generic",
+  "category": "imu",
+  "description": "Three-axis accelerometer and gyroscope on the I2C bus.",
+  "dimensions_mm": [
+   21,
+   4,
+   16
+  ],
+  "pins": [
+   {
+    "name": "VCC",
+    "kind": "power_in",
+    "position": [
+     -3.81,
+     1.6,
+     -6
+    ],
+    "voltage": 3.3,
+    "max_voltage": 5.5,
+    "required": true
+   },
+   {
+    "name": "GND",
+    "kind": "ground",
+    "position": [
+     -1.27,
+     1.6,
+     -6
+    ],
+    "required": true
+   },
+   {
+    "name": "SCL",
+    "kind": "digital_in",
+    "position": [
+     1.27,
+     1.6,
+     -6
+    ],
+    "max_voltage": 3.6,
+    "functions": [
+     "i2c_scl"
+    ]
+   },
+   {
+    "name": "SDA",
+    "kind": "digital_io",
+    "position": [
+     3.81,
+     1.6,
+     -6
+    ],
+    "max_voltage": 3.6,
+    "functions": [
+     "i2c_sda"
+    ]
+   }
+  ],
+  "geometry": [
+   {
+    "shape": "box",
+    "size": [
+     21,
+     1.6,
+     16
+    ],
+    "position": [
+     0,
+     0.8,
+     0
+    ],
+    "color": "#1b4f9c"
+   },
+   {
+    "shape": "box",
+    "size": [
+     4,
+     1,
+     4
+    ],
+    "position": [
+     0,
+     2.1,
+     1
+    ],
+    "color": "#0d0e0f"
+   }
+  ],
+  "verification": "unverified",
+  "protocols": [
+   "i2c"
+  ],
+  "i2c_address": 104,
+  "supply_current_ma": 4,
+  "references": [
+   "https://invensense.tdk.com/products/motion-tracking/6-axis/mpu-6050/"
+  ]
+ },
+ {
+  "id": "led-5mm",
+  "name": "5 mm LED",
+  "manufacturer": "Generic",
+  "category": "led",
+  "description": "Indicator LED. Needs a series resistor.",
+  "dimensions_mm": [
+   5,
+   9,
+   5
+  ],
+  "pins": [
+   {
+    "name": "A",
+    "kind": "passive",
+    "position": [
+     -1.27,
+     0,
+     0
+    ],
+    "required": true
+   },
+   {
+    "name": "K",
+    "kind": "passive",
+    "position": [
+     1.27,
+     0,
+     0
+    ],
+    "required": true
+   }
+  ],
+  "geometry": [
+   {
+    "shape": "cylinder",
+    "size": [
+     5,
+     7,
+     5
+    ],
+    "position": [
+     0,
+     4.5,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "color": "#e5484d"
+   },
+   {
+    "shape": "cylinder",
+    "size": [
+     5.8,
+     1,
+     5.8
+    ],
+    "position": [
+     0,
+     0.8,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "color": "#c93c41"
+   }
+  ],
+  "verification": "unverified"
+ },
+ {
+  "id": "resistor-220",
+  "name": "220 Ω resistor",
+  "manufacturer": "Generic",
+  "category": "resistor",
+  "description": "Quarter-watt axial resistor.",
+  "dimensions_mm": [
+   10,
+   2.5,
+   2.5
+  ],
+  "pins": [
+   {
+    "name": "1",
+    "kind": "passive",
+    "position": [
+     -5,
+     1.25,
+     0
+    ],
+    "required": true
+   },
+   {
+    "name": "2",
+    "kind": "passive",
+    "position": [
+     5,
+     1.25,
+     0
+    ],
+    "required": true
+   }
+  ],
+  "geometry": [
+   {
+    "shape": "cylinder",
+    "size": [
+     2.5,
+     6.5,
+     2.5
+    ],
+    "position": [
+     0,
+     1.25,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     90
+    ],
+    "color": "#d8c29a"
+   },
+   {
+    "shape": "cylinder",
+    "size": [
+     2.6,
+     0.7,
+     2.6
+    ],
+    "position": [
+     -1.8,
+     1.25,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     90
+    ],
+    "color": "#c0392b"
+   },
+   {
+    "shape": "cylinder",
+    "size": [
+     2.6,
+     0.7,
+     2.6
+    ],
+    "position": [
+     -0.5,
+     1.25,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     90
+    ],
+    "color": "#c0392b"
+   },
+   {
+    "shape": "cylinder",
+    "size": [
+     2.6,
+     0.7,
+     2.6
+    ],
+    "position": [
+     0.8,
+     1.25,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     90
+    ],
+    "color": "#6d4326"
+   },
+   {
+    "shape": "cylinder",
+    "size": [
+     0.6,
+     10,
+     0.6
+    ],
+    "position": [
+     0,
+     1.25,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     90
+    ],
+    "color": "#b4b8bd",
+    "metal": true
+   }
+  ],
+  "verification": "unverified"
+ },
+ {
+  "id": "resistor-1k",
+  "name": "1 kΩ resistor",
+  "manufacturer": "Generic",
+  "category": "resistor",
+  "description": "Quarter-watt axial resistor, usable as the upper leg of a voltage divider.",
+  "dimensions_mm": [
+   10,
+   2.5,
+   2.5
+  ],
+  "pins": [
+   {
+    "name": "1",
+    "kind": "passive",
+    "position": [
+     -5,
+     1.25,
+     0
+    ],
+    "required": true
+   },
+   {
+    "name": "2",
+    "kind": "passive",
+    "position": [
+     5,
+     1.25,
+     0
+    ],
+    "required": true
+   }
+  ],
+  "geometry": [
+   {
+    "shape": "cylinder",
+    "size": [
+     2.5,
+     6.5,
+     2.5
+    ],
+    "position": [
+     0,
+     1.25,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     90
+    ],
+    "color": "#d8c29a"
+   },
+   {
+    "shape": "cylinder",
+    "size": [
+     2.6,
+     0.7,
+     2.6
+    ],
+    "position": [
+     -1.8,
+     1.25,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     90
+    ],
+    "color": "#6d4326"
+   },
+   {
+    "shape": "cylinder",
+    "size": [
+     2.6,
+     0.7,
+     2.6
+    ],
+    "position": [
+     -0.5,
+     1.25,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     90
+    ],
+    "color": "#111111"
+   },
+   {
+    "shape": "cylinder",
+    "size": [
+     2.6,
+     0.7,
+     2.6
+    ],
+    "position": [
+     0.8,
+     1.25,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     90
+    ],
+    "color": "#c0392b"
+   },
+   {
+    "shape": "cylinder",
+    "size": [
+     0.6,
+     10,
+     0.6
+    ],
+    "position": [
+     0,
+     1.25,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     90
+    ],
+    "color": "#b4b8bd",
+    "metal": true
+   }
+  ],
+  "verification": "unverified"
+ },
+ {
+  "id": "resistor-2k",
+  "name": "2 kΩ resistor",
+  "manufacturer": "Generic",
+  "category": "resistor",
+  "description": "Quarter-watt axial resistor, usable as the lower leg of a voltage divider.",
+  "dimensions_mm": [
+   10,
+   2.5,
+   2.5
+  ],
+  "pins": [
+   {
+    "name": "1",
+    "kind": "passive",
+    "position": [
+     -5,
+     1.25,
+     0
+    ],
+    "required": true
+   },
+   {
+    "name": "2",
+    "kind": "passive",
+    "position": [
+     5,
+     1.25,
+     0
+    ],
+    "required": true
+   }
+  ],
+  "geometry": [
+   {
+    "shape": "cylinder",
+    "size": [
+     2.5,
+     6.5,
+     2.5
+    ],
+    "position": [
+     0,
+     1.25,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     90
+    ],
+    "color": "#d8c29a"
+   },
+   {
+    "shape": "cylinder",
+    "size": [
+     2.6,
+     0.7,
+     2.6
+    ],
+    "position": [
+     -1.8,
+     1.25,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     90
+    ],
+    "color": "#c0392b"
+   },
+   {
+    "shape": "cylinder",
+    "size": [
+     2.6,
+     0.7,
+     2.6
+    ],
+    "position": [
+     -0.5,
+     1.25,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     90
+    ],
+    "color": "#111111"
+   },
+   {
+    "shape": "cylinder",
+    "size": [
+     2.6,
+     0.7,
+     2.6
+    ],
+    "position": [
+     0.8,
+     1.25,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     90
+    ],
+    "color": "#c0392b"
+   },
+   {
+    "shape": "cylinder",
+    "size": [
+     0.6,
+     10,
+     0.6
+    ],
+    "position": [
+     0,
+     1.25,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     90
+    ],
+    "color": "#b4b8bd",
+    "metal": true
+   }
+  ],
+  "verification": "unverified"
+ },
+ {
+  "id": "push-button",
+  "name": "6 mm push button",
+  "manufacturer": "Generic",
+  "category": "switch",
+  "description": "Momentary normally-open push button.",
+  "dimensions_mm": [
+   6,
+   5,
+   6
+  ],
+  "pins": [
+   {
+    "name": "1",
+    "kind": "passive",
+    "position": [
+     -3,
+     0,
+     0
+    ],
+    "required": true
+   },
+   {
+    "name": "2",
+    "kind": "passive",
+    "position": [
+     3,
+     0,
+     0
+    ],
+    "required": true
+   }
+  ],
+  "geometry": [
+   {
+    "shape": "box",
+    "size": [
+     6,
+     3.5,
+     6
+    ],
+    "position": [
+     0,
+     1.75,
+     0
+    ],
+    "color": "#2b2d30"
+   },
+   {
+    "shape": "cylinder",
+    "size": [
+     3.5,
+     1.5,
+     3.5
+    ],
+    "position": [
+     0,
+     4.2,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "color": "#1a1b1d"
+   }
+  ],
+  "verification": "unverified"
+ }
+]

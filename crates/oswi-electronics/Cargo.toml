@@ -1,0 +1,11 @@
+[package]
+name = "oswi-electronics"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+oswi-core.workspace = true
+oswi-catalog.workspace = true
+serde.workspace = true
+serde_json.workspace = true

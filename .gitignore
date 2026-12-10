@@ -1,0 +1,9 @@
+target/
+node_modules/
+dist/
+.DS_Store
+.env
+.env.*
+.oswi-dev/
+apps/desktop/src-tauri/gen/
+.playwright-mcp/
