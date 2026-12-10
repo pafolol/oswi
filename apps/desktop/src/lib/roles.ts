@@ -3,7 +3,7 @@ import type { RoleId, TaskStatus } from "./types";
 
 export const roles: Record<RoleId, { title: string; short: string; color: string; hex: string; icon: LucideIcon }> = {
   chief: { title: "Chief Engineer", short: "Chief", color: "var(--role-chief)", hex: "#7a5af8", icon: Compass },
-  electronics: { title: "Electronics Engineer", short: "Electronics", color: "var(--role-electronics)", hex: "#d6409f", icon: CircuitBoard },
+  electronics: { title: "Electronics Engineer", short: "Electronics", color: "var(--role-electronics)", hex: "#f0505f", icon: CircuitBoard },
   mechanical: { title: "Mechanical Engineer", short: "Mechanical", color: "var(--role-mechanical)", hex: "#e99700", icon: PencilRuler },
   firmware: { title: "Firmware Engineer", short: "Firmware", color: "var(--role-firmware)", hex: "#2478f0", icon: Code2 },
   quality: { title: "Quality Engineer", short: "Quality", color: "var(--role-quality)", hex: "#0ca678", icon: ShieldCheck },
