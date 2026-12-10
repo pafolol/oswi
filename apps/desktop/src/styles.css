@@ -1,0 +1,204 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --canvas: #ffffff;
+  --chrome: #f4f4f5;
+  --raised: #fafafa;
+  --ink: #1d1d1f;
+  --muted: #6e7076;
+  --faint: #9b9da3;
+  --line: #e4e4e7;
+  --hover: #00000008;
+  --active: #0000000f;
+  --accent: #1d5bd1;
+  --accent-ink: #ffffff;
+  --accent-soft: #1d5bd114;
+  --danger: #c93a3f;
+  --warn: #a96d00;
+  --ok: #1e7f5c;
+  --stage: #eceef0;
+  --grid-minor: #d9dcdf;
+  --grid-major: #bfc4c9;
+  --role-chief: #5d6470;
+  --role-electronics: #d1434a;
+  --role-mechanical: #c4850c;
+  --role-firmware: #2f74d6;
+  --role-quality: #1f8c67;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #1c1c1e;
+  --chrome: #242426;
+  --raised: #262628;
+  --ink: #ececee;
+  --muted: #9d9fa6;
+  --faint: #6f7178;
+  --line: #353538;
+  --hover: #ffffff0a;
+  --active: #ffffff14;
+  --accent: #5a8ff0;
+  --accent-ink: #0d1626;
+  --accent-soft: #5a8ff024;
+  --danger: #f0686d;
+  --warn: #e0a63a;
+  --ok: #4cbc93;
+  --stage: #151517;
+  --grid-minor: #26272a;
+  --grid-major: #393b40;
+  --role-chief: #a4abb8;
+  --role-electronics: #ee6a70;
+  --role-mechanical: #e5a932;
+  --role-firmware: #66a0f2;
+  --role-quality: #4cbc93;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-chrome: var(--chrome);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-hover: var(--hover);
+  --color-active: var(--active);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-warn: var(--warn);
+  --color-ok: var(--ok);
+  --color-stage: var(--stage);
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+.selectable {
+  user-select: text;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+[data-bare]:focus-visible {
+  outline: none;
+}
+
+.prose-agent table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+.prose-agent th,
+.prose-agent td {
+  border-bottom: 1px solid var(--line);
+  padding: 4px 12px 4px 0;
+  text-align: left;
+  vertical-align: top;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.prose-agent p,
+.prose-agent ul,
+.prose-agent ol,
+.prose-agent table,
+.prose-agent pre {
+  margin: 0 0 0.6em;
+}
+.prose-agent > :last-child {
+  margin-bottom: 0;
+}
+.prose-agent ul {
+  list-style: disc;
+  padding-left: 1.3em;
+}
+.prose-agent ol {
+  list-style: decimal;
+  padding-left: 1.5em;
+}
+.prose-agent h1,
+.prose-agent h2,
+.prose-agent h3 {
+  font-weight: 600;
+  margin: 0.8em 0 0.35em;
+}
+.prose-agent code {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  background: var(--active);
+  border-radius: 4px;
+  padding: 0.05em 0.3em;
+}
+.prose-agent pre {
+  overflow-x: auto;
+  background: var(--chrome);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.prose-agent pre code {
+  background: none;
+  padding: 0;
+}
+
+[data-separator] {
+  background: var(--line);
+  width: 1px;
+  position: relative;
+  transition: background 0.15s;
+}
+[data-separator]:hover,
+[data-separator]:active {
+  background: var(--accent);
+}
+
+.react-flow {
+  --xy-background-color: var(--canvas);
+  --xy-edge-stroke: var(--faint);
+  --xy-edge-stroke-width: 1.5;
+  --xy-attribution-background-color: transparent;
+}
+.react-flow__attribution a {
+  color: var(--faint);
+}
+
+[cmdk-item][data-selected="true"] {
+  background: var(--accent-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

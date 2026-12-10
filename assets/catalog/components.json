@@ -159,8 +159,7 @@
      -12.7
     ],
     "voltage": 5.0,
-    "max_voltage": 5.5,
-    "required": true
+    "max_voltage": 5.5
    },
    {
     "name": "GND2",
@@ -423,7 +422,8 @@
   "supply_current_ma": 240,
   "references": [
    "https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html"
-  ]
+  ],
+  "usb_powered": true
  },
  {
   "id": "arduino-uno-r3",
@@ -604,8 +604,7 @@
      24
     ],
     "voltage": 9.0,
-    "max_voltage": 12.0,
-    "required": true
+    "max_voltage": 12.0
    },
    {
     "name": "A0",
@@ -771,7 +770,8 @@
   "supply_current_ma": 50,
   "references": [
    "https://docs.arduino.cc/hardware/uno-rev3/"
-  ]
+  ],
+  "usb_powered": true
  },
  {
   "id": "hc-sr04",

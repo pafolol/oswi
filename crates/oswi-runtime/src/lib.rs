@@ -61,15 +61,20 @@ fn params<T: DeserializeOwned>(value: Value) -> Result<T> {
 
 fn project_name(prompt: &str) -> String {
     let first = prompt.lines().next().unwrap_or(prompt).trim();
-    let lower = first.to_lowercase();
-    let stripped = ["design an ", "design a ", "build an ", "build a ", "create an ", "create a ", "make an ", "make a "]
-        .iter()
-        .find_map(|p| lower.starts_with(p).then(|| &first[p.len()..]))
-        .unwrap_or(first);
+    let mut stripped = first;
+    for prefix in ["design ", "build ", "create ", "make ", "an ", "a "] {
+        if stripped.get(..prefix.len()).is_some_and(|s| s.eq_ignore_ascii_case(prefix)) {
+            stripped = &stripped[prefix.len()..];
+        }
+    }
     let clause = stripped.split([',', '.', ';']).next().unwrap_or(stripped);
     let clause = clause.split(" that ").next().unwrap_or(clause);
-    let mut name: String = clause.split_whitespace().take(6).collect::<Vec<_>>().join(" ");
-    name = name.chars().take(60).collect();
+    let clause = clause.split(" with ").next().unwrap_or(clause);
+    let mut words: Vec<&str> = clause.split_whitespace().take(6).collect();
+    while words.last().is_some_and(|w| ["a", "an", "the", "and", "or", "of", "to", "for", "in", "on"].contains(w)) {
+        words.pop();
+    }
+    let name: String = words.join(" ").chars().take(60).collect();
     let mut chars = name.chars();
     match chars.next() {
         Some(c) => c.to_uppercase().chain(chars).collect(),
@@ -195,6 +200,7 @@ mod tests {
             "Autonomous rover"
         );
         assert_eq!(project_name("smart plant pot"), "Smart plant pot");
+        assert_eq!(project_name("A desk plant monitor with a small screen"), "Desk plant monitor");
         assert_eq!(project_name("   "), "Untitled product");
     }
 }

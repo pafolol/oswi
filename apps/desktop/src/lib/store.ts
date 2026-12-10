@@ -1,0 +1,214 @@
+import { create } from "zustand";
+import { rpc, subscribe } from "./transport";
+import type { Component, OswiEvent, Project, RoleId, Snapshot, SystemStatus, Update } from "./types";
+
+export type View = "workspace" | "mission" | "assembly" | "electronics" | "firmware" | "components" | "history";
+export type Theme = "light" | "dark";
+
+interface State {
+  ready: boolean;
+  error: string | null;
+  system: SystemStatus | null;
+  catalog: Record<string, Component>;
+  projects: Project[];
+  activeId: string | null;
+  snapshot: Snapshot | null;
+  streaming: Record<string, { role: RoleId; text: string }>;
+  view: View;
+  selectedPart: string | null;
+  sidebarOpen: boolean;
+  inspectorOpen: boolean;
+  paletteOpen: boolean;
+  theme: Theme;
+  boot: () => Promise<() => void>;
+  open: (id: string | null) => Promise<void>;
+  refresh: () => Promise<void>;
+  refreshProjects: () => Promise<void>;
+  run: (method: string, params: Record<string, unknown>) => Promise<boolean>;
+  setView: (view: View) => void;
+  select: (part: string | null) => void;
+  toggle: (key: "sidebarOpen" | "inspectorOpen" | "paletteOpen") => void;
+  setTheme: (theme: Theme) => void;
+  dismissError: () => void;
+}
+
+const graphEvents = new Set(["ComponentAdded", "ComponentRemoved", "ComponentMoved", "WireConnected", "WireDisconnected"]);
+
+function reduce(snapshot: Snapshot, event: OswiEvent): Snapshot {
+  const next: Snapshot = { ...snapshot, events: [...snapshot.events, event] };
+  const graph = snapshot.graph;
+  const p = event.payload;
+  switch (p.type) {
+    case "ProjectStatusChanged":
+      next.project = { ...snapshot.project, status: p.status };
+      next.running = p.status === "planning" || p.status === "executing";
+      break;
+    case "TaskCreated":
+      next.tasks = [...snapshot.tasks.filter((t) => t.key !== p.task.key), p.task];
+      break;
+    case "TaskStatusChanged":
+      next.tasks = snapshot.tasks.map((t) => (t.key === p.key ? { ...t, status: p.status, summary: p.summary ?? t.summary } : t));
+      break;
+    case "RequirementAdded":
+      next.graph = { ...graph, requirements: [...graph.requirements, p.requirement] };
+      break;
+    case "AssumptionAdded":
+      next.graph = { ...graph, assumptions: [...graph.assumptions, p.text] };
+      break;
+    case "ComponentAdded":
+      next.graph = { ...graph, parts: [...graph.parts.filter((x) => x.id !== p.part.id), p.part] };
+      break;
+    case "ComponentRemoved":
+      next.graph = { ...graph, parts: graph.parts.filter((x) => x.id !== p.part_id) };
+      break;
+    case "ComponentMoved":
+      next.graph = {
+        ...graph,
+        parts: graph.parts.map((x) => (x.id === p.part_id ? { ...x, position: p.position, rotation: p.rotation } : x)),
+      };
+      break;
+    case "WireConnected":
+      next.graph = { ...graph, wires: [...graph.wires.filter((w) => w.id !== p.wire.id), p.wire] };
+      break;
+    case "WireDisconnected":
+      next.graph = { ...graph, wires: graph.wires.filter((w) => w.id !== p.wire_id) };
+      break;
+    case "FirmwareUpdated":
+      next.graph = { ...graph, firmware: [...graph.firmware.filter((f) => f.path !== p.file.path), p.file] };
+      break;
+    case "ValidationCompleted":
+      next.findings = p.findings;
+      break;
+  }
+  return next;
+}
+
+let refreshTimer: ReturnType<typeof setTimeout> | undefined;
+let deltaBuffer: Record<string, { role: RoleId; text: string }> = {};
+let deltaFrame = 0;
+
+const initialTheme = (): Theme =>
+  (localStorage.getItem("oswi.theme") as Theme | null) ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+
+export const useStore = create<State>((set, get) => {
+  const scheduleRefresh = () => {
+    clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(() => void get().refresh(), 700);
+  };
+
+  const apply = (update: Update) => {
+    if (update.kind === "resync") {
+      void get().refresh();
+      void get().refreshProjects();
+      return;
+    }
+    if (update.kind === "delta") {
+      if (update.project_id !== get().activeId) return;
+      const current = deltaBuffer[update.session_id];
+      deltaBuffer[update.session_id] = { role: update.role, text: (current?.text ?? "") + update.text };
+      deltaFrame ||= requestAnimationFrame(() => {
+        deltaFrame = 0;
+        set({ streaming: { ...deltaBuffer } });
+      });
+      return;
+    }
+    const { event } = update;
+    if (event.payload.type === "ProjectStatusChanged" || event.payload.type === "ProjectCreated") void get().refreshProjects();
+    const snapshot = get().snapshot;
+    if (!snapshot || snapshot.project.id !== event.project_id) return;
+    const last = snapshot.events.at(-1)?.seq ?? 0;
+    if (event.seq <= last) return;
+    if (event.seq > last + 1) {
+      void get().refresh();
+      return;
+    }
+    const type = event.payload.type;
+    if (event.session_id && (type === "AgentMessage" || type === "AgentFinished")) {
+      delete deltaBuffer[event.session_id];
+      set({ streaming: { ...deltaBuffer } });
+    }
+    set({ snapshot: reduce(snapshot, event) });
+    if (graphEvents.has(type)) scheduleRefresh();
+  };
+
+  return {
+    ready: false,
+    error: null,
+    system: null,
+    catalog: {},
+    projects: [],
+    activeId: null,
+    snapshot: null,
+    streaming: {},
+    view: "workspace",
+    selectedPart: null,
+    sidebarOpen: true,
+    inspectorOpen: true,
+    paletteOpen: false,
+    theme: initialTheme(),
+
+    boot: async () => {
+      const stop = subscribe(apply);
+      try {
+        const [system, components, projects] = await Promise.all([
+          rpc<SystemStatus>("system.status"),
+          rpc<Component[]>("catalog.list"),
+          rpc<Project[]>("projects.list"),
+        ]);
+        set({ system, projects, catalog: Object.fromEntries(components.map((c) => [c.id, c])), ready: true, error: null });
+      } catch (error) {
+        set({ ready: true, error: String(error instanceof Error ? error.message : error) });
+      }
+      return stop;
+    },
+
+    open: async (id) => {
+      deltaBuffer = {};
+      set({ activeId: id, snapshot: null, streaming: {}, selectedPart: null, view: "workspace" });
+      await get().refresh();
+    },
+
+    refresh: async () => {
+      const id = get().activeId;
+      if (!id) return;
+      try {
+        const snapshot = await rpc<Snapshot>("projects.snapshot", { id });
+        if (get().activeId !== id) return;
+        const current = get().snapshot;
+        const stale = current && (current.events.at(-1)?.seq ?? 0) > (snapshot.events.at(-1)?.seq ?? 0);
+        if (!stale) set({ snapshot });
+        else scheduleRefresh();
+      } catch (error) {
+        set({ error: String(error instanceof Error ? error.message : error) });
+      }
+    },
+
+    refreshProjects: async () => {
+      try {
+        set({ projects: await rpc<Project[]>("projects.list") });
+      } catch (error) {
+        set({ error: String(error instanceof Error ? error.message : error) });
+      }
+    },
+
+    run: async (method, params) => {
+      try {
+        await rpc(method, params);
+        set({ error: null });
+        return true;
+      } catch (error) {
+        set({ error: String(error instanceof Error ? error.message : error) });
+        return false;
+      }
+    },
+
+    setView: (view) => set({ view }),
+    select: (selectedPart) => set({ selectedPart }),
+    toggle: (key) => set((s) => ({ [key]: !s[key] }) as Partial<State>),
+    setTheme: (theme) => {
+      localStorage.setItem("oswi.theme", theme);
+      set({ theme });
+    },
+    dismissError: () => set({ error: null }),
+  };
+});

@@ -153,6 +153,23 @@ pub fn check(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
         }
     }
 
+    for part in &graph.parts {
+        let Some(component) = part.catalog_id.as_deref().and_then(|id| catalog.get(id)) else { continue };
+        let externally_powered = nodes
+            .iter()
+            .enumerate()
+            .any(|(i, n)| n.part_id == part.id && n.pin.kind == PinKind::PowerIn && wired.contains(&i));
+        if component.usb_powered && !externally_powered {
+            out.push(finding(
+                "usb_power_assumed",
+                Severity::Info,
+                format!("{} ({}) has no wired supply, so it is assumed to be powered over USB.", part.name, part.id),
+                "Wire a supply to it if the product has to run without a USB cable.",
+                &[&part.id],
+            ));
+        }
+    }
+
     for members in nets.values() {
         let of_kind = |kinds: &[PinKind]| -> Vec<&Node> {
             members.iter().map(|&i| &nodes[i]).filter(|n| kinds.contains(&n.pin.kind)).collect()
@@ -334,6 +351,13 @@ mod tests {
     fn two_batteries_connected_in_a_loop_are_a_short() {
         let findings = build(&["battery-4aa", "battery-4aa"], &[("P1", "V+", "P2", "GND"), ("P2", "V+", "P1", "GND")]);
         assert!(has(&findings, "short_circuit"));
+    }
+
+    #[test]
+    fn usb_powered_controller_is_not_an_error() {
+        let findings = build(&["esp32-devkitc", "ssd1306-oled"], &[("P1", "3V3", "P2", "VCC"), ("P1", "GND", "P2", "GND")]);
+        assert!(findings.iter().all(|f| f.severity != Severity::Error), "{findings:#?}");
+        assert!(has(&findings, "usb_power_assumed"));
     }
 
     #[test]

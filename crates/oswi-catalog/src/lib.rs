@@ -76,6 +76,8 @@ pub struct Component {
     pub i2c_address: Option<u8>,
     #[serde(default)]
     pub supply_current_ma: Option<f32>,
+    #[serde(default)]
+    pub usb_powered: bool,
     pub verification: Verification,
     #[serde(default)]
     pub references: Vec<String>,
