@@ -1,0 +1,200 @@
+mod engine;
+
+pub use engine::{Engine, MAX_CONCURRENT_AGENTS};
+pub use oswi_storage::Update;
+
+use anyhow::{Context, Result, bail};
+use oswi_catalog::Catalog;
+use oswi_core::{Mode, Patch, ProviderKind, Role};
+use oswi_storage::{ManagedPostgres, Origin, Store};
+use serde::Deserialize;
+use serde::de::DeserializeOwned;
+use serde_json::{Value, json};
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use uuid::Uuid;
+
+#[derive(Clone)]
+pub struct App {
+    pub engine: Engine,
+    postgres: Option<Arc<ManagedPostgres>>,
+    data_dir: PathBuf,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct CreateProject {
+    prompt: String,
+    mode: Mode,
+    provider: ProviderKind,
+    model: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct ById {
+    id: Uuid,
+}
+
+#[derive(Deserialize)]
+struct Message {
+    id: Uuid,
+    text: String,
+}
+
+#[derive(Deserialize)]
+struct Approval {
+    id: Uuid,
+    approved: bool,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct MovePart {
+    id: Uuid,
+    part_id: String,
+    position: [f32; 3],
+}
+
+fn params<T: DeserializeOwned>(value: Value) -> Result<T> {
+    serde_json::from_value(value).context("invalid request")
+}
+
+fn project_name(prompt: &str) -> String {
+    let first = prompt.lines().next().unwrap_or(prompt).trim();
+    let lower = first.to_lowercase();
+    let stripped = ["design an ", "design a ", "build an ", "build a ", "create an ", "create a ", "make an ", "make a "]
+        .iter()
+        .find_map(|p| lower.starts_with(p).then(|| &first[p.len()..]))
+        .unwrap_or(first);
+    let clause = stripped.split([',', '.', ';']).next().unwrap_or(stripped);
+    let clause = clause.split(" that ").next().unwrap_or(clause);
+    let mut name: String = clause.split_whitespace().take(6).collect::<Vec<_>>().join(" ");
+    name = name.chars().take(60).collect();
+    let mut chars = name.chars();
+    match chars.next() {
+        Some(c) => c.to_uppercase().chain(chars).collect(),
+        None => "Untitled product".into(),
+    }
+}
+
+impl App {
+    pub async fn boot(data_dir: &Path) -> Result<Self> {
+        std::fs::create_dir_all(data_dir)?;
+        let (store, postgres) = match std::env::var("OSWI_DATABASE_URL") {
+            Ok(url) => (Store::connect_url(&url).await?, None),
+            Err(_) => {
+                let postgres = ManagedPostgres::new(data_dir)?;
+                let options = postgres.start().await?;
+                (Store::connect(options).await?, Some(Arc::new(postgres)))
+            }
+        };
+        let catalog = Arc::new(Catalog::builtin()?);
+        let engine = Engine::new(store, catalog, data_dir.join("workspaces")).await?;
+        Ok(Self { engine, postgres, data_dir: data_dir.to_owned() })
+    }
+
+    pub async fn shutdown(&self) {
+        self.engine.cancel_all();
+        tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+        self.engine.store.close().await;
+        if let Some(postgres) = &self.postgres
+            && let Err(error) = postgres.stop().await
+        {
+            tracing::warn!(%error, "could not stop PostgreSQL");
+        }
+    }
+
+    pub async fn dispatch(&self, method: &str, input: Value) -> Result<Value> {
+        let store = &self.engine.store;
+        Ok(match method {
+            "system.status" => json!({
+                "providers": oswi_providers::detect().await,
+                "database": if self.postgres.is_some() { "managed" } else { "external" },
+                "dataDir": self.data_dir,
+                "maxConcurrentAgents": MAX_CONCURRENT_AGENTS,
+                "roles": Role::ALL.map(|r| json!({ "id": r, "title": r.title() })),
+            }),
+            "catalog.list" => json!(self.engine.catalog.all()),
+            "projects.list" => json!(store.projects().await?),
+            "projects.create" => {
+                let new: CreateProject = params(input)?;
+                let prompt = new.prompt.trim();
+                if prompt.is_empty() || prompt.len() > 8_000 {
+                    bail!("describe the product in 1 to 8000 characters");
+                }
+                let model = new.model.as_deref().map(str::trim).filter(|m| !m.is_empty());
+                if let Some(m) = model
+                    && !m.chars().all(|c| c.is_ascii_alphanumeric() || "-._:/[]".contains(c))
+                {
+                    bail!("that model name has unsupported characters");
+                }
+                let project = store
+                    .create_project(&project_name(prompt), prompt, new.mode, new.provider, model)
+                    .await?;
+                self.engine.send_message(project.id, prompt.to_owned()).await?;
+                json!(project)
+            }
+            "projects.snapshot" => {
+                let by: ById = params(input)?;
+                let (project, graph, tasks, events) = store.snapshot(by.id).await?;
+                let findings = oswi_electronics::check(&graph, &self.engine.catalog);
+                json!({
+                    "project": project,
+                    "graph": graph,
+                    "tasks": tasks,
+                    "events": events,
+                    "findings": findings,
+                    "running": self.engine.is_running(by.id),
+                })
+            }
+            "projects.send" => {
+                let message: Message = params(input)?;
+                let text = message.text.trim();
+                if text.is_empty() || text.len() > 8_000 {
+                    bail!("write a message of 1 to 8000 characters");
+                }
+                self.engine.send_message(message.id, text.to_owned()).await?;
+                json!(null)
+            }
+            "projects.approve" => {
+                self.engine.approve_plan(params::<ById>(input)?.id).await?;
+                json!(null)
+            }
+            "projects.cancel" => {
+                self.engine.cancel(params::<ById>(input)?.id).await?;
+                json!(null)
+            }
+            "approvals.resolve" => {
+                let approval: Approval = params(input)?;
+                self.engine.resolve_approval(approval.id, approval.approved)?;
+                json!(null)
+            }
+            "parts.move" => {
+                let moved: MovePart = params(input)?;
+                let patch = Patch::MovePart { part_id: moved.part_id, position: moved.position, rotation: None };
+                store.apply_patch(&self.engine.catalog, moved.id, Origin::default(), patch).await?;
+                json!(null)
+            }
+            "checks.run" => {
+                self.engine.run_checks(params::<ById>(input)?.id).await?;
+                json!(null)
+            }
+            other => bail!("unknown method `{other}`"),
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::project_name;
+
+    #[test]
+    fn names_projects_from_prompts() {
+        assert_eq!(
+            project_name("Design an autonomous rover that navigates around obstacles, costs less than $100"),
+            "Autonomous rover"
+        );
+        assert_eq!(project_name("smart plant pot"), "Smart plant pot");
+        assert_eq!(project_name("   "), "Untitled product");
+    }
+}

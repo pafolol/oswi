@@ -1,0 +1,133 @@
+mod tools;
+
+use anyhow::Result;
+use axum::Router;
+use axum::extract::{DefaultBodyLimit, State};
+use axum::http::{HeaderMap, StatusCode, header};
+use axum::response::{IntoResponse, Response};
+use axum::routing::post;
+use oswi_catalog::Catalog;
+use oswi_core::Role;
+use oswi_storage::Store;
+use serde_json::{Value, json};
+use std::collections::HashMap;
+use std::sync::{Arc, RwLock};
+use uuid::Uuid;
+
+pub use tools::definitions;
+
+#[derive(Debug, Clone)]
+pub struct ToolContext {
+    pub project_id: Uuid,
+    pub session_id: Uuid,
+    pub role: Role,
+    pub task_key: Option<String>,
+}
+
+#[derive(Clone)]
+struct Shared {
+    store: Store,
+    catalog: Arc<Catalog>,
+    grants: Arc<RwLock<HashMap<String, ToolContext>>>,
+}
+
+#[derive(Clone)]
+pub struct McpServer {
+    url: String,
+    grants: Arc<RwLock<HashMap<String, ToolContext>>>,
+}
+
+pub struct Grant {
+    pub token: String,
+    grants: Arc<RwLock<HashMap<String, ToolContext>>>,
+}
+
+impl Drop for Grant {
+    fn drop(&mut self) {
+        if let Ok(mut grants) = self.grants.write() {
+            grants.remove(&self.token);
+        }
+    }
+}
+
+impl McpServer {
+    pub async fn start(store: Store, catalog: Arc<Catalog>) -> Result<Self> {
+        let grants = Arc::new(RwLock::new(HashMap::new()));
+        let shared = Shared { store, catalog, grants: grants.clone() };
+        let router = Router::new()
+            .route("/mcp", post(handle))
+            .layer(DefaultBodyLimit::max(1_000_000))
+            .with_state(shared);
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await?;
+        let url = format!("http://{}/mcp", listener.local_addr()?);
+        tokio::spawn(async move {
+            if let Err(error) = axum::serve(listener, router).await {
+                tracing::error!(%error, "MCP server stopped");
+            }
+        });
+        Ok(Self { url, grants })
+    }
+
+    pub fn url(&self) -> &str {
+        &self.url
+    }
+
+    pub fn grant(&self, context: ToolContext) -> Grant {
+        let token = format!("{}{}", Uuid::new_v4().simple(), Uuid::new_v4().simple());
+        if let Ok(mut grants) = self.grants.write() {
+            grants.insert(token.clone(), context);
+        }
+        Grant { token, grants: self.grants.clone() }
+    }
+}
+
+async fn handle(State(shared): State<Shared>, headers: HeaderMap, body: String) -> Response {
+    if headers.contains_key(header::ORIGIN) {
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    let context = headers
+        .get(header::AUTHORIZATION)
+        .and_then(|v| v.to_str().ok())
+        .and_then(|v| v.strip_prefix("Bearer "))
+        .and_then(|token| shared.grants.read().ok()?.get(token).cloned());
+    let Some(context) = context else { return StatusCode::UNAUTHORIZED.into_response() };
+    let Ok(message) = serde_json::from_str::<Value>(&body) else { return StatusCode::BAD_REQUEST.into_response() };
+    let Some(id) = message.get("id").cloned() else { return StatusCode::ACCEPTED.into_response() };
+    let params = &message["params"];
+    let result = match message["method"].as_str() {
+        Some("initialize") => Ok(json!({
+            "protocolVersion": params["protocolVersion"].as_str().unwrap_or("2025-06-18"),
+            "capabilities": { "tools": {} },
+            "serverInfo": { "name": "oswi", "version": env!("CARGO_PKG_VERSION") }
+        })),
+        Some("ping") => Ok(json!({})),
+        Some("tools/list") => Ok(json!({ "tools": tools::definitions(context.role) })),
+        Some("tools/call") => {
+            let name = params["name"].as_str().unwrap_or_default();
+            let input = params.get("arguments").cloned().unwrap_or_else(|| json!({}));
+            let (text, is_error) = match tools::call(&shared.store, &shared.catalog, &context, name, input).await {
+                Ok(value) => (value.to_string(), false),
+                Err(error) => (error.to_string(), true),
+            };
+            Ok(json!({ "content": [{ "type": "text", "text": text }], "isError": is_error }))
+        }
+        _ => Err(json!({ "code": -32601, "message": "method not found" })),
+    };
+    let response = match result {
+        Ok(result) => json!({ "jsonrpc": "2.0", "id": id, "result": result }),
+        Err(error) => json!({ "jsonrpc": "2.0", "id": id, "error": error }),
+    };
+    ([(header::CONTENT_TYPE, "application/json")], response.to_string()).into_response()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_role_tool_has_a_definition() {
+        for role in Role::ALL {
+            assert_eq!(definitions(role).len(), role.tools().len(), "{role:?}");
+        }
+    }
+}

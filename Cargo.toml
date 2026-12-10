@@ -14,9 +14,7 @@ oswi-electronics = { path = "crates/oswi-electronics" }
 oswi-storage = { path = "crates/oswi-storage" }
 oswi-providers = { path = "crates/oswi-providers" }
 oswi-mcp = { path = "crates/oswi-mcp" }
-oswi-runtime = { path = "crates/oswi-runtime" }
 anyhow = "1"
-async-trait = "0.1"
 axum = "0.8"
 chrono = { version = "0.4", features = ["serde"] }
 futures = "0.3"

@@ -31,6 +31,67 @@ fn finding(rule: &str, severity: Severity, message: String, suggestion: &str, pa
     Finding { rule: rule.into(), severity, message, suggestion: suggestion.into(), parts }
 }
 
+type SeriesLinks<'a> = HashMap<&'a str, HashSet<&'a str>>;
+
+fn is_battery(node: &Node) -> bool {
+    node.component.category == "power_source"
+}
+
+fn series_links<'a>(nodes: &[Node<'a>], nets: &BTreeMap<usize, Vec<usize>>) -> SeriesLinks<'a> {
+    let mut links: SeriesLinks = HashMap::new();
+    for members in nets.values() {
+        for &g in members {
+            let upper = &nodes[g];
+            if upper.pin.kind != PinKind::Ground || !is_battery(upper) {
+                continue;
+            }
+            for &s in members {
+                let lower = &nodes[s];
+                if lower.pin.kind == PinKind::PowerOut && is_battery(lower) && lower.part_id != upper.part_id {
+                    links.entry(upper.part_id).or_default().insert(lower.part_id);
+                }
+            }
+        }
+    }
+    let looped: Vec<&str> = links.keys().copied().filter(|p| reaches(&links, p, p)).collect();
+    for part in looped {
+        links.remove(part);
+    }
+    links
+}
+
+fn reaches(links: &SeriesLinks, from: &str, target: &str) -> bool {
+    let mut seen = HashSet::new();
+    let mut stack = vec![from];
+    while let Some(part) = stack.pop() {
+        for &below in links.get(part).into_iter().flatten() {
+            if below == target {
+                return true;
+            }
+            if seen.insert(below) {
+                stack.push(below);
+            }
+        }
+    }
+    false
+}
+
+fn stacked_below(part: &str, links: &SeriesLinks, nodes: &[Node]) -> f32 {
+    links
+        .get(part)
+        .into_iter()
+        .flatten()
+        .map(|&below| {
+            let own = nodes
+                .iter()
+                .find(|n| n.part_id == below && n.pin.kind == PinKind::PowerOut)
+                .and_then(|n| n.pin.voltage)
+                .unwrap_or(0.0);
+            own + stacked_below(below, links, nodes)
+        })
+        .fold(0.0, f32::max)
+}
+
 pub fn check(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
     let mut nodes: Vec<Node> = Vec::new();
     let mut index: HashMap<PinRef, usize> = HashMap::new();
@@ -59,6 +120,7 @@ pub fn check(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
         }
     }
 
+    let series = series_links(&nodes, &nets);
     let mut out = Vec::new();
 
     for (i, node) in nodes.iter().enumerate() {
@@ -95,8 +157,11 @@ pub fn check(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
         let of_kind = |kinds: &[PinKind]| -> Vec<&Node> {
             members.iter().map(|&i| &nodes[i]).filter(|n| kinds.contains(&n.pin.kind)).collect()
         };
-        let grounds = of_kind(&[PinKind::Ground]);
         let sources = of_kind(&[PinKind::PowerOut]);
+        let grounds: Vec<&Node> = of_kind(&[PinKind::Ground])
+            .into_iter()
+            .filter(|g| !sources.iter().any(|s| series.get(g.part_id).is_some_and(|below| below.contains(s.part_id))))
+            .collect();
         let drivers = of_kind(&[PinKind::DigitalOut, PinKind::MotorOut]);
 
         if let (Some(g), Some(s)) = (grounds.first(), sources.first()) {
@@ -123,7 +188,7 @@ pub fn check(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
         let supply = sources
             .iter()
             .chain(drivers.iter())
-            .filter_map(|n| n.pin.voltage.map(|v| (v, *n)))
+            .filter_map(|n| n.pin.voltage.map(|v| (v + stacked_below(n.part_id, &series, &nodes), *n)))
             .max_by(|a, b| a.0.total_cmp(&b.0));
         if let Some((voltage, source)) = supply {
             for &i in members {
@@ -252,6 +317,22 @@ mod tests {
     #[test]
     fn flags_short_circuit() {
         let findings = build(&["battery-4aa"], &[("P1", "V+", "P1", "GND")]);
+        assert!(has(&findings, "short_circuit"));
+    }
+
+    #[test]
+    fn batteries_in_series_add_voltage_instead_of_shorting() {
+        let findings = build(
+            &["battery-4aa", "battery-4aa", "buck-5v"],
+            &[("P1", "V+", "P2", "GND"), ("P2", "V+", "P3", "VIN"), ("P1", "GND", "P3", "GND")],
+        );
+        assert!(!has(&findings, "short_circuit"), "{findings:#?}");
+        assert!(!has(&findings, "under_voltage"), "{findings:#?}");
+    }
+
+    #[test]
+    fn two_batteries_connected_in_a_loop_are_a_short() {
+        let findings = build(&["battery-4aa", "battery-4aa"], &[("P1", "V+", "P2", "GND"), ("P2", "V+", "P1", "GND")]);
         assert!(has(&findings, "short_circuit"));
     }
 
