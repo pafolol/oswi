@@ -15,7 +15,7 @@ Last updated: 2026-12-10
 | Follow-up requests | Resumed the Chief Engineer session; only incremental tasks were created |
 | Stop | Running agent process terminated, none left behind |
 | Electrical rule checks | Unit tests |
-| Firmware compilation with Arduino CLI (Arduino Uno) | Compiled agent-written programs; a live run where the Firmware Engineer wrote and compiled its program |
+| Firmware compilation with Arduino CLI (Arduino Uno and ESP32) | Compiled agent-written programs for both boards; a live run where the Firmware Engineer wrote and compiled its program |
 | Compiler sandbox | Manual test: a program including a file from the home folder gets "Operation not permitted" |
 | Product, Circuit and Team tabs, activity panel, live animations driven by agent events | Visual review in a browser during real agent runs |
 | Native macOS app | A full project run from inside OSWI.app: create, approve, live conversation, 3D updates, code editor under the production security policy |
