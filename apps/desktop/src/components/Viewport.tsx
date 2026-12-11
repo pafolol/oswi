@@ -12,6 +12,7 @@ import { Floor, Model, models, paint, Sling, SoftBox, Studio } from "./scene";
 import { finishOfName, looks, type Finish } from "../lib/finishes";
 import { FinishMaterial } from "./Finish";
 import { Tree } from "./Tree";
+import { PhotoButton, PhotoStudio } from "./Photo";
 import { Sculpted } from "./Sculpted";
 import { GadgetModel, gadgetOf } from "./Gadgets";
 import { Solid, type Drilled } from "./Solid";
@@ -38,7 +39,7 @@ function Halo({ effect, radius }: { effect: Effect; radius: number }) {
     invalidate();
   });
   return (
-    <mesh ref={ring} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, 0]} renderOrder={5}>
+    <mesh ref={ring} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, 0]} renderOrder={5} userData={{ noPhoto: true }}>
       <ringGeometry args={[radius, radius + 0.018, 64]} />
       <meshBasicMaterial color={roles[effect.role].hex} transparent depthWrite={false} depthTest={false} side={THREE.DoubleSide} />
     </mesh>
@@ -292,7 +293,7 @@ function Wires({ wires, parts, explode, active }: { wires: Wire[]; parts: Part[]
         const points = new THREE.QuadraticBezierCurve3(a, middle, b).getPoints(32);
         const related = active !== undefined ? !active || wire.id === active : !selected || wire.from.part === selected || wire.to.part === selected;
         return (
-          <group key={wire.id}>
+          <group key={wire.id} userData={{ wire: { points, color: wire.color } }}>
             <WireLine points={points} color={wire.color} related={related} width={wire.id === active ? 6 : undefined} effect={effects[wire.id]} />
             {wire.id === active &&
               [a, b].map((end, i) => (
@@ -493,7 +494,7 @@ export default function Viewport({ step, hole = 1, onHole }: { step?: BuildStep;
           resolution={1024}
           color="#232647"
         />
-        <group>
+        <group name="product">
         {(step ? parts.filter((p) => step.parts.includes(p.id)) : parts).map((part) => (
           <PartMesh
             key={part.id}
@@ -513,12 +514,13 @@ export default function Viewport({ step, hole = 1, onHole }: { step?: BuildStep;
           {!step && explode === 0 && !xray && <Installed fasteners={bolts} scale={SCALE} />}
           {step?.hardware && !step.hardware.drilling && <Hardware key={step.hardware.id} fasteners={step.hardware.fasteners} scale={SCALE} current={hole} />}
           {step?.hardware && step.hardware.marks.length > 0 && <Measures marks={step.hardware.marks} selected={hole} scale={SCALE} dots={step.hardware.drilling} onSelect={(n) => onHole?.(n)} />}
+          {step ? (
+            <Wires wires={wires.filter((w) => step.wires.includes(w.id))} parts={parts} explode={0} active={step.wire} />
+          ) : (
+            showWires && <Wires wires={wires} parts={parts} explode={explode} />
+          )}
         </group>
-        {step ? (
-          <Wires wires={wires.filter((w) => step.wires.includes(w.id))} parts={parts} explode={0} active={step.wire} />
-        ) : (
-          showWires && <Wires wires={wires} parts={parts} explode={explode} />
-        )}
+        {!step && <PhotoStudio />}
         <OrbitControls makeDefault enableDamping={false} zoomToCursor minDistance={0.12} maxPolarAngle={Math.PI * 0.93} onStart={() => (held.current = true)} />
         <Camera parts={parts} request={fit} held={held} step={step} hole={hole} />
       </Canvas>
@@ -535,6 +537,7 @@ export default function Viewport({ step, hole = 1, onHole }: { step?: BuildStep;
             <Cable size={16} />
           </Button>
         )}
+        {!step && parts.length > 0 && <PhotoButton outdoors={outdoors} />}
         <Button onClick={() => setXray(!xray)} className={tool(xray)} aria-pressed={xray} title="Ver por dentro" aria-label="Ver por dentro">
           <ScanEye size={16} />
         </Button>

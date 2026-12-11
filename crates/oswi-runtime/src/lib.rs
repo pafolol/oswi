@@ -435,9 +435,29 @@ impl App {
                 let file = self.booklet(params::<ById>(input)?.id).await?;
                 json!(BASE64.encode(tokio::fs::read(&file).await?))
             }
+            "simulate" => {
+                let (_, graph, _, _) = store.snapshot(params::<ById>(input)?.id).await?;
+                json!(oswi_fabrication::simulate(&graph, &self.engine.catalog))
+            }
             "model.data" => {
                 let (entry, file) = oswi_mcp::find_model(&self.engine.exports, input["key"].as_str().unwrap_or_default())?;
                 json!({ "size": entry.size, "glb": BASE64.encode(tokio::fs::read(&file).await?) })
+            }
+            "photo.render" => {
+                let id = params::<ById>(json!({ "id": input["id"] }))?.id;
+                let scene = BASE64.decode(input["scene"].as_str().unwrap_or_default()).context("la escena llegó incompleta")?;
+                let file = self.engine.exports.join(format!("{id}-photo")).join("foto.png");
+                oswi_fabrication::photograph(&input["job"], scene, &file).await?;
+                json!({ "png": BASE64.encode(tokio::fs::read(&file).await?), "path": file.display().to_string() })
+            }
+            "photo.reveal" => {
+                let id = params::<ById>(input)?.id;
+                let file = self.engine.exports.join(format!("{id}-photo")).join("foto.png");
+                if !file.is_file() {
+                    bail!("primero toma la foto");
+                }
+                std::process::Command::new("/usr/bin/open").arg("-R").arg(&file).spawn().context("no se pudo abrir la carpeta")?;
+                json!(null)
             }
             "files.reveal" => {
                 let by: ById = params(input)?;

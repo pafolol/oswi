@@ -1,4 +1,4 @@
-import { BookOpen, Box, ChevronDown, CircuitBoard, Code2, FolderOpen, ListChecks, Scissors, Moon, PanelRight, Plus, Search, ShoppingBag, Square, Sun, Users, Wrench } from "lucide-react";
+import { Activity, BookOpen, Box, ChevronDown, CircuitBoard, Code2, FolderOpen, ListChecks, Scissors, Moon, PanelRight, Plus, Search, ShoppingBag, Square, Sun, Users, Wrench } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { kinds } from "../lib/project";
@@ -13,6 +13,7 @@ const shop: Tab = { id: "shop", label: "Tienda", icon: ShoppingBag };
 
 const guide: Tab = { id: "guide", label: "Guía de armado", icon: ListChecks };
 const booklet: Tab = { id: "booklet", label: "Cuadernillo", icon: BookOpen };
+const simulate: Tab = { id: "simulate", label: "Simulación", icon: Activity };
 const cuts: Tab = { id: "cuts", label: "Lista de cortes", icon: Scissors };
 const circuit: Tab = { id: "circuit", label: "Circuito", icon: CircuitBoard };
 const team: Tab = { id: "team", label: "Equipo", icon: Users };
@@ -23,12 +24,12 @@ export function tabsFor(mode: Mode, graph: Graph | undefined): Tab[] {
   const { electronic, made } = graph ? kinds(graph) : { electronic: false, made: false };
   const printedOnly = graph?.parts.every((p) => !p.solid || p.solid.material.startsWith("filament")) ?? false;
   const pieces = printedOnly ? { ...cuts, label: "Piezas" } : cuts;
-  const manual = graph && graph.parts.length > 0 ? [booklet] : [];
+  const manual = graph && graph.parts.length > 0 ? [booklet, simulate] : [];
   if (mode === "simple") return [product, guide, ...manual, ...(made ? [pieces] : []), shop];
   return [product, ...manual, ...(electronic ? [circuit] : []), ...(made ? [pieces] : []), team, ...(electronic ? [code] : []), ...(made ? [files] : []), shop];
 }
 
-export const allTabs: Tab[] = [product, guide, booklet, shop, circuit, cuts, team, code, files];
+export const allTabs: Tab[] = [product, guide, booklet, simulate, shop, circuit, cuts, team, code, files];
 
 function ProjectMenu() {
   const projects = useStore((s) => s.projects);

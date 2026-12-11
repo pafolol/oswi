@@ -4,6 +4,7 @@ mod checks;
 mod export;
 mod fasteners;
 mod sculpt;
+mod simulate;
 mod layout;
 mod steps;
 mod workshop;
@@ -12,9 +13,10 @@ pub use cad::{CadReport, FileEntry, Manifest, Overlap, PartReport, booklet, book
 pub use checks::check;
 pub use export::csv_field;
 pub use fasteners::Fastener;
-pub use sculpt::{find_blender, sculpt};
+pub use sculpt::{find_blender, photograph, sculpt};
 pub use layout::{CutItem, Piece, Placement, Stock, plan_stock};
 pub use steps::{Mark, Measure, Step, steps};
+pub use simulate::{Simulation, simulate};
 pub use workshop::{Missing, TOOLS, Workshop};
 
 use oswi_catalog::{Family, Catalog, Form, Material};

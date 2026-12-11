@@ -2,10 +2,10 @@ import { create } from "zustand";
 import { rpc, subscribe } from "./transport";
 import type { Component, Material, OswiEvent, Project, RoleId, Snapshot, SystemStatus, Update } from "./types";
 
-export type View = "product" | "guide" | "shop" | "circuit" | "team" | "code" | "components" | "history" | "cuts" | "files" | "booklet";
+export type View = "product" | "guide" | "shop" | "circuit" | "team" | "code" | "components" | "history" | "cuts" | "files" | "booklet" | "simulate";
 export type Mode = "simple" | "advanced";
 
-const simpleViews: View[] = ["product", "guide", "booklet", "cuts", "shop"];
+const simpleViews: View[] = ["product", "guide", "booklet", "simulate", "cuts", "shop"];
 export type Theme = "light" | "dark";
 
 export interface Effect {

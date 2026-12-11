@@ -48,6 +48,13 @@ pub struct Material {
     pub length_mm: Option<f32>,
     #[serde(default)]
     pub drilling: Option<Drilling>,
+    #[serde(default)]
+    pub density_kg_m3: Option<f32>,
+    /// For hollow profiles, whose weight depends on a wall the drawing does not show.
+    #[serde(default)]
+    pub kg_per_m: Option<f32>,
+    #[serde(default)]
+    pub density_source: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]

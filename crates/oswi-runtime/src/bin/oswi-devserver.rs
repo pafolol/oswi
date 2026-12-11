@@ -71,7 +71,7 @@ async fn main() -> anyhow::Result<()> {
         .allow_methods([Method::GET, Method::POST])
         .allow_headers([header::CONTENT_TYPE, header::HeaderName::from_static("x-oswi-token")]);
     let router = Router::new()
-        .route("/rpc", post(rpc))
+        .route("/rpc", post(rpc).layer(axum::extract::DefaultBodyLimit::max(96 * 1024 * 1024)))
         .route("/events", get(events))
         .layer(cors)
         .with_state(shared);

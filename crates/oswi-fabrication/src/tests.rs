@@ -3,7 +3,7 @@ use oswi_catalog::Catalog;
 use oswi_core::fabrication::{Axis, Expr, Hole, Solid, SolidShape};
 use oswi_core::{Patch, ProductGraph, Severity};
 
-fn solid(size: [&str; 3], position: [&str; 3]) -> Solid {
+pub(crate) fn solid(size: [&str; 3], position: [&str; 3]) -> Solid {
     Solid {
         shape: SolidShape::Box,
         material: "plywood-birch-18".into(),
