@@ -40,6 +40,29 @@ struct DimLabel: Identifiable, Equatable {
     }
 }
 
+/// Pure numbers behind placement, kept apart from RealityKit so they can be unit-tested.
+enum PlacementMath {
+    /// Parts smaller than this (largest side, metres) get the "Ver grande" button.
+    static let tinyLimit: Float = 0.03
+    /// Largest side of a tiny part when shown enlarged.
+    static let bigSide: Float = 0.15
+
+    static func isTiny(_ extents: SIMD3<Float>) -> Bool {
+        let largest = extents.max()
+        return largest > 0 && largest < tinyLimit
+    }
+
+    static func bigScale(for extents: SIMD3<Float>) -> Float { bigSide / extents.max() }
+
+    /// Start height of the drop: 6-8 cm, closer to 8 for bigger models.
+    static func dropHeight(for extents: SIMD3<Float>) -> Float { min(max(extents.max() * 0.4, 0.06), 0.08) }
+
+    /// One lerp step toward `target`; a jump over a metre is a different surface, so it snaps.
+    static func smoothed(from current: SIMD3<Float>, toward target: SIMD3<Float>, factor: Float = 0.3) -> SIMD3<Float> {
+        distance(current, target) > 1 ? target : current + (target - current) * factor
+    }
+}
+
 /// Own object so the per-frame label updates only re-render the overlay, not the whole screen.
 @MainActor
 final class DimLabelStore: ObservableObject {
@@ -56,6 +79,10 @@ final class ARHud: ObservableObject {
     let dimLabels = DimLabelStore()
     /// Set only when the user has pinched the model away from its real size.
     @Published var scalePercent: Int?
+    /// Tiny part currently shown at ~15 cm.
+    @Published var enlarged = false
+    /// True from tap until the drop has settled: move/turn/scale animations would fight it.
+    var locked = false
     weak var view: ARView?
     weak var model: ModelEntity?
     private var turnTarget = simd_quatf(angle: 0, axis: [0, 1, 0])
@@ -63,7 +90,7 @@ final class ARHud: ObservableObject {
 
     /// Quarter turn about the vertical axis; taps in quick succession keep adding up.
     func rotate(reduceMotion: Bool) {
-        guard let model else { return }
+        guard let model, !locked else { return }
         let base = Date() < turnEnds ? turnTarget : model.orientation
         turnTarget = simd_quatf(angle: .pi / 2, axis: [0, 1, 0]) * base
         if reduceMotion {
@@ -72,6 +99,19 @@ final class ARHud: ObservableObject {
             turnEnds = Date().addingTimeInterval(0.3)
             model.move(to: Transform(scale: model.scale, rotation: turnTarget, translation: model.position),
                        relativeTo: model.parent, duration: 0.25, timingFunction: .easeInOut)
+        }
+    }
+
+    /// Tiny parts: toggle between real size and ~15 cm on the longest side.
+    func toggleSize(reduceMotion: Bool) {
+        guard let model, !locked else { return }
+        enlarged = model.scale.x < 1.02
+        let target = Transform(scale: SIMD3(repeating: enlarged ? PlacementMath.bigScale(for: extents) : 1),
+                               rotation: model.orientation, translation: model.position)
+        if reduceMotion {
+            model.transform = target
+        } else {
+            model.move(to: target, relativeTo: model.parent, duration: 0.3, timingFunction: .easeInOut)
         }
     }
 
@@ -106,7 +146,7 @@ struct ARProjectView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage("lengthUnit") private var unit: LengthUnit = .cm
     @StateObject private var hud = ARHud()
-    @State private var status = "Mueve el teléfono y toca una superficie"
+    @State private var status = "Mueve el teléfono despacio para encontrar la mesa"
     /// Parts of a shared design with no bundled model.
     @State private var skipped = 0
     @State private var shot: Shot?
@@ -123,6 +163,15 @@ struct ARProjectView: View {
             }
             VStack(spacing: 10) {
                 topRow
+                if hud.placed, PlacementMath.isTiny(hud.extents) {
+                    Button { hud.toggleSize(reduceMotion: reduceMotion) } label: {
+                        Label(hud.enlarged ? "Tamaño real" : "Ver grande",
+                              systemImage: hud.enlarged ? "minus.magnifyingglass" : "plus.magnifyingglass")
+                            .font(Theme.rounded(15)).padding(.horizontal, 18).frame(height: 44)
+                    }
+                    .buttonStyle(ARControlStyle())
+                    .accessibilityHint(hud.enlarged ? "Vuelve al tamaño real" : "Agranda la pieza a unos 15 centímetros")
+                }
                 if hud.showDims, let percent = hud.scalePercent {
                     Label("Escala \(percent) %", systemImage: "arrow.up.left.and.arrow.down.right")
                         .font(Theme.rounded(14))
@@ -289,6 +338,10 @@ private struct ARProjectContainer: UIViewRepresentable {
         let config = ARWorldTrackingConfiguration()
         config.planeDetection = [.horizontal]
         config.environmentTexturing = .automatic
+        // Hands and arms in front of the model hide it (A12+, no LiDAR needed).
+        if ARWorldTrackingConfiguration.supportsFrameSemantics(.personSegmentationWithDepth) {
+            config.frameSemantics.insert(.personSegmentationWithDepth)
+        }
         view.session.run(config)
 
         let coaching = ARCoachingOverlayView()
@@ -308,7 +361,7 @@ private struct ARProjectContainer: UIViewRepresentable {
     func updateUIView(_ view: ARView, context: Context) {}
 
     static func dismantleUIView(_ view: ARView, coordinator: Coordinator) {
-        coordinator.updates?.cancel()
+        coordinator.teardown()
         view.session.pause()
     }
 
@@ -322,6 +375,16 @@ private struct ARProjectContainer: UIViewRepresentable {
         weak var view: ARView?
         private var model: ModelEntity?
         private var anchor: AnchorEntity?
+        /// The ARKit anchor behind `anchor`: ARKit keeps refining it as tracking improves.
+        private var arAnchor: ARAnchor?
+        /// Ghost + reticle that follow the screen-centre raycast until the first placement (world-space, so no anchor of its own).
+        private var preview: Entity?
+        private var gestures: [EntityGestureRecognizer] = []
+        private var missedFrames = 0
+        private var lastStatus = ""
+        /// Model is parked invisible until ARKit has resolved its new anchor, so it never flashes at the world origin.
+        private var pending: (rest: Transform, firstTime: Bool, deadline: Date)?
+        private var dropTask: Task<Void, Never>?
         /// Dimension lines (children of the model, so they follow every gesture) and their midpoints in model space.
         private var dims: Entity?
         private var dimMidpoints: [(axis: DimAxis, point: SIMD3<Float>)] = []
@@ -351,7 +414,10 @@ private struct ARProjectContainer: UIViewRepresentable {
                     let holder = Self.wrapForGestures(entity)
                     // Real size: measured in the holder's own space, so pinch scaling never leaks in.
                     let bounds = holder.visualBounds(relativeTo: holder)
+                    makePreview(of: holder, footprint: bounds.isEmpty ? [0.1, 0, 0.1] : bounds.extents)
+                    Self.forEachEntity(holder) { if $0.components.has(ModelComponent.self) { $0.components.set(GroundingShadowComponent(castsShadow: true)) } }
                     if !bounds.isEmpty {
+                        if let blob = Self.makeContactShadow(bounds) { holder.addChild(blob) }
                         let (lines, midpoints) = Self.makeDims(bounds)
                         holder.addChild(lines)
                         dims = lines
@@ -360,7 +426,8 @@ private struct ARProjectContainer: UIViewRepresentable {
                     }
                     hud.model = holder
                     model = holder
-                    status.wrappedValue = "Toca una superficie para colocarlo"
+                    lastStatus = "Mueve el teléfono despacio para encontrar la mesa"
+                    status.wrappedValue = lastStatus
                 } catch {
                     status.wrappedValue = "No se pudo cargar el modelo: \(error.localizedDescription)"
                 }
@@ -417,6 +484,85 @@ private struct ARProjectContainer: UIViewRepresentable {
             return holder
         }
 
+        private static func forEachEntity(_ entity: Entity, _ body: (Entity) -> Void) {
+            body(entity)
+            entity.children.forEach { forEachEntity($0, body) }
+        }
+
+        /// Draws into a transparent RGBA texture for an unlit, alpha-blended plane.
+        private static func transparentMaterial(side: CGFloat = 256, draw: (CGContext, CGRect) -> Void) -> UnlitMaterial? {
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1
+            format.opaque = false
+            let rect = CGRect(x: 0, y: 0, width: side, height: side)
+            let image = UIGraphicsImageRenderer(size: rect.size, format: format).image { draw($0.cgContext, rect) }
+            guard let cgImage = image.cgImage, let texture = try? TextureResource(image: cgImage, options: .init(semantic: .color)) else { return nil }
+            var material = UnlitMaterial()
+            material.color = .init(tint: .white, texture: .init(texture))
+            material.blending = .transparent(opacity: 1.0)
+            return material
+        }
+
+        /// Soft dark ellipse under the model, a child of the holder so it follows move/rotate/scale.
+        private static func makeContactShadow(_ bounds: BoundingBox) -> ModelEntity? {
+            let material = transparentMaterial { ctx, rect in
+                let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                                          colors: [UIColor(white: 0, alpha: 0.5).cgColor, UIColor(white: 0, alpha: 0.22).cgColor, UIColor(white: 0, alpha: 0).cgColor] as CFArray,
+                                          locations: [0, 0.55, 1])!
+                let centre = CGPoint(x: rect.midX, y: rect.midY)
+                ctx.drawRadialGradient(gradient, startCenter: centre, startRadius: 0, endCenter: centre, endRadius: rect.width / 2, options: [])
+            }
+            guard let material else { return nil }
+            let mesh = MeshResource.generatePlane(width: max(bounds.extents.x * 1.5, 0.012), depth: max(bounds.extents.z * 1.5, 0.012))
+            let shadow = ModelEntity(mesh: mesh, materials: [material])
+            shadow.position = [bounds.center.x, 0.0005, bounds.center.z]
+            return shadow
+        }
+
+        /// Translucent clone of the model plus a flat ring, both unlit/collision-free so taps ignore them.
+        @MainActor private func makePreview(of holder: ModelEntity, footprint: SIMD3<Float>) {
+            guard let view else { return }
+            let ghost = holder.clone(recursive: true)
+            Self.forEachEntity(ghost) { $0.components.remove(CollisionComponent.self) }
+            ghost.components.set(OpacityComponent(opacity: 0.45))
+
+            let pivot = Entity()
+            pivot.addChild(ghost)
+            let radius = min(max(max(footprint.x, footprint.z) * 0.6, 0.03), 0.3)
+            let ring = Self.transparentMaterial { ctx, rect in
+                let centre = CGPoint(x: rect.midX, y: rect.midY)
+                let r = rect.width / 2
+                ctx.setFillColor(UIColor(white: 1, alpha: 0.12).cgColor)
+                ctx.fillEllipse(in: rect.insetBy(dx: r * 0.1, dy: r * 0.1))
+                ctx.setStrokeColor(UIColor(hex: "7A5AF8").withAlphaComponent(0.35).cgColor)
+                ctx.setLineWidth(r * 0.16)
+                ctx.strokeEllipse(in: CGRect(x: centre.x - r * 0.88, y: centre.y - r * 0.88, width: r * 1.76, height: r * 1.76))
+                ctx.setStrokeColor(UIColor.white.cgColor)
+                ctx.setLineWidth(r * 0.06)
+                ctx.strokeEllipse(in: CGRect(x: centre.x - r * 0.9, y: centre.y - r * 0.9, width: r * 1.8, height: r * 1.8))
+            }
+            if let ring {
+                let disc = ModelEntity(mesh: .generatePlane(width: radius * 2, depth: radius * 2), materials: [ring])
+                disc.position.y = 0.003
+                pivot.addChild(disc)
+            }
+            pivot.isEnabled = false
+            let root = AnchorEntity(world: .zero)
+            root.addChild(pivot)
+            view.scene.addAnchor(root)
+            preview = pivot
+        }
+
+        /// Detected plane geometry first, then ARKit's estimate. No infinite planes: a detected floor's infinite
+        /// extension would catch rays aimed at a table that isn't detected yet and sink the model into it.
+        private func surfaceHit(at point: CGPoint) -> ARRaycastResult? {
+            guard let view else { return nil }
+            for target in [ARRaycastQuery.Target.existingPlaneGeometry, .estimatedPlane] {
+                if let hit = view.raycast(from: point, allowing: target, alignment: .horizontal).first { return hit }
+            }
+            return nil
+        }
+
         /// White unlit bars along three edges of the bounding box (width X, depth Z, height Y) with end caps.
         /// Thickness follows the box diagonal so lines read as ~2-3 px for a resistor and for a whole rover.
         private static func makeDims(_ bounds: BoundingBox) -> (Entity, [(axis: DimAxis, point: SIMD3<Float>)]) {
@@ -444,6 +590,11 @@ private struct ARProjectContainer: UIViewRepresentable {
             return (root, midpoints)
         }
 
+        func teardown() {
+            updates?.cancel()
+            dropTask?.cancel()
+        }
+
         func observe(_ view: ARView) {
             updates = view.scene.subscribe(to: SceneEvents.Update.self) { [weak self] _ in
                 MainActor.assumeIsolated { self?.tick() }
@@ -452,14 +603,21 @@ private struct ARProjectContainer: UIViewRepresentable {
 
         /// Every frame: project each line's midpoint to the screen for the SwiftUI labels, and track the pinch scale.
         @MainActor private func tick() {
-            guard let view, let model, model.scene != nil else { return }
-            let scale = model.scale.x
-            let percent = abs(scale - 1) > 0.02 ? Int((scale * 100).rounded()) : nil
-            if hud.scalePercent != percent { hud.scalePercent = percent }
+            guard let view, let model else { return }
+            guard anchor != nil else { updatePreview(in: view); return }
+            guard model.scene != nil else { return }
+            for gesture in gestures where gesture.isEnabled == hud.locked { gesture.isEnabled = !hud.locked }
+            if let pending, anchor?.isAnchored == true || Date() > pending.deadline { reveal(model, pending) }
+            if !hud.locked {
+                let scale = model.scale.x
+                let percent = abs(scale - 1) > 0.02 ? Int((scale * 100).rounded()) : nil
+                if hud.scalePercent != percent { hud.scalePercent = percent }
+                if hud.enlarged != (scale > 1.02) { hud.enlarged = scale > 1.02 }
+            }
             dims?.isEnabled = hud.showDims
 
             var labels: [DimLabel] = []
-            if hud.showDims {
+            if hud.showDims, pending == nil {
                 let camera = view.cameraTransform.matrix
                 let eye = SIMD3(camera.columns.3.x, camera.columns.3.y, camera.columns.3.z)
                 let forward = -SIMD3(camera.columns.2.x, camera.columns.2.y, camera.columns.2.z)
@@ -479,25 +637,118 @@ private struct ARProjectContainer: UIViewRepresentable {
             if hud.dimLabels.labels != labels { hud.dimLabels.labels = labels }
         }
 
+        private func setStatus(_ text: String) {
+            guard text != lastStatus else { return }
+            lastStatus = text
+            status.wrappedValue = text
+        }
+
+        /// Before the first placement: ring + ghost follow the screen-centre raycast, smoothed so they don't jitter.
+        @MainActor private func updatePreview(in view: ARView) {
+            guard let preview, view.bounds.width > 0 else { return }
+            guard let hit = surfaceHit(at: CGPoint(x: view.bounds.midX, y: view.bounds.midY)) else {
+                // A few missed frames are noise; only hide once the surface is really gone.
+                missedFrames += 1
+                if missedFrames > 6 {
+                    preview.isEnabled = false
+                    setStatus("Mueve el teléfono despacio para encontrar la mesa")
+                }
+                return
+            }
+            missedFrames = 0
+            let t = hit.worldTransform
+            let target = SIMD3(t.columns.3.x, t.columns.3.y, t.columns.3.z)
+            let rotation = simd_quatf(t)
+            if preview.isEnabled {
+                preview.setPosition(PlacementMath.smoothed(from: preview.position(relativeTo: nil), toward: target), relativeTo: nil)
+                preview.setOrientation(simd_slerp(preview.orientation(relativeTo: nil), rotation, 0.3), relativeTo: nil)
+            } else {
+                preview.setPosition(target, relativeTo: nil)
+                preview.setOrientation(rotation, relativeTo: nil)
+                preview.isEnabled = true
+            }
+            setStatus("Toca para ponerlo aquí")
+        }
+
         @MainActor @objc func tap(_ gesture: UITapGestureRecognizer) {
-            guard let view, let model else { return }
+            guard let view, let model, !hud.locked else { return }
             let point = gesture.location(in: view)
             // Taps on the placed model are for gestures, not re-placing.
             if anchor != nil, view.entity(at: point) != nil { return }
-            guard let hit = view.raycast(from: point, allowing: .estimatedPlane, alignment: .horizontal).first else { return }
+            let pose: simd_float4x4
+            if anchor == nil, let preview, preview.isEnabled {
+                pose = preview.transformMatrix(relativeTo: nil)
+            } else if let hit = surfaceHit(at: point) {
+                pose = hit.worldTransform
+            } else {
+                return
+            }
+            place(model, at: pose, in: view)
+        }
 
+        /// ARAnchor made by hand instead of `AnchorEntity(raycastResult:)`: that one hangs the model off the ARPlaneAnchor
+        /// (which moves when ARKit merges planes) or, for estimated hits, off a fixed world transform. A free world
+        /// anchor keeps the exact tapped point and still gets drift/relocalisation corrections.
+        @MainActor private func place(_ model: ModelEntity, at pose: simd_float4x4, in view: ARView) {
             let firstPlacement = anchor == nil
-            anchor?.removeFromParent()
-            let newAnchor = AnchorEntity(world: hit.worldTransform)
+            dropTask?.cancel()
+            if let anchor { view.scene.removeAnchor(anchor) }
+            if let arAnchor { view.session.remove(anchor: arAnchor) }
+            let newARAnchor = ARAnchor(name: "oswi.model", transform: pose)
+            view.session.add(anchor: newARAnchor)
+            let newAnchor = AnchorEntity(anchor: newARAnchor)
             newAnchor.addChild(model)
             view.scene.addAnchor(newAnchor)
             anchor = newAnchor
+            arAnchor = newARAnchor
+            preview?.anchor?.removeFromParent()
+            preview = nil
+
+            // Rest pose sits on the anchor; the drop starts above it, a little smaller.
+            let rest = Transform(scale: model.scale, rotation: model.orientation, translation: .zero)
+            let reduceMotion = UIAccessibility.isReduceMotionEnabled
+            model.transform = reduceMotion ? rest
+                : Transform(scale: rest.scale * 0.85, rotation: rest.rotation, translation: [0, PlacementMath.dropHeight(for: hud.extents), 0])
+            model.isEnabled = false
+            hud.locked = true
+            pending = (rest, firstPlacement, Date().addingTimeInterval(0.5))
+
             if firstPlacement {
                 hud.placed = true
-                view.installGestures([.rotation, .scale, .translation], for: model)
-                playAnimations(model)
+                gestures = view.installGestures([.rotation, .scale, .translation], for: model)
             }
-            status.wrappedValue = "Pellizca para escalar · gira con dos dedos"
+            setStatus("Pellizca para escalar · gira con dos dedos")
+        }
+
+        /// The anchor is live: show the model, drop it, thud, settle.
+        @MainActor private func reveal(_ model: ModelEntity, _ pending: (rest: Transform, firstTime: Bool, deadline: Date)) {
+            self.pending = nil
+            model.isEnabled = true
+            if pending.firstTime { playAnimations(model) }
+            let haptic = UIImpactFeedbackGenerator(style: .medium)
+            haptic.prepare()
+            guard !UIAccessibility.isReduceMotionEnabled else {
+                haptic.impactOccurred()
+                hud.locked = false
+                return
+            }
+            let rest = pending.rest
+            model.move(to: rest, relativeTo: model.parent, duration: 0.35, timingFunction: .easeOut)
+            dropTask = Task { @MainActor [weak self, weak model] in
+                try? await Task.sleep(for: .milliseconds(350))
+                guard !Task.isCancelled, let model else { return }
+                haptic.impactOccurred()
+                // Settle: squash toward the surface (y only, so the scale chip stays quiet), then spring back.
+                var squash = rest
+                squash.scale.y *= 0.94
+                model.move(to: squash, relativeTo: model.parent, duration: 0.07, timingFunction: .easeOut)
+                try? await Task.sleep(for: .milliseconds(70))
+                guard !Task.isCancelled else { return }
+                model.move(to: rest, relativeTo: model.parent, duration: 0.12, timingFunction: .easeInOut)
+                try? await Task.sleep(for: .milliseconds(120))
+                guard !Task.isCancelled else { return }
+                self?.hud.locked = false
+            }
         }
 
         /// USDZ files can carry their animations on any child, so play them all.
