@@ -64,7 +64,7 @@ pub async fn run(spec: AgentSpec, events: mpsc::Sender<AgentEvent>, cancel: Canc
         _ = cancel.cancelled() => anyhow::bail!("cancelled"),
         result = tokio::time::timeout(timeout, work) => match result {
             Ok(inner) => inner,
-            Err(_) => anyhow::bail!("agent exceeded the {} minute time limit", timeout.as_secs() / 60),
+            Err(_) => anyhow::bail!("el agente pasó el límite de {} minutos", timeout.as_secs() / 60),
         },
     }
 }

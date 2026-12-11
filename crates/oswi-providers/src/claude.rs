@@ -175,7 +175,7 @@ pub async fn detect() -> ProviderStatus {
         installed: false,
         authenticated: false,
         version: None,
-        help: Some("Install Claude Code, then run `claude auth login` in a terminal."),
+        help: Some("Instala Claude Code y luego ejecuta `claude auth login` en una terminal."),
     };
     let Ok(mut version) = process::command("claude") else { return status };
     let Ok(output) = version.arg("--version").output().await else { return status };
@@ -187,7 +187,7 @@ pub async fn detect() -> ProviderStatus {
     {
         status.authenticated = value["loggedIn"].as_bool().unwrap_or(false);
     }
-    status.help = (!status.authenticated).then_some("Run `claude auth login` in a terminal.");
+    status.help = (!status.authenticated).then_some("Ejecuta `claude auth login` en una terminal.");
     status
 }
 

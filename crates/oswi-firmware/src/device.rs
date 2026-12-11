@@ -39,10 +39,10 @@ fn usb_ports(listing: &Value) -> Vec<Port> {
 
 /// Serial ports that are really a USB device, so Bluetooth gadgets are never offered.
 pub async fn list_ports() -> Result<Vec<Port>> {
-    let compiler = find_compiler().context("arduino-cli is not installed. Install it with `brew install arduino-cli`.")?;
+    let compiler = find_compiler().context("arduino-cli no está instalado. Instálalo con `brew install arduino-cli`.")?;
     let run = Command::new(compiler).args(["board", "list", "--format", "json"]).stdin(Stdio::null()).kill_on_drop(true).output();
-    let output = tokio::time::timeout(std::time::Duration::from_secs(20), run).await.context("looking for boards took too long")??;
-    Ok(usb_ports(&serde_json::from_slice(&output.stdout).context("could not read the list of ports")?))
+    let output = tokio::time::timeout(std::time::Duration::from_secs(20), run).await.context("buscar placas tardó demasiado")??;
+    Ok(usb_ports(&serde_json::from_slice(&output.stdout).context("no se pudo leer la lista de puertos")?))
 }
 
 pub fn program_hash(files: &[FirmwareFile], fqbn: &str) -> String {
@@ -68,23 +68,23 @@ pub fn baud_rate(files: &[FirmwareFile]) -> u32 {
 fn explain(error: &str) -> String {
     let lower = error.to_ascii_lowercase();
     if lower.contains("wrong boot mode") || lower.contains("failed to connect") {
-        "The board didn't answer. Hold its BOOT button, press Upload again, and let go once it says it is writing.".into()
+        "La placa no respondió. Mantén presionado su botón BOOT, presiona Cargar de nuevo y suéltalo cuando diga que está escribiendo.".into()
     } else if lower.contains("resource busy") || lower.contains("port is busy") {
-        "Another program is using the board. Close the Arduino app or any serial monitor and try again.".into()
+        "Otro programa está usando la placa. Cierra la app de Arduino o cualquier monitor serial y vuelve a intentarlo.".into()
     } else if lower.contains("no such file or directory") && lower.contains("/dev/") {
-        "The board was unplugged. Plug it back in and try again.".into()
+        "Se desconectó la placa. Conéctala de nuevo y vuelve a intentarlo.".into()
     } else {
-        format!("The upload failed: {error}")
+        format!("No se pudo cargar el programa: {error}")
     }
 }
 
 /// Compiles the given source and writes it to the board in one go.
 pub async fn upload(files: &[FirmwareFile], fqbn: &str, port: &str, work: &Path) -> Result<()> {
     if !list_ports().await?.iter().any(|p| p.address == port) {
-        bail!("there is no USB board on that port. Plug it in and look again.");
+        bail!("no hay ninguna placa USB en ese puerto. Conéctala y vuelve a buscar.");
     }
     let sketch = sketch(files)?;
-    let compiler = find_compiler().context("arduino-cli is not installed")?;
+    let compiler = find_compiler().context("arduino-cli no está instalado")?;
     let _turn = ONE_AT_A_TIME.acquire().await?;
     let (work, sketch_dir) = write_sketch(&sketch, work).await?;
     let build = work.join("build").join(fqbn.replace(':', "-"));
@@ -107,9 +107,9 @@ pub async fn upload(files: &[FirmwareFile], fqbn: &str, port: &str, work: &Path)
         .process_group(0)
         .kill_on_drop(true)
         .spawn()
-        .context("could not start the upload")?;
+        .context("no se pudo iniciar la carga")?;
     let mut group = KillGroup(child.id());
-    let output = tokio::time::timeout(COMPILE_LIMIT, child.wait_with_output()).await.context("the upload took longer than 8 minutes")??;
+    let output = tokio::time::timeout(COMPILE_LIMIT, child.wait_with_output()).await.context("la carga tardó más de 8 minutos")??;
     group.0 = None;
     if output.status.success() {
         return Ok(());
@@ -137,9 +137,9 @@ pub struct Monitor {
 impl Monitor {
     pub async fn start(port: &str, baud: u32) -> Result<Monitor> {
         if !list_ports().await?.iter().any(|p| p.address == port) {
-            bail!("there is no USB board on that port. Plug it in and look again.");
+            bail!("no hay ninguna placa USB en ese puerto. Conéctala y vuelve a buscar.");
         }
-        let compiler = find_compiler().context("arduino-cli is not installed")?;
+        let compiler = find_compiler().context("arduino-cli no está instalado")?;
         let mut child = Command::new(compiler)
             .args(["monitor", "--port", port, "--config", &format!("baudrate={baud}"), "--quiet", "--raw"])
             .stdin(Stdio::piped())
@@ -147,8 +147,8 @@ impl Monitor {
             .stderr(Stdio::null())
             .kill_on_drop(true)
             .spawn()
-            .context("could not open the board")?;
-        let stdout = child.stdout.take().context("could not read from the board")?;
+            .context("no se pudo abrir la placa")?;
+        let stdout = child.stdout.take().context("no se pudo leer de la placa")?;
         let log = Arc::new(Mutex::new(Log::default()));
         let sink = log.clone();
         tokio::spawn(async move {
@@ -215,6 +215,8 @@ mod tests {
 
     #[test]
     fn explains_the_usual_upload_problem() {
-        assert!(explain("A fatal error occurred: Failed to connect to ESP32: Wrong boot mode detected").contains("BOOT button"));
+        let help = explain("A fatal error occurred: Failed to connect to ESP32: Wrong boot mode detected");
+        assert!(help.contains("botón BOOT") && help.contains("Cargar"), "{help}");
+        assert_eq!(explain("boom"), "No se pudo cargar el programa: boom");
     }
 }

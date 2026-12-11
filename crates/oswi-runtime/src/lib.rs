@@ -100,7 +100,7 @@ struct MovePart {
 }
 
 fn params<T: DeserializeOwned>(value: Value) -> Result<T> {
-    serde_json::from_value(value).context("invalid request")
+    serde_json::from_value(value).context("solicitud inválida")
 }
 
 const MAX_PROMPT: usize = 8_000;
@@ -110,15 +110,15 @@ const MAX_PROMPT: usize = 8_000;
 fn check_import(design: &SharedDesign, catalog: &Catalog) -> Result<ProductGraph> {
     design.check().map_err(anyhow::Error::msg)?;
     if design.prompt.trim().len() > MAX_PROMPT {
-        bail!("this design's description is too long to import");
+        bail!("la descripción de este diseño es demasiado larga para importarla");
     }
     let graph = &design.graph;
     let unknown: BTreeSet<&str> =
         graph.parts.iter().filter_map(|p| p.catalog_id.as_deref()).filter(|id| catalog.get(id).is_none()).collect();
     if !unknown.is_empty() {
-        bail!("this design uses parts this version doesn't know: {}", unknown.into_iter().collect::<Vec<_>>().join(", "));
+        bail!("este diseño usa piezas que esta versión no conoce: {}", unknown.into_iter().collect::<Vec<_>>().join(", "));
     }
-    graph.validate(catalog).map_err(|e| anyhow::anyhow!("this design can't be imported: {e}"))?;
+    graph.validate(catalog).map_err(|e| anyhow::anyhow!("no se puede importar este diseño: {e}"))?;
     let mut graph = graph.clone();
     graph.normalize_counter();
     Ok(graph)
@@ -127,7 +127,7 @@ fn check_import(design: &SharedDesign, catalog: &Catalog) -> Result<ProductGraph
 fn project_name(prompt: &str) -> String {
     let first = prompt.lines().next().unwrap_or(prompt).trim();
     let mut stripped = first;
-    for prefix in ["design ", "build ", "create ", "make ", "an ", "a "] {
+    for prefix in ["design ", "build ", "create ", "make ", "an ", "a ", "diseña ", "construye ", "crea ", "haz ", "hazme ", "quiero ", "un ", "una "] {
         if stripped.get(..prefix.len()).is_some_and(|s| s.eq_ignore_ascii_case(prefix)) {
             stripped = &stripped[prefix.len()..];
         }
@@ -136,15 +136,16 @@ fn project_name(prompt: &str) -> String {
     let clause = clause.split(" that ").next().unwrap_or(clause);
     let clause = clause.split(" with ").next().unwrap_or(clause);
     let clause = clause.split(" using ").next().unwrap_or(clause);
+    let clause = [" que ", " con ", " usando "].iter().fold(clause, |c, sep| c.split(sep).next().unwrap_or(c));
     let mut words: Vec<&str> = clause.split_whitespace().take(6).collect();
-    while words.last().is_some_and(|w| ["a", "an", "the", "and", "or", "of", "to", "for", "in", "on"].contains(w)) {
+    while words.last().is_some_and(|w| ["a", "an", "the", "and", "or", "of", "to", "for", "in", "on", "un", "una", "el", "la", "y", "o", "de", "para", "en"].contains(w)) {
         words.pop();
     }
     let name: String = words.join(" ").chars().take(60).collect();
     let mut chars = name.chars();
     match chars.next() {
         Some(c) => c.to_uppercase().chain(chars).collect(),
-        None => "Untitled product".into(),
+        None => "Producto sin nombre".into(),
     }
 }
 
@@ -215,13 +216,13 @@ impl App {
                 let new: CreateProject = params(input)?;
                 let prompt = new.prompt.trim();
                 if prompt.is_empty() || prompt.len() > MAX_PROMPT {
-                    bail!("describe the product in 1 to 8000 characters");
+                    bail!("describe el producto en 1 a 8000 caracteres");
                 }
                 let model = new.model.as_deref().map(str::trim).filter(|m| !m.is_empty());
                 if let Some(m) = model
                     && !m.chars().all(|c| c.is_ascii_alphanumeric() || "-._:/[]".contains(c))
                 {
-                    bail!("that model name has unsupported characters");
+                    bail!("ese nombre de modelo tiene caracteres no admitidos");
                 }
                 let project = store
                     .create_project(&project_name(prompt), prompt, new.mode, new.provider, model)
@@ -236,7 +237,7 @@ impl App {
                 if let Some(m) = model
                     && !m.chars().all(|c| c.is_ascii_alphanumeric() || "-._:/[]".contains(c))
                 {
-                    bail!("that model name has unsupported characters");
+                    bail!("ese nombre de modelo tiene caracteres no admitidos");
                 }
                 let design = import.design;
                 let name = design.name.trim();
@@ -282,7 +283,7 @@ impl App {
                 let message: Message = params(input)?;
                 let text = message.text.trim();
                 if text.is_empty() || text.len() > 8_000 {
-                    bail!("write a message of 1 to 8000 characters");
+                    bail!("escribe un mensaje de 1 a 8000 caracteres");
                 }
                 self.engine.send_message(message.id, text.to_owned()).await?;
                 json!(null)
@@ -309,7 +310,7 @@ impl App {
             "firmware.compile" => {
                 let by: ById = params(input)?;
                 if self.engine.is_running(by.id) {
-                    bail!("wait for your team to finish before compiling");
+                    bail!("espera a que tu equipo termine antes de compilar");
                 }
                 let report = oswi_mcp::compile_project(store, &self.engine.catalog, &self.engine.builds, by.id, Origin::default()).await?;
                 json!(report)
@@ -327,12 +328,12 @@ impl App {
             "device.upload" => {
                 let request: Upload = params(input)?;
                 if self.engine.is_running(request.id) {
-                    bail!("wait for your team to finish before uploading");
+                    bail!("espera a que tu equipo termine antes de cargar el programa");
                 }
                 let graph = store.graph(request.id).await?;
                 let fqbn = oswi_mcp::board_of(&graph, &self.engine.catalog)?;
                 if oswi_firmware::program_hash(&graph.firmware, fqbn) != request.hash {
-                    bail!("the program changed since you confirmed. Check it and upload again.");
+                    bail!("el programa cambió desde que lo confirmaste. Revísalo y vuelve a cargarlo.");
                 }
                 self.close_monitor().await;
                 oswi_firmware::upload(&graph.firmware, fqbn, &request.port, &self.engine.builds.join(request.id.to_string())).await?;
@@ -365,7 +366,7 @@ impl App {
                 let message: Message = params(input)?;
                 let text = message.text.trim();
                 if text.is_empty() || text.len() > 2_000 {
-                    bail!("write a question of 1 to 2000 characters");
+                    bail!("escribe una pregunta de 1 a 2000 caracteres");
                 }
                 self.engine.ask_advisor(message.id, text.to_owned()).await?;
                 json!(null)
@@ -384,17 +385,17 @@ impl App {
                     }
                     _ => None,
                 }
-                .context("there is no link for that part")?;
-                std::process::Command::new("/usr/bin/open").arg(&url).spawn().context("could not open your browser")?;
+                .context("no hay enlace para esa pieza")?;
+                std::process::Command::new("/usr/bin/open").arg(&url).spawn().context("no se pudo abrir tu navegador")?;
                 json!(url)
             }
             "parameters.set" => {
                 let set: ParameterValue = params(input)?;
                 if self.engine.is_running(set.id) {
-                    bail!("wait for your team to finish before changing dimensions");
+                    bail!("espera a que tu equipo termine antes de cambiar las medidas");
                 }
                 let graph = store.graph(set.id).await?;
-                let parameter = graph.parameters.iter().find(|p| p.name == set.name).context("there is no such dimension")?;
+                let parameter = graph.parameters.iter().find(|p| p.name == set.name).context("no existe esa medida")?;
                 let patch = Patch::SetParameter {
                     min: parameter.min.map(|m| m.min(set.value)),
                     max: parameter.max.map(|m| m.max(set.value)),
@@ -408,7 +409,7 @@ impl App {
             "files.generate" => {
                 let by: ById = params(input)?;
                 if self.engine.is_running(by.id) {
-                    bail!("wait for your team to finish before building files");
+                    bail!("espera a que tu equipo termine antes de crear los archivos");
                 }
                 json!(oswi_mcp::generate_files(store, &self.engine.catalog, &self.engine.exports, by.id, Origin::default()).await?)
             }
@@ -426,7 +427,7 @@ impl App {
                 let quiet = input.get("quiet").and_then(Value::as_bool).unwrap_or(false);
                 let file = self.booklet(params::<ById>(input)?.id).await?;
                 if !quiet {
-                    std::process::Command::new("/usr/bin/open").arg(&file).spawn().context("could not open the booklet")?;
+                    std::process::Command::new("/usr/bin/open").arg(&file).spawn().context("no se pudo abrir el cuadernillo")?;
                 }
                 json!(file.display().to_string())
             }
@@ -438,16 +439,16 @@ impl App {
                 let by: ById = params(input)?;
                 let folder = self.engine.exports.join(by.id.to_string());
                 if !folder.is_dir() {
-                    bail!("build the files first");
+                    bail!("primero crea los archivos");
                 }
-                std::process::Command::new("/usr/bin/open").arg(&folder).spawn().context("could not open the folder")?;
+                std::process::Command::new("/usr/bin/open").arg(&folder).spawn().context("no se pudo abrir la carpeta")?;
                 json!(null)
             }
             "checks.run" => {
                 self.engine.run_checks(params::<ById>(input)?.id).await?;
                 json!(null)
             }
-            other => bail!("unknown method `{other}`"),
+            other => bail!("método desconocido `{other}`"),
         })
     }
 }
@@ -489,7 +490,7 @@ mod tests {
         let catalog = Catalog::builtin().unwrap();
         let parts = vec![part("p1", Some("nope-b")), part("p2", Some("nope-a")), part("p3", Some("nope-a"))];
         let error = check_import(&design(ProductGraph { parts, ..Default::default() }), &catalog).unwrap_err();
-        assert_eq!(error.to_string(), "this design uses parts this version doesn't know: nope-a, nope-b");
+        assert_eq!(error.to_string(), "este diseño usa piezas que esta versión no conoce: nope-a, nope-b");
     }
 
     #[test]
@@ -577,6 +578,17 @@ mod tests {
         );
         assert_eq!(project_name("smart plant pot"), "Smart plant pot");
         assert_eq!(project_name("A desk plant monitor with a small screen"), "Desk plant monitor");
-        assert_eq!(project_name("   "), "Untitled product");
+        assert_eq!(project_name("   "), "Producto sin nombre");
+    }
+
+    #[test]
+    fn names_projects_from_spanish_prompts() {
+        assert_eq!(
+            project_name("Diseña un robot autónomo que esquiva obstáculos, cuesta menos de $100"),
+            "Robot autónomo"
+        );
+        assert_eq!(project_name("una maceta inteligente"), "Maceta inteligente");
+        assert_eq!(project_name("Quiero un escritorio con cajones"), "Escritorio");
+        assert_eq!(project_name("Hazme una hamaca con motor para mecerla"), "Hamaca");
     }
 }
