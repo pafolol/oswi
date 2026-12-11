@@ -114,8 +114,8 @@ pub fn definitions(role: Role) -> Vec<Value> {
             "summary": { "type": "string", "description": "One or two plain sentences for the user, in their language." },
             "missing": { "type": "array", "items": text, "description": "What is still wrong or missing, in plain words. Empty when met." }
         }), &["met", "summary"])),
-        ("ask_user", "Ask the user up to 4 design questions before planning. They see them one at a time as big buttons, and can also type their own answer. After calling it, end your turn without creating tasks; the answers arrive as the next message. You can ask again, up to 3 rounds, if something important is still unclear.", object(json!({
-            "questions": { "type": "array", "minItems": 1, "maxItems": 4, "items": object(json!({
+        ("ask_user", "Ask the user up to 6 design questions before planning. They see them one at a time as big buttons, and can also type their own answer. After calling it, end your turn without creating tasks; the answers arrive as the next message. You can ask again, up to 4 rounds, until nothing important is left to guess.", object(json!({
+            "questions": { "type": "array", "minItems": 1, "maxItems": 6, "items": object(json!({
                 "question": { "type": "string", "description": "One short question in Spanish." },
                 "options": { "type": "array", "minItems": 2, "maxItems": 4, "items": object(json!({
                     "label": { "type": "string", "description": "A few words." },
@@ -377,7 +377,7 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
             let a: Questions = args(input)?;
             let short = |text: &str, limit: usize| text.trim().chars().take(limit).collect::<String>();
             let mut asked = Vec::new();
-            for q in a.questions.into_iter().take(4) {
+            for q in a.questions.into_iter().take(6) {
                 let question = short(&q.question, 300);
                 let choices: Vec<(String, String)> =
                     q.options.iter().map(|o| (short(&o.label, 80), short(&o.detail, 200))).filter(|o| !o.0.is_empty()).take(4).collect();
@@ -402,8 +402,8 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
                     _ => {}
                 }
             }
-            if rounds >= 3 && !in_round {
-                bail!("you have already asked three rounds of questions; decide the rest yourself and say what you decided in explain_design");
+            if rounds >= 4 && !in_round {
+                bail!("you have already asked four rounds of questions; decide the rest yourself and say what you decided in explain_design");
             }
             for payload in asked {
                 store.append(project, origin, payload).await?;
@@ -421,6 +421,10 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
             let summary = args::<Summary>(input)?.summary.trim().chars().take(1_500).collect::<String>();
             if summary.is_empty() {
                 bail!("say what you are going to design");
+            }
+            let new_product = store.graph(project).await?.parts.is_empty();
+            if new_product && !store.events_since(project, 0).await?.iter().any(|e| matches!(e.payload, EventPayload::QuestionAsked { .. })) {
+                bail!("this is a new product and the user has not been asked anything: call ask_user first, about materials, size, where it goes and what they want");
             }
             store.append(project, origin, EventPayload::DesignExplained { summary }).await?;
             return Ok(json!({ "ok": true }));

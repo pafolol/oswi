@@ -322,13 +322,19 @@ impl Engine {
         } else {
             "This is the last check: do not create tasks. Report honestly what is still missing."
         };
+        let plain = unmodelled(&self.store.graph(project.id).await?);
+        let looks = if plain.is_empty() || oswi_fabrication::find_blender().is_none() {
+            String::new()
+        } else {
+            format!("These parts still look like plain blocks: {}. The prototype is not met until the Mechanical Engineer has modelled them with model_part or use_model.\n", plain.join(", "))
+        };
         let prompt = format!(
             "The engineers have finished. This is goal check {round} of {MAX_GOAL_CHECKS}. Do not ask the user anything.\n\
              The user asked for: {}\n\
              1. Call look_at_product and study the picture as the user would. Would they immediately recognise it as what they asked for? \
              Look for the main object not being visible, things the user already has not being drawn, parts floating in the air, in the wrong place, the wrong size or the wrong way round.\n\
              2. Call get_project and check every requirement and every answer the user gave is covered. Call get_shopping_list to check the cost against their budget, and run_design_checks for parts that collide or are not held.\n\
-             3. Call report_goal. Only say it is met if it truly is. {next}",
+             {looks}3. Call report_goal. Only say it is met if it truly is. {next}",
             project.prompt
         );
         let resume = self.store.last_provider_session(project.id, Role::Chief, project.provider).await?;
@@ -557,4 +563,18 @@ mod tests {
             assert!(text.contains("Work only through the oswi tools"), "{role:?}");
         }
     }
+}
+
+/// Bought parts and the user's own things that are still drawn as plain shapes.
+/// Trees, cloth, ropes and straps are left out: the viewer already draws them well.
+fn unmodelled(graph: &oswi_core::ProductGraph) -> Vec<String> {
+    const DRAWN_WELL: [&str; 10] = ["árbol", "arbol", "tronco", "tree", "cuerda", "cordón", "correa", "cable", "rope", "strap"];
+    graph
+        .parts
+        .iter()
+        .filter(|p| p.bought.is_some() && p.model.is_none())
+        .filter(|p| p.custom.as_ref().is_some_and(|c| !matches!(c.shape, oswi_catalog::Shape::Sling)))
+        .filter(|p| !DRAWN_WELL.iter().any(|word| p.name.to_lowercase().contains(word)))
+        .map(|p| format!("{} ({})", p.id, p.name))
+        .collect()
 }
