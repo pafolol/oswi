@@ -104,7 +104,7 @@ export function Hero() {
           </BlurFade>
           <BlurFade delay={0.45} direction="up" offset={14} blur="8px" duration={0.6}>
             <p className="mx-auto mt-3.5 max-w-[36em] text-[19px] text-pretty text-soft min-[1000px]:mx-0">
-              Describe lo que quieres construir. Nueve mascotas de IA lo diseñan en tu Mac: el 3D, el circuito, el código y la guía de armado. Luego lo ves en tu mesa con el iPhone.
+              Describe lo que quieres construir. Diez mascotas de IA lo diseñan en tu Mac: el 3D, el circuito, el código y la guía de armado. Luego lo ves en tu mesa con el iPhone.
             </p>
           </BlurFade>
           <BlurFade delay={0.55} direction="up" offset={14} blur="8px" duration={0.6}>

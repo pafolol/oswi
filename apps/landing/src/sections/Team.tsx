@@ -2,7 +2,7 @@ import { motion, useReducedMotion, type Variants } from "motion/react";
 import { BlurFade } from "@/components/ui/blur-fade";
 import { Pet, type PetName } from "@/components/Pet";
 
-type Fabricator = "woodworking" | "metalworking" | "textile";
+type Fabricator = "woodworking" | "metalworking" | "textile" | "plastic";
 
 // Full literal class strings so Tailwind can see them: card colour, chunky bottom edge that grows on hover and sinks on press.
 const CARD: Record<Exclude<PetName, Fabricator>, string> = {
@@ -29,11 +29,12 @@ const MATES: { pet: Exclude<PetName, Fabricator>; name: string; role: string; te
   { pet: "economist", name: "Asesor", role: "El de las monedas", text: "Busca cuánto cuesta cada pieza y dónde comprarla, y te responde cuánto vas a gastar." },
 ];
 
-// The three material specialists are presented as one pack, in this order.
+// The four material specialists are presented as one pack, in this order.
 const FABRICANTES: { pet: Fabricator; name: string; text: string; bg: string }[] = [
   { pet: "woodworking", name: "Carpintería", text: "Muebles y estructuras de madera, con lista de cortes y guía de armado.", bg: "bg-woodworking" },
   { pet: "metalworking", name: "Herrería", text: "Tubo, barra y lámina de metal. Todo atornillado, nunca soldado.", bg: "bg-metalworking" },
   { pet: "textile", name: "Textil", text: "Hamacas, fundas, correas y todo lo cosido o anudado.", bg: "bg-textile" },
+  { pet: "plastic", name: "Plástico", text: "Impresión 3D y acrílico: soportes, organizadores y lo que sale capa a capa.", bg: "bg-plastic" },
 ];
 
 // Parent card labels: rest / hover. The pet child reacts to the same labels.
@@ -94,8 +95,8 @@ export function Team() {
             <BlurFade inView direction="up" offset={18} delay={0.1}>
               <article className="rounded-[26px] bg-lav px-[22px] pt-[22px] pb-6 text-ink shadow-[0_6px_0_var(--color-lav2)]">
                 <h3 className="text-2xl">Los fabricantes</h3>
-                <p className="font-display text-sm font-extrabold opacity-75">Tres especialistas, uno por material.</p>
-                <ul className="mt-4 grid grid-cols-1 gap-3.5 min-[900px]:grid-cols-3">
+                <p className="font-display text-sm font-extrabold opacity-75">Cuatro especialistas, uno por material: madera, metal, tela y plástico de impresión 3D.</p>
+                <ul className="mt-4 grid grid-cols-1 gap-3.5 min-[640px]:grid-cols-2">
                   {FABRICANTES.map((f, i) => (
                     <li key={f.pet}>
                       <motion.div

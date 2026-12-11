@@ -2,7 +2,7 @@ import { BlurFade } from "@/components/ui/blur-fade";
 import { NumberTicker } from "@/components/ui/number-ticker";
 
 const STATS = [
-  { value: 9, label: "mascotas en tu equipo" },
+  { value: 10, label: "mascotas en tu equipo" },
   { value: 74, label: "piezas en 3D en el iPhone" },
   { value: 31, label: "conexiones revisadas en el rover de ejemplo" },
   { value: 58, label: "pasos en su guía de armado" },
