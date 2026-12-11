@@ -56,6 +56,7 @@ const graphEvents = new Set([
   "JointAdded",
   "JointRemoved",
   "FilesGenerated",
+  "BudgetSet",
 ]);
 
 function reduce(snapshot: Snapshot, event: OswiEvent): Snapshot {

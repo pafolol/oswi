@@ -2,7 +2,7 @@ use crate::layout::plan_stock;
 use crate::{export, made_parts};
 use anyhow::{Context, Result, bail};
 use oswi_catalog::{Catalog, Form};
-use oswi_core::ProductGraph;
+use oswi_core::{Finding, ProductGraph, Severity};
 use oswi_core::fabrication::SolidShape;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -94,6 +94,7 @@ fn job_parts(graph: &ProductGraph, catalog: &Catalog) -> Vec<Value> {
                 "fillet": r.fillet,
                 "profile": r.profile,
                 "flat": material.form == Form::Sheet && solid.shape == SolidShape::Box,
+                "print": material.form == Form::Filament,
             }))
         })
         .collect()
@@ -111,6 +112,23 @@ pub async fn read_manifest(out: &Path, graph: &ProductGraph, catalog: &Catalog) 
     let mut manifest: Manifest = serde_json::from_str(&text).ok()?;
     manifest.outdated = manifest.fingerprint != fingerprint(graph, catalog);
     Some(manifest)
+}
+
+impl Manifest {
+    pub fn findings(&self, graph: &ProductGraph) -> Vec<Finding> {
+        let Some(cad) = self.cad.as_ref().filter(|_| !self.outdated) else { return Vec::new() };
+        let name = |id: &str| graph.part(id).map_or_else(|| id.to_owned(), |p| p.name.clone());
+        cad.overlaps
+            .iter()
+            .map(|o| Finding {
+                rule: "cad_overlap".into(),
+                severity: Severity::Error,
+                message: format!("{} and {} occupy the same space ({:.0} mm³).", name(&o.a), name(&o.b), o.volume_mm3),
+                suggestion: "Move or resize one of them, or add a hole where one passes through the other.".into(),
+                parts: vec![o.a.clone(), o.b.clone()],
+            })
+            .collect()
+    }
 }
 
 fn quote(p: &Path) -> String {

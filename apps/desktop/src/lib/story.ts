@@ -28,6 +28,8 @@ export function sentence(tool: string, input: Record<string, unknown>, graph: Gr
       return `Planning: ${text("title")}`;
     case "add_component":
       return `Adding the ${clean(text("name") || catalog[text("catalog_id")]?.name || "new part")}`;
+    case "set_budget":
+      return "Noting your budget";
     case "search_materials":
       return "Looking at materials";
     case "set_parameter":

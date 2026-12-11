@@ -14,7 +14,7 @@
 
 ## Next, in order
 
-1. A 3D printed product with real agents (the adjustable phone stand), then the ESP32 plant waterer with a printed enclosure.
+1. The ESP32 plant waterer with real agents: electronics, firmware and a printed enclosure together.
 2. Product renders with a headless Blender worker, using the same textures.
 3. User tool and workshop profile.
 4. Flash a connected board, with explicit permission, and show its serial output.

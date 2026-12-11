@@ -156,11 +156,15 @@ impl App {
             "projects.snapshot" => {
                 let by: ById = params(input)?;
                 let (project, graph, tasks, events) = store.snapshot(by.id).await?;
-                let findings = oswi_mcp::check_project(&graph, &self.engine.catalog);
+                let mut findings = oswi_mcp::check_project(&graph, &self.engine.catalog);
                 let fabrication = oswi_fabrication::uses_fabrication(&graph)
                     .then(|| oswi_fabrication::plan(&graph, &self.engine.catalog));
                 let folder = self.engine.exports.join(by.id.to_string());
                 let files = oswi_fabrication::read_manifest(&folder, &graph, &self.engine.catalog).await;
+                if let Some(manifest) = &files {
+                    findings.extend(manifest.findings(&graph));
+                    findings.sort_by_key(|f| f.severity);
+                }
                 json!({
                     "fabrication": fabrication,
                     "files": files,

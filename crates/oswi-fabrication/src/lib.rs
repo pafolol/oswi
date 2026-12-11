@@ -62,7 +62,8 @@ pub fn plan(graph: &ProductGraph, catalog: &Catalog) -> Plan {
     if wooden {
         supplies.extend(["sandpaper", "finish-poly"]);
     }
-    if graph.joints.iter().any(|j| j.glue) {
+    let is_wood = |id: &str| made_parts(graph, catalog).any(|(p, m)| p.id == id && m.form != Form::Filament);
+    if graph.joints.iter().any(|j| j.glue && (is_wood(&j.a) || is_wood(&j.b))) {
         supplies.push("wood-glue");
     }
     let need = |id: &str, quantity: u32| {

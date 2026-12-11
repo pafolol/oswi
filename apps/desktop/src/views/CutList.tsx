@@ -49,8 +49,12 @@ export default function CutList() {
   if (!plan?.cuts.length) return <Empty title="No pieces to cut yet">They appear as your team designs the parts.</Empty>;
   return (
     <div className="board h-full overflow-y-auto p-6">
-      <h1 className="text-[28px] leading-tight font-semibold">Cut list</h1>
-      <p className="mt-1 max-w-xl text-muted">Every piece to cut or print, with finished sizes. A hardware store can cut sheets to this list for you.</p>
+      <h1 className="text-[28px] leading-tight font-semibold">{plan.stock.every((s) => s.form === "filament") ? "Parts to print" : "Cut list"}</h1>
+      <p className="mt-1 max-w-xl text-muted">
+        {plan.stock.every((s) => s.form === "filament")
+          ? "Every part to print, with finished sizes. The STL files are already laid flat."
+          : "Every piece to cut or print, with finished sizes. A hardware store can cut sheets to this list for you."}
+      </p>
 
       <div className="mt-5 overflow-x-auto rounded-3xl bg-raised p-2 shadow-float">
         <table className="selectable w-full text-left tabular-nums">

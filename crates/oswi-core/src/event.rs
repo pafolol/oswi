@@ -49,6 +49,7 @@ pub enum EventPayload {
     PartUpdated { part: Part },
     JointAdded { joint: Joint },
     JointRemoved { joint_id: String },
+    BudgetSet { usd: f64 },
     FilesGenerated { files: usize, ok: bool, message: String },
 }
 

@@ -294,7 +294,12 @@ impl Engine {
         let (errors, role, kind) = if electrical.is_empty() {
             let wooden = oswi_fabrication::made_parts(&graph, &self.catalog).any(|(_, m)| m.form != Form::Filament);
             let role = if wooden { Role::Woodworking } else { Role::Mechanical };
-            (only_errors(oswi_fabrication::check(&graph, &self.catalog)), role, "design")
+            let mut found = oswi_fabrication::check(&graph, &self.catalog);
+            let folder = self.exports.join(project.to_string());
+            if let Some(manifest) = oswi_fabrication::read_manifest(&folder, &graph, &self.catalog).await {
+                found.extend(manifest.findings(&graph));
+            }
+            (only_errors(found), role, "design")
         } else {
             (electrical, Role::Electronics, "electrical")
         };

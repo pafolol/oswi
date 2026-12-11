@@ -1,6 +1,7 @@
 use crate::layout::{dimensions, plan_stock};
 use crate::made_parts;
 use oswi_catalog::{Catalog, Form};
+use oswi_core::fabrication::SolidShape;
 use oswi_core::graph::Part;
 use oswi_core::{Finding, ProductGraph, Severity};
 
@@ -32,6 +33,11 @@ pub(crate) fn bounds(part: &Part) -> Option<([f32; 3], [f32; 3])> {
         }
     }
     Some((low, high))
+}
+
+fn fills_its_bounds(part: &Part) -> bool {
+    let square = part.rotation.iter().all(|r| (r / 90.0 - (r / 90.0).round()).abs() < 0.001);
+    square && part.solid.as_ref().is_some_and(|s| s.shape == SolidShape::Box && s.fillet.is_none())
 }
 
 pub fn check(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
@@ -84,7 +90,7 @@ pub fn check(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
     }
 
     for (i, (a, _)) in made.iter().enumerate() {
-        for (b, _) in &made[i + 1..] {
+        for (b, _) in made[i + 1..].iter().filter(|(b, _)| fills_its_bounds(a) && fills_its_bounds(b)) {
             let (Some(p), Some(q)) = (bounds(a), bounds(b)) else { continue };
             let depth = (0..3).map(|k| p.1[k].min(q.1[k]) - p.0[k].max(q.0[k])).fold(f32::MAX, f32::min);
             if depth > 0.5 {

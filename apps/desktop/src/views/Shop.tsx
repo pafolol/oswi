@@ -155,6 +155,15 @@ export default function Shop() {
             {list.total_high > 0 && (
               <header className="mb-4">
                 <h1 className="text-[28px] leading-tight font-semibold">{priceRange(list.total_low, list.total_high)}</h1>
+                {list.budget_usd !== null && (
+                  <p className={`mt-0.5 font-semibold ${list.total_low > list.budget_usd ? "text-danger" : list.total_high > list.budget_usd ? "text-warn" : "text-ok"}`}>
+                    {list.total_low > list.budget_usd
+                      ? `Over your $${list.budget_usd} budget`
+                      : list.total_high > list.budget_usd
+                        ? `Might go over your $${list.budget_usd} budget, depending on where you buy`
+                        : `Within your $${list.budget_usd} budget`}
+                  </p>
+                )}
                 <p className="max-w-xl text-muted">
                   For everything below, without shipping, tax or tools.
                   {list.prices_checked_on && ` Prices were looked up on ${list.prices_checked_on} and change often, so check the store.`}

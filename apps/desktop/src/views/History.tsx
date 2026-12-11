@@ -39,6 +39,8 @@ function summary(p: Payload): string {
       return `Joined ${p.joint.a} to ${p.joint.b}`;
     case "JointRemoved":
       return `Removed joint ${p.joint_id}`;
+    case "BudgetSet":
+      return `Budget set to $${p.usd}`;
     case "FilesGenerated":
       return p.message;
     case "ShopMessage":

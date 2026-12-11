@@ -161,15 +161,24 @@ pub fn steps(
         graph.part(id).and_then(|p| p.resolved.as_ref()).map_or(0.0, |r| r.size.iter().product::<f32>())
     };
     if graph.joints.len() > 1 {
+        let mut dry = vec!["Hold all the pieces together in the order of the next steps, with no glue or screws.".to_string()];
+        if !wood.is_empty() {
+            dry.push("Check that you can still reach each screw. If a later part blocks a screw, put that screw in first.".into());
+        }
+        let loose: Vec<&str> = made
+            .iter()
+            .filter(|(p, _)| !graph.joints.iter().any(|j| j.a == p.id || j.b == p.id))
+            .map(|(p, _)| p.name.as_str())
+            .collect();
+        if !loose.is_empty() {
+            dry.push(format!("These are not fixed to anything, they slot or hinge into place: {}. Add them as you go.", loose.join(", ")));
+        }
+        dry.push("Take it apart again and keep the pieces in order.".into());
         push(
             "dry_run",
             "Do a dry run without glue".into(),
-            vec![
-                "Hold or clamp all the pieces together in the order of the next steps, with no glue or screws.".into(),
-                "Check that everything fits and that you can still reach each screw. If a later part blocks a screw, put that screw in first.".into(),
-                "Take it apart again. Glue sets quickly, so keep the pieces in order.".into(),
-            ],
-            tools(&["Clamps or a helper"]),
+            dry,
+            if wood.is_empty() { Vec::new() } else { tools(&["Clamps or a helper"]) },
             &all,
             &[],
             None,
@@ -196,11 +205,20 @@ pub fn steps(
         let (base, added) = if placed.contains(&joint.a) { (&joint.a, &joint.b) } else { (&joint.b, &joint.a) };
         let name = |id: &str| graph.part(id).map_or_else(|| id.to_owned(), |p| p.name.clone());
         let mut details = Vec::new();
+        let plastic = is_printed(added) && is_printed(base);
         if joint.glue {
-            details.push("Spread a thin line of wood glue where the two parts will touch.".to_string());
+            details.push(if plastic {
+                "Put a small drop of superglue where the two parts meet. Keep it away from anything that has to move.".to_string()
+            } else {
+                "Spread a thin line of wood glue where the two parts will touch.".to_string()
+            });
         }
-        details.push(format!("Hold the {} against the {} and check that the corner is square.", name(added), name(base)));
-        let mut used = tools(&["Square", "Clamps or a helper"]);
+        let (fit, mut used) = if plastic {
+            (format!("Fit the {} onto the {}.", name(added), name(base)), if joint.glue { tools(&["Superglue"]) } else { Vec::new() })
+        } else {
+            (format!("Hold the {} against the {} and check that the corner is square.", name(added), name(base)), tools(&["Square", "Clamps or a helper"]))
+        };
+        details.push(fit);
         if let Some(hardware) = joint.hardware.as_deref().and_then(|id| catalog.material(id)) {
             details.push(format!("Use {} × {}, spaced evenly along where the parts touch, away from the very ends.", joint.count, hardware.name));
             if hardware.id.starts_with("screw") || hardware.id == "confirmat-50" {
@@ -224,7 +242,7 @@ pub fn steps(
             &placed,
             &[base.clone(), added.clone()],
             None,
-            "The joint does not wobble and the parts are square.",
+            if plastic { "The parts are seated and anything meant to move still does." } else { "The joint does not wobble and the parts are square." },
         );
     }
 
@@ -245,7 +263,7 @@ pub fn steps(
         "Check it before you use it".into(),
         vec![
             "Stand it where it will live and push gently from each side.".into(),
-            "Tighten anything that moves.".into(),
+            "Tighten anything that wobbles and should not.".into(),
             "Add weight gradually. Its strength has not been calculated.".into(),
         ],
         Vec::new(),

@@ -224,6 +224,7 @@ export type Payload =
   | { type: "PartUpdated"; part: Part }
   | { type: "JointAdded"; joint: Joint }
   | { type: "JointRemoved"; joint_id: string }
+  | { type: "BudgetSet"; usd: number }
   | { type: "FilesGenerated"; files: number; ok: boolean; message: string };
 
 export interface OswiEvent {
@@ -288,6 +289,7 @@ export interface ShoppingList {
   prices_checked_on: string;
   total_low: number;
   total_high: number;
+  budget_usd: number | null;
   parts_without_price: number;
   lines: ShopLine[];
 }

@@ -38,6 +38,7 @@ pub fn definitions(role: Role) -> Vec<Value> {
     let mut update = solid.clone();
     update["part_id"] = text.clone();
     let all = [
+        ("set_budget", "Record the most the user wants to spend, in US dollars.", object(json!({ "usd": { "type": "number" } }), &["usd"])),
         ("search_materials", "List the sheets, boards, filaments, screws and supplies that parts can be made from or joined with.", object(json!({}), &[])),
         ("set_parameter", "Create or change a named dimension in mm that parts refer to. Changing it regenerates every part that uses it.", object(json!({
             "name": { "type": "string", "description": "lowercase, for example width" }, "label": text, "value": { "type": "number" }, "min": { "type": "number" }, "max": { "type": "number" }
@@ -170,6 +171,11 @@ struct ReadFile {
 }
 
 #[derive(Deserialize)]
+struct Budget {
+    usd: f64,
+}
+
+#[derive(Deserialize)]
 struct SetParameter {
     name: String,
     label: Option<String>,
@@ -226,6 +232,7 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
                 "requirements": graph.requirements,
                 "assumptions": graph.assumptions,
                 "parameters": graph.parameters,
+                "budget_usd": graph.budget_usd,
                 "joints": graph.joints,
                 "parts": graph.parts,
                 "wires": graph.wires.iter().map(|w| json!({
@@ -308,6 +315,7 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
                 .await?;
             return Ok(json!({ "task_key": task.key }));
         }
+        "set_budget" => Patch::SetBudget { usd: args::<Budget>(input)?.usd },
         "set_parameter" => {
             let a: SetParameter = args(input)?;
             Patch::SetParameter { name: a.name, label: a.label, value: a.value, min: a.min, max: a.max }

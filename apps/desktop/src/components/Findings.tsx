@@ -1,4 +1,4 @@
-import { AlertTriangle, Check } from "lucide-react";
+import { AlertTriangle, Check, Info } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { plainFinding } from "../lib/story";
@@ -16,8 +16,14 @@ export function Findings() {
   return (
     <div className="absolute top-3 right-3 z-10 flex max-h-[70%] w-80 flex-col items-end">
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex h-9 items-center gap-2 rounded-full bg-glass pr-4 pl-3 font-medium shadow-float backdrop-blur-xl">
-        {problems.length ? <AlertTriangle size={16} className={bad ? "text-danger" : "text-warn"} /> : <Check size={16} className="text-ok" />}
-        {problems.length ? `${problems.length} ${problems.length === 1 ? "thing" : "things"} to look at` : "No problems found"}
+        {problems.length ? (
+          <AlertTriangle size={16} className={bad ? "text-danger" : "text-warn"} />
+        ) : made ? (
+          <Info size={16} className="text-muted" />
+        ) : (
+          <Check size={16} className="text-ok" />
+        )}
+        {problems.length ? `${problems.length} ${problems.length === 1 ? "thing" : "things"} to look at` : made ? "Pieces fit. Strength not calculated" : "No wiring problems found"}
       </button>
       <AnimatePresence>
         {open && (

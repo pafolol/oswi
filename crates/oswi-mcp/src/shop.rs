@@ -71,6 +71,7 @@ pub struct ShoppingList {
     pub currency: &'static str,
     pub total_low: f64,
     pub total_high: f64,
+    pub budget_usd: Option<f64>,
     pub parts_without_price: usize,
     pub lines: Vec<Line>,
 }
@@ -124,6 +125,7 @@ pub fn shopping_list(graph: &ProductGraph, catalog: &Catalog) -> ShoppingList {
         currency: "USD",
         total_low: total(|l| l.price_low),
         total_high: total(|l| l.price_high),
+        budget_usd: graph.budget_usd,
         parts_without_price: lines.iter().filter(|l| l.catalog_id.is_some() && l.price_low.is_none()).count(),
         lines,
     }

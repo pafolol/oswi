@@ -65,6 +65,18 @@ def z_up(shape):
     return shape.rotate(cq.Vector(0, 0, 0), cq.Vector(1, 0, 0), 90)
 
 
+def for_printing(shape):
+    box = shape.BoundingBox()
+    lengths = [box.xlen, box.ylen, box.zlen]
+    low = lengths.index(min(lengths))
+    if low == 0:
+        shape = shape.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 1, 0), 90)
+    elif low == 1:
+        shape = shape.rotate(cq.Vector(0, 0, 0), cq.Vector(1, 0, 0), 90)
+    box = shape.BoundingBox()
+    return shape.translate(cq.Vector(-box.center.x, -box.center.y, -box.zmin))
+
+
 def thin_axis(size):
     return min(range(3), key=lambda i: size[i])
 
@@ -102,7 +114,8 @@ def main(job_path):
             "warnings": warnings,
         })
         stl = out / f"{name}.stl"
-        cq.exporters.export(z_up(shape), str(stl), tolerance=0.05, angularTolerance=0.2)
+        printable = for_printing(shape) if part.get("print") else z_up(shape)
+        cq.exporters.export(printable, str(stl), tolerance=0.05, angularTolerance=0.2)
         files.append({"path": stl.name, "kind": "stl", "part": part["id"]})
         if part.get("flat"):
             dxf = out / f"{name}.dxf"

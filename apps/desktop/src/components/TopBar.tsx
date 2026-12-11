@@ -20,8 +20,10 @@ const files: Tab = { id: "files", label: "Files", icon: FolderOpen };
 
 export function tabsFor(mode: Mode, graph: Graph | undefined): Tab[] {
   const { electronic, made } = graph ? kinds(graph) : { electronic: false, made: false };
-  if (mode === "simple") return [product, guide, ...(made ? [cuts] : []), shop];
-  return [product, ...(electronic ? [circuit] : []), ...(made ? [cuts] : []), team, ...(electronic ? [code] : []), ...(made ? [files] : []), shop];
+  const printedOnly = graph?.parts.every((p) => !p.solid || p.solid.material.startsWith("filament")) ?? false;
+  const pieces = printedOnly ? { ...cuts, label: "Parts" } : cuts;
+  if (mode === "simple") return [product, guide, ...(made ? [pieces] : []), shop];
+  return [product, ...(electronic ? [circuit] : []), ...(made ? [pieces] : []), team, ...(electronic ? [code] : []), ...(made ? [files] : []), shop];
 }
 
 export const allTabs: Tab[] = [product, guide, shop, circuit, cuts, team, code, files];

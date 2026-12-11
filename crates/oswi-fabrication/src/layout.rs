@@ -95,39 +95,119 @@ fn volume_cm3(part: &Part) -> f32 {
     full / 1000.0
 }
 
-struct Shelf {
+#[derive(Clone, Copy)]
+struct Rect {
+    x: f32,
     y: f32,
-    height: f32,
-    used: f32,
+    w: f32,
+    h: f32,
 }
 
-#[derive(Default)]
+type Wanted<'a> = (&'a str, &'a str, f32, f32);
+
 struct Sheet {
-    shelves: Vec<Shelf>,
+    free: Vec<Rect>,
     placements: Vec<Placement>,
 }
 
 impl Sheet {
-    fn place(&mut self, part: &str, label: &str, length: f32, width: f32, stock: (f32, f32)) -> bool {
-        let (stock_length, stock_width) = stock;
-        let orientations = [(length, width), (width, length)];
-        for (l, w) in orientations {
-            if let Some(shelf) = self.shelves.iter_mut().find(|s| w <= s.height && s.used + l <= stock_length) {
-                self.placements.push(Placement { part: part.into(), label: label.into(), x: shelf.used, y: shelf.y, length: l, width: w });
-                shelf.used += l + KERF_MM;
-                return true;
-            }
-        }
-        let y = self.shelves.last().map_or(0.0, |s| s.y + s.height + KERF_MM);
-        for (l, w) in orientations {
-            if l <= stock_length && y + w <= stock_width {
-                self.placements.push(Placement { part: part.into(), label: label.into(), x: 0.0, y, length: l, width: w });
-                self.shelves.push(Shelf { y, height: w, used: l + KERF_MM });
-                return true;
-            }
-        }
-        false
+    fn new((length, width): (f32, f32)) -> Self {
+        Sheet { free: vec![Rect { x: 0.0, y: 0.0, w: length + KERF_MM, h: width + KERF_MM }], placements: Vec::new() }
     }
+
+    fn fit(&self, length: f32, width: f32) -> Option<(f32, f32, Rect, bool)> {
+        let mut best: Option<(f32, f32, Rect, bool)> = None;
+        for free in &self.free {
+            for turned in [false, true] {
+                let (l, w) = if turned { (width, length) } else { (length, width) };
+                let (dx, dy) = (free.w - l - KERF_MM, free.h - w - KERF_MM);
+                if dx < -0.01 || dy < -0.01 {
+                    continue;
+                }
+                let score = (dx.min(dy), dx.max(dy));
+                if best.as_ref().is_none_or(|b| score < (b.0, b.1)) {
+                    best = Some((score.0, score.1, *free, turned));
+                }
+            }
+        }
+        best
+    }
+
+    fn place(&mut self, (part, label, length, width): Wanted) -> bool {
+        let Some((_, _, at, turned)) = self.fit(length, width) else { return false };
+        let (l, w) = if turned { (width, length) } else { (length, width) };
+        let used = Rect { x: at.x, y: at.y, w: l + KERF_MM, h: w + KERF_MM };
+        self.placements.push(Placement { part: part.into(), label: label.into(), x: used.x, y: used.y, length: l, width: w });
+        let mut free = Vec::new();
+        for f in self.free.drain(..) {
+            let apart = used.x >= f.x + f.w || used.x + used.w <= f.x || used.y >= f.y + f.h || used.y + used.h <= f.y;
+            if apart {
+                free.push(f);
+                continue;
+            }
+            if used.x > f.x {
+                free.push(Rect { w: used.x - f.x, ..f });
+            }
+            if used.x + used.w < f.x + f.w {
+                free.push(Rect { x: used.x + used.w, w: f.x + f.w - used.x - used.w, ..f });
+            }
+            if used.y > f.y {
+                free.push(Rect { h: used.y - f.y, ..f });
+            }
+            if used.y + used.h < f.y + f.h {
+                free.push(Rect { y: used.y + used.h, h: f.y + f.h - used.y - used.h, ..f });
+            }
+        }
+        let inside = |a: &Rect, b: &Rect| a.x >= b.x && a.y >= b.y && a.x + a.w <= b.x + b.w && a.y + a.h <= b.y + b.h;
+        self.free = free
+            .iter()
+            .enumerate()
+            .filter(|(i, a)| !free.iter().enumerate().any(|(j, b)| *i != j && inside(a, b) && (!inside(b, a) || j < *i)))
+            .map(|(_, r)| *r)
+            .collect();
+        true
+    }
+}
+
+fn pack<'a>(wanted: &[Wanted<'a>], size: (f32, f32)) -> (Vec<Sheet>, Vec<&'a str>) {
+    let mut sheets: Vec<Sheet> = Vec::new();
+    let mut too_big = Vec::new();
+    for &item in wanted {
+        if sheets.iter_mut().any(|s| s.place(item)) {
+            continue;
+        }
+        let mut fresh = Sheet::new(size);
+        if fresh.place(item) {
+            sheets.push(fresh);
+        } else {
+            too_big.push(item.0);
+        }
+    }
+    (sheets, too_big)
+}
+
+fn best_layout<'a>(wanted: &mut [Wanted<'a>], size: (f32, f32)) -> (Vec<Sheet>, Vec<&'a str>) {
+    let orders: [fn(&Wanted) -> f32; 4] = [|w| w.2 * w.3, |w| w.2.max(w.3), |w| w.3, |w| w.2 + w.3];
+    let mut best: Option<(Vec<Sheet>, Vec<&'a str>)> = None;
+    for key in orders {
+        wanted.sort_by(|a, b| key(b).total_cmp(&key(a)));
+        let found = pack(wanted, size);
+        if best.as_ref().is_none_or(|b| found.0.len() < b.0.len()) {
+            best = Some(found);
+        }
+    }
+    best.unwrap_or_default()
+}
+
+fn shared_name(names: &[&str]) -> String {
+    let Some(first) = names.first() else { return String::new() };
+    let shared: Vec<&str> = first
+        .split_whitespace()
+        .filter(|word| names.iter().all(|n| n.split_whitespace().any(|w| w.eq_ignore_ascii_case(word))))
+        .collect();
+    let text = if shared.is_empty() { (*first).to_owned() } else { shared.join(" ") };
+    let mut chars = text.chars();
+    chars.next().map(|c| c.to_uppercase().chain(chars).collect()).unwrap_or_default()
 }
 
 pub fn plan_stock(graph: &ProductGraph, catalog: &Catalog) -> (Vec<CutItem>, Vec<Stock>) {
@@ -163,6 +243,10 @@ pub fn plan_stock(graph: &ProductGraph, catalog: &Catalog) -> (Vec<CutItem>, Vec
             }),
         }
     }
+    for cut in cuts.iter_mut().filter(|c| c.quantity > 1) {
+        let names: Vec<&str> = cut.parts.iter().filter_map(|id| graph.part(id)).map(|p| p.name.as_str()).collect();
+        cut.name = shared_name(&names);
+    }
     cuts.sort_by(|a, b| a.material.cmp(&b.material).then((b.length_mm * b.width_mm).total_cmp(&(a.length_mm * a.width_mm))));
     for (i, cut) in cuts.iter_mut().enumerate() {
         let letter = char::from(b'A' + (i % 26) as u8);
@@ -194,30 +278,18 @@ pub fn plan_stock(graph: &ProductGraph, catalog: &Catalog) -> (Vec<CutItem>, Vec
             continue;
         }
         let size = (entry.length_mm, entry.width_mm);
-        let mut sheets: Vec<Sheet> = Vec::new();
-        let mut wanted: Vec<(&str, &str, f32, f32)> = items
+        let mut wanted: Vec<Wanted> = items
             .iter()
             .flat_map(|c| c.parts.iter().map(|p| (p.as_str(), c.label.as_str(), c.length_mm, c.width_mm)))
             .collect();
-        wanted.sort_by(|a, b| b.3.total_cmp(&a.3).then(b.2.total_cmp(&a.2)));
-        let mut used = 0.0;
-        for (part, label, length, width) in wanted {
-            let (length, width) = match material.form {
-                Form::Board => (length, entry.width_mm),
-                _ => (length, width),
-            };
-            if sheets.iter_mut().any(|s| s.place(part, label, length, width, size)) {
-                used += length * width;
-                continue;
-            }
-            let mut fresh = Sheet::default();
-            if fresh.place(part, label, length, width, size) {
-                used += length * width;
-                sheets.push(fresh);
-            } else {
-                entry.too_big.push(part.to_owned());
+        if material.form == Form::Board {
+            for item in &mut wanted {
+                item.3 = entry.width_mm;
             }
         }
+        let (sheets, too_big) = best_layout(&mut wanted, size);
+        entry.too_big = too_big.into_iter().map(str::to_owned).collect();
+        let used: f32 = sheets.iter().flat_map(|s| &s.placements).map(|p| p.length * p.width).sum();
         if !sheets.is_empty() {
             entry.used_percent = (used / (sheets.len() as f32 * size.0 * size.1) * 100.0).round();
         }

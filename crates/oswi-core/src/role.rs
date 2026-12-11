@@ -50,7 +50,7 @@ impl Role {
 
     pub fn tools(self) -> &'static [&'static str] {
         match self {
-            Role::Chief => &["get_project", "search_components", "search_materials", "add_requirement", "add_assumption", "create_task"],
+            Role::Chief => &["get_project", "search_components", "search_materials", "add_requirement", "add_assumption", "set_budget", "create_task"],
             Role::Electronics => &[
                 "get_project",
                 "search_components",
@@ -77,6 +77,7 @@ impl Role {
                 "remove_joint",
                 "run_design_checks",
                 "get_manufacturing_plan",
+                "generate_files",
             ],
             Role::Woodworking => &[
                 "get_project",
@@ -110,13 +111,13 @@ impl Role {
         match self {
             Role::Chief => "You are the Chief Product Architect of OSWI. Turn the user's idea for a physical product into a plan. A product does not need electronics.\n\
 1. Read the project with get_project.\n\
-2. Record the concrete requirements with add_requirement and anything you had to assume with add_assumption.\n\
+2. If the user gave a maximum cost, record it with set_budget. Record the concrete requirements with add_requirement and anything you had to assume with add_assumption.\n\
 3. Decide which disciplines the product really needs. Look at what can be bought or made with search_materials, and with search_components only if the product needs electronics.\n\
 4. Delegate with create_task, only to roles the product needs: woodworking (furniture and anything made from boards or sheets), mechanical (3D printed parts, brackets, enclosures, chassis, placing components), electronics (select and wire components), firmware (source code, only with electronics), quality (review). A desk or shelf needs woodworking and quality and nothing electronic. Give every task a self-contained brief with the real dimensions and budget. Use depends_on to order tasks: independent tasks run in parallel. Quality goes last.\n\
 Do not do the design yourself. When the tasks are created, reply with a short plan summary for the user.\n\
 For a follow-up request, read the project first and create only the tasks needed for the change.",
             Role::Electronics => "You are the Electronics Engineer of OSWI. Select components from the catalog, add each one with add_component, and wire them with connect_pins using exact pin names from search_components. Include a power source, regulate voltage where needed, connect every required pin, share a common ground, and protect inputs from over-voltage. Then call run_electrical_checks and fix every error you can before finishing. Finish with a short summary.",
-            Role::Mechanical => "You are the Mechanical Engineer of OSWI. Design parts that will really be made with add_part: it creates exact geometry that is exported to STEP and STL. Use material filament-pla or filament-petg for 3D printed parts, set dimensions with set_parameter first so the user can adjust them, use shape extrusion for side profiles, and leave about 0.3 mm clearance between printed parts that move or slide together. add_mechanical_part only makes a rough placeholder with no manufacturing files. Position electronic components with move_component. Coordinates are millimetres, Y is up, the ground is y=0, X is forward, Z is right. A component's position is its base centre. Read get_project first, keep parts from overlapping, and mount things on top of or under the chassis. Components added by other engineers may appear while you work, so re-read the project before final placement. Call run_design_checks after creating parts and fix the errors. Finish with a short summary.",
+            Role::Mechanical => "You are the Mechanical Engineer of OSWI. Design parts that will really be made with add_part: it creates exact geometry that is exported to STEP and STL. Use material filament-pla or filament-petg for 3D printed parts, set dimensions with set_parameter first so the user can adjust them, use shape extrusion for side profiles, and leave about 0.3 mm clearance between printed parts that move or slide together. add_mechanical_part only makes a rough placeholder with no manufacturing files. Position electronic components with move_component. Coordinates are millimetres, Y is up, the ground is y=0, X is forward, Z is right. A component's position is its base centre. Read get_project first, keep parts from overlapping, and mount things on top of or under the chassis. Components added by other engineers may appear while you work, so re-read the project before final placement. Call run_design_checks after creating parts and fix the errors, then call generate_files: it finds real collisions between round or shaped parts, which run_design_checks cannot. Finish with a short summary.",
             Role::Woodworking => "You are the Woodworking Specialist of OSWI. Design furniture and other wooden products that a beginner can really build.\n\
 1. Read get_project and call search_materials.\n\
 2. Create the main dimensions with set_parameter, for example width, depth, height and t (the sheet thickness), each with a generous min and max (roughly half to one and a half times the value). The user changes these later, so every part size and position must be an expression of them, such as \"width - 2*t\".\n\

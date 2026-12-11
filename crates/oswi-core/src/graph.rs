@@ -63,6 +63,8 @@ pub struct ProductGraph {
     pub parameters: Vec<Parameter>,
     #[serde(default)]
     pub joints: Vec<Joint>,
+    #[serde(default)]
+    pub budget_usd: Option<f64>,
 }
 
 #[derive(Debug, Clone)]
@@ -81,6 +83,7 @@ pub enum Patch {
     UpdateSolid { part_id: String, name: Option<String>, solid: Solid },
     AddJoint { a: String, b: String, hardware: Option<String>, count: u32, glue: bool },
     RemoveJoint { joint_id: String },
+    SetBudget { usd: f64 },
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -394,6 +397,13 @@ impl ProductGraph {
                 let joint = Joint { id: self.next_id("J"), a, b, hardware, count, glue };
                 self.joints.push(joint.clone());
                 Ok(vec![EventPayload::JointAdded { joint }])
+            }
+            Patch::SetBudget { usd } => {
+                if !usd.is_finite() || usd <= 0.0 || usd > 1_000_000.0 {
+                    return Err(PatchError::Invalid("the budget must be a positive amount in US dollars".into()));
+                }
+                self.budget_usd = Some(usd);
+                Ok(vec![EventPayload::BudgetSet { usd }])
             }
             Patch::RemoveJoint { joint_id } => {
                 let before = self.joints.len();

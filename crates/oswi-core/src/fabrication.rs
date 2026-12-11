@@ -255,15 +255,20 @@ pub fn resolve(solid: &Solid, parameters: &[Parameter]) -> Result<Resolved, Stri
 
     let mut size = vector(&solid.size)?;
     let position = vector(&solid.position)?;
-    let profile = solid.profile.iter().map(|[x, y]| Ok([value(x)?, value(y)?])).collect::<Result<Vec<_>, String>>()?;
+    let mut profile = solid.profile.iter().map(|[x, y]| Ok([value(x)?, value(y)?])).collect::<Result<Vec<_>, String>>()?;
     if solid.shape == SolidShape::Extrusion {
         if profile.len() < 3 || profile.len() > 64 {
             return Err("an extrusion needs a profile of 3 to 64 [x, y] points".into());
         }
+        let mut origin = [0.0; 2];
         for axis in 0..2 {
             let low = profile.iter().map(|p| p[axis]).fold(f32::MAX, f32::min);
             let high = profile.iter().map(|p| p[axis]).fold(f32::MIN, f32::max);
             size[axis] = high - low;
+            origin[axis] = if axis == 0 { (low + high) / 2.0 } else { low };
+        }
+        for point in &mut profile {
+            *point = [point[0] - origin[0], point[1] - origin[1]];
         }
     }
     if solid.shape == SolidShape::Cylinder {

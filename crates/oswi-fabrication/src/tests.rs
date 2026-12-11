@@ -86,7 +86,7 @@ fn steps_cut_before_drilling_and_drill_before_assembly() {
 fn counts_identical_pieces_and_fits_them_on_sheets() {
     let (catalog, graph) = desk();
     let plan = plan(&graph, &catalog);
-    assert_eq!(plan.cuts.iter().find(|c| c.name == "Left side").unwrap().quantity, 2);
+    assert_eq!(plan.cuts.iter().find(|c| c.name == "Side").unwrap().quantity, 2);
     assert_eq!(plan.hardware[0].quantity, 12);
     let sheet = &plan.stock[0];
     assert!(sheet.too_big.is_empty());
@@ -100,6 +100,49 @@ fn counts_identical_pieces_and_fits_them_on_sheets() {
             }
         }
     }
+}
+
+#[test]
+fn fits_a_wide_desk_on_one_sheet() {
+    let catalog = Catalog::builtin().unwrap();
+    let mut graph = ProductGraph::default();
+    let pieces = [(1600, 632), (1464, 300), (1000, 220), (1464, 120), (1464, 40), (220, 110), (220, 110), (220, 110)];
+    for (i, (l, w)) in pieces.iter().enumerate() {
+        let size = [l.to_string(), "18".into(), w.to_string()];
+        let part = solid([&size[0], &size[1], &size[2]], ["0", &(i * 100).to_string(), "0"]);
+        graph.apply(&catalog, Patch::AddSolid { name: format!("Piece {i}"), solid: part }).unwrap();
+    }
+    let sheet = &plan(&graph, &catalog).stock[0];
+    assert_eq!(sheet.pieces.len(), 1);
+    assert_eq!(sheet.pieces[0].placements.len(), 8);
+}
+
+#[test]
+fn a_pin_in_its_hole_is_not_an_overlap() {
+    let catalog = Catalog::builtin().unwrap();
+    let mut graph = ProductGraph::default();
+    let mut rail = solid(["100", "18", "40"], ["0", "0", "0"]);
+    rail.holes.push(Hole { axis: Axis::Y, position: ["0".into(), "0".into(), "0".into()], diameter: "8.4".into(), depth: None, purpose: String::new() });
+    let mut pin = solid(["8", "40", "8"], ["0", "0", "0"]);
+    pin.shape = SolidShape::Cylinder;
+    pin.material = "filament-pla".into();
+    graph.apply(&catalog, Patch::AddSolid { name: "Rail".into(), solid: rail }).unwrap();
+    graph.apply(&catalog, Patch::AddSolid { name: "Pin".into(), solid: pin }).unwrap();
+    assert!(!check(&graph, &catalog).iter().any(|f| f.rule == "parts_overlap"));
+}
+
+#[test]
+fn an_off_centre_profile_is_centred() {
+    let catalog = Catalog::builtin().unwrap();
+    let mut graph = ProductGraph::default();
+    let mut wedge = solid(["0", "0", "70"], ["0", "0", "0"]);
+    wedge.shape = SolidShape::Extrusion;
+    wedge.material = "filament-pla".into();
+    wedge.profile = [["0", "5"], ["90", "5"], ["30", "85"]].map(|p| p.map(Expr::from)).to_vec();
+    graph.apply(&catalog, Patch::AddSolid { name: "Wedge".into(), solid: wedge }).unwrap();
+    let resolved = graph.parts[0].resolved.as_ref().unwrap();
+    assert_eq!(resolved.size, [90.0, 80.0, 70.0]);
+    assert_eq!(resolved.profile, vec![[-45.0, 0.0], [45.0, 0.0], [-15.0, 80.0]]);
 }
 
 #[test]
