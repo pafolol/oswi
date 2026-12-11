@@ -68,7 +68,7 @@ pub fn definitions(role: Role) -> Vec<Value> {
         ("run_design_checks", "Check manufactured parts: thickness, size against stock, overlaps and joints. Does not calculate strength.", object(json!({}), &[])),
         ("get_manufacturing_plan", "The cut list, sheets needed, hardware and build steps derived from the current parts.", object(json!({}), &[])),
         ("generate_files", "Build the real CAD and manufacturing files (STEP, STL, DXF, cut list, build guide) and report whether every solid is valid.", object(json!({}), &[])),
-        ("get_project", "Read the requirements, parts, wires, firmware file list and tasks of the project.", object(json!({}), &[])),
+        ("get_project", "Read the requirements, parts, joints, wires, firmware file list and tasks of the project. Sizes are in mm. Pass part_ids to see everything about those parts, including their exact formulas.", object(json!({ "part_ids": { "type": "array", "items": text } }), &[])),
         ("get_shopping_list", "List what has to be bought for this project, with quantities, approximate price ranges and which stores sell each part.", object(json!({}), &[])),
         ("search_components", "Search the component catalog. Searching by name returns ids, dimensions and exact pin names for the closest matches. An empty query lists every component briefly.", object(json!({ "query": text }), &[])),
         ("add_requirement", "Record one product requirement.", object(json!({ "text": text }), &["text"])),
@@ -329,11 +329,11 @@ struct JointId {
 /// The plan without the drawing data, which is too large for an agent to read and repeats the step text.
 fn readable_plan(plan: &oswi_fabrication::Plan) -> Value {
     json!({
-        "cuts": plan.cuts,
+        "cuts": plan.cuts.iter().map(|c| format!("{}: {} x {} {:.0}x{:.0}x{:.0} mm, {} holes ({})", c.label, c.quantity, c.material, c.length_mm, c.width_mm, c.thickness_mm, c.holes, c.parts.join(" "))).collect::<Vec<_>>(),
         "stock": plan.stock.iter().map(|s| json!({ "material": s.material, "units": s.units(), "used_percent": s.used_percent })).collect::<Vec<_>>(),
         "hardware": plan.hardware,
         "supplies": plan.supplies,
-        "steps": plan.steps.iter().map(|s| json!({ "title": s.title, "details": s.details, "tools": s.tools, "safety": s.safety })).collect::<Vec<_>>(),
+        "steps": plan.steps.iter().map(|s| s.title.as_str()).collect::<Vec<_>>(),
     })
 }
 
@@ -385,8 +385,11 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
                 "assumptions": graph.assumptions,
                 "parameters": graph.parameters,
                 "budget_usd": graph.budget_usd,
-                "joints": graph.joints,
-                "parts": graph.parts,
+                "joints": graph.joints.iter().map(|j| format!("{}: {} + {}{}{}", j.id, j.a, j.b, j.hardware.as_ref().map_or_else(String::new, |h| format!(" {} x{}", h, j.count)), if j.glue { " glue" } else { "" })).collect::<Vec<_>>(),
+                "parts": match input["part_ids"].as_array().filter(|ids| !ids.is_empty()) {
+                    Some(ids) => json!(graph.parts.iter().filter(|p| ids.iter().any(|id| id.as_str() == Some(p.id.as_str()))).collect::<Vec<_>>()),
+                    None => json!(graph.parts.iter().map(crate::brief::part).collect::<Vec<_>>()),
+                },
                 "wires": graph.wires.iter().map(|w| json!({
                     "id": w.id,
                     "from": format!("{}.{}", w.from.part, w.from.pin),
@@ -507,9 +510,10 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
         "read_firmware_file" => {
             let read: ReadFile = args(input)?;
             let graph = store.graph(project).await?;
+            let paths = graph.firmware.iter().map(|f| f.path.as_str()).collect::<Vec<_>>().join(", ");
             return match graph.firmware.into_iter().find(|f| f.path == read.path) {
                 Some(file) => Ok(json!(file)),
-                None => bail!("no firmware file `{}`", read.path),
+                None => bail!("no firmware file `{}`. The files are: {}", read.path, paths),
             };
         }
         "create_task" => {
