@@ -1,0 +1,520 @@
+[
+ {
+  "id": "breadboard",
+  "name": "170-point mini breadboard",
+  "category": "prototyping",
+  "batch": "basic-parts",
+  "description": "Two terminal strips. Each group A–E or F–J at one number is internally connected."
+ },
+ {
+  "id": "capacitor",
+  "name": "47 µF radial capacitor",
+  "category": "capacitor",
+  "batch": "basic-parts",
+  "description": "Polarized aluminum electrolytic capacitor, 16 V."
+ },
+ {
+  "id": "diode",
+  "name": "1N4007 rectifier diode",
+  "category": "diode",
+  "batch": "basic-parts",
+  "description": "Axial DO-41 rectifier with a silver cathode band."
+ },
+ {
+  "id": "jumper-wires",
+  "name": "Male-to-male jumper wires",
+  "category": "prototyping",
+  "batch": "basic-parts",
+  "description": "Three individual preformed wires with 2.54 mm single-position housings."
+ },
+ {
+  "id": "resistor-1k",
+  "name": "1 kΩ resistor",
+  "category": "resistor",
+  "batch": "basic-parts",
+  "description": "Quarter-watt axial resistor, usable as the upper leg of a voltage divider."
+ },
+ {
+  "id": "resistor-220",
+  "name": "220 Ω resistor",
+  "category": "resistor",
+  "batch": "basic-parts",
+  "description": "Quarter-watt axial resistor."
+ },
+ {
+  "id": "resistor-2k",
+  "name": "2 kΩ resistor",
+  "category": "resistor",
+  "batch": "basic-parts",
+  "description": "Quarter-watt axial resistor, usable as the lower leg of a voltage divider."
+ },
+ {
+  "id": "transistor",
+  "name": "2N3904 NPN transistor",
+  "category": "transistor",
+  "batch": "basic-parts",
+  "description": "TO-92 package, E-B-C left to right facing the marking with leads down."
+ },
+ {
+  "id": "arduino-mega-2560",
+  "name": "Arduino Mega 2560 Rev3",
+  "category": "microcontroller",
+  "batch": "boards",
+  "description": "ATmega2560 development board with 54 digital pins and 16 analog inputs, 5 V logic, powered through VIN or USB."
+ },
+ {
+  "id": "arduino-nano",
+  "name": "Arduino Nano",
+  "category": "microcontroller",
+  "batch": "boards",
+  "description": "Breadboard-sized ATmega328P board with 5 V logic, powered through VIN, the 5V pin or mini-USB."
+ },
+ {
+  "id": "arduino-uno-r3",
+  "name": "Arduino Uno R3",
+  "category": "microcontroller",
+  "batch": "boards",
+  "description": "ATmega328P development board with 5 V logic, powered through VIN or USB."
+ },
+ {
+  "id": "esp32-c3-mini",
+  "name": "ESP32-C3-DevKitM-1",
+  "category": "microcontroller",
+  "batch": "boards",
+  "description": "Compact ESP32-C3 (RISC-V) development board with Wi-Fi and Bluetooth LE, 3.3 V logic, powered through its 5V pin or USB."
+ },
+ {
+  "id": "esp32-s3-devkitc",
+  "name": "ESP32-S3-DevKitC-1",
+  "category": "microcontroller",
+  "batch": "boards",
+  "description": "ESP32-S3 development board with Wi-Fi and Bluetooth LE, 3.3 V logic, two USB-C ports, powered through its 5V pin or USB."
+ },
+ {
+  "id": "esp8266-nodemcu",
+  "name": "NodeMCU ESP8266 (ESP-12E)",
+  "category": "microcontroller",
+  "batch": "boards",
+  "description": "ESP8266 Wi-Fi development board (ESP-12E module), 3.3 V logic, powered through VIN or micro-USB."
+ },
+ {
+  "id": "raspberry-pi-5",
+  "name": "Raspberry Pi 5",
+  "category": "microcontroller",
+  "batch": "boards",
+  "description": "Quad-core Linux single-board computer with a 40-pin 3.3 V GPIO header, powered through USB-C (5 V, up to 5 A)."
+ },
+ {
+  "id": "raspberry-pi-pico-w",
+  "name": "Raspberry Pi Pico W",
+  "category": "microcontroller",
+  "batch": "boards",
+  "description": "RP2040 microcontroller board with 2.4 GHz Wi-Fi and Bluetooth, 3.3 V logic, powered through VSYS or micro-USB."
+ },
+ {
+  "id": "raspberry-pi-zero-2w",
+  "name": "Raspberry Pi Zero 2 W",
+  "category": "microcontroller",
+  "batch": "boards",
+  "description": "Compact quad-core Linux single-board computer with Wi-Fi and a 40-pin 3.3 V GPIO header, powered through micro-USB (5 V)."
+ },
+ {
+  "id": "teensy-4-0",
+  "name": "Teensy 4.0",
+  "category": "microcontroller",
+  "batch": "boards",
+  "description": "600 MHz ARM Cortex-M7 (i.MX RT1062) board, 3.3 V logic (not 5 V tolerant), powered through VIN or micro-USB."
+ },
+ {
+  "id": "joystick",
+  "name": "Two-axis thumb joystick",
+  "category": "switch",
+  "batch": "controls",
+  "description": "Dual analog potentiometers and an active-low push switch on a 5-pin breakout."
+ },
+ {
+  "id": "keypad-4x4",
+  "name": "4 × 4 membrane keypad",
+  "category": "switch",
+  "batch": "controls",
+  "description": "Passive matrix keypad with sixteen embossed keys and an eight-way flex connector."
+ },
+ {
+  "id": "potentiometer",
+  "name": "10 kΩ linear potentiometer",
+  "category": "switch",
+  "batch": "controls",
+  "description": "Single-gang linear panel potentiometer. Terminal 2 is the wiper."
+ },
+ {
+  "id": "push-button",
+  "name": "6 mm push button",
+  "category": "switch",
+  "batch": "controls",
+  "description": "Momentary normally-open push button."
+ },
+ {
+  "id": "rotary-encoder",
+  "name": "Incremental rotary encoder",
+  "category": "switch",
+  "batch": "controls",
+  "description": "Panel-mount quadrature encoder with common contact C and an independent momentary switch."
+ },
+ {
+  "id": "toggle-switch",
+  "name": "Miniature toggle switch",
+  "category": "switch",
+  "batch": "controls",
+  "description": "Maintained SPDT panel switch with solder eyes."
+ },
+ {
+  "id": "caster-ball",
+  "name": "Ball caster",
+  "category": "caster",
+  "batch": "mechanical",
+  "description": "Passive ball caster that supports the front or rear of a two-wheel chassis."
+ },
+ {
+  "id": "gears",
+  "name": "Spur gear pair",
+  "category": "mechanical",
+  "batch": "mechanical",
+  "description": "Module 1 spur gears with 16 and 32 teeth, raised bosses and 4 mm shaft bores."
+ },
+ {
+  "id": "motor-bracket",
+  "name": "Gearmotor L bracket",
+  "category": "mechanical",
+  "batch": "mechanical",
+  "description": "Right-angle steel face mount with two adjustable chassis slots."
+ },
+ {
+  "id": "screws-standoffs",
+  "name": "M3 screws and standoffs",
+  "category": "mechanical",
+  "batch": "mechanical",
+  "description": "Pair of M3 × 8 socket screws with 15 mm female brass hex spacers."
+ },
+ {
+  "id": "servo-bracket",
+  "name": "Servo U bracket",
+  "category": "mechanical",
+  "batch": "mechanical",
+  "description": "Bent aluminum yoke with horn mounting holes and a chassis bolt pattern."
+ },
+ {
+  "id": "wheel-65mm",
+  "name": "65 mm robot wheel",
+  "category": "wheel",
+  "batch": "mechanical",
+  "description": "Rubber-tyred wheel that presses onto a TT motor shaft."
+ },
+ {
+  "id": "a4988-driver",
+  "name": "A4988 stepper driver carrier",
+  "category": "motor_driver",
+  "batch": "motors",
+  "description": "Adjustable bipolar microstepping driver on a two-row StepStick-format carrier."
+ },
+ {
+  "id": "fan-30mm",
+  "name": "30 mm axial fan",
+  "category": "motor",
+  "batch": "motors",
+  "description": "30 × 30 × 10 mm two-wire brushless DC fan, 5 V variant."
+ },
+ {
+  "id": "l298n-driver",
+  "name": "L298N dual H-bridge module",
+  "category": "motor_driver",
+  "batch": "motors",
+  "description": "Dual H-bridge module with onboard 5 V regulator, screw terminals and independent channel enables."
+ },
+ {
+  "id": "mg996r-servo",
+  "name": "MG996R metal-gear servo",
+  "category": "servo",
+  "batch": "motors",
+  "description": "Standard-size metal-gear RC servo with a splined output and three-wire PWM lead."
+ },
+ {
+  "id": "n20-gear-motor",
+  "name": "N20 micro metal gearmotor",
+  "category": "motor",
+  "batch": "motors",
+  "description": "Brushed micro gearmotor with an open brass spur gearbox and a 3 mm D shaft."
+ },
+ {
+  "id": "nema17-stepper",
+  "name": "NEMA 17 bipolar stepper",
+  "category": "motor",
+  "batch": "motors",
+  "description": "42 mm square-frame bipolar stepper with a 40 mm body, 5 mm D shaft and four winding contacts."
+ },
+ {
+  "id": "sg90-servo",
+  "name": "SG90 micro servo",
+  "category": "servo",
+  "batch": "motors",
+  "description": "9 g hobby servo with a three-wire connector, nominally 5 V."
+ },
+ {
+  "id": "solenoid-12v",
+  "name": "12 V open-frame solenoid",
+  "category": "motor",
+  "batch": "motors",
+  "description": "Spring-return linear solenoid with an open steel yoke, sliding plunger and cross-drilled linkage eye."
+ },
+ {
+  "id": "stepper-28byj48",
+  "name": "28BYJ-48 geared stepper",
+  "category": "motor",
+  "batch": "motors",
+  "description": "Five-wire unipolar geared stepper, 5 V winding variant, with an offset double-flat output."
+ },
+ {
+  "id": "tb6612fng",
+  "name": "TB6612FNG dual motor driver breakout",
+  "category": "motor_driver",
+  "batch": "motors",
+  "description": "Dual H-bridge for two DC motors. VM powers the motors, VCC powers the logic."
+ },
+ {
+  "id": "tt-gear-motor",
+  "name": "TT gear motor",
+  "category": "motor",
+  "batch": "motors",
+  "description": "Yellow plastic DC gear motor, typically 3 to 6 V, with a double-D output shaft."
+ },
+ {
+  "id": "water-pump-mini",
+  "name": "Mini submersible DC water pump",
+  "category": "motor",
+  "batch": "motors",
+  "description": "Two-wire low-voltage centrifugal pump with axial inlet and radial hose outlet."
+ },
+ {
+  "id": "battery-4aa",
+  "name": "4 × AA battery holder",
+  "category": "power_source",
+  "batch": "power",
+  "description": "Holds four AA cells in series, about 6 V with alkaline cells."
+ },
+ {
+  "id": "battery-9v",
+  "name": "9 V alkaline battery",
+  "category": "power_source",
+  "batch": "power",
+  "description": "Upright PP3 alkaline battery with polarized snap terminals."
+ },
+ {
+  "id": "boost-converter",
+  "name": "Adjustable MT3608 boost converter",
+  "category": "regulator",
+  "batch": "power",
+  "description": "Adjustable step-up module with a multi-turn trimmer and solder connections."
+ },
+ {
+  "id": "buck-5v",
+  "name": "5 V step-down regulator module",
+  "category": "regulator",
+  "batch": "power",
+  "description": "Fixed 5 V output buck regulator module for powering logic from a battery pack of 6 to 12 V."
+ },
+ {
+  "id": "dc-jack",
+  "name": "5.5 × 2.1 mm switched DC jack",
+  "category": "connector",
+  "batch": "power",
+  "description": "Right-angle through-hole barrel receptacle with three solder tails."
+ },
+ {
+  "id": "holder-18650",
+  "name": "Single 18650 cell holder",
+  "category": "power_source",
+  "batch": "power",
+  "description": "Open single-cell holder with axial solder tabs."
+ },
+ {
+  "id": "lipo-battery",
+  "name": "Single-cell LiPo pouch",
+  "category": "power_source",
+  "batch": "power",
+  "description": "3.7 V nominal flat lithium-polymer cell with short stripped leads."
+ },
+ {
+  "id": "tp4056-charger",
+  "name": "TP4056 protected USB-C charger",
+  "category": "regulator",
+  "batch": "power",
+  "description": "Single-cell charger with USB-C input, battery pads and protected load pads."
+ },
+ {
+  "id": "buzzer",
+  "name": "5 V active buzzer",
+  "category": "actuator",
+  "batch": "screens-lights-sound",
+  "description": "Polarized two-lead magnetic sounder with an internal oscillator."
+ },
+ {
+  "id": "lcd-1602",
+  "name": "16 × 2 character LCD",
+  "category": "display",
+  "batch": "screens-lights-sound",
+  "description": "Parallel HD44780-compatible STN display with LED backlight."
+ },
+ {
+  "id": "led-5mm",
+  "name": "5 mm LED",
+  "category": "led",
+  "batch": "screens-lights-sound",
+  "description": "Indicator LED. Needs a series resistor."
+ },
+ {
+  "id": "led-strip",
+  "name": "Addressable RGB LED strip",
+  "category": "led",
+  "batch": "screens-lights-sound",
+  "description": "Five-pixel length of 5 V single-wire RGB tape, cut at both ends."
+ },
+ {
+  "id": "neopixel-ring",
+  "name": "12-pixel addressable RGB ring",
+  "category": "led",
+  "batch": "screens-lights-sound",
+  "description": "Circular chain of twelve 5050 RGB LEDs with serial data input and output."
+ },
+ {
+  "id": "relay-module",
+  "name": "Single-channel relay module",
+  "category": "switch",
+  "batch": "screens-lights-sound",
+  "description": "5 V SPDT relay breakout with a logic input and three screw-clamp contacts."
+ },
+ {
+  "id": "speaker",
+  "name": "40 mm miniature loudspeaker",
+  "category": "actuator",
+  "batch": "screens-lights-sound",
+  "description": "Moving-coil 8 ohm speaker with paper cone, ferrite magnet and two solder eyes."
+ },
+ {
+  "id": "ssd1306-oled",
+  "name": "0.96 inch SSD1306 OLED, I2C",
+  "category": "display",
+  "batch": "screens-lights-sound",
+  "description": "128 × 64 monochrome OLED module on the I2C bus."
+ },
+ {
+  "id": "tft-24",
+  "name": "2.4 inch SPI TFT",
+  "category": "display",
+  "batch": "screens-lights-sound",
+  "description": "ILI9341-compatible 320 × 240 display with a four-wire SPI interface and separate backlight supply."
+ },
+ {
+  "id": "bme280",
+  "name": "BME280 environmental sensor breakout",
+  "category": "environment_sensor",
+  "batch": "sensors",
+  "description": "Six-contact pressure, humidity and temperature breakout for I²C or SPI."
+ },
+ {
+  "id": "dht22",
+  "name": "DHT22 temperature and humidity sensor",
+  "category": "environment_sensor",
+  "batch": "sensors",
+  "description": "Four-lead AM2302/DHT22 vented package with a single-wire digital interface."
+ },
+ {
+  "id": "ds18b20",
+  "name": "DS18B20 digital thermometer",
+  "category": "temperature_sensor",
+  "batch": "sensors",
+  "description": "Three-lead TO-92 digital thermometer with a 1-Wire bus."
+ },
+ {
+  "id": "gps-neo6m",
+  "name": "NEO-6M GPS receiver with patch antenna",
+  "category": "gnss_receiver",
+  "batch": "sensors",
+  "description": "UART GPS receiver, backup cell and a cabled ceramic patch antenna."
+ },
+ {
+  "id": "hc-sr04",
+  "name": "HC-SR04 ultrasonic sensor",
+  "category": "distance_sensor",
+  "batch": "sensors",
+  "description": "Ultrasonic distance sensor, 5 V supply. The ECHO output is 5 V and needs a divider before a 3.3 V input."
+ },
+ {
+  "id": "light-ldr-module",
+  "name": "Photoresistor comparator module",
+  "category": "light_sensor",
+  "batch": "sensors",
+  "description": "CdS light sensor with analog output and an adjustable LM393 digital threshold."
+ },
+ {
+  "id": "line-follower-tcrt5000",
+  "name": "TCRT5000 line follower module",
+  "category": "reflectance_sensor",
+  "batch": "sensors",
+  "description": "Reflective infrared emitter and phototransistor with an adjustable digital threshold."
+ },
+ {
+  "id": "load-cell-hx711",
+  "name": "HX711 load cell amplifier",
+  "category": "load_cell_interface",
+  "batch": "sensors",
+  "description": "Dual-channel 24-bit bridge ADC breakout with excitation terminals and a clocked digital interface."
+ },
+ {
+  "id": "microphone-max4466",
+  "name": "MAX4466 electret microphone amplifier",
+  "category": "audio_sensor",
+  "batch": "sensors",
+  "description": "Electret microphone breakout with adjustable gain and a DC-biased analog output."
+ },
+ {
+  "id": "mpu6050",
+  "name": "MPU-6050 IMU breakout (GY-521)",
+  "category": "imu",
+  "batch": "sensors",
+  "description": "Three-axis accelerometer and gyroscope on the I2C bus."
+ },
+ {
+  "id": "mq2-gas",
+  "name": "MQ-2 gas sensor module",
+  "category": "gas_sensor",
+  "batch": "sensors",
+  "description": "Heated metal-oxide gas sensor with analog output and an adjustable comparator."
+ },
+ {
+  "id": "pir-hc-sr501",
+  "name": "HC-SR501 PIR motion detector",
+  "category": "motion_sensor",
+  "batch": "sensors",
+  "description": "Passive infrared motion module with a segmented polyethylene lens and adjustable timing and sensitivity."
+ },
+ {
+  "id": "rfid-rc522",
+  "name": "MFRC522 RFID reader module",
+  "category": "rfid_reader",
+  "batch": "sensors",
+  "description": "13.56 MHz reader board with a printed loop antenna and an eight-contact host header configured for SPI."
+ },
+ {
+  "id": "soil-moisture",
+  "name": "Capacitive soil moisture sensor v1.2",
+  "category": "moisture_sensor",
+  "batch": "sensors",
+  "description": "Coated capacitive probe with a three-contact analog output connector."
+ },
+ {
+  "id": "vl53l0x",
+  "name": "VL53L0X time-of-flight breakout",
+  "category": "distance_sensor",
+  "batch": "sensors",
+  "description": "Optical time-of-flight ranging carrier with shutdown and interrupt contacts."
+ }
+]

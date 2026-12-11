@@ -5,6 +5,7 @@ struct HomeView: View {
     let open: (URL) -> Void
     @State private var scanning = false
     @State private var lens = false
+    @State private var components = false
     @State private var demo: Project?
 
     var body: some View {
@@ -25,6 +26,11 @@ struct HomeView: View {
                 .buttonStyle(.borderedProminent)
                 .disabled(!DataScannerViewController.isSupported)
 
+                Button { components = true } label: {
+                    Label("Componentes en 3D", systemImage: "cube").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+
                 Button { lens = true } label: {
                     Label("Lupa de componentes", systemImage: "sparkle.magnifyingglass").frame(maxWidth: .infinity)
                 }
@@ -43,6 +49,7 @@ struct HomeView: View {
                 .ignoresSafeArea()
             }
             .fullScreenCover(isPresented: $lens) { LensView() }
+            .sheet(isPresented: $components) { ComponentsView() }
             .fullScreenCover(item: $demo) { ARProjectView(project: $0) }
         }
     }

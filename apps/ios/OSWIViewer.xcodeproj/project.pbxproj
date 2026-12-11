@@ -7,23 +7,323 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0495869A781BC6E901B42199 /* rfid-rc522.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 0903AA98DD28D3D6639B9B68 /* rfid-rc522.jpg */; };
+		06F918A2F0A8E0BCEE5315A7 /* led-strip.usdz in Resources */ = {isa = PBXBuildFile; fileRef = E4CC2ADE67A3158978E30A0D /* led-strip.usdz */; };
+		0926A5BF8818DF119B4E1015 /* solenoid-12v.usdz in Resources */ = {isa = PBXBuildFile; fileRef = BE63F665B7D4293E89BAC7DE /* solenoid-12v.usdz */; };
+		092ABEBB7F907E92BF81BA59 /* toggle-switch.usdz in Resources */ = {isa = PBXBuildFile; fileRef = CEFC1954768360FA7923D8F7 /* toggle-switch.usdz */; };
 		0B12385B9BDAA1AFF40CDEFD /* Project.swift in Sources */ = {isa = PBXBuildFile; fileRef = B79599488E85788DE0A66063 /* Project.swift */; };
+		0CDDE815727DB50D90CBC1B2 /* dc-jack.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 34DFCDF603497DF6C76F45A0 /* dc-jack.usdz */; };
+		0D4EC5B1683D14F88B6C702C /* jumper-wires.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 64B3481B8C23D5710E216F3A /* jumper-wires.usdz */; };
+		0EEFE59D1828AFCE6F0CF801 /* servo-bracket.usdz in Resources */ = {isa = PBXBuildFile; fileRef = BBF0BD63EFCAA98EA63FB036 /* servo-bracket.usdz */; };
+		1055FD86A731045E29D70B95 /* diode.usdz in Resources */ = {isa = PBXBuildFile; fileRef = DBC06037335E60C4E81B6EFF /* diode.usdz */; };
+		12E4F3DDBC4921D48687B417 /* mpu6050.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 80246A8DD28D2F21DBBB6A12 /* mpu6050.usdz */; };
+		19371280BB2B97C4DB7CAC16 /* neopixel-ring.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 94EA002BC923B5E8C09EA327 /* neopixel-ring.jpg */; };
+		1AF5BC223380DC1544843E22 /* a4988-driver.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 2237B85BDD5EDB15933B8656 /* a4988-driver.jpg */; };
 		1D027E87638B34E455EC8171 /* ARProjectView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 619156C68F39152CEF3257D6 /* ARProjectView.swift */; };
+		1F01E8CEC8D3EE83B0EC5F7F /* tt-gear-motor.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 2829255687402B2CBE33E9A7 /* tt-gear-motor.usdz */; };
+		1F4B161E492E1D08987A8BE1 /* a4988-driver.usdz in Resources */ = {isa = PBXBuildFile; fileRef = DC5C360E4BF50C15C8BB2010 /* a4988-driver.usdz */; };
+		206E9A86CA8DA5B75A5EAC4A /* solenoid-12v.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 434E62AED01BEF07D2BBC474 /* solenoid-12v.jpg */; };
+		21E99F2BCC9BF00FF174595C /* pir-hc-sr501.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 12E21BC6F9407EC98163EE39 /* pir-hc-sr501.jpg */; };
+		26099CC36CDFE30F73F2C1A5 /* arduino-mega-2560.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 8E33852CCEF9ED377C98454D /* arduino-mega-2560.jpg */; };
+		265BCF0D8195798E9E1CE18B /* motor-bracket.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 805782D108B462B63C6500E2 /* motor-bracket.jpg */; };
+		2739B5CEA619590F70174AA7 /* potentiometer.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 12436C89D83442E44B442E73 /* potentiometer.jpg */; };
+		278A32F996F5E41E9509EE34 /* buzzer.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 3C455C3DC182F04B880306DB /* buzzer.usdz */; };
+		2894602047B62482F99AB341 /* potentiometer.usdz in Resources */ = {isa = PBXBuildFile; fileRef = ABB3B7235778684BF46E204B /* potentiometer.usdz */; };
+		297A7E0A40F2D7F47AE2571C /* esp8266-nodemcu.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 147F3088DA0EE78A82386300 /* esp8266-nodemcu.usdz */; };
+		2B6764B6DEEA22E0A179C796 /* mpu6050.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 4F0C58A581BD796653260B19 /* mpu6050.jpg */; };
+		2DCCE6A6C3203595B258B187 /* tp4056-charger.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 250C77189140BB382F46428E /* tp4056-charger.usdz */; };
+		2F58C1893DFF8D08A78E199E /* screws-standoffs.usdz in Resources */ = {isa = PBXBuildFile; fileRef = E63795E2C3D65EE1A414C85F /* screws-standoffs.usdz */; };
+		30F9E530B205E1C0C5F8C65F /* battery-4aa.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 47408D265447F9ECF5F37835 /* battery-4aa.jpg */; };
+		312D51D43A23349CEA7B56E3 /* soil-moisture.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 3061483A88561D76A1D9708C /* soil-moisture.jpg */; };
+		31876FE82A97277D45601D40 /* teensy-4-0.jpg in Resources */ = {isa = PBXBuildFile; fileRef = D5C75B96CD4B9E50D0322AFE /* teensy-4-0.jpg */; };
+		32B9E73E17EED0402FE74A65 /* gps-neo6m.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 1B1F25B956A7D56677AE3B7A /* gps-neo6m.jpg */; };
+		34B715DD4FCF3973784B6694 /* vl53l0x.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 815BDC698E405943308216FF /* vl53l0x.jpg */; };
+		34D26A5FFCD56C29BC78FE83 /* wheel-65mm.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 1A30A32B48F2A55F0EB0573B /* wheel-65mm.jpg */; };
+		3C1CE7AE0EF61475651D3355 /* boost-converter.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 542405AE2D8A0528FA2B51B1 /* boost-converter.jpg */; };
+		3C5F98922AFBBC5DA36B1ED0 /* soil-moisture.usdz in Resources */ = {isa = PBXBuildFile; fileRef = E4DDDACF7A7AA3CD813D185F /* soil-moisture.usdz */; };
+		3E8E720C1A79005A3D5BCF94 /* capacitor.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 2659DCCD9A20A098BBE14421 /* capacitor.jpg */; };
+		3F827B773C3DB76331CD7255 /* fan-30mm.jpg in Resources */ = {isa = PBXBuildFile; fileRef = D9847DC67CAA682AF968CAA3 /* fan-30mm.jpg */; };
+		4238D6EC31366493684BF2BC /* bme280.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 0C95A92695860F79912D7AE4 /* bme280.usdz */; };
+		4366EA208637FE2034823E3E /* load-cell-hx711.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 3EF3383227973A5329E28EA2 /* load-cell-hx711.usdz */; };
+		456B3E307F6B886A445E9E3B /* arduino-nano.jpg in Resources */ = {isa = PBXBuildFile; fileRef = E2FA6971CC8573E583EDA867 /* arduino-nano.jpg */; };
+		47BDA2133935676D481BB58D /* esp32-s3-devkitc.jpg in Resources */ = {isa = PBXBuildFile; fileRef = F6EDE309F4E2A643F0A4C445 /* esp32-s3-devkitc.jpg */; };
+		485823AD49C74CAA56E7D08D /* teensy-4-0.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 4DE6B65E5227466A2F77AE69 /* teensy-4-0.usdz */; };
+		489FC4EFF24673CBDAAD63DA /* stepper-28byj48.usdz in Resources */ = {isa = PBXBuildFile; fileRef = EA4EACA33DC5BA85159B2063 /* stepper-28byj48.usdz */; };
+		4B108266DADD43F747DAD47C /* microphone-max4466.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 8590C73C6FE8C505E307DC89 /* microphone-max4466.usdz */; };
+		4C070B9CC42BEA8D0A761B02 /* ComponentsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74F920A8CC44401118F40926 /* ComponentsView.swift */; };
+		4D73946959DCFFF9989A5C6C /* buck-5v.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 334D72FA71250A91F6012DAB /* buck-5v.jpg */; };
+		4F12C2FCBC804B913A5BA135 /* resistor-1k.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 029C406ADB751559337BE4DF /* resistor-1k.jpg */; };
+		5196972C69403045A8985516 /* water-pump-mini.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 6DA4D06C6C8D5CE4FFF4BB70 /* water-pump-mini.usdz */; };
+		52163EECDDF405C9AAC69ECD /* holder-18650.jpg in Resources */ = {isa = PBXBuildFile; fileRef = FE5566BF4A0D495145DA7977 /* holder-18650.jpg */; };
+		57395D109390E85ED3CC3927 /* tb6612fng.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9B3F46502F761D7A943341FB /* tb6612fng.jpg */; };
+		57D699DE202660592BF7D8D3 /* line-follower-tcrt5000.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 4C6B6FB36FD984D7E596144F /* line-follower-tcrt5000.jpg */; };
+		59A86CF04AFF7E1171FE4C59 /* gps-neo6m.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 55D8B7A07230EA2D4F689997 /* gps-neo6m.usdz */; };
+		5A986E4C69439C1763D650A0 /* fan-30mm.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 9F1C76EC2F54CC09F6BB2F67 /* fan-30mm.usdz */; };
+		5E38B16A01219F9E3A5225C9 /* hc-sr04.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 63E5D66EAA88919E7FDB9D88 /* hc-sr04.jpg */; };
+		5FEC2DFF5F9B0A2B063D79B6 /* neopixel-ring.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 3BE6CA108B2D995E99E7217D /* neopixel-ring.usdz */; };
+		61C3C6AD9DEC5BF2DC895794 /* relay-module.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 96DB648269288D49096BC028 /* relay-module.usdz */; };
+		6221E3A651BCAF300D944EB0 /* raspberry-pi-zero-2w.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 92BB773ED4E81D29458A3C75 /* raspberry-pi-zero-2w.usdz */; };
+		62FE806FD068E473A9E0D051 /* lcd-1602.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 836592B925F757C730CA7966 /* lcd-1602.usdz */; };
+		63F4A3EA6FC90FFFB42DB0D9 /* resistor-220.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 5E35D93EC0C3C1E67E6CEDC8 /* resistor-220.jpg */; };
+		6567B80A19A9A473E160B355 /* ds18b20.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 927F98CB1653D19373D8FB5D /* ds18b20.usdz */; };
+		67778DA71AEC14B2C735231E /* sg90-servo.jpg in Resources */ = {isa = PBXBuildFile; fileRef = B8DC40D6AA112C691C392E5D /* sg90-servo.jpg */; };
+		6EC50EFCE1C03C3609E89E8F /* transistor.jpg in Resources */ = {isa = PBXBuildFile; fileRef = ED01452623EC5C20D755A345 /* transistor.jpg */; };
+		71310AE108E67F753914751B /* battery-9v.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 347EA1EFDFD33EBD86CFCCD3 /* battery-9v.usdz */; };
+		74054F689803A1EB5AADA945 /* arduino-mega-2560.usdz in Resources */ = {isa = PBXBuildFile; fileRef = B85BAB1209DFE727DA0C209C /* arduino-mega-2560.usdz */; };
+		769718B201A78F48C9F59F89 /* esp32-c3-mini.jpg in Resources */ = {isa = PBXBuildFile; fileRef = CFB215B252C9104F20EBA3D4 /* esp32-c3-mini.jpg */; };
+		7720C60FB34A4C97CBE1553B /* resistor-1k.usdz in Resources */ = {isa = PBXBuildFile; fileRef = B9A256ED1D74F50E51EE1147 /* resistor-1k.usdz */; };
+		79F943F7B06324E70F6396EF /* capacitor.usdz in Resources */ = {isa = PBXBuildFile; fileRef = EB7C95C1B83BD2717B3EF397 /* capacitor.usdz */; };
+		7C41A328795B47A88572ACFC /* battery-9v.jpg in Resources */ = {isa = PBXBuildFile; fileRef = C1AB2DC35EDB4170EEF274C7 /* battery-9v.jpg */; };
+		7DBB6E8BA725CA109B9D6DB2 /* mq2-gas.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 59557FA847A77CDEA27BB632 /* mq2-gas.usdz */; };
+		802C946E18E87B3E763F3ABC /* speaker.jpg in Resources */ = {isa = PBXBuildFile; fileRef = A4A724F9BDB7C8498123ECFA /* speaker.jpg */; };
+		85B7F7F1A953172F8B06EDBC /* boost-converter.usdz in Resources */ = {isa = PBXBuildFile; fileRef = DA957C45249B2B76D59B034E /* boost-converter.usdz */; };
+		8697E4BB1F8BF5761E4C7E8E /* caster-ball.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 0CDCAF3E394A464EAB1C937F /* caster-ball.jpg */; };
 		88A84A41B3687C02D24A5FC1 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 148BE12D76E629966F358673 /* HomeView.swift */; };
+		8B12AF947CE7702C0CA94600 /* light-ldr-module.usdz in Resources */ = {isa = PBXBuildFile; fileRef = F806F10F4810B2559472324D /* light-ldr-module.usdz */; };
+		8D6CACCC6EE7E4D35502E218 /* load-cell-hx711.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 5F0E1D9FADA86D292AE61CE8 /* load-cell-hx711.jpg */; };
+		8DB14AAA0E4CD6942E903E40 /* mg996r-servo.jpg in Resources */ = {isa = PBXBuildFile; fileRef = CD1570A3C9A1F29488E8B10E /* mg996r-servo.jpg */; };
+		8DE14A155C6B7AE75F1F82A3 /* rotary-encoder.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 19C23C19006F63608EF235AC /* rotary-encoder.usdz */; };
+		916F4A28DD87F4837D4880A8 /* ds18b20.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 26B129DCA44B1D9B2FB3D01E /* ds18b20.jpg */; };
+		9330AEB967581507CBC62669 /* light-ldr-module.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 4B88AC79320453D5BE4D9C0B /* light-ldr-module.jpg */; };
+		93C8B8BFE3C119D972CA85D3 /* led-strip.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 68B390BEFC11A980EAC2F742 /* led-strip.jpg */; };
+		95271545A63C6660FE622EC4 /* line-follower-tcrt5000.usdz in Resources */ = {isa = PBXBuildFile; fileRef = C3F3CAC1B2C352EBD94087A3 /* line-follower-tcrt5000.usdz */; };
+		95672FB679E833BC2620DC36 /* toggle-switch.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 7DAEFAA61B34CF75666CDC77 /* toggle-switch.jpg */; };
+		95CD85B8008CE09B59C8EAB0 /* tft-24.jpg in Resources */ = {isa = PBXBuildFile; fileRef = CD9F6601ABDF6D61C63A7E52 /* tft-24.jpg */; };
+		97EC3E85BEBD16B0157E18B6 /* ssd1306-oled.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 915EECDCF5DE1873F6AC8B61 /* ssd1306-oled.jpg */; };
+		98036476BD9E8910B1C85C5F /* nema17-stepper.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 8F21EF6AF1A33AC2C636DA82 /* nema17-stepper.jpg */; };
+		99510C3907D6E0E4132C41EE /* esp32-s3-devkitc.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 11F7DF3523A5F5AB88010A2F /* esp32-s3-devkitc.usdz */; };
+		9964C369BC2BF1EDD7E6CC5B /* joystick.usdz in Resources */ = {isa = PBXBuildFile; fileRef = C3373408A8452FA76A3E1806 /* joystick.usdz */; };
+		9BFF606E2BD8DEFA3B36BB18 /* stepper-28byj48.jpg in Resources */ = {isa = PBXBuildFile; fileRef = D9C48DA2B2E66483BB167AF2 /* stepper-28byj48.jpg */; };
+		9D2AFB1A7E10D8100E3A6D45 /* arduino-uno-r3.jpg in Resources */ = {isa = PBXBuildFile; fileRef = BC183D454C11A16A05FB1280 /* arduino-uno-r3.jpg */; };
+		9D94BB1E36072BA46817B3E0 /* push-button.usdz in Resources */ = {isa = PBXBuildFile; fileRef = E3F6CC58A2304CCD7F5DDFAB /* push-button.usdz */; };
+		9E8134CC1B3CF1C4ED28CA45 /* lipo-battery.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 6042D744727ACD7F197CA800 /* lipo-battery.usdz */; };
+		9FCD2C05883795BD64D9598E /* n20-gear-motor.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 4333551E1C8AFEEFB449A36A /* n20-gear-motor.usdz */; };
+		A09A3205229E88B0D7C9174A /* breadboard.usdz in Resources */ = {isa = PBXBuildFile; fileRef = AD371F7F25DCBFE3757A9183 /* breadboard.usdz */; };
+		A1B480F2A2CCE345D40F54D3 /* gears.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 71D98A89085442C4FB4A612C /* gears.usdz */; };
+		A1F049F4B516E7DC326BC4D4 /* nema17-stepper.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 73D167DE6C185E5E3EBF5011 /* nema17-stepper.usdz */; };
+		A52B84827109FF906820FFBF /* l298n-driver.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 8D604A776D9448A9AB2EFD2F /* l298n-driver.jpg */; };
+		ACA8661D3F9213FD2A12EFE5 /* keypad-4x4.usdz in Resources */ = {isa = PBXBuildFile; fileRef = E10EAE9D0E303D51E431B8E8 /* keypad-4x4.usdz */; };
+		AE5559ADF4A8327F2A2ABA14 /* raspberry-pi-pico-w.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 2C3A8A9CBBCC9F1B5ED45BBB /* raspberry-pi-pico-w.usdz */; };
 		B08A3AF32696319B704FDA56 /* OSWIViewerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4315435CE994710347937725 /* OSWIViewerApp.swift */; };
+		B0FD99F4DD16E18B56D533C8 /* gears.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 33FBC454C3BF5571EEC8F4D7 /* gears.jpg */; };
+		B1F84D55428909E5D4886DE6 /* raspberry-pi-zero-2w.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 7AF565AE1DB7EB3090A8654C /* raspberry-pi-zero-2w.jpg */; };
+		B31FB068B7C9425846B6F1BF /* breadboard.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 32EE881A1887C8AEDB85793A /* breadboard.jpg */; };
+		B441CBEA61B9AF25AC5C9109 /* jumper-wires.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 260BBD38CCEA1401E9F8E033 /* jumper-wires.jpg */; };
+		B53C9E31E1AE77EB39C0A3D3 /* tft-24.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 87CBE1FD32ACD0A4126318F5 /* tft-24.usdz */; };
+		B569BCC164AD7E3B50B9018E /* tp4056-charger.jpg in Resources */ = {isa = PBXBuildFile; fileRef = F47EF75828933384A92C0D28 /* tp4056-charger.jpg */; };
+		B7A08AAC08A4548B871D1769 /* relay-module.jpg in Resources */ = {isa = PBXBuildFile; fileRef = B91E06185D239DB33F768C49 /* relay-module.jpg */; };
 		B9CEF641FE685BD94DD5262B /* LensView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9F07076D57B46F18D469540 /* LensView.swift */; };
 		B9D62A6071F48F4D41C703CB /* Board.json in Resources */ = {isa = PBXBuildFile; fileRef = B871AD56546D2D92215F9E8F /* Board.json */; };
+		BC056636E0BA834D34C125ED /* transistor.usdz in Resources */ = {isa = PBXBuildFile; fileRef = E499A73373DF05AA59D6FA77 /* transistor.usdz */; };
+		BD0B96EA91B80D2CFF72F1F8 /* water-pump-mini.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 2F85066342579A9DC89FE819 /* water-pump-mini.jpg */; };
+		BD0EFFCD8C79CEF2CE1DD8FC /* arduino-uno-r3.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 7A85B4E86F575BFC854555FE /* arduino-uno-r3.usdz */; };
+		BD99CD1E5CF6066448202FEE /* dht22.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 0C59052D909F3E9FBFAFDAA8 /* dht22.jpg */; };
+		BF0D104D9AD2E654505CF7D8 /* esp32-c3-mini.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 2F19A316F0099FBB572F5928 /* esp32-c3-mini.usdz */; };
+		BFA7BA5C52FE0DA5120580AE /* buck-5v.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 43B81467810738807250269B /* buck-5v.usdz */; };
+		C23FF247A02C3D8A54B55C1D /* resistor-220.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 89CD297AC7E706A7AA9D652B /* resistor-220.usdz */; };
+		C5803465B58A7C07A51F4EC6 /* ssd1306-oled.usdz in Resources */ = {isa = PBXBuildFile; fileRef = C94B6FBD2F7C8D6772B981C1 /* ssd1306-oled.usdz */; };
+		C5E736FE270E04DD3E8AB8D3 /* raspberry-pi-5.usdz in Resources */ = {isa = PBXBuildFile; fileRef = EBC17D013B221177D71F2F0E /* raspberry-pi-5.usdz */; };
+		CA002A7C505D87FE5A13BFDC /* dht22.usdz in Resources */ = {isa = PBXBuildFile; fileRef = B33509B05523146F7731E8DD /* dht22.usdz */; };
+		CB7E3A9CD6368090D5D4FE8C /* dc-jack.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 6D41A87687A65CB6D95E30C6 /* dc-jack.jpg */; };
+		CC65BF6D8DF69A783946C199 /* mg996r-servo.usdz in Resources */ = {isa = PBXBuildFile; fileRef = B316F0A9A7A89CA2F36A5645 /* mg996r-servo.usdz */; };
+		CE0FC078D65A71E3A4F663AD /* l298n-driver.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 1180AFDB0A8002C603A54841 /* l298n-driver.usdz */; };
+		CF5068E083E970B060E9775C /* holder-18650.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 0E6EEB679F8B4C1BD775D9B4 /* holder-18650.usdz */; };
+		CFA375E62BE99BDCC2513C4A /* servo-bracket.jpg in Resources */ = {isa = PBXBuildFile; fileRef = F1FF8F697172682795F8A213 /* servo-bracket.jpg */; };
+		CFE8339875F1D9AEFCC80BB2 /* lcd-1602.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 5177A942280149A0C13425EB /* lcd-1602.jpg */; };
+		D122B0FC2E188E1D21EC0FCB /* tb6612fng.usdz in Resources */ = {isa = PBXBuildFile; fileRef = D2AB16B286E52FB2665723A1 /* tb6612fng.usdz */; };
+		D68B0B2041C7D7E4A5744EA3 /* n20-gear-motor.jpg in Resources */ = {isa = PBXBuildFile; fileRef = FFF233C4D73367FCCC663C6E /* n20-gear-motor.jpg */; };
+		D68C941FBC6BAD36C8CEDA24 /* esp8266-nodemcu.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 139227E4581F3D658C1905C5 /* esp8266-nodemcu.jpg */; };
+		D6FDBD3796650CB78E57ECBA /* screws-standoffs.jpg in Resources */ = {isa = PBXBuildFile; fileRef = DBF283A82302012D6401D382 /* screws-standoffs.jpg */; };
+		D7A37B32B0DA28CF5A55C1E5 /* arduino-nano.usdz in Resources */ = {isa = PBXBuildFile; fileRef = F61BA13767A351986DEDE79F /* arduino-nano.usdz */; };
+		D83D62B325FBE455EE7E7B21 /* led-5mm.jpg in Resources */ = {isa = PBXBuildFile; fileRef = C83D707C9870450BBFEEDF6F /* led-5mm.jpg */; };
+		DA553C01A72D36D7CF65F727 /* resistor-2k.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 730C5954D0C514E5673B5A81 /* resistor-2k.jpg */; };
+		DA70336585CC5782C2E8819D /* hc-sr04.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 23491FA838A7C5AF1048CDF6 /* hc-sr04.usdz */; };
+		DACCDF79262B30CF096A26F3 /* speaker.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 9BA2BE24695DB402BA218E75 /* speaker.usdz */; };
+		DB5F24E03B32595C57974E3C /* raspberry-pi-pico-w.jpg in Resources */ = {isa = PBXBuildFile; fileRef = A06E9D312DCD9C6953394088 /* raspberry-pi-pico-w.jpg */; };
+		DB926FDCFBA67CDB94A8298C /* diode.jpg in Resources */ = {isa = PBXBuildFile; fileRef = F0CA1571116025822E48B59A /* diode.jpg */; };
+		DCA16D7D39F58065459910B8 /* components.json in Resources */ = {isa = PBXBuildFile; fileRef = 59B33243A624DAA15F3655BC /* components.json */; };
+		DD11795C20F53D62A11BAC56 /* joystick.jpg in Resources */ = {isa = PBXBuildFile; fileRef = B4A11C1959C3064AF439785E /* joystick.jpg */; };
+		DEC4BB5EEB7C1681469347DD /* bme280.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 67FB6EADFE510AA82BCE5642 /* bme280.jpg */; };
+		E3E36F1CAFF9DABD521A62CE /* mq2-gas.jpg in Resources */ = {isa = PBXBuildFile; fileRef = AB41A3657A3026707777B2C1 /* mq2-gas.jpg */; };
+		E4583B87B8762763B7AA2413 /* keypad-4x4.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 8A8A0EDAB556E2F50C1004E4 /* keypad-4x4.jpg */; };
+		E566B75382F1B066DD05FAD7 /* battery-4aa.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 2142E0E786931E1FB54D3C32 /* battery-4aa.usdz */; };
+		E657F2128891F795DD70947A /* buzzer.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9F60989EC8D0F665F94BFCA3 /* buzzer.jpg */; };
+		E6A47827605FED84EE9EFFF3 /* motor-bracket.usdz in Resources */ = {isa = PBXBuildFile; fileRef = CB2103372F9160D8DB1C26B9 /* motor-bracket.usdz */; };
+		E7171A5380909EB877C3C706 /* rfid-rc522.usdz in Resources */ = {isa = PBXBuildFile; fileRef = C1F33F433433156A78C7DEFF /* rfid-rc522.usdz */; };
+		E82164DC8D2DB6A3A388AD7F /* microphone-max4466.jpg in Resources */ = {isa = PBXBuildFile; fileRef = DA2389035F893DD9BC452F9B /* microphone-max4466.jpg */; };
+		E882A5334B455DA4694C1977 /* rotary-encoder.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 4CA907FEB33F682682C3DC16 /* rotary-encoder.jpg */; };
+		E8D30D9E8D6F6F242185B881 /* raspberry-pi-5.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 49430C75266AA8040B6768BB /* raspberry-pi-5.jpg */; };
+		EC72EF6F2289C0777804E9C3 /* tt-gear-motor.jpg in Resources */ = {isa = PBXBuildFile; fileRef = CED090DF27C1732AAE939A56 /* tt-gear-motor.jpg */; };
+		EDB7AB81E209420EBAAB9CE5 /* vl53l0x.usdz in Resources */ = {isa = PBXBuildFile; fileRef = F5DEBDD720135AB371227CBF /* vl53l0x.usdz */; };
+		EE122D7AA4F9FBB9E8D706F0 /* lipo-battery.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 3CD7BC5647740044F5205380 /* lipo-battery.jpg */; };
+		EE373B21BB2BAFCFD026E2FE /* pir-hc-sr501.usdz in Resources */ = {isa = PBXBuildFile; fileRef = CB1DBF425F5428A961BD4332 /* pir-hc-sr501.usdz */; };
+		F0FF74291E762E5A8C1058CC /* caster-ball.usdz in Resources */ = {isa = PBXBuildFile; fileRef = D0C9E96D2CB6A7F08A6888D4 /* caster-ball.usdz */; };
+		F26081E519529BA6A4532D18 /* sg90-servo.usdz in Resources */ = {isa = PBXBuildFile; fileRef = B0D4E24BD315B6DEB608BE0D /* sg90-servo.usdz */; };
+		F6C83DE725C11EACEE193C78 /* push-button.jpg in Resources */ = {isa = PBXBuildFile; fileRef = CF85F503B3EA435977187951 /* push-button.jpg */; };
+		F7BDDFBDAB1F58CAC9A1E39E /* led-5mm.usdz in Resources */ = {isa = PBXBuildFile; fileRef = D7DAE91E412E393908469E9A /* led-5mm.usdz */; };
+		FD1D0511D6DAFC72DF50D85A /* resistor-2k.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 62A9CB927C066C5D50AC0519 /* resistor-2k.usdz */; };
+		FE8A75314B8A2516F98BFF13 /* wheel-65mm.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 5F46D34BC9CF332BBCCF353A /* wheel-65mm.usdz */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		029C406ADB751559337BE4DF /* resistor-1k.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "resistor-1k.jpg"; sourceTree = "<group>"; };
+		0903AA98DD28D3D6639B9B68 /* rfid-rc522.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "rfid-rc522.jpg"; sourceTree = "<group>"; };
+		0C59052D909F3E9FBFAFDAA8 /* dht22.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = dht22.jpg; sourceTree = "<group>"; };
+		0C95A92695860F79912D7AE4 /* bme280.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = bme280.usdz; sourceTree = "<group>"; };
+		0CDCAF3E394A464EAB1C937F /* caster-ball.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "caster-ball.jpg"; sourceTree = "<group>"; };
+		0E6EEB679F8B4C1BD775D9B4 /* holder-18650.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "holder-18650.usdz"; sourceTree = "<group>"; };
+		1180AFDB0A8002C603A54841 /* l298n-driver.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "l298n-driver.usdz"; sourceTree = "<group>"; };
+		11F7DF3523A5F5AB88010A2F /* esp32-s3-devkitc.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "esp32-s3-devkitc.usdz"; sourceTree = "<group>"; };
+		12436C89D83442E44B442E73 /* potentiometer.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = potentiometer.jpg; sourceTree = "<group>"; };
+		12E21BC6F9407EC98163EE39 /* pir-hc-sr501.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "pir-hc-sr501.jpg"; sourceTree = "<group>"; };
+		139227E4581F3D658C1905C5 /* esp8266-nodemcu.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "esp8266-nodemcu.jpg"; sourceTree = "<group>"; };
+		147F3088DA0EE78A82386300 /* esp8266-nodemcu.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "esp8266-nodemcu.usdz"; sourceTree = "<group>"; };
 		148BE12D76E629966F358673 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		19C23C19006F63608EF235AC /* rotary-encoder.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "rotary-encoder.usdz"; sourceTree = "<group>"; };
+		1A30A32B48F2A55F0EB0573B /* wheel-65mm.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "wheel-65mm.jpg"; sourceTree = "<group>"; };
+		1B1F25B956A7D56677AE3B7A /* gps-neo6m.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "gps-neo6m.jpg"; sourceTree = "<group>"; };
 		1CD86AB0DD7900C70B395B01 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		2142E0E786931E1FB54D3C32 /* battery-4aa.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "battery-4aa.usdz"; sourceTree = "<group>"; };
+		2237B85BDD5EDB15933B8656 /* a4988-driver.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "a4988-driver.jpg"; sourceTree = "<group>"; };
+		23491FA838A7C5AF1048CDF6 /* hc-sr04.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "hc-sr04.usdz"; sourceTree = "<group>"; };
+		250C77189140BB382F46428E /* tp4056-charger.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "tp4056-charger.usdz"; sourceTree = "<group>"; };
+		260BBD38CCEA1401E9F8E033 /* jumper-wires.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "jumper-wires.jpg"; sourceTree = "<group>"; };
+		2659DCCD9A20A098BBE14421 /* capacitor.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = capacitor.jpg; sourceTree = "<group>"; };
+		26B129DCA44B1D9B2FB3D01E /* ds18b20.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = ds18b20.jpg; sourceTree = "<group>"; };
+		2829255687402B2CBE33E9A7 /* tt-gear-motor.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "tt-gear-motor.usdz"; sourceTree = "<group>"; };
+		2C3A8A9CBBCC9F1B5ED45BBB /* raspberry-pi-pico-w.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "raspberry-pi-pico-w.usdz"; sourceTree = "<group>"; };
+		2F19A316F0099FBB572F5928 /* esp32-c3-mini.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "esp32-c3-mini.usdz"; sourceTree = "<group>"; };
+		2F85066342579A9DC89FE819 /* water-pump-mini.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "water-pump-mini.jpg"; sourceTree = "<group>"; };
+		3061483A88561D76A1D9708C /* soil-moisture.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "soil-moisture.jpg"; sourceTree = "<group>"; };
+		32EE881A1887C8AEDB85793A /* breadboard.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = breadboard.jpg; sourceTree = "<group>"; };
+		334D72FA71250A91F6012DAB /* buck-5v.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "buck-5v.jpg"; sourceTree = "<group>"; };
+		33FBC454C3BF5571EEC8F4D7 /* gears.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = gears.jpg; sourceTree = "<group>"; };
+		347EA1EFDFD33EBD86CFCCD3 /* battery-9v.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "battery-9v.usdz"; sourceTree = "<group>"; };
+		34DFCDF603497DF6C76F45A0 /* dc-jack.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "dc-jack.usdz"; sourceTree = "<group>"; };
+		3BE6CA108B2D995E99E7217D /* neopixel-ring.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "neopixel-ring.usdz"; sourceTree = "<group>"; };
+		3C455C3DC182F04B880306DB /* buzzer.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = buzzer.usdz; sourceTree = "<group>"; };
+		3CD7BC5647740044F5205380 /* lipo-battery.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "lipo-battery.jpg"; sourceTree = "<group>"; };
+		3EF3383227973A5329E28EA2 /* load-cell-hx711.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "load-cell-hx711.usdz"; sourceTree = "<group>"; };
 		4315435CE994710347937725 /* OSWIViewerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OSWIViewerApp.swift; sourceTree = "<group>"; };
+		4333551E1C8AFEEFB449A36A /* n20-gear-motor.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "n20-gear-motor.usdz"; sourceTree = "<group>"; };
+		434E62AED01BEF07D2BBC474 /* solenoid-12v.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "solenoid-12v.jpg"; sourceTree = "<group>"; };
+		43B81467810738807250269B /* buck-5v.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "buck-5v.usdz"; sourceTree = "<group>"; };
+		47408D265447F9ECF5F37835 /* battery-4aa.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "battery-4aa.jpg"; sourceTree = "<group>"; };
+		49430C75266AA8040B6768BB /* raspberry-pi-5.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "raspberry-pi-5.jpg"; sourceTree = "<group>"; };
+		4B88AC79320453D5BE4D9C0B /* light-ldr-module.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "light-ldr-module.jpg"; sourceTree = "<group>"; };
+		4C6B6FB36FD984D7E596144F /* line-follower-tcrt5000.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "line-follower-tcrt5000.jpg"; sourceTree = "<group>"; };
+		4CA907FEB33F682682C3DC16 /* rotary-encoder.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "rotary-encoder.jpg"; sourceTree = "<group>"; };
+		4DE6B65E5227466A2F77AE69 /* teensy-4-0.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "teensy-4-0.usdz"; sourceTree = "<group>"; };
+		4F0C58A581BD796653260B19 /* mpu6050.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = mpu6050.jpg; sourceTree = "<group>"; };
+		5177A942280149A0C13425EB /* lcd-1602.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "lcd-1602.jpg"; sourceTree = "<group>"; };
+		542405AE2D8A0528FA2B51B1 /* boost-converter.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "boost-converter.jpg"; sourceTree = "<group>"; };
+		55D8B7A07230EA2D4F689997 /* gps-neo6m.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "gps-neo6m.usdz"; sourceTree = "<group>"; };
+		59557FA847A77CDEA27BB632 /* mq2-gas.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "mq2-gas.usdz"; sourceTree = "<group>"; };
+		59B33243A624DAA15F3655BC /* components.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = components.json; sourceTree = "<group>"; };
+		5E35D93EC0C3C1E67E6CEDC8 /* resistor-220.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "resistor-220.jpg"; sourceTree = "<group>"; };
+		5F0E1D9FADA86D292AE61CE8 /* load-cell-hx711.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "load-cell-hx711.jpg"; sourceTree = "<group>"; };
+		5F46D34BC9CF332BBCCF353A /* wheel-65mm.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "wheel-65mm.usdz"; sourceTree = "<group>"; };
+		6042D744727ACD7F197CA800 /* lipo-battery.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "lipo-battery.usdz"; sourceTree = "<group>"; };
 		619156C68F39152CEF3257D6 /* ARProjectView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ARProjectView.swift; sourceTree = "<group>"; };
+		62A9CB927C066C5D50AC0519 /* resistor-2k.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "resistor-2k.usdz"; sourceTree = "<group>"; };
+		63E5D66EAA88919E7FDB9D88 /* hc-sr04.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "hc-sr04.jpg"; sourceTree = "<group>"; };
+		64B3481B8C23D5710E216F3A /* jumper-wires.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "jumper-wires.usdz"; sourceTree = "<group>"; };
+		67FB6EADFE510AA82BCE5642 /* bme280.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = bme280.jpg; sourceTree = "<group>"; };
+		68B390BEFC11A980EAC2F742 /* led-strip.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "led-strip.jpg"; sourceTree = "<group>"; };
+		6D41A87687A65CB6D95E30C6 /* dc-jack.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "dc-jack.jpg"; sourceTree = "<group>"; };
+		6DA4D06C6C8D5CE4FFF4BB70 /* water-pump-mini.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "water-pump-mini.usdz"; sourceTree = "<group>"; };
+		71D98A89085442C4FB4A612C /* gears.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = gears.usdz; sourceTree = "<group>"; };
+		730C5954D0C514E5673B5A81 /* resistor-2k.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "resistor-2k.jpg"; sourceTree = "<group>"; };
+		73D167DE6C185E5E3EBF5011 /* nema17-stepper.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "nema17-stepper.usdz"; sourceTree = "<group>"; };
+		74F920A8CC44401118F40926 /* ComponentsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComponentsView.swift; sourceTree = "<group>"; };
+		7A85B4E86F575BFC854555FE /* arduino-uno-r3.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "arduino-uno-r3.usdz"; sourceTree = "<group>"; };
+		7AF565AE1DB7EB3090A8654C /* raspberry-pi-zero-2w.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "raspberry-pi-zero-2w.jpg"; sourceTree = "<group>"; };
+		7DAEFAA61B34CF75666CDC77 /* toggle-switch.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "toggle-switch.jpg"; sourceTree = "<group>"; };
+		80246A8DD28D2F21DBBB6A12 /* mpu6050.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = mpu6050.usdz; sourceTree = "<group>"; };
+		805782D108B462B63C6500E2 /* motor-bracket.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "motor-bracket.jpg"; sourceTree = "<group>"; };
+		815BDC698E405943308216FF /* vl53l0x.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = vl53l0x.jpg; sourceTree = "<group>"; };
 		832C8CCA08E2BF9D6AE3B988 /* OSWIViewer.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = OSWIViewer.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		836592B925F757C730CA7966 /* lcd-1602.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "lcd-1602.usdz"; sourceTree = "<group>"; };
+		8590C73C6FE8C505E307DC89 /* microphone-max4466.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "microphone-max4466.usdz"; sourceTree = "<group>"; };
+		87CBE1FD32ACD0A4126318F5 /* tft-24.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "tft-24.usdz"; sourceTree = "<group>"; };
+		89CD297AC7E706A7AA9D652B /* resistor-220.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "resistor-220.usdz"; sourceTree = "<group>"; };
+		8A8A0EDAB556E2F50C1004E4 /* keypad-4x4.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "keypad-4x4.jpg"; sourceTree = "<group>"; };
+		8D604A776D9448A9AB2EFD2F /* l298n-driver.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "l298n-driver.jpg"; sourceTree = "<group>"; };
+		8E33852CCEF9ED377C98454D /* arduino-mega-2560.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "arduino-mega-2560.jpg"; sourceTree = "<group>"; };
+		8F21EF6AF1A33AC2C636DA82 /* nema17-stepper.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "nema17-stepper.jpg"; sourceTree = "<group>"; };
+		915EECDCF5DE1873F6AC8B61 /* ssd1306-oled.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "ssd1306-oled.jpg"; sourceTree = "<group>"; };
+		927F98CB1653D19373D8FB5D /* ds18b20.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = ds18b20.usdz; sourceTree = "<group>"; };
+		92BB773ED4E81D29458A3C75 /* raspberry-pi-zero-2w.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "raspberry-pi-zero-2w.usdz"; sourceTree = "<group>"; };
+		94EA002BC923B5E8C09EA327 /* neopixel-ring.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "neopixel-ring.jpg"; sourceTree = "<group>"; };
+		96DB648269288D49096BC028 /* relay-module.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "relay-module.usdz"; sourceTree = "<group>"; };
+		9B3F46502F761D7A943341FB /* tb6612fng.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = tb6612fng.jpg; sourceTree = "<group>"; };
+		9BA2BE24695DB402BA218E75 /* speaker.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = speaker.usdz; sourceTree = "<group>"; };
+		9F1C76EC2F54CC09F6BB2F67 /* fan-30mm.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "fan-30mm.usdz"; sourceTree = "<group>"; };
+		9F60989EC8D0F665F94BFCA3 /* buzzer.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = buzzer.jpg; sourceTree = "<group>"; };
+		A06E9D312DCD9C6953394088 /* raspberry-pi-pico-w.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "raspberry-pi-pico-w.jpg"; sourceTree = "<group>"; };
+		A4A724F9BDB7C8498123ECFA /* speaker.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = speaker.jpg; sourceTree = "<group>"; };
+		AB41A3657A3026707777B2C1 /* mq2-gas.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "mq2-gas.jpg"; sourceTree = "<group>"; };
+		ABB3B7235778684BF46E204B /* potentiometer.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = potentiometer.usdz; sourceTree = "<group>"; };
+		AD371F7F25DCBFE3757A9183 /* breadboard.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = breadboard.usdz; sourceTree = "<group>"; };
+		B0D4E24BD315B6DEB608BE0D /* sg90-servo.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "sg90-servo.usdz"; sourceTree = "<group>"; };
+		B316F0A9A7A89CA2F36A5645 /* mg996r-servo.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "mg996r-servo.usdz"; sourceTree = "<group>"; };
+		B33509B05523146F7731E8DD /* dht22.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = dht22.usdz; sourceTree = "<group>"; };
+		B4A11C1959C3064AF439785E /* joystick.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = joystick.jpg; sourceTree = "<group>"; };
 		B79599488E85788DE0A66063 /* Project.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Project.swift; sourceTree = "<group>"; };
+		B85BAB1209DFE727DA0C209C /* arduino-mega-2560.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "arduino-mega-2560.usdz"; sourceTree = "<group>"; };
 		B871AD56546D2D92215F9E8F /* Board.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Board.json; sourceTree = "<group>"; };
+		B8DC40D6AA112C691C392E5D /* sg90-servo.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "sg90-servo.jpg"; sourceTree = "<group>"; };
+		B91E06185D239DB33F768C49 /* relay-module.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "relay-module.jpg"; sourceTree = "<group>"; };
+		B9A256ED1D74F50E51EE1147 /* resistor-1k.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "resistor-1k.usdz"; sourceTree = "<group>"; };
+		BBF0BD63EFCAA98EA63FB036 /* servo-bracket.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "servo-bracket.usdz"; sourceTree = "<group>"; };
+		BC183D454C11A16A05FB1280 /* arduino-uno-r3.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "arduino-uno-r3.jpg"; sourceTree = "<group>"; };
+		BE63F665B7D4293E89BAC7DE /* solenoid-12v.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "solenoid-12v.usdz"; sourceTree = "<group>"; };
+		C1AB2DC35EDB4170EEF274C7 /* battery-9v.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "battery-9v.jpg"; sourceTree = "<group>"; };
+		C1F33F433433156A78C7DEFF /* rfid-rc522.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "rfid-rc522.usdz"; sourceTree = "<group>"; };
+		C3373408A8452FA76A3E1806 /* joystick.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = joystick.usdz; sourceTree = "<group>"; };
+		C3F3CAC1B2C352EBD94087A3 /* line-follower-tcrt5000.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "line-follower-tcrt5000.usdz"; sourceTree = "<group>"; };
+		C83D707C9870450BBFEEDF6F /* led-5mm.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "led-5mm.jpg"; sourceTree = "<group>"; };
+		C94B6FBD2F7C8D6772B981C1 /* ssd1306-oled.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "ssd1306-oled.usdz"; sourceTree = "<group>"; };
+		CB1DBF425F5428A961BD4332 /* pir-hc-sr501.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "pir-hc-sr501.usdz"; sourceTree = "<group>"; };
+		CB2103372F9160D8DB1C26B9 /* motor-bracket.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "motor-bracket.usdz"; sourceTree = "<group>"; };
+		CD1570A3C9A1F29488E8B10E /* mg996r-servo.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "mg996r-servo.jpg"; sourceTree = "<group>"; };
+		CD9F6601ABDF6D61C63A7E52 /* tft-24.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "tft-24.jpg"; sourceTree = "<group>"; };
+		CED090DF27C1732AAE939A56 /* tt-gear-motor.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "tt-gear-motor.jpg"; sourceTree = "<group>"; };
+		CEFC1954768360FA7923D8F7 /* toggle-switch.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "toggle-switch.usdz"; sourceTree = "<group>"; };
+		CF85F503B3EA435977187951 /* push-button.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "push-button.jpg"; sourceTree = "<group>"; };
+		CFB215B252C9104F20EBA3D4 /* esp32-c3-mini.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "esp32-c3-mini.jpg"; sourceTree = "<group>"; };
+		D0C9E96D2CB6A7F08A6888D4 /* caster-ball.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "caster-ball.usdz"; sourceTree = "<group>"; };
+		D2AB16B286E52FB2665723A1 /* tb6612fng.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = tb6612fng.usdz; sourceTree = "<group>"; };
+		D5C75B96CD4B9E50D0322AFE /* teensy-4-0.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "teensy-4-0.jpg"; sourceTree = "<group>"; };
+		D7DAE91E412E393908469E9A /* led-5mm.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "led-5mm.usdz"; sourceTree = "<group>"; };
+		D9847DC67CAA682AF968CAA3 /* fan-30mm.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "fan-30mm.jpg"; sourceTree = "<group>"; };
+		D9C48DA2B2E66483BB167AF2 /* stepper-28byj48.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "stepper-28byj48.jpg"; sourceTree = "<group>"; };
+		DA2389035F893DD9BC452F9B /* microphone-max4466.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "microphone-max4466.jpg"; sourceTree = "<group>"; };
+		DA957C45249B2B76D59B034E /* boost-converter.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "boost-converter.usdz"; sourceTree = "<group>"; };
+		DBC06037335E60C4E81B6EFF /* diode.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = diode.usdz; sourceTree = "<group>"; };
+		DBF283A82302012D6401D382 /* screws-standoffs.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "screws-standoffs.jpg"; sourceTree = "<group>"; };
+		DC5C360E4BF50C15C8BB2010 /* a4988-driver.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "a4988-driver.usdz"; sourceTree = "<group>"; };
+		E10EAE9D0E303D51E431B8E8 /* keypad-4x4.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "keypad-4x4.usdz"; sourceTree = "<group>"; };
+		E2FA6971CC8573E583EDA867 /* arduino-nano.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "arduino-nano.jpg"; sourceTree = "<group>"; };
+		E3F6CC58A2304CCD7F5DDFAB /* push-button.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "push-button.usdz"; sourceTree = "<group>"; };
+		E499A73373DF05AA59D6FA77 /* transistor.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = transistor.usdz; sourceTree = "<group>"; };
+		E4CC2ADE67A3158978E30A0D /* led-strip.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "led-strip.usdz"; sourceTree = "<group>"; };
+		E4DDDACF7A7AA3CD813D185F /* soil-moisture.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "soil-moisture.usdz"; sourceTree = "<group>"; };
+		E63795E2C3D65EE1A414C85F /* screws-standoffs.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "screws-standoffs.usdz"; sourceTree = "<group>"; };
+		EA4EACA33DC5BA85159B2063 /* stepper-28byj48.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "stepper-28byj48.usdz"; sourceTree = "<group>"; };
+		EB7C95C1B83BD2717B3EF397 /* capacitor.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = capacitor.usdz; sourceTree = "<group>"; };
+		EBC17D013B221177D71F2F0E /* raspberry-pi-5.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "raspberry-pi-5.usdz"; sourceTree = "<group>"; };
+		ED01452623EC5C20D755A345 /* transistor.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = transistor.jpg; sourceTree = "<group>"; };
+		F0CA1571116025822E48B59A /* diode.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = diode.jpg; sourceTree = "<group>"; };
+		F1FF8F697172682795F8A213 /* servo-bracket.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "servo-bracket.jpg"; sourceTree = "<group>"; };
+		F47EF75828933384A92C0D28 /* tp4056-charger.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "tp4056-charger.jpg"; sourceTree = "<group>"; };
+		F5DEBDD720135AB371227CBF /* vl53l0x.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = vl53l0x.usdz; sourceTree = "<group>"; };
+		F61BA13767A351986DEDE79F /* arduino-nano.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "arduino-nano.usdz"; sourceTree = "<group>"; };
+		F6EDE309F4E2A643F0A4C445 /* esp32-s3-devkitc.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "esp32-s3-devkitc.jpg"; sourceTree = "<group>"; };
+		F806F10F4810B2559472324D /* light-ldr-module.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "light-ldr-module.usdz"; sourceTree = "<group>"; };
 		F9F07076D57B46F18D469540 /* LensView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LensView.swift; sourceTree = "<group>"; };
+		FE5566BF4A0D495145DA7977 /* holder-18650.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "holder-18650.jpg"; sourceTree = "<group>"; };
+		FFF233C4D73367FCCC663C6E /* n20-gear-motor.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "n20-gear-motor.jpg"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -40,13 +340,171 @@
 			children = (
 				619156C68F39152CEF3257D6 /* ARProjectView.swift */,
 				B871AD56546D2D92215F9E8F /* Board.json */,
+				74F920A8CC44401118F40926 /* ComponentsView.swift */,
 				148BE12D76E629966F358673 /* HomeView.swift */,
 				1CD86AB0DD7900C70B395B01 /* Info.plist */,
 				F9F07076D57B46F18D469540 /* LensView.swift */,
 				4315435CE994710347937725 /* OSWIViewerApp.swift */,
 				B79599488E85788DE0A66063 /* Project.swift */,
+				8CD6AE0F5F7159E3AE799D5B /* Models */,
 			);
 			path = OSWIViewer;
+			sourceTree = "<group>";
+		};
+		8CD6AE0F5F7159E3AE799D5B /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				2237B85BDD5EDB15933B8656 /* a4988-driver.jpg */,
+				DC5C360E4BF50C15C8BB2010 /* a4988-driver.usdz */,
+				8E33852CCEF9ED377C98454D /* arduino-mega-2560.jpg */,
+				B85BAB1209DFE727DA0C209C /* arduino-mega-2560.usdz */,
+				E2FA6971CC8573E583EDA867 /* arduino-nano.jpg */,
+				F61BA13767A351986DEDE79F /* arduino-nano.usdz */,
+				BC183D454C11A16A05FB1280 /* arduino-uno-r3.jpg */,
+				7A85B4E86F575BFC854555FE /* arduino-uno-r3.usdz */,
+				47408D265447F9ECF5F37835 /* battery-4aa.jpg */,
+				2142E0E786931E1FB54D3C32 /* battery-4aa.usdz */,
+				C1AB2DC35EDB4170EEF274C7 /* battery-9v.jpg */,
+				347EA1EFDFD33EBD86CFCCD3 /* battery-9v.usdz */,
+				67FB6EADFE510AA82BCE5642 /* bme280.jpg */,
+				0C95A92695860F79912D7AE4 /* bme280.usdz */,
+				542405AE2D8A0528FA2B51B1 /* boost-converter.jpg */,
+				DA957C45249B2B76D59B034E /* boost-converter.usdz */,
+				32EE881A1887C8AEDB85793A /* breadboard.jpg */,
+				AD371F7F25DCBFE3757A9183 /* breadboard.usdz */,
+				334D72FA71250A91F6012DAB /* buck-5v.jpg */,
+				43B81467810738807250269B /* buck-5v.usdz */,
+				9F60989EC8D0F665F94BFCA3 /* buzzer.jpg */,
+				3C455C3DC182F04B880306DB /* buzzer.usdz */,
+				2659DCCD9A20A098BBE14421 /* capacitor.jpg */,
+				EB7C95C1B83BD2717B3EF397 /* capacitor.usdz */,
+				0CDCAF3E394A464EAB1C937F /* caster-ball.jpg */,
+				D0C9E96D2CB6A7F08A6888D4 /* caster-ball.usdz */,
+				59B33243A624DAA15F3655BC /* components.json */,
+				6D41A87687A65CB6D95E30C6 /* dc-jack.jpg */,
+				34DFCDF603497DF6C76F45A0 /* dc-jack.usdz */,
+				0C59052D909F3E9FBFAFDAA8 /* dht22.jpg */,
+				B33509B05523146F7731E8DD /* dht22.usdz */,
+				F0CA1571116025822E48B59A /* diode.jpg */,
+				DBC06037335E60C4E81B6EFF /* diode.usdz */,
+				26B129DCA44B1D9B2FB3D01E /* ds18b20.jpg */,
+				927F98CB1653D19373D8FB5D /* ds18b20.usdz */,
+				CFB215B252C9104F20EBA3D4 /* esp32-c3-mini.jpg */,
+				2F19A316F0099FBB572F5928 /* esp32-c3-mini.usdz */,
+				F6EDE309F4E2A643F0A4C445 /* esp32-s3-devkitc.jpg */,
+				11F7DF3523A5F5AB88010A2F /* esp32-s3-devkitc.usdz */,
+				139227E4581F3D658C1905C5 /* esp8266-nodemcu.jpg */,
+				147F3088DA0EE78A82386300 /* esp8266-nodemcu.usdz */,
+				D9847DC67CAA682AF968CAA3 /* fan-30mm.jpg */,
+				9F1C76EC2F54CC09F6BB2F67 /* fan-30mm.usdz */,
+				33FBC454C3BF5571EEC8F4D7 /* gears.jpg */,
+				71D98A89085442C4FB4A612C /* gears.usdz */,
+				1B1F25B956A7D56677AE3B7A /* gps-neo6m.jpg */,
+				55D8B7A07230EA2D4F689997 /* gps-neo6m.usdz */,
+				63E5D66EAA88919E7FDB9D88 /* hc-sr04.jpg */,
+				23491FA838A7C5AF1048CDF6 /* hc-sr04.usdz */,
+				FE5566BF4A0D495145DA7977 /* holder-18650.jpg */,
+				0E6EEB679F8B4C1BD775D9B4 /* holder-18650.usdz */,
+				B4A11C1959C3064AF439785E /* joystick.jpg */,
+				C3373408A8452FA76A3E1806 /* joystick.usdz */,
+				260BBD38CCEA1401E9F8E033 /* jumper-wires.jpg */,
+				64B3481B8C23D5710E216F3A /* jumper-wires.usdz */,
+				8A8A0EDAB556E2F50C1004E4 /* keypad-4x4.jpg */,
+				E10EAE9D0E303D51E431B8E8 /* keypad-4x4.usdz */,
+				8D604A776D9448A9AB2EFD2F /* l298n-driver.jpg */,
+				1180AFDB0A8002C603A54841 /* l298n-driver.usdz */,
+				5177A942280149A0C13425EB /* lcd-1602.jpg */,
+				836592B925F757C730CA7966 /* lcd-1602.usdz */,
+				C83D707C9870450BBFEEDF6F /* led-5mm.jpg */,
+				D7DAE91E412E393908469E9A /* led-5mm.usdz */,
+				68B390BEFC11A980EAC2F742 /* led-strip.jpg */,
+				E4CC2ADE67A3158978E30A0D /* led-strip.usdz */,
+				4B88AC79320453D5BE4D9C0B /* light-ldr-module.jpg */,
+				F806F10F4810B2559472324D /* light-ldr-module.usdz */,
+				4C6B6FB36FD984D7E596144F /* line-follower-tcrt5000.jpg */,
+				C3F3CAC1B2C352EBD94087A3 /* line-follower-tcrt5000.usdz */,
+				3CD7BC5647740044F5205380 /* lipo-battery.jpg */,
+				6042D744727ACD7F197CA800 /* lipo-battery.usdz */,
+				5F0E1D9FADA86D292AE61CE8 /* load-cell-hx711.jpg */,
+				3EF3383227973A5329E28EA2 /* load-cell-hx711.usdz */,
+				CD1570A3C9A1F29488E8B10E /* mg996r-servo.jpg */,
+				B316F0A9A7A89CA2F36A5645 /* mg996r-servo.usdz */,
+				DA2389035F893DD9BC452F9B /* microphone-max4466.jpg */,
+				8590C73C6FE8C505E307DC89 /* microphone-max4466.usdz */,
+				805782D108B462B63C6500E2 /* motor-bracket.jpg */,
+				CB2103372F9160D8DB1C26B9 /* motor-bracket.usdz */,
+				4F0C58A581BD796653260B19 /* mpu6050.jpg */,
+				80246A8DD28D2F21DBBB6A12 /* mpu6050.usdz */,
+				AB41A3657A3026707777B2C1 /* mq2-gas.jpg */,
+				59557FA847A77CDEA27BB632 /* mq2-gas.usdz */,
+				FFF233C4D73367FCCC663C6E /* n20-gear-motor.jpg */,
+				4333551E1C8AFEEFB449A36A /* n20-gear-motor.usdz */,
+				8F21EF6AF1A33AC2C636DA82 /* nema17-stepper.jpg */,
+				73D167DE6C185E5E3EBF5011 /* nema17-stepper.usdz */,
+				94EA002BC923B5E8C09EA327 /* neopixel-ring.jpg */,
+				3BE6CA108B2D995E99E7217D /* neopixel-ring.usdz */,
+				12E21BC6F9407EC98163EE39 /* pir-hc-sr501.jpg */,
+				CB1DBF425F5428A961BD4332 /* pir-hc-sr501.usdz */,
+				12436C89D83442E44B442E73 /* potentiometer.jpg */,
+				ABB3B7235778684BF46E204B /* potentiometer.usdz */,
+				CF85F503B3EA435977187951 /* push-button.jpg */,
+				E3F6CC58A2304CCD7F5DDFAB /* push-button.usdz */,
+				49430C75266AA8040B6768BB /* raspberry-pi-5.jpg */,
+				EBC17D013B221177D71F2F0E /* raspberry-pi-5.usdz */,
+				A06E9D312DCD9C6953394088 /* raspberry-pi-pico-w.jpg */,
+				2C3A8A9CBBCC9F1B5ED45BBB /* raspberry-pi-pico-w.usdz */,
+				7AF565AE1DB7EB3090A8654C /* raspberry-pi-zero-2w.jpg */,
+				92BB773ED4E81D29458A3C75 /* raspberry-pi-zero-2w.usdz */,
+				B91E06185D239DB33F768C49 /* relay-module.jpg */,
+				96DB648269288D49096BC028 /* relay-module.usdz */,
+				029C406ADB751559337BE4DF /* resistor-1k.jpg */,
+				B9A256ED1D74F50E51EE1147 /* resistor-1k.usdz */,
+				730C5954D0C514E5673B5A81 /* resistor-2k.jpg */,
+				62A9CB927C066C5D50AC0519 /* resistor-2k.usdz */,
+				5E35D93EC0C3C1E67E6CEDC8 /* resistor-220.jpg */,
+				89CD297AC7E706A7AA9D652B /* resistor-220.usdz */,
+				0903AA98DD28D3D6639B9B68 /* rfid-rc522.jpg */,
+				C1F33F433433156A78C7DEFF /* rfid-rc522.usdz */,
+				4CA907FEB33F682682C3DC16 /* rotary-encoder.jpg */,
+				19C23C19006F63608EF235AC /* rotary-encoder.usdz */,
+				DBF283A82302012D6401D382 /* screws-standoffs.jpg */,
+				E63795E2C3D65EE1A414C85F /* screws-standoffs.usdz */,
+				F1FF8F697172682795F8A213 /* servo-bracket.jpg */,
+				BBF0BD63EFCAA98EA63FB036 /* servo-bracket.usdz */,
+				B8DC40D6AA112C691C392E5D /* sg90-servo.jpg */,
+				B0D4E24BD315B6DEB608BE0D /* sg90-servo.usdz */,
+				3061483A88561D76A1D9708C /* soil-moisture.jpg */,
+				E4DDDACF7A7AA3CD813D185F /* soil-moisture.usdz */,
+				434E62AED01BEF07D2BBC474 /* solenoid-12v.jpg */,
+				BE63F665B7D4293E89BAC7DE /* solenoid-12v.usdz */,
+				A4A724F9BDB7C8498123ECFA /* speaker.jpg */,
+				9BA2BE24695DB402BA218E75 /* speaker.usdz */,
+				915EECDCF5DE1873F6AC8B61 /* ssd1306-oled.jpg */,
+				C94B6FBD2F7C8D6772B981C1 /* ssd1306-oled.usdz */,
+				D9C48DA2B2E66483BB167AF2 /* stepper-28byj48.jpg */,
+				EA4EACA33DC5BA85159B2063 /* stepper-28byj48.usdz */,
+				9B3F46502F761D7A943341FB /* tb6612fng.jpg */,
+				D2AB16B286E52FB2665723A1 /* tb6612fng.usdz */,
+				D5C75B96CD4B9E50D0322AFE /* teensy-4-0.jpg */,
+				4DE6B65E5227466A2F77AE69 /* teensy-4-0.usdz */,
+				CD9F6601ABDF6D61C63A7E52 /* tft-24.jpg */,
+				87CBE1FD32ACD0A4126318F5 /* tft-24.usdz */,
+				7DAEFAA61B34CF75666CDC77 /* toggle-switch.jpg */,
+				CEFC1954768360FA7923D8F7 /* toggle-switch.usdz */,
+				F47EF75828933384A92C0D28 /* tp4056-charger.jpg */,
+				250C77189140BB382F46428E /* tp4056-charger.usdz */,
+				ED01452623EC5C20D755A345 /* transistor.jpg */,
+				E499A73373DF05AA59D6FA77 /* transistor.usdz */,
+				CED090DF27C1732AAE939A56 /* tt-gear-motor.jpg */,
+				2829255687402B2CBE33E9A7 /* tt-gear-motor.usdz */,
+				815BDC698E405943308216FF /* vl53l0x.jpg */,
+				F5DEBDD720135AB371227CBF /* vl53l0x.usdz */,
+				2F85066342579A9DC89FE819 /* water-pump-mini.jpg */,
+				6DA4D06C6C8D5CE4FFF4BB70 /* water-pump-mini.usdz */,
+				1A30A32B48F2A55F0EB0573B /* wheel-65mm.jpg */,
+				5F46D34BC9CF332BBCCF353A /* wheel-65mm.usdz */,
+			);
+			path = Models;
 			sourceTree = "<group>";
 		};
 		C2C25F28D68A24E489685DD7 /* Products */ = {
@@ -118,6 +576,155 @@
 			buildActionMask = 2147483647;
 			files = (
 				B9D62A6071F48F4D41C703CB /* Board.json in Resources */,
+				1AF5BC223380DC1544843E22 /* a4988-driver.jpg in Resources */,
+				1F4B161E492E1D08987A8BE1 /* a4988-driver.usdz in Resources */,
+				26099CC36CDFE30F73F2C1A5 /* arduino-mega-2560.jpg in Resources */,
+				74054F689803A1EB5AADA945 /* arduino-mega-2560.usdz in Resources */,
+				456B3E307F6B886A445E9E3B /* arduino-nano.jpg in Resources */,
+				D7A37B32B0DA28CF5A55C1E5 /* arduino-nano.usdz in Resources */,
+				9D2AFB1A7E10D8100E3A6D45 /* arduino-uno-r3.jpg in Resources */,
+				BD0EFFCD8C79CEF2CE1DD8FC /* arduino-uno-r3.usdz in Resources */,
+				30F9E530B205E1C0C5F8C65F /* battery-4aa.jpg in Resources */,
+				E566B75382F1B066DD05FAD7 /* battery-4aa.usdz in Resources */,
+				7C41A328795B47A88572ACFC /* battery-9v.jpg in Resources */,
+				71310AE108E67F753914751B /* battery-9v.usdz in Resources */,
+				DEC4BB5EEB7C1681469347DD /* bme280.jpg in Resources */,
+				4238D6EC31366493684BF2BC /* bme280.usdz in Resources */,
+				3C1CE7AE0EF61475651D3355 /* boost-converter.jpg in Resources */,
+				85B7F7F1A953172F8B06EDBC /* boost-converter.usdz in Resources */,
+				B31FB068B7C9425846B6F1BF /* breadboard.jpg in Resources */,
+				A09A3205229E88B0D7C9174A /* breadboard.usdz in Resources */,
+				4D73946959DCFFF9989A5C6C /* buck-5v.jpg in Resources */,
+				BFA7BA5C52FE0DA5120580AE /* buck-5v.usdz in Resources */,
+				E657F2128891F795DD70947A /* buzzer.jpg in Resources */,
+				278A32F996F5E41E9509EE34 /* buzzer.usdz in Resources */,
+				3E8E720C1A79005A3D5BCF94 /* capacitor.jpg in Resources */,
+				79F943F7B06324E70F6396EF /* capacitor.usdz in Resources */,
+				8697E4BB1F8BF5761E4C7E8E /* caster-ball.jpg in Resources */,
+				F0FF74291E762E5A8C1058CC /* caster-ball.usdz in Resources */,
+				DCA16D7D39F58065459910B8 /* components.json in Resources */,
+				CB7E3A9CD6368090D5D4FE8C /* dc-jack.jpg in Resources */,
+				0CDDE815727DB50D90CBC1B2 /* dc-jack.usdz in Resources */,
+				BD99CD1E5CF6066448202FEE /* dht22.jpg in Resources */,
+				CA002A7C505D87FE5A13BFDC /* dht22.usdz in Resources */,
+				DB926FDCFBA67CDB94A8298C /* diode.jpg in Resources */,
+				1055FD86A731045E29D70B95 /* diode.usdz in Resources */,
+				916F4A28DD87F4837D4880A8 /* ds18b20.jpg in Resources */,
+				6567B80A19A9A473E160B355 /* ds18b20.usdz in Resources */,
+				769718B201A78F48C9F59F89 /* esp32-c3-mini.jpg in Resources */,
+				BF0D104D9AD2E654505CF7D8 /* esp32-c3-mini.usdz in Resources */,
+				47BDA2133935676D481BB58D /* esp32-s3-devkitc.jpg in Resources */,
+				99510C3907D6E0E4132C41EE /* esp32-s3-devkitc.usdz in Resources */,
+				D68C941FBC6BAD36C8CEDA24 /* esp8266-nodemcu.jpg in Resources */,
+				297A7E0A40F2D7F47AE2571C /* esp8266-nodemcu.usdz in Resources */,
+				3F827B773C3DB76331CD7255 /* fan-30mm.jpg in Resources */,
+				5A986E4C69439C1763D650A0 /* fan-30mm.usdz in Resources */,
+				B0FD99F4DD16E18B56D533C8 /* gears.jpg in Resources */,
+				A1B480F2A2CCE345D40F54D3 /* gears.usdz in Resources */,
+				32B9E73E17EED0402FE74A65 /* gps-neo6m.jpg in Resources */,
+				59A86CF04AFF7E1171FE4C59 /* gps-neo6m.usdz in Resources */,
+				5E38B16A01219F9E3A5225C9 /* hc-sr04.jpg in Resources */,
+				DA70336585CC5782C2E8819D /* hc-sr04.usdz in Resources */,
+				52163EECDDF405C9AAC69ECD /* holder-18650.jpg in Resources */,
+				CF5068E083E970B060E9775C /* holder-18650.usdz in Resources */,
+				DD11795C20F53D62A11BAC56 /* joystick.jpg in Resources */,
+				9964C369BC2BF1EDD7E6CC5B /* joystick.usdz in Resources */,
+				B441CBEA61B9AF25AC5C9109 /* jumper-wires.jpg in Resources */,
+				0D4EC5B1683D14F88B6C702C /* jumper-wires.usdz in Resources */,
+				E4583B87B8762763B7AA2413 /* keypad-4x4.jpg in Resources */,
+				ACA8661D3F9213FD2A12EFE5 /* keypad-4x4.usdz in Resources */,
+				A52B84827109FF906820FFBF /* l298n-driver.jpg in Resources */,
+				CE0FC078D65A71E3A4F663AD /* l298n-driver.usdz in Resources */,
+				CFE8339875F1D9AEFCC80BB2 /* lcd-1602.jpg in Resources */,
+				62FE806FD068E473A9E0D051 /* lcd-1602.usdz in Resources */,
+				D83D62B325FBE455EE7E7B21 /* led-5mm.jpg in Resources */,
+				F7BDDFBDAB1F58CAC9A1E39E /* led-5mm.usdz in Resources */,
+				93C8B8BFE3C119D972CA85D3 /* led-strip.jpg in Resources */,
+				06F918A2F0A8E0BCEE5315A7 /* led-strip.usdz in Resources */,
+				9330AEB967581507CBC62669 /* light-ldr-module.jpg in Resources */,
+				8B12AF947CE7702C0CA94600 /* light-ldr-module.usdz in Resources */,
+				57D699DE202660592BF7D8D3 /* line-follower-tcrt5000.jpg in Resources */,
+				95271545A63C6660FE622EC4 /* line-follower-tcrt5000.usdz in Resources */,
+				EE122D7AA4F9FBB9E8D706F0 /* lipo-battery.jpg in Resources */,
+				9E8134CC1B3CF1C4ED28CA45 /* lipo-battery.usdz in Resources */,
+				8D6CACCC6EE7E4D35502E218 /* load-cell-hx711.jpg in Resources */,
+				4366EA208637FE2034823E3E /* load-cell-hx711.usdz in Resources */,
+				8DB14AAA0E4CD6942E903E40 /* mg996r-servo.jpg in Resources */,
+				CC65BF6D8DF69A783946C199 /* mg996r-servo.usdz in Resources */,
+				E82164DC8D2DB6A3A388AD7F /* microphone-max4466.jpg in Resources */,
+				4B108266DADD43F747DAD47C /* microphone-max4466.usdz in Resources */,
+				265BCF0D8195798E9E1CE18B /* motor-bracket.jpg in Resources */,
+				E6A47827605FED84EE9EFFF3 /* motor-bracket.usdz in Resources */,
+				2B6764B6DEEA22E0A179C796 /* mpu6050.jpg in Resources */,
+				12E4F3DDBC4921D48687B417 /* mpu6050.usdz in Resources */,
+				E3E36F1CAFF9DABD521A62CE /* mq2-gas.jpg in Resources */,
+				7DBB6E8BA725CA109B9D6DB2 /* mq2-gas.usdz in Resources */,
+				D68B0B2041C7D7E4A5744EA3 /* n20-gear-motor.jpg in Resources */,
+				9FCD2C05883795BD64D9598E /* n20-gear-motor.usdz in Resources */,
+				98036476BD9E8910B1C85C5F /* nema17-stepper.jpg in Resources */,
+				A1F049F4B516E7DC326BC4D4 /* nema17-stepper.usdz in Resources */,
+				19371280BB2B97C4DB7CAC16 /* neopixel-ring.jpg in Resources */,
+				5FEC2DFF5F9B0A2B063D79B6 /* neopixel-ring.usdz in Resources */,
+				21E99F2BCC9BF00FF174595C /* pir-hc-sr501.jpg in Resources */,
+				EE373B21BB2BAFCFD026E2FE /* pir-hc-sr501.usdz in Resources */,
+				2739B5CEA619590F70174AA7 /* potentiometer.jpg in Resources */,
+				2894602047B62482F99AB341 /* potentiometer.usdz in Resources */,
+				F6C83DE725C11EACEE193C78 /* push-button.jpg in Resources */,
+				9D94BB1E36072BA46817B3E0 /* push-button.usdz in Resources */,
+				E8D30D9E8D6F6F242185B881 /* raspberry-pi-5.jpg in Resources */,
+				C5E736FE270E04DD3E8AB8D3 /* raspberry-pi-5.usdz in Resources */,
+				DB5F24E03B32595C57974E3C /* raspberry-pi-pico-w.jpg in Resources */,
+				AE5559ADF4A8327F2A2ABA14 /* raspberry-pi-pico-w.usdz in Resources */,
+				B1F84D55428909E5D4886DE6 /* raspberry-pi-zero-2w.jpg in Resources */,
+				6221E3A651BCAF300D944EB0 /* raspberry-pi-zero-2w.usdz in Resources */,
+				B7A08AAC08A4548B871D1769 /* relay-module.jpg in Resources */,
+				61C3C6AD9DEC5BF2DC895794 /* relay-module.usdz in Resources */,
+				4F12C2FCBC804B913A5BA135 /* resistor-1k.jpg in Resources */,
+				7720C60FB34A4C97CBE1553B /* resistor-1k.usdz in Resources */,
+				63F4A3EA6FC90FFFB42DB0D9 /* resistor-220.jpg in Resources */,
+				C23FF247A02C3D8A54B55C1D /* resistor-220.usdz in Resources */,
+				DA553C01A72D36D7CF65F727 /* resistor-2k.jpg in Resources */,
+				FD1D0511D6DAFC72DF50D85A /* resistor-2k.usdz in Resources */,
+				0495869A781BC6E901B42199 /* rfid-rc522.jpg in Resources */,
+				E7171A5380909EB877C3C706 /* rfid-rc522.usdz in Resources */,
+				E882A5334B455DA4694C1977 /* rotary-encoder.jpg in Resources */,
+				8DE14A155C6B7AE75F1F82A3 /* rotary-encoder.usdz in Resources */,
+				D6FDBD3796650CB78E57ECBA /* screws-standoffs.jpg in Resources */,
+				2F58C1893DFF8D08A78E199E /* screws-standoffs.usdz in Resources */,
+				CFA375E62BE99BDCC2513C4A /* servo-bracket.jpg in Resources */,
+				0EEFE59D1828AFCE6F0CF801 /* servo-bracket.usdz in Resources */,
+				67778DA71AEC14B2C735231E /* sg90-servo.jpg in Resources */,
+				F26081E519529BA6A4532D18 /* sg90-servo.usdz in Resources */,
+				312D51D43A23349CEA7B56E3 /* soil-moisture.jpg in Resources */,
+				3C5F98922AFBBC5DA36B1ED0 /* soil-moisture.usdz in Resources */,
+				206E9A86CA8DA5B75A5EAC4A /* solenoid-12v.jpg in Resources */,
+				0926A5BF8818DF119B4E1015 /* solenoid-12v.usdz in Resources */,
+				802C946E18E87B3E763F3ABC /* speaker.jpg in Resources */,
+				DACCDF79262B30CF096A26F3 /* speaker.usdz in Resources */,
+				97EC3E85BEBD16B0157E18B6 /* ssd1306-oled.jpg in Resources */,
+				C5803465B58A7C07A51F4EC6 /* ssd1306-oled.usdz in Resources */,
+				9BFF606E2BD8DEFA3B36BB18 /* stepper-28byj48.jpg in Resources */,
+				489FC4EFF24673CBDAAD63DA /* stepper-28byj48.usdz in Resources */,
+				57395D109390E85ED3CC3927 /* tb6612fng.jpg in Resources */,
+				D122B0FC2E188E1D21EC0FCB /* tb6612fng.usdz in Resources */,
+				31876FE82A97277D45601D40 /* teensy-4-0.jpg in Resources */,
+				485823AD49C74CAA56E7D08D /* teensy-4-0.usdz in Resources */,
+				95CD85B8008CE09B59C8EAB0 /* tft-24.jpg in Resources */,
+				B53C9E31E1AE77EB39C0A3D3 /* tft-24.usdz in Resources */,
+				95672FB679E833BC2620DC36 /* toggle-switch.jpg in Resources */,
+				092ABEBB7F907E92BF81BA59 /* toggle-switch.usdz in Resources */,
+				B569BCC164AD7E3B50B9018E /* tp4056-charger.jpg in Resources */,
+				2DCCE6A6C3203595B258B187 /* tp4056-charger.usdz in Resources */,
+				6EC50EFCE1C03C3609E89E8F /* transistor.jpg in Resources */,
+				BC056636E0BA834D34C125ED /* transistor.usdz in Resources */,
+				EC72EF6F2289C0777804E9C3 /* tt-gear-motor.jpg in Resources */,
+				1F01E8CEC8D3EE83B0EC5F7F /* tt-gear-motor.usdz in Resources */,
+				34B715DD4FCF3973784B6694 /* vl53l0x.jpg in Resources */,
+				EDB7AB81E209420EBAAB9CE5 /* vl53l0x.usdz in Resources */,
+				BD0B96EA91B80D2CFF72F1F8 /* water-pump-mini.jpg in Resources */,
+				5196972C69403045A8985516 /* water-pump-mini.usdz in Resources */,
+				34D26A5FFCD56C29BC78FE83 /* wheel-65mm.jpg in Resources */,
+				FE8A75314B8A2516F98BFF13 /* wheel-65mm.usdz in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -129,6 +736,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				1D027E87638B34E455EC8171 /* ARProjectView.swift in Sources */,
+				4C070B9CC42BEA8D0A761B02 /* ComponentsView.swift in Sources */,
 				88A84A41B3687C02D24A5FC1 /* HomeView.swift in Sources */,
 				B9CEF641FE685BD94DD5262B /* LensView.swift in Sources */,
 				B08A3AF32696319B704FDA56 /* OSWIViewerApp.swift in Sources */,
