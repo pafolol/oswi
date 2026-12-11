@@ -15449,5 +15449,1704 @@
       }
     ],
     "verification": "unverified"
+  },
+  {
+    "id": "bearing-608",
+    "name": "Rodamiento rígido de bolas 608",
+    "manufacturer": "Generic",
+    "category": "mechanical",
+    "description": "Rodamiento de una hilera de bolas 608: eje de 8 mm, exterior de 22 mm y 7 mm de ancho. Carga dinámica 3650 N y estática 1370 N (catálogo NSK).",
+    "keywords": "608 deep groove ball bearing, single row, 8x22x7 mm, ISO 15 boundary dimensions, NSK catalogue load ratings.",
+    "dimensions_mm": [
+      22,
+      7,
+      22
+    ],
+    "pins": [],
+    "geometry": [
+      {
+        "shape": "cylinder",
+        "size": [
+          22,
+          7,
+          22
+        ],
+        "position": [
+          0,
+          3.5,
+          0
+        ],
+        "color": "#b8bcc2",
+        "metal": true
+      }
+    ],
+    "verification": "datasheet_checked",
+    "references": [
+      "https://www.nsk.com/engineering/products/bearings/ball-bearings/deep-groove-ball-bearings/extra-small-ball-bearings-and-miniature-ball-bearings-metric-series/608-esm-md.html"
+    ],
+    "mass_g": 12.1,
+    "mounting_holes": [
+      {
+        "diameter_mm": 8,
+        "position": [
+          0,
+          3.5,
+          0
+        ],
+        "note": "bore; axis along Y"
+      }
+    ],
+    "specs": {
+      "bore_mm": 8,
+      "outer_diameter_mm": 22,
+      "width_mm": 7,
+      "dynamic_load_n": 3650,
+      "static_load_n": 1370,
+      "limiting_speed_grease_rpm": 34000
+    }
+  },
+  {
+    "id": "bearing-6000",
+    "name": "Rodamiento rígido de bolas 6000",
+    "manufacturer": "Generic",
+    "category": "mechanical",
+    "description": "Rodamiento de una hilera de bolas 6000: eje de 10 mm, exterior de 26 mm y 8 mm de ancho. Carga dinámica 5050 N y estática 1970 N (catálogo NSK).",
+    "keywords": "6000 deep groove ball bearing, single row, 10x26x8 mm, ISO 15 boundary dimensions, NSK catalogue load ratings.",
+    "dimensions_mm": [
+      26,
+      8,
+      26
+    ],
+    "pins": [],
+    "geometry": [
+      {
+        "shape": "cylinder",
+        "size": [
+          26,
+          8,
+          26
+        ],
+        "position": [
+          0,
+          4.0,
+          0
+        ],
+        "color": "#b8bcc2",
+        "metal": true
+      }
+    ],
+    "verification": "datasheet_checked",
+    "references": [
+      "https://www.nsk.com/engineering/products/bearings/ball-bearings/deep-groove-ball-bearings/single-row-deep-groove-ball-bearings/6000-dgbb-sr.html"
+    ],
+    "mass_g": 18,
+    "mounting_holes": [
+      {
+        "diameter_mm": 10,
+        "position": [
+          0,
+          4.0,
+          0
+        ],
+        "note": "bore; axis along Y"
+      }
+    ],
+    "specs": {
+      "bore_mm": 10,
+      "outer_diameter_mm": 26,
+      "width_mm": 8,
+      "dynamic_load_n": 5050,
+      "static_load_n": 1970
+    }
+  },
+  {
+    "id": "bearing-6001",
+    "name": "Rodamiento rígido de bolas 6001",
+    "manufacturer": "Generic",
+    "category": "mechanical",
+    "description": "Rodamiento de una hilera de bolas 6001: eje de 12 mm, exterior de 28 mm y 8 mm de ancho. Carga dinámica 5600 N y estática 2370 N (catálogo NSK).",
+    "keywords": "6001 deep groove ball bearing, single row, 12x28x8 mm, ISO 15 boundary dimensions, NSK catalogue load ratings.",
+    "dimensions_mm": [
+      28,
+      8,
+      28
+    ],
+    "pins": [],
+    "geometry": [
+      {
+        "shape": "cylinder",
+        "size": [
+          28,
+          8,
+          28
+        ],
+        "position": [
+          0,
+          4.0,
+          0
+        ],
+        "color": "#b8bcc2",
+        "metal": true
+      }
+    ],
+    "verification": "datasheet_checked",
+    "references": [
+      "https://www.nsk.com/engineering/products/bearings/ball-bearings/deep-groove-ball-bearings/single-row-deep-groove-ball-bearings/6001-dgbb-sr.html"
+    ],
+    "mass_g": 22,
+    "mounting_holes": [
+      {
+        "diameter_mm": 12,
+        "position": [
+          0,
+          4.0,
+          0
+        ],
+        "note": "bore; axis along Y"
+      }
+    ],
+    "specs": {
+      "bore_mm": 12,
+      "outer_diameter_mm": 28,
+      "width_mm": 8,
+      "dynamic_load_n": 5600,
+      "static_load_n": 2370
+    }
+  },
+  {
+    "id": "bearing-6002",
+    "name": "Rodamiento rígido de bolas 6002",
+    "manufacturer": "Generic",
+    "category": "mechanical",
+    "description": "Rodamiento de una hilera de bolas 6002: eje de 15 mm, exterior de 32 mm y 9 mm de ancho. Carga dinámica 6150 N y estática 2840 N (catálogo NSK).",
+    "keywords": "6002 deep groove ball bearing, single row, 15x32x9 mm, ISO 15 boundary dimensions, NSK catalogue load ratings.",
+    "dimensions_mm": [
+      32,
+      9,
+      32
+    ],
+    "pins": [],
+    "geometry": [
+      {
+        "shape": "cylinder",
+        "size": [
+          32,
+          9,
+          32
+        ],
+        "position": [
+          0,
+          4.5,
+          0
+        ],
+        "color": "#b8bcc2",
+        "metal": true
+      }
+    ],
+    "verification": "datasheet_checked",
+    "references": [
+      "https://www.nsk.com/engineering/products/bearings/ball-bearings/deep-groove-ball-bearings/single-row-deep-groove-ball-bearings/6002-dgbb-sr.html"
+    ],
+    "mass_g": 31,
+    "mounting_holes": [
+      {
+        "diameter_mm": 15,
+        "position": [
+          0,
+          4.5,
+          0
+        ],
+        "note": "bore; axis along Y"
+      }
+    ],
+    "specs": {
+      "bore_mm": 15,
+      "outer_diameter_mm": 32,
+      "width_mm": 9,
+      "dynamic_load_n": 6150,
+      "static_load_n": 2840,
+      "limiting_speed_grease_rpm": 26000
+    }
+  },
+  {
+    "id": "bearing-6003",
+    "name": "Rodamiento rígido de bolas 6003",
+    "manufacturer": "Generic",
+    "category": "mechanical",
+    "description": "Rodamiento de una hilera de bolas 6003: eje de 17 mm, exterior de 35 mm y 10 mm de ancho. Carga dinámica 6600 N y estática 3250 N (catálogo NSK).",
+    "keywords": "6003 deep groove ball bearing, single row, 17x35x10 mm, ISO 15 boundary dimensions, NSK catalogue load ratings.",
+    "dimensions_mm": [
+      35,
+      10,
+      35
+    ],
+    "pins": [],
+    "geometry": [
+      {
+        "shape": "cylinder",
+        "size": [
+          35,
+          10,
+          35
+        ],
+        "position": [
+          0,
+          5.0,
+          0
+        ],
+        "color": "#b8bcc2",
+        "metal": true
+      }
+    ],
+    "verification": "datasheet_checked",
+    "references": [
+      "https://www.nsk.com/engineering/products/bearings/ball-bearings/deep-groove-ball-bearings/single-row-deep-groove-ball-bearings/6003-dgbb-sr.html"
+    ],
+    "mass_g": 41,
+    "mounting_holes": [
+      {
+        "diameter_mm": 17,
+        "position": [
+          0,
+          5.0,
+          0
+        ],
+        "note": "bore; axis along Y"
+      }
+    ],
+    "specs": {
+      "bore_mm": 17,
+      "outer_diameter_mm": 35,
+      "width_mm": 10,
+      "dynamic_load_n": 6600,
+      "static_load_n": 3250
+    }
+  },
+  {
+    "id": "bearing-6004",
+    "name": "Rodamiento rígido de bolas 6004",
+    "manufacturer": "Generic",
+    "category": "mechanical",
+    "description": "Rodamiento de una hilera de bolas 6004: eje de 20 mm, exterior de 42 mm y 12 mm de ancho. Carga dinámica 10300 N y estática 5000 N (catálogo NSK).",
+    "keywords": "6004 deep groove ball bearing, single row, 20x42x12 mm, ISO 15 boundary dimensions, NSK catalogue load ratings.",
+    "dimensions_mm": [
+      42,
+      12,
+      42
+    ],
+    "pins": [],
+    "geometry": [
+      {
+        "shape": "cylinder",
+        "size": [
+          42,
+          12,
+          42
+        ],
+        "position": [
+          0,
+          6.0,
+          0
+        ],
+        "color": "#b8bcc2",
+        "metal": true
+      }
+    ],
+    "verification": "datasheet_checked",
+    "references": [
+      "https://www.nsk.com/engineering/products/bearings/ball-bearings/deep-groove-ball-bearings/single-row-deep-groove-ball-bearings/6004-dgbb-sr.html"
+    ],
+    "mass_g": 68,
+    "mounting_holes": [
+      {
+        "diameter_mm": 20,
+        "position": [
+          0,
+          6.0,
+          0
+        ],
+        "note": "bore; axis along Y"
+      }
+    ],
+    "specs": {
+      "bore_mm": 20,
+      "outer_diameter_mm": 42,
+      "width_mm": 12,
+      "dynamic_load_n": 10300,
+      "static_load_n": 5000,
+      "limiting_speed_grease_rpm": 20000
+    }
+  },
+  {
+    "id": "linear-bearing-lm8uu",
+    "name": "Rodamiento lineal LM8UU",
+    "manufacturer": "Generic",
+    "category": "mechanical",
+    "description": "Rodamiento de bolas lineal para eje liso de 8 mm: 15 mm de diámetro exterior y 24 mm de largo.",
+    "keywords": "LM8UU linear ball bearing for 8 mm smooth rod, 15 mm outside diameter, 24 mm long, 3D printer and slider use.",
+    "dimensions_mm": [
+      15,
+      24,
+      15
+    ],
+    "pins": [],
+    "geometry": [
+      {
+        "shape": "cylinder",
+        "size": [
+          15,
+          24,
+          15
+        ],
+        "position": [
+          0,
+          12,
+          0
+        ],
+        "color": "#b8bcc2",
+        "metal": true
+      }
+    ],
+    "verification": "unverified",
+    "references": [
+      "https://adafruit.com/product/1181",
+      "https://geeksvalley.com/en/?p=35216"
+    ],
+    "mounting_holes": [
+      {
+        "diameter_mm": 8,
+        "position": [
+          0,
+          12,
+          0
+        ],
+        "note": "bore for 8 mm shaft; axis along Y"
+      }
+    ],
+    "specs": {
+      "bore_mm": 8,
+      "outer_diameter_mm": 15,
+      "length_mm": 24,
+      "dynamic_load_n": 260,
+      "static_load_n": 400
+    },
+    "unverified_fields": [
+      "dynamic_load_n and static_load_n: Adafruit and Geeksvalley agree, but a distributor (Motion) lists 121/139 N and no manufacturer datasheet was found"
+    ]
+  },
+  {
+    "id": "nut-iso4032-m3",
+    "name": "Tuerca hexagonal M3",
+    "manufacturer": "Generic",
+    "category": "mechanical",
+    "description": "Tuerca hexagonal M3, rosca gruesa de paso 0.5 mm, 5.5 mm entre caras y 2.4 mm de alto (máximos de ISO 4032).",
+    "keywords": "ISO 4032 hex nut M3, coarse pitch 0.5 mm, 5.5 mm across flats, 2.4 mm thick.",
+    "dimensions_mm": [
+      5.5,
+      2.4,
+      5.5
+    ],
+    "pins": [],
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          5.5,
+          2.4,
+          5.5
+        ],
+        "position": [
+          0,
+          1.2,
+          0
+        ],
+        "color": "#b8bcc2",
+        "metal": true
+      }
+    ],
+    "verification": "unverified",
+    "references": [
+      "https://wermac.org/bolts/dimensions_hex-nuts_across-flats-and-heights_din-iso.html",
+      "https://www.engineeringtoolbox.com/metric-threads-d_777.html"
+    ],
+    "mounting_holes": [
+      {
+        "diameter_mm": 3,
+        "position": [
+          0,
+          1.2,
+          0
+        ],
+        "note": "threaded hole M3, pitch 0.5 mm; axis along Y"
+      }
+    ],
+    "specs": {
+      "thread_diameter_mm": 3,
+      "pitch_mm": 0.5,
+      "across_flats_max_mm": 5.5,
+      "thickness_max_mm": 2.4
+    },
+    "unverified_fields": [
+      "dimensions_mm uses across-flats for X and Z; across-corners is not sourced",
+      "values are maxima from a secondary table citing ISO 4032, not the standard text"
+    ]
+  },
+  {
+    "id": "nut-iso4032-m4",
+    "name": "Tuerca hexagonal M4",
+    "manufacturer": "Generic",
+    "category": "mechanical",
+    "description": "Tuerca hexagonal M4, rosca gruesa de paso 0.7 mm, 7.0 mm entre caras y 3.2 mm de alto (máximos de ISO 4032).",
+    "keywords": "ISO 4032 hex nut M4, coarse pitch 0.7 mm, 7.0 mm across flats, 3.2 mm thick.",
+    "dimensions_mm": [
+      7.0,
+      3.2,
+      7.0
+    ],
+    "pins": [],
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          7.0,
+          3.2,
+          7.0
+        ],
+        "position": [
+          0,
+          1.6,
+          0
+        ],
+        "color": "#b8bcc2",
+        "metal": true
+      }
+    ],
+    "verification": "unverified",
+    "references": [
+      "https://wermac.org/bolts/dimensions_hex-nuts_across-flats-and-heights_din-iso.html",
+      "https://www.engineeringtoolbox.com/metric-threads-d_777.html"
+    ],
+    "mounting_holes": [
+      {
+        "diameter_mm": 4,
+        "position": [
+          0,
+          1.6,
+          0
+        ],
+        "note": "threaded hole M4, pitch 0.7 mm; axis along Y"
+      }
+    ],
+    "specs": {
+      "thread_diameter_mm": 4,
+      "pitch_mm": 0.7,
+      "across_flats_max_mm": 7.0,
+      "thickness_max_mm": 3.2
+    },
+    "unverified_fields": [
+      "dimensions_mm uses across-flats for X and Z; across-corners is not sourced",
+      "values are maxima from a secondary table citing ISO 4032, not the standard text"
+    ]
+  },
+  {
+    "id": "nut-iso4032-m5",
+    "name": "Tuerca hexagonal M5",
+    "manufacturer": "Generic",
+    "category": "mechanical",
+    "description": "Tuerca hexagonal M5, rosca gruesa de paso 0.8 mm, 8.0 mm entre caras y 4.7 mm de alto (máximos de ISO 4032).",
+    "keywords": "ISO 4032 hex nut M5, coarse pitch 0.8 mm, 8.0 mm across flats, 4.7 mm thick.",
+    "dimensions_mm": [
+      8.0,
+      4.7,
+      8.0
+    ],
+    "pins": [],
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          8.0,
+          4.7,
+          8.0
+        ],
+        "position": [
+          0,
+          2.35,
+          0
+        ],
+        "color": "#b8bcc2",
+        "metal": true
+      }
+    ],
+    "verification": "unverified",
+    "references": [
+      "https://wermac.org/bolts/dimensions_hex-nuts_across-flats-and-heights_din-iso.html",
+      "https://www.engineeringtoolbox.com/metric-threads-d_777.html"
+    ],
+    "mounting_holes": [
+      {
+        "diameter_mm": 5,
+        "position": [
+          0,
+          2.35,
+          0
+        ],
+        "note": "threaded hole M5, pitch 0.8 mm; axis along Y"
+      }
+    ],
+    "specs": {
+      "thread_diameter_mm": 5,
+      "pitch_mm": 0.8,
+      "across_flats_max_mm": 8.0,
+      "thickness_max_mm": 4.7
+    },
+    "unverified_fields": [
+      "dimensions_mm uses across-flats for X and Z; across-corners is not sourced",
+      "values are maxima from a secondary table citing ISO 4032, not the standard text"
+    ]
+  },
+  {
+    "id": "nut-iso4032-m6",
+    "name": "Tuerca hexagonal M6",
+    "manufacturer": "Generic",
+    "category": "mechanical",
+    "description": "Tuerca hexagonal M6, rosca gruesa de paso 1.0 mm, 10.0 mm entre caras y 5.2 mm de alto (máximos de ISO 4032).",
+    "keywords": "ISO 4032 hex nut M6, coarse pitch 1.0 mm, 10.0 mm across flats, 5.2 mm thick.",
+    "dimensions_mm": [
+      10.0,
+      5.2,
+      10.0
+    ],
+    "pins": [],
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          10.0,
+          5.2,
+          10.0
+        ],
+        "position": [
+          0,
+          2.6,
+          0
+        ],
+        "color": "#b8bcc2",
+        "metal": true
+      }
+    ],
+    "verification": "unverified",
+    "references": [
+      "https://wermac.org/bolts/dimensions_hex-nuts_across-flats-and-heights_din-iso.html",
+      "https://www.engineeringtoolbox.com/metric-threads-d_777.html"
+    ],
+    "mounting_holes": [
+      {
+        "diameter_mm": 6,
+        "position": [
+          0,
+          2.6,
+          0
+        ],
+        "note": "threaded hole M6, pitch 1.0 mm; axis along Y"
+      }
+    ],
+    "specs": {
+      "thread_diameter_mm": 6,
+      "pitch_mm": 1.0,
+      "across_flats_max_mm": 10.0,
+      "thickness_max_mm": 5.2
+    },
+    "unverified_fields": [
+      "dimensions_mm uses across-flats for X and Z; across-corners is not sourced",
+      "values are maxima from a secondary table citing ISO 4032, not the standard text"
+    ]
+  },
+  {
+    "id": "nut-iso4032-m8",
+    "name": "Tuerca hexagonal M8",
+    "manufacturer": "Generic",
+    "category": "mechanical",
+    "description": "Tuerca hexagonal M8, rosca gruesa de paso 1.25 mm, 13.0 mm entre caras y 6.8 mm de alto (máximos de ISO 4032).",
+    "keywords": "ISO 4032 hex nut M8, coarse pitch 1.25 mm, 13.0 mm across flats, 6.8 mm thick.",
+    "dimensions_mm": [
+      13.0,
+      6.8,
+      13.0
+    ],
+    "pins": [],
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          13.0,
+          6.8,
+          13.0
+        ],
+        "position": [
+          0,
+          3.4,
+          0
+        ],
+        "color": "#b8bcc2",
+        "metal": true
+      }
+    ],
+    "verification": "unverified",
+    "references": [
+      "https://wermac.org/bolts/dimensions_hex-nuts_across-flats-and-heights_din-iso.html",
+      "https://www.engineeringtoolbox.com/metric-threads-d_777.html"
+    ],
+    "mounting_holes": [
+      {
+        "diameter_mm": 8,
+        "position": [
+          0,
+          3.4,
+          0
+        ],
+        "note": "threaded hole M8, pitch 1.25 mm; axis along Y"
+      }
+    ],
+    "specs": {
+      "thread_diameter_mm": 8,
+      "pitch_mm": 1.25,
+      "across_flats_max_mm": 13.0,
+      "thickness_max_mm": 6.8
+    },
+    "unverified_fields": [
+      "dimensions_mm uses across-flats for X and Z; across-corners is not sourced",
+      "values are maxima from a secondary table citing ISO 4032, not the standard text"
+    ]
+  },
+  {
+    "id": "nut-iso4032-m10",
+    "name": "Tuerca hexagonal M10",
+    "manufacturer": "Generic",
+    "category": "mechanical",
+    "description": "Tuerca hexagonal M10, rosca gruesa de paso 1.5 mm, 16.0 mm entre caras y 8.4 mm de alto (máximos de ISO 4032).",
+    "keywords": "ISO 4032 hex nut M10, coarse pitch 1.5 mm, 16.0 mm across flats, 8.4 mm thick.",
+    "dimensions_mm": [
+      16.0,
+      8.4,
+      16.0
+    ],
+    "pins": [],
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          16.0,
+          8.4,
+          16.0
+        ],
+        "position": [
+          0,
+          4.2,
+          0
+        ],
+        "color": "#b8bcc2",
+        "metal": true
+      }
+    ],
+    "verification": "unverified",
+    "references": [
+      "https://wermac.org/bolts/dimensions_hex-nuts_across-flats-and-heights_din-iso.html",
+      "https://www.engineeringtoolbox.com/metric-threads-d_777.html"
+    ],
+    "mounting_holes": [
+      {
+        "diameter_mm": 10,
+        "position": [
+          0,
+          4.2,
+          0
+        ],
+        "note": "threaded hole M10, pitch 1.5 mm; axis along Y"
+      }
+    ],
+    "specs": {
+      "thread_diameter_mm": 10,
+      "pitch_mm": 1.5,
+      "across_flats_max_mm": 16.0,
+      "thickness_max_mm": 8.4
+    },
+    "unverified_fields": [
+      "dimensions_mm uses across-flats for X and Z; across-corners is not sourced",
+      "values are maxima from a secondary table citing ISO 4032, not the standard text"
+    ]
+  },
+  {
+    "id": "nut-iso4032-m12",
+    "name": "Tuerca hexagonal M12",
+    "manufacturer": "Generic",
+    "category": "mechanical",
+    "description": "Tuerca hexagonal M12, rosca gruesa de paso 1.75 mm, 18.0 mm entre caras y 10.8 mm de alto (máximos de ISO 4032).",
+    "keywords": "ISO 4032 hex nut M12, coarse pitch 1.75 mm, 18.0 mm across flats, 10.8 mm thick.",
+    "dimensions_mm": [
+      18.0,
+      10.8,
+      18.0
+    ],
+    "pins": [],
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          18.0,
+          10.8,
+          18.0
+        ],
+        "position": [
+          0,
+          5.4,
+          0
+        ],
+        "color": "#b8bcc2",
+        "metal": true
+      }
+    ],
+    "verification": "unverified",
+    "references": [
+      "https://wermac.org/bolts/dimensions_hex-nuts_across-flats-and-heights_din-iso.html",
+      "https://www.engineeringtoolbox.com/metric-threads-d_777.html"
+    ],
+    "mounting_holes": [
+      {
+        "diameter_mm": 12,
+        "position": [
+          0,
+          5.4,
+          0
+        ],
+        "note": "threaded hole M12, pitch 1.75 mm; axis along Y"
+      }
+    ],
+    "specs": {
+      "thread_diameter_mm": 12,
+      "pitch_mm": 1.75,
+      "across_flats_max_mm": 18.0,
+      "thickness_max_mm": 10.8
+    },
+    "unverified_fields": [
+      "dimensions_mm uses across-flats for X and Z; across-corners is not sourced",
+      "values are maxima from a secondary table citing ISO 4032, not the standard text"
+    ]
+  },
+  {
+    "id": "washer-iso7089-m3",
+    "name": "Arandela plana M3",
+    "manufacturer": "Generic",
+    "category": "mechanical",
+    "description": "Arandela plana para tornillo M3: agujero de 3.2 mm, 7.0 mm de diámetro exterior y 0.5 mm de grueso (ISO 7089).",
+    "keywords": "ISO 7089 flat washer for M3: 3.2 mm hole, 7.0 mm outside diameter, 0.5 mm thick.",
+    "dimensions_mm": [
+      7.0,
+      0.5,
+      7.0
+    ],
+    "pins": [],
+    "geometry": [
+      {
+        "shape": "cylinder",
+        "size": [
+          7.0,
+          0.5,
+          7.0
+        ],
+        "position": [
+          0,
+          0.25,
+          0
+        ],
+        "color": "#b8bcc2",
+        "metal": true
+      }
+    ],
+    "verification": "unverified",
+    "references": [
+      "https://boltsparts.github.io/en/parts/standards/EN7089.html"
+    ],
+    "mounting_holes": [
+      {
+        "diameter_mm": 3.2,
+        "position": [
+          0,
+          0.25,
+          0
+        ],
+        "note": "through hole; axis along Y"
+      }
+    ],
+    "specs": {
+      "inner_diameter_mm": 3.2,
+      "outer_diameter_mm": 7.0,
+      "thickness_mm": 0.5
+    },
+    "unverified_fields": [
+      "table is from boltsparts (EN 7089) and matches the figures in a second table found by search; the standard text itself was not read"
+    ]
+  },
+  {
+    "id": "washer-iso7089-m4",
+    "name": "Arandela plana M4",
+    "manufacturer": "Generic",
+    "category": "mechanical",
+    "description": "Arandela plana para tornillo M4: agujero de 4.3 mm, 9.0 mm de diámetro exterior y 0.8 mm de grueso (ISO 7089).",
+    "keywords": "ISO 7089 flat washer for M4: 4.3 mm hole, 9.0 mm outside diameter, 0.8 mm thick.",
+    "dimensions_mm": [
+      9.0,
+      0.8,
+      9.0
+    ],
+    "pins": [],
+    "geometry": [
+      {
+        "shape": "cylinder",
+        "size": [
+          9.0,
+          0.8,
+          9.0
+        ],
+        "position": [
+          0,
+          0.4,
+          0
+        ],
+        "color": "#b8bcc2",
+        "metal": true
+      }
+    ],
+    "verification": "unverified",
+    "references": [
+      "https://boltsparts.github.io/en/parts/standards/EN7089.html"
+    ],
+    "mounting_holes": [
+      {
+        "diameter_mm": 4.3,
+        "position": [
+          0,
+          0.4,
+          0
+        ],
+        "note": "through hole; axis along Y"
+      }
+    ],
+    "specs": {
+      "inner_diameter_mm": 4.3,
+      "outer_diameter_mm": 9.0,
+      "thickness_mm": 0.8
+    },
+    "unverified_fields": [
+      "table is from boltsparts (EN 7089) and matches the figures in a second table found by search; the standard text itself was not read"
+    ]
+  },
+  {
+    "id": "washer-iso7089-m5",
+    "name": "Arandela plana M5",
+    "manufacturer": "Generic",
+    "category": "mechanical",
+    "description": "Arandela plana para tornillo M5: agujero de 5.3 mm, 10.0 mm de diámetro exterior y 1.0 mm de grueso (ISO 7089).",
+    "keywords": "ISO 7089 flat washer for M5: 5.3 mm hole, 10.0 mm outside diameter, 1.0 mm thick.",
+    "dimensions_mm": [
+      10.0,
+      1.0,
+      10.0
+    ],
+    "pins": [],
+    "geometry": [
+      {
+        "shape": "cylinder",
+        "size": [
+          10.0,
+          1.0,
+          10.0
+        ],
+        "position": [
+          0,
+          0.5,
+          0
+        ],
+        "color": "#b8bcc2",
+        "metal": true
+      }
+    ],
+    "verification": "unverified",
+    "references": [
+      "https://boltsparts.github.io/en/parts/standards/EN7089.html"
+    ],
+    "mounting_holes": [
+      {
+        "diameter_mm": 5.3,
+        "position": [
+          0,
+          0.5,
+          0
+        ],
+        "note": "through hole; axis along Y"
+      }
+    ],
+    "specs": {
+      "inner_diameter_mm": 5.3,
+      "outer_diameter_mm": 10.0,
+      "thickness_mm": 1.0
+    },
+    "unverified_fields": [
+      "table is from boltsparts (EN 7089) and matches the figures in a second table found by search; the standard text itself was not read"
+    ]
+  },
+  {
+    "id": "washer-iso7089-m6",
+    "name": "Arandela plana M6",
+    "manufacturer": "Generic",
+    "category": "mechanical",
+    "description": "Arandela plana para tornillo M6: agujero de 6.4 mm, 12.0 mm de diámetro exterior y 1.6 mm de grueso (ISO 7089).",
+    "keywords": "ISO 7089 flat washer for M6: 6.4 mm hole, 12.0 mm outside diameter, 1.6 mm thick.",
+    "dimensions_mm": [
+      12.0,
+      1.6,
+      12.0
+    ],
+    "pins": [],
+    "geometry": [
+      {
+        "shape": "cylinder",
+        "size": [
+          12.0,
+          1.6,
+          12.0
+        ],
+        "position": [
+          0,
+          0.8,
+          0
+        ],
+        "color": "#b8bcc2",
+        "metal": true
+      }
+    ],
+    "verification": "unverified",
+    "references": [
+      "https://boltsparts.github.io/en/parts/standards/EN7089.html"
+    ],
+    "mounting_holes": [
+      {
+        "diameter_mm": 6.4,
+        "position": [
+          0,
+          0.8,
+          0
+        ],
+        "note": "through hole; axis along Y"
+      }
+    ],
+    "specs": {
+      "inner_diameter_mm": 6.4,
+      "outer_diameter_mm": 12.0,
+      "thickness_mm": 1.6
+    },
+    "unverified_fields": [
+      "table is from boltsparts (EN 7089) and matches the figures in a second table found by search; the standard text itself was not read"
+    ]
+  },
+  {
+    "id": "washer-iso7089-m8",
+    "name": "Arandela plana M8",
+    "manufacturer": "Generic",
+    "category": "mechanical",
+    "description": "Arandela plana para tornillo M8: agujero de 8.4 mm, 16.0 mm de diámetro exterior y 1.6 mm de grueso (ISO 7089).",
+    "keywords": "ISO 7089 flat washer for M8: 8.4 mm hole, 16.0 mm outside diameter, 1.6 mm thick.",
+    "dimensions_mm": [
+      16.0,
+      1.6,
+      16.0
+    ],
+    "pins": [],
+    "geometry": [
+      {
+        "shape": "cylinder",
+        "size": [
+          16.0,
+          1.6,
+          16.0
+        ],
+        "position": [
+          0,
+          0.8,
+          0
+        ],
+        "color": "#b8bcc2",
+        "metal": true
+      }
+    ],
+    "verification": "unverified",
+    "references": [
+      "https://boltsparts.github.io/en/parts/standards/EN7089.html"
+    ],
+    "mounting_holes": [
+      {
+        "diameter_mm": 8.4,
+        "position": [
+          0,
+          0.8,
+          0
+        ],
+        "note": "through hole; axis along Y"
+      }
+    ],
+    "specs": {
+      "inner_diameter_mm": 8.4,
+      "outer_diameter_mm": 16.0,
+      "thickness_mm": 1.6
+    },
+    "unverified_fields": [
+      "table is from boltsparts (EN 7089) and matches the figures in a second table found by search; the standard text itself was not read"
+    ]
+  },
+  {
+    "id": "washer-iso7089-m10",
+    "name": "Arandela plana M10",
+    "manufacturer": "Generic",
+    "category": "mechanical",
+    "description": "Arandela plana para tornillo M10: agujero de 10.0 mm, 20.0 mm de diámetro exterior y 2.0 mm de grueso (ISO 7089).",
+    "keywords": "ISO 7089 flat washer for M10: 10.0 mm hole, 20.0 mm outside diameter, 2.0 mm thick.",
+    "dimensions_mm": [
+      20.0,
+      2.0,
+      20.0
+    ],
+    "pins": [],
+    "geometry": [
+      {
+        "shape": "cylinder",
+        "size": [
+          20.0,
+          2.0,
+          20.0
+        ],
+        "position": [
+          0,
+          1.0,
+          0
+        ],
+        "color": "#b8bcc2",
+        "metal": true
+      }
+    ],
+    "verification": "unverified",
+    "references": [
+      "https://boltsparts.github.io/en/parts/standards/EN7089.html"
+    ],
+    "mounting_holes": [
+      {
+        "diameter_mm": 10.0,
+        "position": [
+          0,
+          1.0,
+          0
+        ],
+        "note": "through hole; axis along Y"
+      }
+    ],
+    "specs": {
+      "inner_diameter_mm": 10.0,
+      "outer_diameter_mm": 20.0,
+      "thickness_mm": 2.0
+    },
+    "unverified_fields": [
+      "table is from boltsparts (EN 7089) and matches the figures in a second table found by search; the standard text itself was not read"
+    ]
+  },
+  {
+    "id": "washer-iso7089-m12",
+    "name": "Arandela plana M12",
+    "manufacturer": "Generic",
+    "category": "mechanical",
+    "description": "Arandela plana para tornillo M12: agujero de 13.0 mm, 24.0 mm de diámetro exterior y 2.5 mm de grueso (ISO 7089).",
+    "keywords": "ISO 7089 flat washer for M12: 13.0 mm hole, 24.0 mm outside diameter, 2.5 mm thick.",
+    "dimensions_mm": [
+      24.0,
+      2.5,
+      24.0
+    ],
+    "pins": [],
+    "geometry": [
+      {
+        "shape": "cylinder",
+        "size": [
+          24.0,
+          2.5,
+          24.0
+        ],
+        "position": [
+          0,
+          1.25,
+          0
+        ],
+        "color": "#b8bcc2",
+        "metal": true
+      }
+    ],
+    "verification": "unverified",
+    "references": [
+      "https://boltsparts.github.io/en/parts/standards/EN7089.html"
+    ],
+    "mounting_holes": [
+      {
+        "diameter_mm": 13.0,
+        "position": [
+          0,
+          1.25,
+          0
+        ],
+        "note": "through hole; axis along Y"
+      }
+    ],
+    "specs": {
+      "inner_diameter_mm": 13.0,
+      "outer_diameter_mm": 24.0,
+      "thickness_mm": 2.5
+    },
+    "unverified_fields": [
+      "table is from boltsparts (EN 7089) and matches the figures in a second table found by search; the standard text itself was not read"
+    ]
+  },
+  {
+    "id": "hinge-butt-brass-1in",
+    "name": "Bisagra de latón de 1 pulgada",
+    "manufacturer": "Generic",
+    "category": "mechanical",
+    "description": "Bisagra de superficie de latón pulido con eje fijo: hojas de 12.7 mm de ancho y 25.4 mm de alto, 0.635 mm de grueso, abre hasta 270°. Tiene 4 agujeros para tornillos.",
+    "keywords": "Brass surface-mount butt hinge, nonremovable pin, 1 inch overall width, 1 inch high leaves, 0.025 inch leaf thickness, 270 degrees, 4 mounting holes.",
+    "dimensions_mm": [
+      25.4,
+      25.4,
+      0.635
+    ],
+    "pins": [],
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          25.4,
+          25.4,
+          0.635
+        ],
+        "position": [
+          0,
+          12.7,
+          0
+        ],
+        "color": "#c9a24a",
+        "metal": true
+      }
+    ],
+    "verification": "unverified",
+    "references": [
+      "https://www.mcmaster.com/products/1603A23/"
+    ],
+    "specs": {
+      "overall_width_mm": 25.4,
+      "leaf_width_mm": 12.7,
+      "height_mm": 25.4,
+      "leaf_thickness_mm": 0.635,
+      "range_of_motion_deg": 270,
+      "mounting_hole_count": 4
+    },
+    "unverified_fields": [
+      "mounting hole diameter and positions, pin diameter and weight: not on the fetched page",
+      "inch values converted to mm; dimensions_mm is the flat (open) bounding box"
+    ]
+  },
+  {
+    "id": "hinge-euro-cup-35",
+    "name": "Bisagra de cazoleta de 35 mm (europea)",
+    "manufacturer": "Generic",
+    "category": "mechanical",
+    "description": "Bisagra oculta para puertas de mueble: cazoleta de 35 mm con 13 mm de profundidad y dos agujeros de fijación de 8 mm a 45 mm entre centros (patrón Blum CLIP top 110°).",
+    "keywords": "Concealed Euro cup hinge, 35 mm cup bore, 13 mm deep, fixing holes 45 mm apart, Blum CLIP top pattern, cabinet door hinge.",
+    "dimensions_mm": [
+      35,
+      13,
+      35
+    ],
+    "pins": [],
+    "geometry": [
+      {
+        "shape": "cylinder",
+        "size": [
+          35,
+          13,
+          35
+        ],
+        "position": [
+          0,
+          6.5,
+          0
+        ],
+        "color": "#c9ccd1",
+        "metal": true
+      }
+    ],
+    "verification": "unverified",
+    "references": [
+      "https://www.blum.org.uk/products/blum-71t3750-110-inset-screw-on-hinge-nickel",
+      "https://www.blum.org.uk/products/blum-71t3590-110-overlay-inserta-hinge-nickel"
+    ],
+    "mounting_holes": [
+      {
+        "diameter_mm": 35,
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "note": "cup bore in the door, 13 mm deep"
+      },
+      {
+        "diameter_mm": 8,
+        "position": [
+          9.5,
+          0,
+          -22.5
+        ],
+        "note": "fixing hole; 45 mm centres to the other"
+      },
+      {
+        "diameter_mm": 8,
+        "position": [
+          9.5,
+          0,
+          22.5
+        ],
+        "note": "fixing hole; 45 mm centres to the other"
+      }
+    ],
+    "specs": {
+      "cup_diameter_mm": 35,
+      "cup_depth_mm": 13,
+      "fixing_hole_diameter_mm": 8,
+      "fixing_hole_spacing_mm": 45
+    },
+    "unverified_fields": [
+      "dimensions_mm is the cup bore envelope, not the hinge body size",
+      "the 9.5 mm fixing-hole offset and its direction come from a search summary of a Blum spec sheet and were not confirmed; the sheet text could not be read",
+      "fixing hole diameter and spacing are for the INSERTA (press-in) version; screw-on versions differ",
+      "door thickness range and weight not sourced"
+    ]
+  },
+  {
+    "id": "slide-ball-bearing-305",
+    "name": "Guía de cajón de bolas, 305 mm",
+    "manufacturer": "Generic",
+    "category": "mechanical",
+    "description": "Par de guías de extensión total para cajón: 305 mm (12 pulgadas), 45.5 mm de alto, 12.7 mm de holgura lateral, hasta 45 kg (100 lb).",
+    "keywords": "Full extension ball bearing drawer slide, 12 inch, 305 mm, 100 lb load class, 12.7 mm side clearance, 45.5 mm high, Knape and Vogt.",
+    "dimensions_mm": [
+      305,
+      45.5,
+      12.7
+    ],
+    "pins": [],
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          305,
+          45.5,
+          12.7
+        ],
+        "position": [
+          0,
+          22.75,
+          0
+        ],
+        "color": "#a8adb3",
+        "metal": true
+      }
+    ],
+    "verification": "unverified",
+    "references": [
+      "https://hardwarehut.com/products/knape-and-vogt-12-305mm-100lbs-medium-duty-full-extension-ball-bearing-drawer-slides-pair-dur45b300",
+      "https://www.knapeandvogt.com/sites/default/files/310376-TT100-Install-Sheet-0516.pdf"
+    ],
+    "specs": {
+      "length_mm": 305,
+      "height_mm": 45.5,
+      "side_clearance_mm": 12.7,
+      "load_class_lb": 100
+    },
+    "unverified_fields": [
+      "all values come from a search-result summary; the install sheet PDF could not be read",
+      "hole pattern, screw size, slide thickness and weight not sourced"
+    ]
+  },
+  {
+    "id": "caster-swivel-50-plate",
+    "name": "Rueda giratoria de placa, 50 mm",
+    "manufacturer": "Generic",
+    "category": "caster",
+    "description": "Rueda giratoria de 50 mm con placa de 60 × 60 mm y cuatro agujeros de 6.3 mm a 48 mm entre centros. Altura total 69 mm, soporta 100 kg.",
+    "keywords": "Swivel plate castor, 50 mm wheel, 60 x 60 mm plate, 48 mm hole centres, 6.3 mm holes, 69 mm overall height, 100 kg, Tente.",
+    "dimensions_mm": [
+      60,
+      69,
+      60
+    ],
+    "pins": [],
+    "geometry": [
+      {
+        "shape": "cylinder",
+        "size": [
+          50,
+          22,
+          50
+        ],
+        "position": [
+          0,
+          11,
+          0
+        ],
+        "color": "#202224",
+        "metal": false
+      },
+      {
+        "shape": "box",
+        "size": [
+          60,
+          3,
+          60
+        ],
+        "position": [
+          0,
+          67.5,
+          0
+        ],
+        "color": "#c9ccd1",
+        "metal": true
+      }
+    ],
+    "verification": "unverified",
+    "references": [
+      "https://uk.rs-online.com/web/p/castor-wheels/1832722"
+    ],
+    "mounting_holes": [
+      {
+        "diameter_mm": 6.3,
+        "position": [
+          -24,
+          69,
+          -24
+        ],
+        "note": "plate hole; 48 x 48 mm pattern"
+      },
+      {
+        "diameter_mm": 6.3,
+        "position": [
+          -24,
+          69,
+          24
+        ],
+        "note": "plate hole; 48 x 48 mm pattern"
+      },
+      {
+        "diameter_mm": 6.3,
+        "position": [
+          24,
+          69,
+          -24
+        ],
+        "note": "plate hole; 48 x 48 mm pattern"
+      },
+      {
+        "diameter_mm": 6.3,
+        "position": [
+          24,
+          69,
+          24
+        ],
+        "note": "plate hole; 48 x 48 mm pattern"
+      }
+    ],
+    "specs": {
+      "wheel_diameter_mm": 50,
+      "plate_mm": 60,
+      "hole_spacing_mm": 48,
+      "hole_diameter_mm": 6.3,
+      "overall_height_mm": 69,
+      "load_kg": 100
+    },
+    "unverified_fields": [
+      "values come from a search-result summary of the RS listing (403 when fetched); plate thickness, mass and the wheel's width are not sourced",
+      "geometry is a rough stand-in"
+    ]
+  },
+  {
+    "id": "gt2-pulley-20t-5mm",
+    "name": "Polea GT2 de 20 dientes, eje de 5 mm",
+    "manufacturer": "Generic",
+    "category": "mechanical",
+    "description": "Polea de aluminio para correa GT2 de 6 mm: 20 dientes, agujero de 5 mm, 16 mm de diámetro exterior y 16 mm de largo, 6 g. Dos tornillos prisioneros.",
+    "keywords": "GT2 timing pulley, 20 teeth, 5 mm bore, 6 mm belt, 16 mm flange diameter, 2 mm pitch, aluminium, two set screws.",
+    "dimensions_mm": [
+      16,
+      16,
+      16
+    ],
+    "pins": [],
+    "geometry": [
+      {
+        "shape": "cylinder",
+        "size": [
+          16,
+          16,
+          16
+        ],
+        "position": [
+          0,
+          8,
+          0
+        ],
+        "color": "#b8bcc2",
+        "metal": true
+      }
+    ],
+    "verification": "unverified",
+    "references": [
+      "https://www.adafruit.com/product/1251",
+      "https://www.adafruit.com/product/1184"
+    ],
+    "mass_g": 6,
+    "mounting_holes": [
+      {
+        "diameter_mm": 5,
+        "position": [
+          0,
+          8,
+          0
+        ],
+        "note": "bore; axis along Y"
+      }
+    ],
+    "specs": {
+      "teeth": 20,
+      "bore_mm": 5,
+      "outer_diameter_mm": 16,
+      "toothed_diameter_mm": 12.2,
+      "length_mm": 16,
+      "belt_width_mm": 6,
+      "pitch_mm": 2
+    },
+    "unverified_fields": [
+      "pitch comes from the Adafruit belt page, not the pulley page",
+      "set screw size not listed"
+    ]
+  },
+  {
+    "id": "gt2-pulley-36t-5mm",
+    "name": "Polea GT2 de 36 dientes, eje de 5 mm",
+    "manufacturer": "Generic",
+    "category": "mechanical",
+    "description": "Polea de aluminio para correa GT2 de 6 mm: 36 dientes, agujero de 5 mm, 25 mm de diámetro exterior, 17 mm de alto, 14 g.",
+    "keywords": "GT2 timing pulley, 36 teeth, 5 mm bore, 6 mm belt, 25 mm outside diameter, 2 mm pitch, aluminium.",
+    "dimensions_mm": [
+      25,
+      17,
+      25
+    ],
+    "pins": [],
+    "geometry": [
+      {
+        "shape": "cylinder",
+        "size": [
+          25,
+          17,
+          25
+        ],
+        "position": [
+          0,
+          8.5,
+          0
+        ],
+        "color": "#b8bcc2",
+        "metal": true
+      }
+    ],
+    "verification": "unverified",
+    "references": [
+      "https://www.adafruit.com/product/1253",
+      "https://www.adafruit.com/product/1184"
+    ],
+    "mass_g": 14,
+    "mounting_holes": [
+      {
+        "diameter_mm": 5,
+        "position": [
+          0,
+          8.5,
+          0
+        ],
+        "note": "bore; axis along Y"
+      }
+    ],
+    "specs": {
+      "teeth": 36,
+      "bore_mm": 5,
+      "outer_diameter_mm": 25,
+      "height_mm": 17,
+      "belt_width_mm": 6,
+      "pitch_mm": 2
+    },
+    "unverified_fields": [
+      "pitch comes from the Adafruit belt page; the pulley page does not state it"
+    ]
+  },
+  {
+    "id": "lead-screw-t8",
+    "name": "Husillo T8, 8 mm de paso, 290 mm",
+    "manufacturer": "Generic",
+    "category": "mechanical",
+    "description": "Husillo trapezoidal métrico de 8 mm de diámetro, paso de 2 mm con 4 entradas (avance de 8 mm por vuelta). Se vende en varios largos; este es de 290 mm.",
+    "keywords": "T8 lead screw, Tr8x8 (P2), 4 start, 8 mm lead, 8 mm diameter, 290 mm long, acme metric, stainless steel, OpenBuilds style.",
+    "dimensions_mm": [
+      8,
+      290,
+      8
+    ],
+    "pins": [],
+    "geometry": [
+      {
+        "shape": "cylinder",
+        "size": [
+          8,
+          290,
+          8
+        ],
+        "position": [
+          0,
+          145,
+          0
+        ],
+        "color": "#b8bcc2",
+        "metal": true
+      }
+    ],
+    "verification": "unverified",
+    "references": [
+      "https://abra-electronics.com/3d-printers-en/openbuilds/transmission/290mm-metric-acme-lead-screw-8mm-lead.html",
+      "https://openbuildspartstore.com/8mm-metric-acme-lead-screw/",
+      "https://ca.robotshop.com/products/3d-printing-canada-usa-500mm-t8-lead-screw-8mm-diameter4-start"
+    ],
+    "specs": {
+      "nominal_diameter_mm": 8,
+      "pitch_mm": 2,
+      "starts": 4,
+      "lead_mm": 8,
+      "length_mm": 290
+    },
+    "unverified_fields": [
+      "all values come from search-result summaries; the product pages could not be read",
+      "one OpenBuilds listing gives the actual diameter as 7.8 mm",
+      "mass not sourced"
+    ]
+  },
+  {
+    "id": "shaft-collar-8mm",
+    "name": "Collar para eje de 8 mm",
+    "manufacturer": "Generic",
+    "category": "mechanical",
+    "description": "Collar de acero inoxidable de una pieza con prisionero M4: agujero de 8 mm, 16 mm de diámetro exterior y 8 mm de ancho.",
+    "keywords": "Shaft collar, one piece, set screw, 8 mm bore, 16 mm outside diameter, 8 mm wide, stainless steel, M4 screw.",
+    "dimensions_mm": [
+      16,
+      8,
+      16
+    ],
+    "pins": [],
+    "geometry": [
+      {
+        "shape": "cylinder",
+        "size": [
+          16,
+          8,
+          16
+        ],
+        "position": [
+          0,
+          4,
+          0
+        ],
+        "color": "#b8bcc2",
+        "metal": true
+      }
+    ],
+    "verification": "unverified",
+    "references": [
+      "https://uk.rs-online.com/web/p/shaft-collars/1223450"
+    ],
+    "mounting_holes": [
+      {
+        "diameter_mm": 8,
+        "position": [
+          0,
+          4,
+          0
+        ],
+        "note": "bore; axis along Y"
+      }
+    ],
+    "specs": {
+      "bore_mm": 8,
+      "outer_diameter_mm": 16,
+      "width_mm": 8
+    },
+    "unverified_fields": [
+      "values come from a search-result summary (the RS page returned 403); set screw location and mass not sourced"
+    ]
+  },
+  {
+    "id": "magnet-neodymium-10x3",
+    "name": "Imán de neodimio, disco de 10 × 3 mm",
+    "manufacturer": "Generic",
+    "category": "mechanical",
+    "description": "Imán de disco N42 niquelado de 10 mm de diámetro y 3 mm de grueso, magnetizado a lo largo del grosor. Pesa 1.767 g. Fuerza de arranque de unos 1.89 kg (4.16 lb).",
+    "keywords": "N42 neodymium disc magnet 10 mm diameter 3 mm thick, nickel plated, axially magnetised, pull force 1.89 kg.",
+    "dimensions_mm": [
+      10,
+      3,
+      10
+    ],
+    "pins": [],
+    "geometry": [
+      {
+        "shape": "cylinder",
+        "size": [
+          10,
+          3,
+          10
+        ],
+        "position": [
+          0,
+          1.5,
+          0
+        ],
+        "color": "#9aa0a6",
+        "metal": true
+      }
+    ],
+    "verification": "unverified",
+    "references": [
+      "https://www.albmaterials.com/disc-magnets/3676-10mm-dia-x-3mm-thick-round-disc-magnets-d10x3mm.html"
+    ],
+    "mass_g": 1.767,
+    "specs": {
+      "diameter_mm": 10,
+      "thickness_mm": 3,
+      "pull_force_kg": 1.89
+    },
+    "unverified_fields": [
+      "pull force: vendor figure, test setup not stated",
+      "tolerance +-0.1 mm per vendor"
+    ]
   }
 ]

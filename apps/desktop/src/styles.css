@@ -32,6 +32,10 @@
   --role-quality: #0ca678;
   --role-economist: #d6428f;
   --role-woodworking: #a86c3e;
+  --role-textile: #12a5b3;
+  --role-mechanism: #6b7a8f;
+  --role-manufacturing: #8a9a1f;
+  --role-research: #2aa4e0;
 }
 
 :root[data-theme="dark"] {
@@ -66,6 +70,10 @@
   --role-quality: #34cc9d;
   --role-economist: #f472b6;
   --role-woodworking: #d09a6c;
+  --role-textile: #3ccbd8;
+  --role-mechanism: #9aa8bd;
+  --role-manufacturing: #b7c83c;
+  --role-research: #5cc0f0;
 }
 
 @theme inline {

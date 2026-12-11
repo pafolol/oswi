@@ -79,7 +79,9 @@ macOS pauses rendering while the window is fully hidden, so the conversation and
 
 ## Made parts (furniture and 3D printed)
 
-- Parts are boxes, cylinders or extruded profiles with holes and fillets. Dimensions can be expressions of named parameters. No revolutions, chamfers, slots or patterns yet.
+- Parts are boxes, cylinders, extruded profiles, shells, slings or revolved (turned) profiles. Features: holes (through, blind, countersunk, counterbored), linear and polar hole patterns (up to 200 holes from 40 definitions), fillets and chamfers on selectable edges (all, top, bottom, vertical, front, back). Dimensions can be expressions of named parameters. Not yet: slots, pockets, lofts, sweeps, threads, mirror patterns, patterns of features other than holes.
+- Exports per part: STL and, for printed (filament) parts, 3MF (CadQuery, millimetres). A DXF outline is written for sheet boxes and for flat profiled extrusions (thickness at most half the shorter side): the real outline as lines and arcs, with through holes along the thickness as circles. Countersinks appear as the plain bore; blind and side holes are left out. G-code and USDZ are not produced.
+- The 3D view still draws revolved parts as boxes; the CAD files and the weight estimate use the real shape.
 - The CAD engine needs a one-time setup: `tools/cad/setup.sh` (about 1.3 GB).
 - Strength, sag and tipping are not calculated. The app says so on every furniture project.
 - Sheet layout tries a few orderings and keeps the one with the fewest sheets. It is not guaranteed to be optimal.

@@ -1,5 +1,5 @@
 use anyhow::{Context, Result, bail};
-use oswi_catalog::{Catalog, Family};
+use oswi_catalog::Catalog;
 use oswi_core::{EventPayload, Finding, Mode, Project, ProjectStatus, ProviderKind, Role, Severity, Task, TaskStatus};
 use oswi_mcp::{McpServer, ToolContext};
 use oswi_providers::{AgentEvent, AgentSpec, Harness};
@@ -359,8 +359,7 @@ impl Engine {
         let only_errors = |found: Vec<Finding>| found.into_iter().filter(|f| f.severity == Severity::Error).collect::<Vec<_>>();
         let electrical = if graph.wires.is_empty() { Vec::new() } else { only_errors(oswi_electronics::check(&graph, &self.catalog)) };
         let (errors, role, kind, area) = if electrical.is_empty() {
-            let wooden = oswi_fabrication::made_parts(&graph, &self.catalog).any(|(_, m)| m.family == Family::Wood);
-            let role = if wooden { Role::Woodworking } else { Role::Mechanical };
+            let role = Role::for_design_fixes(&graph.categories(&self.catalog));
             let mut found = oswi_fabrication::check(&graph, &self.catalog);
             let folder = self.exports.join(project.to_string());
             if let Some(manifest) = oswi_fabrication::read_manifest(&folder, &graph, &self.catalog).await {

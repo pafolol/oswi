@@ -20,7 +20,7 @@ pub fn definitions(role: Role) -> Vec<Value> {
     let engineers: Vec<&str> = Role::ALL.iter().filter(|r| r.is_engineer()).map(|r| r.id()).collect();
     let solid = json!({
         "name": text,
-        "shape": { "type": "string", "enum": ["box", "cylinder", "extrusion", "shell", "sling"], "description": "shell is a hollow box open at the top, for cases and trays. sling is hanging fabric such as a hammock bed: size is [length, how far the middle hangs below the ends, width] and position is its lowest point." },
+        "shape": { "type": "string", "enum": ["box", "cylinder", "extrusion", "shell", "revolve", "sling"], "description": "revolve is a turned part (leg, knob, bobbin, pulley): profile is [radius, height] points revolved around the vertical axis. shell is a hollow box open at the top, for cases and trays. sling is hanging fabric such as a hammock bed: size is [length, how far the middle hangs below the ends, width] and position is its lowest point." },
         "wall": { "type": ["number", "string"], "description": "For shell: wall and floor thickness in mm. Default 2.4." },
         "material": { "type": "string", "description": "A sheet, board or filament id from search_materials." },
         "size": { "type": "array", "items": { "type": ["number", "string"] }, "minItems": 3, "maxItems": 3, "description": "[x, y, z] in mm, each a number or an expression of parameters such as \"width - 2*t\". Cylinder: [diameter, height, diameter]. Extrusion: only z (its length) is used." },
@@ -31,10 +31,21 @@ pub fn definitions(role: Role) -> Vec<Value> {
             "position": size,
             "diameter": { "type": ["number", "string"] },
             "depth": { "type": ["number", "string"], "description": "Leave out to drill through. For a blind hole, position must be on the face being drilled." },
-            "purpose": text
+            "purpose": text,
+            "style": { "type": "string", "enum": ["plain", "countersink", "counterbore"] },
+            "head_diameter": { "type": ["number", "string"], "description": "Countersink or counterbore diameter at the surface; must exceed the hole diameter." },
+            "head_depth": { "type": ["number", "string"], "description": "Counterbore depth." },
+            "angle": { "type": ["number", "string"], "description": "Countersink angle in degrees, default 90." },
+            "flip": { "type": "boolean", "description": "Through holes put the head on the highest face; true puts it on the lowest." },
+            "pattern": { "description": "Repeat this hole instead of listing every copy (up to 200 holes per part). The hole as written is the first copy.", "oneOf": [
+                object(json!({ "kind": { "const": "linear" }, "count": { "type": ["number", "string"] }, "step": size }), &["kind", "count", "step"]),
+                object(json!({ "kind": { "const": "polar" }, "count": { "type": ["number", "string"] }, "center": size, "sweep": { "type": ["number", "string"], "description": "Degrees covered, default 360." } }), &["kind", "count", "center"])
+            ] }
         }), &["axis", "position", "diameter"]) },
         "fillet": { "type": ["number", "string"], "description": "Radius that rounds the edges, mainly for printed parts." },
-        "profile": { "type": "array", "items": { "type": "array", "items": { "type": ["number", "string"] }, "minItems": 2, "maxItems": 2 }, "description": "For extrusion: side outline as [x, y] points in order, with the lowest point at y=0 and x centred on 0. It is extruded along z." }
+        "chamfer": { "type": ["number", "string"], "description": "Size of a 45 degree bevel on the edges. Use fillet or chamfer, not both." },
+        "edges": { "type": "string", "enum": ["auto", "all", "top", "bottom", "vertical", "front", "back"], "description": "Which edges fillet or chamfer affect. auto: edges along z for an extrusion, along y otherwise. top and bottom are the edges of the highest and lowest y face; vertical is parallel to y; front and back are the edges of the highest and lowest z face." },
+        "profile": { "type": "array", "items": { "type": "array", "items": { "type": ["number", "string"] }, "minItems": 2, "maxItems": 2 }, "description": "For extrusion: side outline as [x, y] points in order, with the lowest point at y=0 and x centred on 0. It is extruded along z. For revolve: [radius, height] points, radius 0 or more, not self-crossing." }
     });
     let part = object(solid.clone(), &["name", "shape", "material", "size", "position"]);
     let joint = object(json!({
@@ -46,6 +57,9 @@ pub fn definitions(role: Role) -> Vec<Value> {
     update["part_id"] = text.clone();
     let all = [
         ("set_budget", "Record the most the user wants to spend, in US dollars.", object(json!({ "usd": { "type": "number" } }), &["usd"])),
+        ("set_categories", "Say what kind of product this is. Several can apply at once. The app also detects them from the parts, wires and motions, so this only adds what the design does not show yet. Replaces your earlier list; an empty list clears it.", object(json!({
+            "categories": { "type": "array", "maxItems": 6, "items": { "type": "string", "enum": ["furniture", "printed", "mechanism", "electronics", "textile", "metalwork"] }, "description": "furniture: wooden sheets or boards. printed: 3D printed parts. mechanism: it moves (hinges, wheels, gears, linkages). electronics: circuits, wires, firmware. textile: fabric, webbing, rope. metalwork: tube, bar or sheet metal." }
+        }), &["categories"])),
         ("search_materials", "List every material parts can be made from (wood, metal, fabric, rope, plastic, filament) with its stock size and family, and the screws, bolts and supplies that join them.", object(json!({}), &[])),
         ("set_parameter", "Create or change a named dimension in mm that parts refer to. Changing it regenerates every part that uses it.", object(json!({
             "name": { "type": "string", "description": "lowercase, for example width" }, "label": text, "value": { "type": "number" }, "min": { "type": "number" }, "max": { "type": "number" }
@@ -289,6 +303,11 @@ struct ReadFile {
 }
 
 #[derive(Deserialize)]
+struct Categories {
+    categories: Vec<oswi_core::Category>,
+}
+
+#[derive(Deserialize)]
 struct Budget {
     usd: f64,
 }
@@ -472,6 +491,7 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
                 "assumptions": graph.assumptions,
                 "parameters": graph.parameters,
                 "budget_usd": graph.budget_usd,
+                "categories": graph.categories(catalog).iter().map(|c| c.id()).collect::<Vec<_>>(),
                 "joints": graph.joints.iter().map(joint_line).collect::<Vec<_>>(),
                 "parts": graph.parts.iter().map(crate::brief::part).collect::<Vec<_>>(),
                 "wires": graph.wires.iter().map(|w| json!({
@@ -627,6 +647,7 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
                 .await?;
             return Ok(json!({ "task_key": task.key }));
         }
+        "set_categories" => Patch::SetCategories { categories: args::<Categories>(input)?.categories },
         "set_budget" => Patch::SetBudget { usd: args::<Budget>(input)?.usd },
         "set_parameter" => {
             let a: SetParameter = args(input)?;

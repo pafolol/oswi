@@ -79,6 +79,16 @@ fn slug(text: &str) -> String {
     joined.chars().take(40).collect()
 }
 
+/// A part gets a DXF outline when its thickness axis is clear: a sheet box, or a profiled
+/// extrusion no thicker than half its shorter outline side (the outline is the profile).
+pub fn is_flat(form: Form, shape: SolidShape, size: [f32; 3]) -> bool {
+    match shape {
+        SolidShape::Box => form == Form::Sheet,
+        SolidShape::Extrusion => size[2] <= size[0].min(size[1]) / 2.0,
+        _ => false,
+    }
+}
+
 pub fn job_parts(graph: &ProductGraph, catalog: &Catalog) -> Vec<Value> {
     made_parts(graph, catalog)
         .filter_map(|(part, material)| {
@@ -93,9 +103,11 @@ pub fn job_parts(graph: &ProductGraph, catalog: &Catalog) -> Vec<Value> {
                 "rotation": part.rotation,
                 "features": r.holes,
                 "fillet": r.fillet,
+                "chamfer": r.chamfer,
+                "edges": r.edges,
                 "profile": r.profile,
                 "wall": r.wall,
-                "flat": material.form == Form::Sheet && solid.shape == SolidShape::Box,
+                "flat": is_flat(material.form, solid.shape, r.size),
                 "print": material.form == Form::Filament,
             }))
         })

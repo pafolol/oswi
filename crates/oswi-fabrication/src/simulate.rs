@@ -139,6 +139,10 @@ fn mass_of(material: &Material, shape: SolidShape, r: &Resolved) -> Option<(f32,
             let (area, [cx, cy]) = polygon(&r.profile)?;
             (area * z, [cx, cy, 0.0])
         }
+        SolidShape::Revolve => {
+            let (area, [cx, cy]) = polygon(&r.profile)?;
+            (area * 2.0 * std::f32::consts::PI * cx, [0.0, cy, 0.0])
+        }
         SolidShape::Shell => {
             let w = r.wall?;
             (x * y * z - (x - 2.0 * w).max(0.0) * (y - w).max(0.0) * (z - 2.0 * w).max(0.0), middle)

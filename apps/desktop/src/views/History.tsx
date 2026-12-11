@@ -1,3 +1,4 @@
+import { categoryLabel } from "../lib/project";
 import { roles, taskStatusLabel } from "../lib/roles";
 import { useStore } from "../lib/store";
 import type { Payload, ProjectStatus } from "../lib/types";
@@ -54,6 +55,8 @@ function summary(p: Payload): string {
       return `Se quitó la unión ${p.joint_id}`;
     case "BudgetSet":
       return `Presupuesto fijado en $${p.usd}`;
+    case "CategoriesSet":
+      return p.categories.length ? `Tipo de producto: ${p.categories.map((c) => categoryLabel[c]).join(", ")}` : "Se quitó el tipo de producto indicado";
     case "FilesGenerated":
       return p.message;
     case "ShopMessage":

@@ -271,6 +271,7 @@ impl App {
                     "fabrication": fabrication,
                     "files": files,
                     "project": project,
+                    "categories": graph.categories(&self.engine.catalog),
                     "graph": graph,
                     "tasks": tasks,
                     "events": events,

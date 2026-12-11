@@ -55,6 +55,36 @@ pub struct Material {
     pub kg_per_m: Option<f32>,
     #[serde(default)]
     pub density_source: Option<String>,
+    /// Finer kind than `family` (for example "hardwood", "leather", "foam", "rubber", "glass", "cork").
+    #[serde(default)]
+    pub class: Option<String>,
+    /// For materials whose source gives only a range. Never averaged into `density_kg_m3`.
+    #[serde(default)]
+    pub density_range_kg_m3: Option<[f32; 2]>,
+    /// Mechanical properties. Present only when `strength_source` says where they came from.
+    #[serde(default)]
+    pub yield_mpa: Option<f32>,
+    #[serde(default)]
+    pub tensile_mpa: Option<f32>,
+    #[serde(default)]
+    pub modulus_of_rupture_mpa: Option<f32>,
+    #[serde(default)]
+    pub youngs_modulus_gpa: Option<f32>,
+    #[serde(default)]
+    pub strength_source: Option<String>,
+    /// Fabric weight, grams per square metre.
+    #[serde(default)]
+    pub areal_density_g_m2: Option<f32>,
+    #[serde(default)]
+    pub areal_density_range_g_m2: Option<[f32; 2]>,
+    #[serde(default)]
+    pub areal_density_source: Option<String>,
+    /// Pitch of threads or belt teeth, in mm.
+    #[serde(default)]
+    pub pitch_mm: Option<f32>,
+    /// Anything in this entry that no fetched source confirmed.
+    #[serde(default)]
+    pub unverified: Vec<String>,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
@@ -137,6 +167,17 @@ pub enum Verification {
     PhysicallyMeasured,
 }
 
+/// A hole a part is fixed by or turns on. `position` is relative to the part's origin, in mm.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MountingHole {
+    #[serde(default)]
+    pub diameter_mm: Option<f32>,
+    #[serde(default)]
+    pub position: [f32; 3],
+    #[serde(default)]
+    pub note: String,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Component {
     pub id: String,
@@ -163,6 +204,17 @@ pub struct Component {
     pub verification: Verification,
     #[serde(default)]
     pub references: Vec<String>,
+    /// Sourced mass in grams, when a datasheet gives one.
+    #[serde(default)]
+    pub mass_g: Option<f32>,
+    #[serde(default)]
+    pub mounting_holes: Vec<MountingHole>,
+    /// Named numbers from a source (for example `dynamic_load_n`). Only sourced values go here.
+    #[serde(default)]
+    pub specs: std::collections::BTreeMap<String, f32>,
+    /// Spec keys or dimensions that no fetched source confirmed.
+    #[serde(default)]
+    pub unverified_fields: Vec<String>,
     pub geometry: Vec<Primitive>,
 }
 

@@ -63,6 +63,7 @@ const graphEvents = new Set([
   "JointRemoved",
   "FilesGenerated",
   "BudgetSet",
+  "CategoriesSet",
 ]);
 
 function reduce(snapshot: Snapshot, event: OswiEvent): Snapshot {
@@ -103,6 +104,9 @@ function reduce(snapshot: Snapshot, event: OswiEvent): Snapshot {
       next.graph = { ...graph, motions: p.motion.parts.length ? [...others, p.motion] : others };
       break;
     }
+    case "CategoriesSet":
+      next.graph = { ...graph, declared_categories: p.categories };
+      break;
     case "ModelSet":
       next.graph = { ...graph, parts: graph.parts.map((x) => (x.id === p.part_id ? { ...x, model: p.model } : x)) };
       break;

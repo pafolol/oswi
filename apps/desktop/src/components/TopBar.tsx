@@ -1,9 +1,9 @@
-import { Activity, Library, BookOpen, Box, ChevronDown, CircuitBoard, Code2, FolderOpen, ListChecks, Scissors, Moon, PanelRight, Plus, Search, ShoppingBag, Square, Sun, Users, Wrench } from "lucide-react";
+import { Activity, Library, BookOpen, Box, ChevronDown, CircuitBoard, Code2, FolderOpen, ListChecks, Scissors, Moon, PanelRight, Plus, Printer, Search, ShoppingBag, Square, Sun, Users, Wrench } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
-import { kinds } from "../lib/project";
+import { workspaceFor } from "../lib/project";
 import { useStore, type Mode, type View } from "../lib/store";
-import type { Graph } from "../lib/types";
+import type { Material, Snapshot } from "../lib/types";
 import { Button, Segmented, StatusDot } from "./ui";
 
 type Tab = { id: View; label: string; icon: typeof Box };
@@ -15,18 +15,19 @@ const guide: Tab = { id: "guide", label: "Guía de armado", icon: ListChecks };
 const booklet: Tab = { id: "booklet", label: "Cuadernillo", icon: BookOpen };
 const simulate: Tab = { id: "simulate", label: "Simulación", icon: Activity };
 const cuts: Tab = { id: "cuts", label: "Lista de cortes", icon: Scissors };
+const prints: Tab = { id: "cuts", label: "Piezas", icon: Printer };
 const circuit: Tab = { id: "circuit", label: "Circuito", icon: CircuitBoard };
 const team: Tab = { id: "team", label: "Equipo", icon: Users };
 const code: Tab = { id: "code", label: "Código", icon: Code2 };
 const files: Tab = { id: "files", label: "Archivos", icon: FolderOpen };
 
-export function tabsFor(mode: Mode, graph: Graph | undefined): Tab[] {
-  const { electronic, made } = graph ? kinds(graph) : { electronic: false, made: false };
-  const printedOnly = graph?.parts.every((p) => !p.solid || p.solid.material.startsWith("filament")) ?? false;
-  const pieces = printedOnly ? { ...cuts, label: "Piezas" } : cuts;
-  const manual = graph && graph.parts.length > 0 ? [booklet, simulate] : [];
-  if (mode === "simple") return [product, guide, ...manual, ...(made ? [pieces] : []), shop];
-  return [product, ...manual, ...(electronic ? [circuit] : []), ...(made ? [pieces] : []), team, ...(electronic ? [code] : []), ...(made ? [files] : []), shop];
+export function tabsFor(mode: Mode, snapshot: Pick<Snapshot, "graph" | "categories"> | null | undefined, materials: Record<string, Material>): Tab[] {
+  const space = workspaceFor(snapshot?.graph, snapshot?.categories, materials);
+  const pieces = space.piecesLabel ? [{ ...(space.stock ? cuts : prints), label: space.piecesLabel }] : [];
+  const manual = snapshot && snapshot.graph.parts.length > 0 ? [booklet] : [];
+  const watch = space.simulatable ? [simulate] : [];
+  if (mode === "simple") return [product, guide, ...manual, ...watch, ...pieces, shop];
+  return [product, ...manual, ...watch, ...(space.electronics ? [circuit] : []), ...pieces, team, ...(space.electronics ? [code] : []), ...(space.made ? [files] : []), shop];
 }
 
 export const allTabs: Tab[] = [product, guide, booklet, simulate, shop, circuit, cuts, team, code, files];
@@ -80,7 +81,8 @@ export function TopBar() {
   const activeId = useStore((s) => s.activeId);
   const running = useStore((s) => s.snapshot?.running ?? false);
   const mode = useStore((s) => s.mode);
-  const graph = useStore((s) => s.snapshot?.graph);
+  const snapshot = useStore((s) => s.snapshot);
+  const materials = useStore((s) => s.materials);
   const { setView, setMode, setTheme, toggle, run } = useStore.getState();
   return (
     <header data-tauri-drag-region className="grid h-14 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-3 pr-3 pl-[84px]">
@@ -91,7 +93,7 @@ export function TopBar() {
         <Segmented<View>
           value={view}
           onChange={setView}
-          options={tabsFor(mode, graph).map((t) => ({
+          options={tabsFor(mode, snapshot, materials).map((t) => ({
             id: t.id,
             label: (
               <span className="flex items-center gap-1.5">

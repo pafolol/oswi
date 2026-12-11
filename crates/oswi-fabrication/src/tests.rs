@@ -1,7 +1,23 @@
 use crate::*;
 use oswi_catalog::Catalog;
-use oswi_core::fabrication::{Axis, Expr, Hole, Solid, SolidShape};
+use oswi_core::fabrication::{Axis, Expr, Hole, HoleStyle, Pattern, Solid, SolidShape};
 use oswi_core::{Patch, ProductGraph, Severity};
+
+pub(crate) fn plain_hole() -> Hole {
+    Hole {
+        axis: Axis::Y,
+        position: ["0".into(), "0".into(), "0".into()],
+        diameter: "1".into(),
+        depth: None,
+        purpose: String::new(),
+        style: Default::default(),
+        head_diameter: None,
+        head_depth: None,
+        angle: None,
+        flip: false,
+        pattern: None,
+    }
+}
 
 pub(crate) fn solid(size: [&str; 3], position: [&str; 3]) -> Solid {
     Solid {
@@ -12,6 +28,8 @@ pub(crate) fn solid(size: [&str; 3], position: [&str; 3]) -> Solid {
         rotation: [0.0; 3],
         holes: Vec::new(),
         fillet: None,
+        chamfer: None,
+        edges: Default::default(),
         profile: Vec::new(),
         wall: None,
     }
@@ -31,6 +49,7 @@ pub(crate) fn desk() -> (Catalog, ProductGraph) {
         diameter: "60".into(),
         depth: None,
         purpose: "cables".into(),
+        ..plain_hole()
     });
     apply(&mut graph, Patch::AddSolid { name: "Desktop".into(), solid: top });
     for (name, x) in [("Left side", "-width/2 + 50"), ("Right side", "width/2 - 50")] {
@@ -123,7 +142,7 @@ fn a_pin_in_its_hole_is_not_an_overlap() {
     let catalog = Catalog::builtin().unwrap();
     let mut graph = ProductGraph::default();
     let mut rail = solid(["100", "18", "40"], ["0", "0", "0"]);
-    rail.holes.push(Hole { axis: Axis::Y, position: ["0".into(), "0".into(), "0".into()], diameter: "8.4".into(), depth: None, purpose: String::new() });
+    rail.holes.push(Hole { diameter: "8.4".into(), ..plain_hole() });
     let mut pin = solid(["8", "40", "8"], ["0", "0", "0"]);
     pin.shape = SolidShape::Cylinder;
     pin.material = "filament-pla".into();
@@ -478,4 +497,261 @@ fn a_group_that_is_not_fixed_to_the_rest_is_pointed_out() {
     let ids: Vec<String> = graph.parts.iter().rev().take(2).map(|p| p.id.clone()).collect();
     graph.apply(&catalog, Patch::AddJoint { a: ids[0].clone(), b: ids[1].clone(), hardware: None, count: 1, glue: true }).unwrap();
     assert!(check(&graph, &catalog).iter().any(|f| f.rule == "loose_group" && f.parts.len() == 2));
+}
+
+// ---- Parametric features and real exports on products that are not desks ----
+
+fn expr_list<const N: usize>(items: [&str; N]) -> [Expr; N] {
+    items.map(Expr::from)
+}
+
+fn product(catalog: &Catalog, parts: Vec<(&str, Solid)>) -> ProductGraph {
+    let mut graph = ProductGraph::default();
+    for (name, solid) in parts {
+        graph.apply(catalog, Patch::AddSolid { name: name.into(), solid }).unwrap();
+    }
+    graph
+}
+
+fn bobbin() -> Solid {
+    let mut s = solid(["1", "1", "1"], ["0", "0", "0"]);
+    s.shape = SolidShape::Revolve;
+    s.material = "filament-pla".into();
+    s.profile = [(0, 0), (20, 0), (20, 3), (8, 3), (8, 37), (20, 37), (20, 40), (0, 40)]
+        .map(|(r, h)| [Expr::from(r.to_string().as_str()), Expr::from(h.to_string().as_str())])
+        .to_vec();
+    s.holes.push(Hole {
+        position: expr_list(["14", "0", "0"]),
+        diameter: "3".into(),
+        pattern: Some(Pattern::Polar { count: "6".into(), center: expr_list(["0", "0", "0"]), sweep: None }),
+        ..plain_hole()
+    });
+    s
+}
+
+fn countersunk_bracket() -> Solid {
+    let mut s = solid(["60", "2", "40"], ["0", "0", "0"]);
+    s.material = "aluminium-sheet-2".into();
+    s.holes.push(Hole {
+        position: expr_list(["-15", "0", "0"]),
+        diameter: "3.4".into(),
+        style: HoleStyle::Countersink,
+        head_diameter: Some("6.5".into()),
+        pattern: Some(Pattern::Linear { count: "3".into(), step: expr_list(["15", "0", "0"]) }),
+        ..plain_hole()
+    });
+    s
+}
+
+fn profiled_plate() -> Solid {
+    let mut s = solid(["1", "1", "6"], ["0", "0", "0"]);
+    s.shape = SolidShape::Extrusion;
+    s.material = "acrylic-sheet-3".into();
+    s.profile = [(0, 0), (100, 0), (100, 30), (30, 30), (30, 60), (0, 60)]
+        .map(|(x, y)| [Expr::from(x.to_string().as_str()), Expr::from(y.to_string().as_str())])
+        .to_vec();
+    s.holes.push(Hole {
+        axis: Axis::Z,
+        position: expr_list(["-35", "15", "0"]),
+        diameter: "6".into(),
+        pattern: Some(Pattern::Linear { count: "3".into(), step: expr_list(["35", "0", "0"]) }),
+        ..plain_hole()
+    });
+    s
+}
+
+#[test]
+fn a_pattern_makes_many_holes_from_one_definition() {
+    let catalog = Catalog::builtin().unwrap();
+    let mut plate = solid(["200", "10", "200"], ["0", "0", "0"]);
+    plate.holes.push(Hole {
+        position: expr_list(["80", "0", "0"]),
+        diameter: "4".into(),
+        pattern: Some(Pattern::Polar { count: "24".into(), center: expr_list(["0", "0", "0"]), sweep: None }),
+        ..plain_hole()
+    });
+    let graph = product(&catalog, vec![("Plato", plate)]);
+    let holes = &graph.parts[0].resolved.as_ref().unwrap().holes;
+    assert_eq!(holes.len(), 24);
+    assert!(holes[6].position[0].abs() < 0.02 && (holes[6].position[2].abs() - 80.0).abs() < 0.02, "a quarter turn: {:?}", holes[6].position);
+    let radius = |h: &oswi_core::fabrication::ResolvedHole| h.position[0].hypot(h.position[2]);
+    assert!(holes.iter().all(|h| (radius(h) - 80.0).abs() < 0.1));
+}
+
+#[test]
+fn invalid_features_are_rejected_in_spanish() {
+    let catalog = Catalog::builtin().unwrap();
+    let add = |mutate: &dyn Fn(&mut Solid)| {
+        let mut s = solid(["100", "10", "100"], ["0", "0", "0"]);
+        mutate(&mut s);
+        match ProductGraph::default().apply(&catalog, Patch::AddSolid { name: "x".into(), solid: s }) {
+            Ok(_) => String::new(),
+            Err(e) => e.to_string(),
+        }
+    };
+    let sink = |head: Option<&str>| Hole { style: HoleStyle::Countersink, head_diameter: head.map(Expr::from), diameter: "4".into(), ..plain_hole() };
+    assert!(add(&|s| s.holes.push(sink(None))).contains("head_diameter"));
+    assert!(add(&|s| s.holes.push(sink(Some("3")))).contains("mayor que el diámetro"));
+    assert!(add(&|s| s.holes.push(sink(Some("40")))).contains("no cabe"));
+    assert!(add(&|s| s.holes.push(Hole { pattern: Some(Pattern::Linear { count: "1".into(), step: expr_list(["5", "0", "0"]) }), ..plain_hole() })).contains("entre 2 y 100"));
+    assert!(add(&|s| s.holes.push(Hole { position: expr_list(["30", "0", "0"]), pattern: Some(Pattern::Linear { count: "5".into(), step: expr_list(["10", "0", "0"]) }), ..plain_hole() })).contains("se sale del borde"));
+    assert!(add(&|s| { s.fillet = Some("1".into()); s.chamfer = Some("1".into()); }).contains("no los dos"));
+    assert!(add(&|s| s.chamfer = Some("6".into())).contains("chaflán"));
+    assert!(add(&|s| { s.shape = SolidShape::Revolve; s.profile = [(0, 0), (10, 0), (-5, 10)].map(|(a, b)| [Expr::from(a.to_string().as_str()), Expr::from(b.to_string().as_str())]).to_vec(); }).contains("radio"));
+    assert!(add(&|s| { s.shape = SolidShape::Revolve; s.profile = [(0, 0), (10, 10), (10, 0), (0, 10)].map(|(a, b)| [Expr::from(a.to_string().as_str()), Expr::from(b.to_string().as_str())]).to_vec(); }).contains("se cruza"));
+}
+
+#[test]
+fn designs_saved_before_the_new_features_still_load() {
+    let old = r#"{"shape":"box","material":"plywood-birch-18","size":[100,18,50],"position":[0,0,0],
+        "holes":[{"axis":"y","position":[0,0,0],"diameter":6}],"fillet":2}"#;
+    let solid: Solid = serde_json::from_str(old).unwrap();
+    assert_eq!(solid.chamfer, None);
+    assert_eq!(solid.edges, oswi_core::fabrication::EdgeSelect::Auto);
+    assert_eq!(solid.holes[0].style, HoleStyle::Plain);
+    assert!(solid.holes[0].pattern.is_none());
+}
+
+/// Runs a little Python in the CAD venv to read back what was written. Returns its JSON.
+fn inspect(script: &str, file: &std::path::Path) -> serde_json::Value {
+    let python = find_cad_python().unwrap();
+    let out = std::process::Command::new(python).arg("-I").arg("-c").arg(script).arg(file).output().unwrap();
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    serde_json::from_slice(&out.stdout).unwrap()
+}
+
+const READ_DXF: &str = r#"
+import sys, json, ezdxf
+from ezdxf import bbox
+doc = ezdxf.readfile(sys.argv[1])
+msp = doc.modelspace()
+kinds = {}
+for e in msp:
+    kinds[e.dxftype()] = kinds.get(e.dxftype(), 0) + 1
+box = bbox.extents(msp)
+radii = sorted(round(e.dxf.radius, 2) for e in msp if e.dxftype() == "CIRCLE")
+print(json.dumps({"kinds": kinds, "size": [box.size.x, box.size.y], "radii": radii}))
+"#;
+
+const READ_3MF: &str = r#"
+import sys, json, zipfile, re
+z = zipfile.ZipFile(sys.argv[1])
+assert z.testzip() is None
+model = [n for n in z.namelist() if n.lower().endswith(".model")]
+text = z.read(model[0]).decode()
+print(json.dumps({"model": model[0], "triangles": len(re.findall(r"<triangle ", text)), "vertices": len(re.findall(r"<vertex ", text)), "unit": re.search(r'unit="(\w+)"', text).group(1)}))
+"#;
+
+async fn build(parts: Vec<(&str, Solid)>, name: &str) -> (CadReport, std::path::PathBuf) {
+    let catalog = Catalog::builtin().unwrap();
+    let graph = product(&catalog, parts);
+    let out = std::env::temp_dir().join(format!("oswi-{name}-{}", std::process::id()));
+    let manifest = generate(&graph, &catalog, &out, &[]).await.unwrap();
+    assert_eq!(manifest.cad_error, None);
+    (manifest.cad.unwrap(), out)
+}
+
+fn file_of<'a>(cad: &'a CadReport, kind: &str) -> &'a str {
+    &cad.files.iter().find(|f| f.kind == kind).unwrap_or_else(|| panic!("no {kind} file in {:?}", cad.files)).path
+}
+
+#[tokio::test]
+async fn a_turned_bobbin_is_a_real_revolved_solid_with_a_3mf() {
+    if find_cad_python().is_none() {
+        eprintln!("skipped: CAD engine not installed");
+        return;
+    }
+    let (cad, out) = build(vec![("Carrete", bobbin())], "bobbin").await;
+    let part = &cad.parts[0];
+    assert!(part.valid, "{part:?}");
+    assert!(part.warnings.is_empty(), "{:?}", part.warnings);
+    assert_eq!(cad.step_solids, 1);
+    let pi = std::f64::consts::PI;
+    let expected = pi * 400.0 * 6.0 + pi * 64.0 * 34.0 - 6.0 * 2.0 * pi * 2.25 * 3.0;
+    assert!((part.volume_mm3 - expected).abs() < 5.0, "{} vs {expected}", part.volume_mm3);
+    assert!(part.size_mm.iter().take(2).all(|d| (d - 40.0).abs() < 0.1) || (part.size_mm[1] - 40.0).abs() < 0.1, "{:?}", part.size_mm);
+    assert!(std::fs::metadata(out.join(file_of(&cad, "stl"))).unwrap().len() > 1000);
+    assert!(!cad.files.iter().any(|f| f.kind == "dxf"), "a turned part is not flat");
+    let three = inspect(READ_3MF, &out.join(file_of(&cad, "3mf")));
+    assert!(three["triangles"].as_u64().unwrap() > 100, "{three}");
+    assert_eq!(three["unit"], "millimeter");
+    let _ = std::fs::remove_dir_all(out);
+}
+
+#[tokio::test]
+async fn a_countersunk_bracket_exports_its_outline_as_dxf() {
+    if find_cad_python().is_none() {
+        eprintln!("skipped: CAD engine not installed");
+        return;
+    }
+    let (cad, out) = build(vec![("Escuadra", countersunk_bracket())], "bracket").await;
+    let part = &cad.parts[0];
+    assert!(part.valid, "{part:?}");
+    assert_eq!(cad.step_solids, 1);
+    // Plate minus three through holes minus the cone each countersink adds above the 3.4 mm bore.
+    let pi = std::f64::consts::PI;
+    let (r, head, h) = (1.7_f64, 3.25_f64, 1.55_f64);
+    let cone = pi * h / 3.0 * (head * head + head * r + r * r) - pi * r * r * h;
+    let expected = 60.0 * 2.0 * 40.0 - 3.0 * (pi * r * r * 2.0 + cone);
+    assert!((part.volume_mm3 - expected).abs() < 3.0, "{} vs {expected}", part.volume_mm3);
+    let dxf = inspect(READ_DXF, &out.join(file_of(&cad, "dxf")));
+    assert_eq!(dxf["kinds"]["CIRCLE"], 3, "{dxf}");
+    assert_eq!(dxf["kinds"]["LINE"], 4, "{dxf}");
+    assert!((dxf["size"][0].as_f64().unwrap() - 60.0).abs() < 0.1 && (dxf["size"][1].as_f64().unwrap() - 40.0).abs() < 0.1, "{dxf}");
+    assert!(dxf["radii"].as_array().unwrap().iter().all(|r| (r.as_f64().unwrap() - 1.7).abs() < 0.01));
+    let _ = std::fs::remove_dir_all(out);
+}
+
+#[tokio::test]
+async fn a_profiled_plate_exports_its_real_outline_not_a_rectangle() {
+    if find_cad_python().is_none() {
+        eprintln!("skipped: CAD engine not installed");
+        return;
+    }
+    let (cad, out) = build(vec![("Placa en L", profiled_plate())], "plate").await;
+    let part = &cad.parts[0];
+    assert!(part.valid, "{part:?}");
+    assert_eq!(cad.step_solids, 1);
+    let expected = (100.0 * 30.0 + 30.0 * 30.0) * 6.0 - 3.0 * std::f64::consts::PI * 9.0 * 6.0;
+    assert!((part.volume_mm3 - expected).abs() < 3.0, "{} vs {expected}", part.volume_mm3);
+    let dxf = inspect(READ_DXF, &out.join(file_of(&cad, "dxf")));
+    assert_eq!(dxf["kinds"]["LINE"], 6, "an L has six sides: {dxf}");
+    assert_eq!(dxf["kinds"]["CIRCLE"], 3, "{dxf}");
+    assert!((dxf["size"][0].as_f64().unwrap() - 100.0).abs() < 0.1 && (dxf["size"][1].as_f64().unwrap() - 60.0).abs() < 0.1, "{dxf}");
+    assert!(!cad.files.iter().any(|f| f.kind == "3mf"), "3MF is only for printed parts");
+    let _ = std::fs::remove_dir_all(out);
+}
+
+#[tokio::test]
+async fn chamfers_and_fillets_follow_the_edges_that_were_asked_for() {
+    if find_cad_python().is_none() {
+        eprintln!("skipped: CAD engine not installed");
+        return;
+    }
+    use oswi_core::fabrication::EdgeSelect;
+    let block = |edges: EdgeSelect, chamfer: Option<&str>, fillet: Option<&str>| {
+        let mut s = solid(["20", "20", "20"], ["0", "0", "0"]);
+        s.material = "filament-pla".into();
+        s.edges = edges;
+        s.chamfer = chamfer.map(Expr::from);
+        s.fillet = fillet.map(Expr::from);
+        s
+    };
+    let parts = vec![
+        ("Sharp", block(EdgeSelect::Auto, None, None)),
+        ("Top chamfer", block(EdgeSelect::Top, Some("2"), None)),
+        ("All chamfer", block(EdgeSelect::All, Some("2"), None)),
+        ("Vertical fillet", block(EdgeSelect::Vertical, None, Some("3"))),
+    ];
+    let (cad, out) = build(parts, "edges").await;
+    assert!(cad.parts.iter().all(|p| p.valid && p.warnings.is_empty()), "{:?}", cad.parts);
+    let v: Vec<f64> = cad.parts.iter().map(|p| p.volume_mm3).collect();
+    assert!((v[0] - 8000.0).abs() < 0.5);
+    // Four top edges, each a 2 × 2 mm triangle 20 mm long, less where they meet at the corners.
+    assert!(v[1] < 8000.0 - 100.0 && v[1] > 8000.0 - 170.0, "{v:?}");
+    assert!(v[2] < v[1] - 100.0, "all 12 edges remove more than the 4 on top: {v:?}");
+    // Four vertical edges rounded with r=3: (9 - 9π/4) mm² each, 20 mm long.
+    let round = 4.0 * (9.0 - 9.0 * std::f64::consts::FRAC_PI_4) * 20.0;
+    assert!((v[3] - (8000.0 - round)).abs() < 2.0, "{} vs {}", v[3], 8000.0 - round);
+    let _ = std::fs::remove_dir_all(out);
 }

@@ -1,4 +1,18 @@
-export type RoleId = "chief" | "electronics" | "mechanical" | "firmware" | "quality" | "economist" | "woodworking";
+export type RoleId =
+  | "chief"
+  | "electronics"
+  | "mechanical"
+  | "firmware"
+  | "quality"
+  | "economist"
+  | "woodworking"
+  | "textile"
+  | "mechanism"
+  | "manufacturing"
+  | "research";
+
+/// Kinds of product; a product can be several at once. Computed by the engine from the graph.
+export type Category = "furniture" | "printed" | "mechanism" | "electronics" | "textile" | "metalwork";
 export type ProviderKind = "claude_code" | "codex";
 export type Mode = "autopilot" | "collaborative";
 export type ProjectStatus = "idle" | "planning" | "awaiting_approval" | "executing" | "failed";
@@ -104,6 +118,7 @@ export interface Material {
   id: string;
   name: string;
   form: "sheet" | "board" | "filament" | "hardware" | "supply";
+  family?: "wood" | "metal" | "plastic" | "textile";
   description: string;
   color: string;
 }
@@ -216,6 +231,7 @@ export interface Graph {
   firmware: { path: string; content: string }[];
   parameters?: Parameter[];
   joints?: Joint[];
+  declared_categories?: Category[];
 }
 
 export interface Finding {
@@ -271,6 +287,7 @@ export type Payload =
   | { type: "JointAdded"; joint: Joint }
   | { type: "JointRemoved"; joint_id: string }
   | { type: "BudgetSet"; usd: number }
+  | { type: "CategoriesSet"; categories: Category[] }
   | { type: "FilesGenerated"; files: number; ok: boolean; message: string };
 
 export interface OswiEvent {
@@ -291,6 +308,7 @@ export type Update =
 export interface Snapshot {
   project: Project;
   graph: Graph;
+  categories?: Category[];
   tasks: Task[];
   events: OswiEvent[];
   findings: Finding[];

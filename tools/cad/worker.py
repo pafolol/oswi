@@ -14,6 +14,9 @@ def solid_of(part):
     elif shape == "extrusion":
         points = [(float(x), float(y)) for x, y in part["profile"]]
         body = cq.Workplane("XY").polyline(points).close().extrude(sz).translate((0, 0, -sz / 2))
+    elif shape == "revolve":
+        points = [(float(x), float(y)) for x, y in part["profile"]]
+        body = cq.Workplane("XY").polyline(points).close().revolve(360, (0, 0, 0), (0, 1, 0))
     elif shape == "sling":
         curve = cq.Workplane("XY").moveTo(-sx / 2, sy).threePointArc((0, 0), (sx / 2, sy))
         body = curve.lineTo(sx / 2, sy + 2).threePointArc((0, 2), (-sx / 2, sy + 2)).close().extrude(sz).translate((0, 0, -sz / 2))
@@ -25,40 +28,83 @@ def solid_of(part):
     if shape == "shell":
         wall = float(part["wall"])
         cavity = cq.Workplane("XY").box(sx - 2 * wall, sy, sz - 2 * wall, centered=(True, False, True)).translate((0, wall, 0))
-    if part.get("fillet"):
+    for name, size_key, op in (("fillet", "fillet", "fillet"), ("chamfer", "chamfer", "chamfer")):
+        amount = part.get(size_key)
+        if not amount:
+            continue
         try:
-            edges = body.edges("|Z") if shape == "extrusion" else body.edges("|Y")
-            body = edges.fillet(float(part["fillet"]))
+            edges = select_edges(body, part, shape)
+            body = getattr(edges, op)(float(amount))
             body.val().Volume()
+            if not body.val().isValid():
+                raise ValueError("invalid")
         except Exception:
-            warnings.append(f"A {part['fillet']} mm fillet does not fit this shape, so it was left sharp.")
-            body = solid_of({**part, "fillet": None, "features": []})[0]
+            label = "redondeo" if name == "fillet" else "chaflán"
+            warnings.append(f"Un {label} de {amount} mm no cabe en esta pieza, así que se dejó con el borde vivo.")
+            body = solid_of({**part, "fillet": None, "chamfer": None, "features": []})[0]
 
     if cavity is not None:
         body = body.cut(cavity)
     for feature in part.get("features", []):
-        body = body.cut(hole(part, feature))
+        for cutter in hole_cutters(part, feature):
+            body = body.cut(cutter)
     return body, warnings
 
 
-def hole(part, feature):
+def select_edges(body, part, shape):
+    mode = part.get("edges") or "auto"
+    if mode == "auto":
+        return body.edges("|Z") if shape == "extrusion" else body.edges("|Y")
+    if mode == "all":
+        return body.edges()
+    if mode == "vertical":
+        return body.edges("|Y")
+    face = {"top": ">Y", "bottom": "<Y", "front": ">Z", "back": "<Z"}[mode]
+    return body.faces(face).edges()
+
+
+def hole_cutters(part, feature):
     axis = "xyz".index(feature["axis"])
     point = [float(v) for v in feature["position"]]
     radius = float(feature["diameter"]) / 2
     sx, sy, sz = part["size"]
     centre = [0.0, sy / 2, 0.0]
+    low = [-sx / 2, 0.0, -sz / 2][axis]
+    high = [sx / 2, sy, sz / 2][axis]
     direction = [0.0, 0.0, 0.0]
     depth = feature.get("depth")
+    style = feature.get("style") or "plain"
     if depth is None:
         length = max(sx, sy, sz) * 4
         start = list(point)
         start[axis] = centre[axis] - length / 2
         direction[axis] = 1.0
+        # The head sits on the highest face unless flipped.
+        surface = list(point)
+        inward = [0.0, 0.0, 0.0]
+        if feature.get("flip"):
+            surface[axis], inward[axis] = low, 1.0
+        else:
+            surface[axis], inward[axis] = high, -1.0
     else:
         length = float(depth)
         direction[axis] = 1.0 if point[axis] <= centre[axis] else -1.0
         start = list(point)
-    return cq.Workplane().add(cq.Solid.makeCylinder(radius, length, cq.Vector(*start), cq.Vector(*direction)))
+        surface, inward = list(point), list(direction)
+    cutters = [cq.Workplane().add(cq.Solid.makeCylinder(radius, length, cq.Vector(*start), cq.Vector(*direction)))]
+    if style != "plain":
+        head = float(feature["head_diameter"]) / 2
+        margin = 1.0
+        origin = cq.Vector(*[surface[i] - inward[i] * margin for i in range(3)])
+        into = cq.Vector(*inward)
+        if style == "counterbore":
+            solid = cq.Solid.makeCylinder(head, float(feature["head_depth"]) + margin, origin, into)
+        else:
+            half = math.radians(float(feature.get("angle") or 90) / 2)
+            cone_depth = (head - radius) / math.tan(half)
+            solid = cq.Solid.makeCone(head + margin * math.tan(half), radius, cone_depth + margin, origin, into)
+        cutters.append(cq.Workplane().add(solid))
+    return cutters
 
 
 def placed(body, part):
@@ -90,9 +136,21 @@ def thin_axis(size):
     return min(range(3), key=lambda i: size[i])
 
 
+def flat_axis(part):
+    return thin_axis(part["size"]) if part["shape"] == "box" else 2
+
+
+def cutting_outline(part):
+    """The part as a laser or router sees it: only holes drilled all the way through the
+    thickness count, and a countersink or counterbore is just the plain bore."""
+    axis = "xyz"[flat_axis(part)]
+    through = [{**f, "style": "plain"} for f in part.get("features", []) if f["axis"] == axis and f.get("depth") is None]
+    return solid_of({**part, "features": through})[0]
+
+
 def flat(body, part):
     shape = body.val()
-    axis = thin_axis(part["size"]) if part["shape"] == "box" else 2
+    axis = flat_axis(part)
     if axis == 0:
         shape = shape.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 1, 0), 90)
     elif axis == 1:
@@ -126,9 +184,13 @@ def main(job_path):
         printable = for_printing(shape) if part.get("print") else z_up(shape)
         cq.exporters.export(printable, str(stl), tolerance=0.05, angularTolerance=0.2)
         files.append({"path": stl.name, "kind": "stl", "part": part["id"]})
+        if part.get("print"):
+            three = out / f"{name}.3mf"
+            cq.exporters.export(printable, str(three), exportType="3MF", tolerance=0.05, angularTolerance=0.2)
+            files.append({"path": three.name, "kind": "3mf", "part": part["id"]})
         if part.get("flat"):
             dxf = out / f"{name}.dxf"
-            cq.exporters.export(flat(body, part), str(dxf), exportType="DXF")
+            cq.exporters.export(flat(cutting_outline(part), part), str(dxf), exportType="DXF")
             files.append({"path": dxf.name, "kind": "dxf", "part": part["id"]})
         world = placed(body, part)
         placed_shapes.append((part["id"], world))
