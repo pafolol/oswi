@@ -194,6 +194,7 @@ export interface Fabrication {
 }
 
 export interface Files {
+  fingerprint?: string;
   files: { path: string; kind: string; part: string | null }[];
   cad: { parts: { id: string; valid: boolean; warnings: string[] }[]; overlaps: unknown[]; step_solids: number } | null;
   cad_error: string | null;

@@ -1,8 +1,9 @@
 import { useTexture } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { cadMesh, withUv } from "../lib/cadMesh";
 import { finishOfMaterial, looks } from "../lib/finishes";
 import { surfaces, textureSet } from "../lib/textures";
 import type { Fastener, Part, Vec3 } from "../lib/types";
@@ -202,4 +203,63 @@ export function Solid({ part, scale, glow, intensity, transparent, drilled = NON
       ))}
     </>
   );
+}
+
+function CadBody({ part, scale, geometry, glow, intensity, transparent, drilled }: { part: Part; scale: number; geometry: THREE.BufferGeometry; glow: string; intensity: number; transparent: boolean; drilled: Drilled[] }) {
+  const finish = finishOfMaterial(part.solid!.material);
+  const surface = surfaces[part.solid!.material] ?? { face: "plastic-dark", edge: "plastic-dark", mm: finish ? looks[finish].tile : 200 };
+  const [map, roughnessMap, normalMap] = useMaps(surface.face);
+  const invalidate = useThree((s) => s.invalidate);
+  const tile = finish ? looks[finish].tile : surface.mm;
+  const textured = useMemo(() => withUv(geometry, tile), [geometry, tile]);
+  useEffect(() => {
+    invalidate();
+    return () => textured.dispose();
+  }, [textured, invalidate]);
+  const bores = cuts(part, drilled);
+  return (
+    <>
+      <mesh geometry={textured} scale={scale} castShadow receiveShadow>
+        {finish ? (
+          <FinishMaterial finish={finish} color={part.custom?.color ?? "#b8bcc2"} glow={glow} intensity={intensity} transparent={transparent} doubleSided />
+        ) : (
+          <meshStandardMaterial
+            key={String(transparent)}
+            map={map}
+            roughnessMap={roughnessMap}
+            normalMap={normalMap}
+            normalScale={[0.6, 0.6]}
+            roughness={1}
+            metalness={0}
+            emissive={glow}
+            emissiveIntensity={intensity}
+            transparent={transparent}
+            opacity={transparent ? 0.25 : 1}
+            depthWrite={!transparent}
+          />
+        )}
+      </mesh>
+      {bores.map(({ fastener, screw }) => (
+        <Bore key={`${fastener.joint}-${fastener.start.join()}`} fastener={fastener} at={localise(part, fastener.start)} scale={scale} screw={screw && !transparent} />
+      ))}
+    </>
+  );
+}
+
+/** A made part drawn from its real CAD mesh, in the same frame as `Solid`. Draws `Solid` until the mesh is here, or if it cannot be had. */
+export function CadSolid({ project, fingerprint, ...props }: { project: string; fingerprint: string; part: Part; scale: number; glow: string; intensity: number; transparent: boolean; drilled?: Drilled[] }) {
+  const [loaded, setLoaded] = useState<{ key: string; geometry: THREE.BufferGeometry } | null>(null);
+  const key = `${project}/${props.part.id}/${fingerprint}`;
+  useEffect(() => {
+    let stale = false;
+    cadMesh(project, props.part.id, fingerprint).then(
+      (geometry) => !stale && setLoaded({ key, geometry }),
+      () => {},
+    );
+    return () => {
+      stale = true;
+    };
+  }, [key]);
+  if (loaded?.key !== key) return <Solid {...props} />;
+  return <CadBody {...props} geometry={loaded.geometry} drilled={props.drilled ?? NONE} />;
 }
