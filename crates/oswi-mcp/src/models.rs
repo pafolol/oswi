@@ -62,13 +62,26 @@ const BY_NAME: &[(&str, &str)] = &[
     ("caja de cartón", "cat-caja-carton"),
     ("taza", "cat-taza-cafe"),
     ("caja de herramientas", "cat-caja-herramientas"),
+    ("laptop", "cat-laptop"),
+    ("computadora portátil", "cat-laptop"),
+    ("taladro", "cat-taladro"),
+    ("martillo", "cat-martillo"),
+    ("tijeras de podar", "cat-tijeras-poda"),
+    ("bote de pintura", "cat-bote-pintura"),
+    ("pelota", "cat-pelota"),
+    ("balón", "cat-pelota"),
+    ("farol", "cat-farol-jardin"),
 ];
 
 pub fn for_name(name: &str) -> Option<&'static str> {
     let name = name.to_lowercase();
     let name = name.strip_prefix("tu ").or_else(|| name.strip_prefix("tus ")).unwrap_or(&name);
-    if name == "monitor" {
-        return Some("cat-monitor");
+    // Whole words only: a "gato hidráulico" is a jack, not a cat.
+    match name {
+        "monitor" => return Some("cat-monitor"),
+        "gato" => return Some("cat-gato"),
+        "perro" => return Some("cat-perro-juguete"),
+        _ => {}
     }
     let (_, key) = BY_NAME.iter().find(|(start, _)| name.starts_with(start))?;
     BUILTIN.iter().any(|(k, _)| k == key).then_some(*key)
@@ -133,5 +146,7 @@ mod tests {
         assert_eq!(for_name("Tornillos de la bisagra"), None);
         assert_eq!(for_name("Tu monitor"), Some("cat-monitor"));
         assert_eq!(for_name("Monitor de humedad"), None);
+        assert_eq!(for_name("Tu gato"), Some("cat-gato"));
+        assert_eq!(for_name("Gato hidráulico"), None);
     }
 }
