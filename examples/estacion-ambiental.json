@@ -51,7 +51,7 @@
         "position": [
           -22,
           3,
-          11
+          13
         ],
         "rotation": [
           0,
@@ -90,6 +90,22 @@
           0,
           0
         ]
+      },
+      {
+        "id": "breadboard",
+        "name": "Miniprotoboard de conexiones",
+        "catalog_id": "breadboard",
+        "custom": null,
+        "position": [
+          -25,
+          3,
+          -20
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
       }
     ],
     "wires": [
@@ -100,8 +116,8 @@
           "pin": "3V3"
         },
         "to": {
-          "part": "oled",
-          "pin": "VCC"
+          "part": "breadboard",
+          "pin": "A2"
         },
         "color": "#dc2d37"
       },
@@ -112,8 +128,8 @@
           "pin": "GND"
         },
         "to": {
-          "part": "oled",
-          "pin": "GND"
+          "part": "breadboard",
+          "pin": "A5"
         },
         "color": "#141414"
       },
@@ -124,8 +140,8 @@
           "pin": "GPIO21"
         },
         "to": {
-          "part": "oled",
-          "pin": "SDA"
+          "part": "breadboard",
+          "pin": "A8"
         },
         "color": "#286ee6"
       },
@@ -136,16 +152,16 @@
           "pin": "GPIO22"
         },
         "to": {
-          "part": "oled",
-          "pin": "SCL"
+          "part": "breadboard",
+          "pin": "A11"
         },
         "color": "#ebc81e"
       },
       {
         "id": "W5",
         "from": {
-          "part": "esp",
-          "pin": "3V3"
+          "part": "breadboard",
+          "pin": "C2"
         },
         "to": {
           "part": "bme",
@@ -156,8 +172,8 @@
       {
         "id": "W6",
         "from": {
-          "part": "esp",
-          "pin": "GND"
+          "part": "breadboard",
+          "pin": "C5"
         },
         "to": {
           "part": "bme",
@@ -168,8 +184,8 @@
       {
         "id": "W7",
         "from": {
-          "part": "esp",
-          "pin": "GPIO21"
+          "part": "breadboard",
+          "pin": "C8"
         },
         "to": {
           "part": "bme",
@@ -180,8 +196,8 @@
       {
         "id": "W8",
         "from": {
-          "part": "esp",
-          "pin": "GPIO22"
+          "part": "breadboard",
+          "pin": "C11"
         },
         "to": {
           "part": "bme",
@@ -192,8 +208,8 @@
       {
         "id": "W9",
         "from": {
-          "part": "esp",
-          "pin": "3V3"
+          "part": "breadboard",
+          "pin": "D2"
         },
         "to": {
           "part": "bme",
@@ -204,14 +220,62 @@
       {
         "id": "W10",
         "from": {
-          "part": "esp",
-          "pin": "GND"
+          "part": "breadboard",
+          "pin": "D5"
         },
         "to": {
           "part": "bme",
           "pin": "SDO"
         },
         "color": "#141414"
+      },
+      {
+        "id": "W11",
+        "from": {
+          "part": "breadboard",
+          "pin": "B2"
+        },
+        "to": {
+          "part": "oled",
+          "pin": "VCC"
+        },
+        "color": "#dc2d37"
+      },
+      {
+        "id": "W12",
+        "from": {
+          "part": "breadboard",
+          "pin": "B5"
+        },
+        "to": {
+          "part": "oled",
+          "pin": "GND"
+        },
+        "color": "#141414"
+      },
+      {
+        "id": "W13",
+        "from": {
+          "part": "breadboard",
+          "pin": "B8"
+        },
+        "to": {
+          "part": "oled",
+          "pin": "SDA"
+        },
+        "color": "#286ee6"
+      },
+      {
+        "id": "W14",
+        "from": {
+          "part": "breadboard",
+          "pin": "B11"
+        },
+        "to": {
+          "part": "oled",
+          "pin": "SCL"
+        },
+        "color": "#ebc81e"
       }
     ],
     "firmware": [
@@ -221,7 +285,7 @@
       },
       {
         "path": "README.md",
-        "content": "1. Monta la pantalla hacia arriba. Deja el BME280 al aire y separado del ESP32 para evitar que el calor de la placa sesgue la temperatura.\n2. Alimenta los dos módulos desde 3V3 y comparte SDA y SCL. Conecta CSB a 3V3 y SDO a GND. Verifica las etiquetas del módulo, porque el orden de los pines varía entre fabricantes.\n3. Instala el soporte ESP32 de Espressif y las bibliotecas Adafruit BME280 Library y Adafruit SSD1306 con sus dependencias. Selecciona ESP32 Dev Module. La pantalla espera 0x3C y el sensor 0x76. Si tu pantalla está configurada en 0x3D, actualiza su dirección en el programa.\n4. Alimenta el ESP32 por USB y espera la primera lectura. El valor en hPa es la presión del lugar. Puede diferir de los reportes meteorológicos ajustados al nivel del mar.\n"
+        "content": "1. Monta la pantalla hacia arriba. Deja el BME280 al aire y separado del ESP32 para evitar que el calor de la placa sesgue la temperatura.\n2. Distribuye 3V3 en la hilera A2–E2, GND en A5–E5, SDA en A8–E8 y SCL en A11–E11. Usa un contacto distinto por cable. Une CSB a la hilera de 3V3 y SDO a la de GND para seleccionar la dirección 0x76. Verifica las etiquetas de los módulos, porque el orden de los pines varía entre fabricantes.\n3. Instala el soporte ESP32 de Espressif y las bibliotecas Adafruit BME280 Library y Adafruit SSD1306 con sus dependencias. Selecciona ESP32 Dev Module. La pantalla espera 0x3C y el sensor 0x76. Si tu pantalla está configurada en 0x3D, actualiza su dirección en el programa.\n4. Alimenta el ESP32 por USB y espera la primera lectura. El valor en hPa es la presión del lugar. Puede diferir de los reportes meteorológicos ajustados al nivel del mar.\n"
       }
     ]
   }

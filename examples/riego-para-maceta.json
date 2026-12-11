@@ -102,13 +102,13 @@
         "catalog_id": "capacitor",
         "custom": null,
         "position": [
-          15,
-          4,
-          -2
+          9.19,
+          10.503,
+          -25.65
         ],
         "rotation": [
           0,
-          0,
+          180,
           0
         ]
       },
@@ -143,6 +143,22 @@
           90,
           0
         ]
+      },
+      {
+        "id": "breadboard",
+        "name": "Miniprotoboard de conexiones",
+        "catalog_id": "breadboard",
+        "custom": null,
+        "position": [
+          13,
+          4,
+          -32
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
       }
     ],
     "wires": [
@@ -153,8 +169,8 @@
           "pin": "5V"
         },
         "to": {
-          "part": "probe",
-          "pin": "VCC"
+          "part": "breadboard",
+          "pin": "A2"
         },
         "color": "#dc2d37"
       },
@@ -162,7 +178,7 @@
         "id": "W2",
         "from": {
           "part": "uno",
-          "pin": "GND"
+          "pin": "GND2"
         },
         "to": {
           "part": "probe",
@@ -185,8 +201,8 @@
       {
         "id": "W4",
         "from": {
-          "part": "uno",
-          "pin": "5V"
+          "part": "breadboard",
+          "pin": "B2"
         },
         "to": {
           "part": "driver",
@@ -233,8 +249,8 @@
       {
         "id": "W8",
         "from": {
-          "part": "uno",
-          "pin": "5V"
+          "part": "breadboard",
+          "pin": "C2"
         },
         "to": {
           "part": "driver",
@@ -245,8 +261,8 @@
       {
         "id": "W9",
         "from": {
-          "part": "uno",
-          "pin": "GND"
+          "part": "breadboard",
+          "pin": "B6"
         },
         "to": {
           "part": "driver",
@@ -257,8 +273,8 @@
       {
         "id": "W10",
         "from": {
-          "part": "uno",
-          "pin": "GND"
+          "part": "breadboard",
+          "pin": "C6"
         },
         "to": {
           "part": "driver",
@@ -269,8 +285,8 @@
       {
         "id": "W11",
         "from": {
-          "part": "uno",
-          "pin": "GND"
+          "part": "breadboard",
+          "pin": "D6"
         },
         "to": {
           "part": "driver",
@@ -281,8 +297,8 @@
       {
         "id": "W12",
         "from": {
-          "part": "uno",
-          "pin": "GND"
+          "part": "breadboard",
+          "pin": "B7"
         },
         "to": {
           "part": "driver",
@@ -317,12 +333,12 @@
       {
         "id": "W15",
         "from": {
-          "part": "driver",
-          "pin": "VM"
+          "part": "breadboard",
+          "pin": "A8"
         },
         "to": {
-          "part": "cap",
-          "pin": "+"
+          "part": "driver",
+          "pin": "VM"
         },
         "color": "#dc2d37"
       },
@@ -330,11 +346,11 @@
         "id": "W16",
         "from": {
           "part": "driver",
-          "pin": "GND"
+          "pin": "GND2"
         },
         "to": {
-          "part": "cap",
-          "pin": "-"
+          "part": "breadboard",
+          "pin": "A6"
         },
         "color": "#141414"
       },
@@ -345,8 +361,8 @@
           "pin": "V+"
         },
         "to": {
-          "part": "driver",
-          "pin": "VM"
+          "part": "breadboard",
+          "pin": "B8"
         },
         "color": "#dc2d37"
       },
@@ -358,9 +374,57 @@
         },
         "to": {
           "part": "driver",
-          "pin": "GND"
+          "pin": "GND3"
         },
         "color": "#141414"
+      },
+      {
+        "id": "W19",
+        "from": {
+          "part": "breadboard",
+          "pin": "D2"
+        },
+        "to": {
+          "part": "probe",
+          "pin": "VCC"
+        },
+        "color": "#dc2d37"
+      },
+      {
+        "id": "W20",
+        "from": {
+          "part": "breadboard",
+          "pin": "E6"
+        },
+        "to": {
+          "part": "breadboard",
+          "pin": "A7"
+        },
+        "color": "#141414"
+      },
+      {
+        "id": "W21",
+        "from": {
+          "part": "breadboard",
+          "pin": "D7"
+        },
+        "to": {
+          "part": "cap",
+          "pin": "-"
+        },
+        "color": "#141414"
+      },
+      {
+        "id": "W22",
+        "from": {
+          "part": "breadboard",
+          "pin": "D8"
+        },
+        "to": {
+          "part": "cap",
+          "pin": "+"
+        },
+        "color": "#dc2d37"
       }
     ],
     "firmware": [
@@ -370,7 +434,7 @@
       },
       {
         "path": "README.md",
-        "content": "1. Sujeta Arduino, driver y portapilas a una base seca. Deja el depósito por debajo de la salida de la manguera para evitar que se vacíe por sifón. Engancha la manguera a la maceta y mantén los conectores fuera del agua.\n2. Pon la bomba en agua antes de darle energía. Conecta sus dos cables a AO1 y AO2 según la guía. Arduino va por USB y el portapilas a VM. Verifica la polaridad del capacitor y colócalo cerca del driver.\n3. Carga el programa para Arduino Uno y abre el monitor serie a 9600 baudios. Con el portapilas desconectado, inserta la zona recubierta del sensor en tierra seca y envía d. Repite en tierra húmeda a la misma profundidad y envía w. Las lecturas deben diferir al menos 40 unidades.\n4. Con la sonda en la maceta, conecta las pilas y envía a para armar. Supervisa el caudal durante el primer pulso. El programa espera 30 minutos entre riegos y se desarma tras tres pulsos. Envía x para detenerlo. Si se reinicia, vuelve a calibrar.\n"
+        "content": "1. Sujeta Arduino, driver, miniprotoboard y portapilas a una base seca. Deja el depósito por debajo de la salida de la manguera para evitar que se vacíe por sifón. Engancha la manguera a la maceta y mantén los conectores fuera del agua.\n2. Pon la bomba en agua antes de darle energía. Con el USB y el portapilas desconectados, conecta los dos cables de la bomba a AO1 y AO2 según la guía.\n\n   Reparte los 5 V del Arduino en A2–E2 para VCC y AIN1 del driver y VCC de la sonda. Une GND del Arduino con GND del driver y lleva GND2 del Arduino a la sonda. Desde GND2 del driver lleva tierra a A6 y une E6 con A7. Las hileras 6 y 7 por el lado A–E llevan a tierra AIN2, BIN1, BIN2 y PWMB.\n\n   El positivo del portapilas y VM se unen en la hilera A8–E8. Lleva el negativo del portapilas a GND3 del driver. Inserta directamente la pata positiva del capacitor en D8 y la negativa en D7.\n\n3. Carga el programa para Arduino Uno y abre el monitor serie a 9600 baudios. Con el portapilas desconectado, inserta la zona recubierta del sensor en tierra seca y envía d. Repite en tierra húmeda a la misma profundidad y envía w. Las lecturas deben diferir al menos 40 unidades.\n4. Con la sonda en la maceta, conecta las pilas y envía a para armar. Supervisa el caudal durante el primer pulso. El programa espera 30 minutos entre riegos y se desarma tras tres pulsos. Envía x para detenerlo. Si se reinicia, vuelve a calibrar.\n"
       }
     ]
   }

@@ -19,7 +19,7 @@
       }
     ],
     "assumptions": [
-      "Arduino por USB desde una batería portátil sujeta al chasis. Cuatro AA alcalinas alimentan VM y comparten solo la tierra con Arduino.",
+      "La batería USB de 5 V debe mantener su salida activa con poca carga para alimentar el Arduino. Las cuatro AA alcalinas alimentan los motores por VM y comparten GND con el Arduino.",
       "Usa dos motores TT de 3–6 V de bajo consumo. Comprueba la corriente de bloqueo con la especificación del puente H.",
       "Apunta el sensor hacia el frente y comprueba el montaje con las ruedas en el aire antes de rodar."
     ],
@@ -33,14 +33,14 @@
           "size": [
             93,
             4,
-            145
+            254
           ],
           "color": "#bb936a"
         },
         "position": [
           0,
           43.75,
-          0
+          54
         ],
         "rotation": [
           0,
@@ -64,7 +64,7 @@
         "position": [
           0,
           22,
-          48
+          135
         ],
         "rotation": [
           0,
@@ -78,13 +78,13 @@
         "catalog_id": "arduino-uno-r3",
         "custom": null,
         "position": [
-          -11,
+          -19,
           47.75,
-          31
+          36
         ],
         "rotation": [
           0,
-          0,
+          90,
           0
         ]
       },
@@ -192,7 +192,7 @@
         "position": [
           0,
           0,
-          48
+          135
         ],
         "rotation": [
           0,
@@ -208,7 +208,7 @@
         "position": [
           0,
           47.75,
-          -29
+          -28.25
         ],
         "rotation": [
           0,
@@ -222,15 +222,79 @@
         "catalog_id": "capacitor",
         "custom": null,
         "position": [
-          37,
+          33.35,
+          54.253,
+          46.27
+        ],
+        "rotation": [
+          0,
+          90,
+          0
+        ]
+      },
+      {
+        "id": "breadboard",
+        "name": "Miniprotoboard de conexiones",
+        "catalog_id": "breadboard",
+        "custom": null,
+        "position": [
+          27,
           47.75,
-          -9
+          45
+        ],
+        "rotation": [
+          0,
+          90,
+          0
+        ]
+      },
+      {
+        "id": "powerBank",
+        "name": "Batería USB de 5 V Voltaic V25 Always On",
+        "catalog_id": null,
+        "custom": {
+          "shape": "box",
+          "size": [
+            80,
+            24,
+            82
+          ],
+          "color": "#32383e"
+        },
+        "position": [
+          0,
+          47.75,
+          137
         ],
         "rotation": [
           0,
           0,
           0
-        ]
+        ],
+        "bought": {
+          "search": "Voltaic Systems V25 6700 mAh USB-A Always On power bank",
+          "install": "Fija la batería con una correa removible sobre la parte trasera del chasis. Orienta los puertos USB-A hacia el Arduino y deja espacio para conectar el cable."
+        }
+      },
+      {
+        "id": "usbCable",
+        "name": "Cable USB-A a USB-B de 30 cm",
+        "catalog_id": null,
+        "custom": null,
+        "position": [
+          -21,
+          47.75,
+          84
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "bought": {
+          "search": "USB-A to USB-B 2.0 printer cable 30 cm",
+          "install": "Tras cargar el programa, conecta la salida USB-A Always On de la batería al puerto USB-B del Arduino. Sujeta el sobrante al chasis, lejos de las ruedas."
+        }
       }
     ],
     "wires": [
@@ -241,8 +305,8 @@
           "pin": "5V"
         },
         "to": {
-          "part": "distance",
-          "pin": "VCC"
+          "part": "breadboard",
+          "pin": "A2"
         },
         "color": "#dc2d37"
       },
@@ -285,8 +349,8 @@
       {
         "id": "W5",
         "from": {
-          "part": "uno",
-          "pin": "5V"
+          "part": "breadboard",
+          "pin": "B2"
         },
         "to": {
           "part": "driver",
@@ -298,7 +362,7 @@
         "id": "W6",
         "from": {
           "part": "uno",
-          "pin": "GND"
+          "pin": "GND2"
         },
         "to": {
           "part": "driver",
@@ -441,12 +505,12 @@
       {
         "id": "W18",
         "from": {
-          "part": "driver",
-          "pin": "VM"
+          "part": "breadboard",
+          "pin": "A8"
         },
         "to": {
-          "part": "cap",
-          "pin": "+"
+          "part": "driver",
+          "pin": "VM"
         },
         "color": "#dc2d37"
       },
@@ -454,11 +518,11 @@
         "id": "W19",
         "from": {
           "part": "driver",
-          "pin": "GND"
+          "pin": "GND2"
         },
         "to": {
-          "part": "cap",
-          "pin": "-"
+          "part": "breadboard",
+          "pin": "A9"
         },
         "color": "#141414"
       },
@@ -469,8 +533,8 @@
           "pin": "V+"
         },
         "to": {
-          "part": "driver",
-          "pin": "VM"
+          "part": "breadboard",
+          "pin": "B8"
         },
         "color": "#dc2d37"
       },
@@ -482,7 +546,43 @@
         },
         "to": {
           "part": "driver",
-          "pin": "GND"
+          "pin": "GND3"
+        },
+        "color": "#141414"
+      },
+      {
+        "id": "W22",
+        "from": {
+          "part": "breadboard",
+          "pin": "C2"
+        },
+        "to": {
+          "part": "distance",
+          "pin": "VCC"
+        },
+        "color": "#dc2d37"
+      },
+      {
+        "id": "W23",
+        "from": {
+          "part": "breadboard",
+          "pin": "D8"
+        },
+        "to": {
+          "part": "cap",
+          "pin": "+"
+        },
+        "color": "#dc2d37"
+      },
+      {
+        "id": "W24",
+        "from": {
+          "part": "breadboard",
+          "pin": "D9"
+        },
+        "to": {
+          "part": "cap",
+          "pin": "-"
         },
         "color": "#141414"
       }
@@ -494,7 +594,7 @@
       },
       {
         "path": "README.md",
-        "content": "1. Corta el chasis y su separador siguiendo las medidas de la guía. Fija los motores debajo con abrazaderas y deja libres sus ejes exteriores. Atornilla la rueda loca por debajo del separador y comprueba que las tres ruedas apoyen en el piso.\n2. Coloca el sensor de frente y fija la electrónica y el portapilas arriba. Mantén los cables lejos de las ruedas. Sujeta una batería USB al chasis para el Arduino y usa cuatro AA alcalinas para VM. Verifica la polaridad del capacitor y monta sus patas cerca del driver.\n3. Carga el programa para Arduino Uno por USB con las AA retiradas. Luego coloca las pilas con las ruedas levantadas y pon un cartón a unos 40 cm frente al sensor para que tenga eco. Si una rueda gira al revés, quita las pilas, desconecta el USB e invierte los dos cables de ese motor.\n4. Prueba el robot en piso plano, lejos de escaleras. Un eco ausente detiene el robot. Usa una superficie dura y plana para probar la maniobra. Las superficies blandas, delgadas o inclinadas son difíciles de detectar.\n"
+        "content": "1. Corta el chasis y su separador siguiendo las medidas de la guía. Fija los motores debajo con abrazaderas y deja libres sus ejes exteriores. Atornilla la rueda loca por debajo del separador, bajo la batería USB, y comprueba que las tres ruedas apoyen en el piso.\n2. Coloca el sensor de frente. Fija la electrónica y el portapilas arriba y sujeta la batería USB con una correa sobre la parte trasera del chasis. Mantén los cables lejos de las ruedas.\n\n   Reparte los 5 V del Arduino a VCC del sensor y a VCC del driver en la hilera A2–E2. Usa un GND del Arduino para el sensor y GND2 para el driver. Lleva el positivo del portapilas a VM por la hilera A8–E8 y el negativo a GND3 del driver. Lleva GND2 del driver a A9 e inserta directamente las patas del capacitor en D8 (+) y D9 (−).\n\n3. Carga el programa desde la computadora con las AA retiradas. Desconecta la computadora y conecta una salida USB-A Always On de la batería al puerto USB-B del Arduino. Con las ruedas levantadas, coloca las pilas y pon un cartón a unos 40 cm frente al sensor para que tenga eco. Si una rueda gira al revés, retira las AA, desconecta la batería USB e invierte los dos cables de ese motor.\n4. Prueba el robot en piso plano, lejos de escaleras. Un eco ausente detiene el robot. Usa una superficie dura y plana para probar la maniobra. Las superficies blandas, delgadas o inclinadas son difíciles de detectar.\n"
       }
     ]
   }
