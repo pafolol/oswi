@@ -27,7 +27,7 @@ importlib.reload(L)
 
 SCENE_NAME = "OSWI ESP32"
 ROOT_NAME = "esp32-devkitc"
-OUT_GLB = os.path.join(L.MODELS_DIR, "esp32-devkitc.glb")
+OUT_GLB = os.path.join(L.MODELS_DIR, "boards", "esp32-devkitc", "esp32-devkitc.glb")
 OUT_BLEND = os.path.join(L.MODELS_DIR, "esp32-devkitc.blend")
 PREVIEWS = os.path.join(L.MODELS_DIR, "previews")
 T = L.PCB_T

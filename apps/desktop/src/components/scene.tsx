@@ -6,15 +6,13 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import floorUrl from "../../../../assets/models/textures/floor-grid.png";
 import grainUrl from "../../../../assets/models/textures/plastic-grain.png";
-import esp32Url from "../../../../assets/models/esp32-devkitc.glb?url";
 import type { Vec3 } from "../lib/types";
 
 const batches = import.meta.glob<string>("../../../../assets/models/*/*/*.glb", { query: "?url", import: "default", eager: true });
 
-export const models: Record<string, string> = {
-  "esp32-devkitc": esp32Url,
-  ...Object.fromEntries(Object.entries(batches).map(([path, url]) => [path.split("/").at(-2)!, url])),
-};
+export const models: Record<string, string> = Object.fromEntries(
+  Object.entries(batches).map(([path, url]) => [path.split("/").at(-2)!, url]),
+);
 
 export function paint(object: THREE.Object3D, color: string | null, intensity: number) {
   object.traverse((child) => {
