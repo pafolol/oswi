@@ -207,13 +207,17 @@ export function NewProject() {
               <RoleMark key={role} role={role} size={40} />
             ))}
             {/* The material trio always travels together, stacked as a little pyramid. */}
-            <div role="group" aria-label="El trío del taller: Carpintería, Herrería y Textil" className="flex flex-col items-center pl-1.5">
-              <div className="relative z-10 -mb-[18px]">
+            <div role="group" aria-label="El trío del taller: Carpintería, Herrería y Textil" className="trio -ml-1 flex flex-col items-center">
+              <div className="trio-top relative z-10 -mb-[25px]">
                 <RoleMark role="metalworking" size={30} />
               </div>
-              <div className="flex -space-x-1">
-                <RoleMark role="woodworking" size={32} />
-                <RoleMark role="textile" size={32} />
+              <div className="flex">
+                <div className="trio-base trio-left">
+                  <RoleMark role="woodworking" size={32} />
+                </div>
+                <div className="trio-base trio-right -ml-[13px]">
+                  <RoleMark role="textile" size={32} />
+                </div>
               </div>
             </div>
           </div>
