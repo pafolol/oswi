@@ -65,7 +65,7 @@ def material(color, look):
     return materials[key]
 
 
-def revolve(mesh, profile, segments=64):
+def revolve(mesh, profile, segments=40):
     rings = []
     for radius, height in profile:
         ring = []
@@ -101,11 +101,11 @@ def solid(piece):
         elif shape == "hexagon":
             revolve(mesh, [(x / 2, -y / 2), (x / 2, y / 2)], 6)
         elif shape == "sphere":
-            bmesh.ops.create_uvsphere(mesh, u_segments=48, v_segments=24, radius=0.5)
+            bmesh.ops.create_uvsphere(mesh, u_segments=32, v_segments=16, radius=0.5)
             bmesh.ops.scale(mesh, vec=(x, y, z), verts=mesh.verts)
         elif shape == "ring":
             outer, thick = x / 2, min(y, x / 2) / 2
-            around, across = 64, 20
+            around, across = 44, 12
             rows = []
             for i in range(around):
                 a = i / around * math.tau
@@ -135,9 +135,9 @@ def wire(piece):
     curve = bpy.data.curves.new("tube", "CURVE")
     curve.dimensions = "3D"
     curve.bevel_depth = number(piece.get("radius", 2), 0.05, 2000)
-    curve.bevel_resolution = 6
+    curve.bevel_resolution = 3
     curve.use_fill_caps = True
-    curve.resolution_u = 16
+    curve.resolution_u = 10
     spline = curve.splines.new("BEZIER")
     spline.bezier_points.add(len(points) - 1)
     for target, point in zip(spline.bezier_points, points):
@@ -159,7 +159,7 @@ def build(piece):
         if bevel > 0.02:
             edge = made.modifiers.new("bevel", "BEVEL")
             edge.width = bevel
-            edge.segments = 3
+            edge.segments = 2
             edge.limit_method = "ANGLE"
             edge.angle_limit = math.radians(40)
             edge.harden_normals = True

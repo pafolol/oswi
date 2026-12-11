@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::sync::LazyLock;
 
+const OPTIONAL: [&str; 1] = ["finish-poly"];
 const PRICES: &str = include_str!("../../../assets/catalog/prices.json");
 const MATERIAL_PRICES: &str = include_str!("../../../assets/catalog/material-prices.json");
 const SEARCH: [(&str, &str); 3] = [
@@ -65,6 +66,8 @@ pub struct Line {
     pub pinout_unverified: bool,
     pub stores: Vec<Store>,
     pub material: bool,
+    /// The varnish: worth buying, but the thing can be built without it, so it stays out of the total.
+    pub optional: bool,
 }
 
 #[derive(Debug, Serialize)]
@@ -73,6 +76,8 @@ pub struct ShoppingList {
     pub currency: &'static str,
     pub total_low: f64,
     pub total_high: f64,
+    pub optional_low: f64,
+    pub optional_high: f64,
     pub budget_usd: Option<f64>,
     pub parts_without_price: usize,
     pub lines: Vec<Line>,
@@ -120,15 +125,18 @@ pub fn shopping_list(graph: &ProductGraph, catalog: &Catalog) -> ShoppingList {
             pinout_unverified: component.is_some_and(|c| c.verification == Verification::Unverified && !c.pins.is_empty()),
             stores,
             material: false,
+            optional: false,
         });
     }
     lines.extend(material_lines(graph, catalog));
-    let total = |pick: fn(&Line) -> Option<f64>| lines.iter().filter_map(|l| pick(l).map(|p| p * l.quantity as f64)).sum();
+    let sum = |optional: bool, pick: fn(&Line) -> Option<f64>| lines.iter().filter(|l| l.optional == optional).filter_map(|l| pick(l).map(|p| p * l.quantity as f64)).fold(0.0, |a, b| a + b);
     ShoppingList {
         prices_checked_on: BOOK.checked.clone(),
         currency: "USD",
-        total_low: total(|l| l.price_low),
-        total_high: total(|l| l.price_high),
+        total_low: sum(false, |l| l.price_low),
+        total_high: sum(false, |l| l.price_high),
+        optional_low: sum(true, |l| l.price_low),
+        optional_high: sum(true, |l| l.price_high),
         budget_usd: graph.budget_usd,
         parts_without_price: lines.iter().filter(|l| (l.catalog_id.is_some() || l.search.is_some()) && l.price_low.is_none()).count(),
         lines,
@@ -188,6 +196,7 @@ fn material_lines(graph: &ProductGraph, catalog: &Catalog) -> Vec<Line> {
                 pinout_unverified: false,
                 stores,
                 material: true,
+                optional: OPTIONAL.contains(&id.as_str()),
             })
         })
         .collect()
@@ -202,7 +211,7 @@ impl ShoppingList {
             out.push_str(&format!(
                 "{},{},{},{},{}\n",
                 line.quantity,
-                csv_field(&line.name),
+                csv_field(&if line.optional { format!("{} (opcional)", line.name) } else { line.name.clone() }),
                 price(line.price_low),
                 price(line.price_high),
                 csv_field(&line.description)
@@ -258,6 +267,12 @@ mod tests {
         assert!(store_url(&catalog, "hc-sr04", "Amazon").is_some_and(|u| u.starts_with("https://www.amazon.com/s?k=")));
         assert!(store_url(&catalog, "hc-sr04", "Somewhere").is_none());
         assert!(store_url(&catalog, "../etc", "Amazon").is_none());
+    }
+
+    #[test]
+    fn finishing_supplies_do_not_count_against_the_budget() {
+        let catalog = Catalog::builtin().expect("catalog");
+        assert!(OPTIONAL.iter().all(|id| catalog.material(id).is_some() && BOOK.parts.contains_key(*id)));
     }
 
     #[test]

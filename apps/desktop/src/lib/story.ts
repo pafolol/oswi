@@ -1,6 +1,6 @@
 import type { Component, Graph, OswiEvent, RoleId } from "./types";
 
-/** The wires of a connect_pins call: a list, a list sent as JSON text, or one wire. */
+/** The wires of a connect_wires or connect_pins call: a list, a list sent as JSON text, or one wire. */
 export function wiresOf(input: Record<string, unknown> | undefined): { from_part?: unknown; to_part?: unknown }[] {
   let wires = input?.wires;
   if (typeof wires === "string") {
@@ -50,6 +50,18 @@ export function sentence(tool: string, input: Record<string, unknown>, graph: Gr
       return `Ajustando ${text("label") || text("name").replaceAll("_", " ")} a ${text("value")} mm`;
     case "add_part":
       return `Creando ${clean(text("name"))}`;
+    case "set_motion":
+      return `Preparando el movimiento: ${text("name")}`;
+    case "add_parts":
+      return `Creando ${Array.isArray(input.parts) ? input.parts.length : "varias"} piezas`;
+    case "add_joints":
+      return `Haciendo ${Array.isArray(input.joints) ? input.joints.length : "varias"} uniones`;
+    case "change_joints":
+      return `Cambiando ${Array.isArray(input.joint_ids) ? input.joint_ids.length : "varias"} uniones`;
+    case "remove_joints":
+      return `Quitando ${Array.isArray(input.joint_ids) ? input.joint_ids.length : "varias"} uniones`;
+    case "connect_wires":
+      return `Conectando ${Array.isArray(input.wires) ? input.wires.length : "varios"} cables`;
     case "update_part":
       return `Remodelando ${clean(text("name")) || partName(graph, input.part_id)}`;
     case "add_joint":
@@ -74,11 +86,8 @@ export function sentence(tool: string, input: Record<string, unknown>, graph: Gr
       return `Colocando ${partName(graph, input.part_id)}`;
     case "remove_component":
       return `Quitando ${partName(graph, input.part_id)}`;
-    case "connect_pins": {
-      const wires = wiresOf(input);
-      if (wires.length > 1) return `Conectando ${wires.length} cables`;
-      return `Conectando ${partName(graph, wires[0]?.from_part)} con ${partName(graph, wires[0]?.to_part)}`;
-    }
+    case "connect_pins":
+      return `Conectando ${partName(graph, input.from_part)} con ${partName(graph, input.to_part)}`;
     case "disconnect_wire":
       return "Cambiando el recorrido de un cable";
     case "run_electrical_checks":

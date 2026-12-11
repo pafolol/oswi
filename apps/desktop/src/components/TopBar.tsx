@@ -1,4 +1,4 @@
-import { Activity, BookOpen, Box, ChevronDown, CircuitBoard, Code2, FolderOpen, ListChecks, Scissors, Moon, PanelRight, Plus, Search, ShoppingBag, Square, Sun, Users, Wrench } from "lucide-react";
+import { Activity, Library, BookOpen, Box, ChevronDown, CircuitBoard, Code2, FolderOpen, ListChecks, Scissors, Moon, PanelRight, Plus, Search, ShoppingBag, Square, Sun, Users, Wrench } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { kinds } from "../lib/project";
@@ -120,6 +120,11 @@ export function TopBar() {
               ]}
             />
           </span>
+        )}
+        {activeId && (
+          <Button onClick={() => setView("components")} aria-label="Catálogo" title="Catálogo de modelos y piezas">
+            <Library size={16} />
+          </Button>
         )}
         <Button onClick={() => toggle("workshopOpen")} aria-label="Mis herramientas" title="Mis herramientas">
           <Wrench size={16} />

@@ -36,6 +36,12 @@ pub fn definitions(role: Role) -> Vec<Value> {
         "fillet": { "type": ["number", "string"], "description": "Radius that rounds the edges, mainly for printed parts." },
         "profile": { "type": "array", "items": { "type": "array", "items": { "type": ["number", "string"] }, "minItems": 2, "maxItems": 2 }, "description": "For extrusion: side outline as [x, y] points in order, with the lowest point at y=0 and x centred on 0. It is extruded along z." }
     });
+    let part = object(solid.clone(), &["name", "shape", "material", "size", "position"]);
+    let joint = object(json!({
+        "part_a": text, "part_b": text,
+        "hardware": { "type": "string", "description": "A hardware id from search_materials. Leave out for glue only." },
+        "count": { "type": "integer" }, "glue": { "type": "boolean" }
+    }), &["part_a", "part_b"]);
     let mut update = solid.clone();
     update["part_id"] = text.clone();
     let all = [
@@ -44,20 +50,33 @@ pub fn definitions(role: Role) -> Vec<Value> {
         ("set_parameter", "Create or change a named dimension in mm that parts refer to. Changing it regenerates every part that uses it.", object(json!({
             "name": { "type": "string", "description": "lowercase, for example width" }, "label": text, "value": { "type": "number" }, "min": { "type": "number" }, "max": { "type": "number" }
         }), &["name", "value"])),
-        ("add_part", "Create a part that will be manufactured, with exact geometry. Returns its part id.", object(solid, &["name", "shape", "material", "size", "position"])),
-        ("update_part", "Replace the definition of a manufactured part. Send the complete definition.", object(update, &["part_id", "shape", "material", "size", "position"])),
-        ("add_joint", "Fix two touching parts together.", object(json!({
-            "part_a": text, "part_b": text,
-            "hardware": { "type": "string", "description": "A hardware id from search_materials. Leave out for glue only." },
+        ("add_part", "Create one part that will be manufactured, with exact geometry. Returns its part id. To create several, use add_parts.", part.clone()),
+        ("add_parts", "Create many manufactured parts in one call: much faster than one at a time. Returns one result per part, in order, with its part id or what was wrong with it.", object(json!({ "parts": { "type": "array", "items": part, "minItems": 1, "maxItems": 60 } }), &["parts"])),
+        ("update_part", "Change a manufactured part. Send part_id and only the fields that change; the rest stay as they are. A field you send replaces the old one completely, so holes must be the full list.", object(update, &["part_id"])),
+        ("add_joint", "Fix two touching parts together. To make several joints, use add_joints.", joint.clone()),
+        ("add_joints", "Make many joints in one call: much faster than one at a time. Returns one result per joint, in order.", object(json!({ "joints": { "type": "array", "items": joint, "minItems": 1, "maxItems": 150 } }), &["joints"])),
+        ("set_motion", "Say how the finished product moves, so the user can watch it. Only for things that really move in use. Calling it again with the same name replaces it; an empty parts list removes it.", object(json!({
+            "name": { "type": "string", "description": "In Spanish, what happens, for example \"La hamaca se mece\"." },
+            "kind": { "type": "string", "enum": ["swing", "hinge", "spin", "slide"], "description": "swing: back and forth around a point (hammock, swing). hinge: opens and closes from where it is drawn (door, lid). spin: turns all the way round (wheel, crank, fan). slide: moves along the axis and back (drawer)." },
+            "parts": { "type": "array", "items": text, "description": "Ids of every part that moves together." },
+            "pivot": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3, "description": "[x, y, z] in mm of the point it moves around: for a hammock the middle of the line between the two ends it hangs from; for a door a point on the hinge edge; for a wheel its centre." },
+            "axis": { "type": "string", "enum": ["x", "y", "z"], "description": "The axis it turns around, or slides along. A hammock hanging along x swings around x." },
+            "amount": { "type": "number", "description": "Degrees (swing to each side, or how far a hinge opens; negative goes the other way), or mm for slide." },
+            "seconds": { "type": "number", "description": "Seconds for one full cycle." }
+        }), &["name", "kind", "parts", "pivot", "axis", "amount"])),
+        ("remove_joint", "Remove a joint by id. To remove several, use remove_joints.", object(json!({ "joint_id": text }), &["joint_id"])),
+        ("remove_joints", "Remove many joints in one call.", object(json!({ "joint_ids": { "type": "array", "items": text, "minItems": 1, "maxItems": 150 } }), &["joint_ids"])),
+        ("change_joints", "Change what holds many joints in one call, for example to switch every bolt to a cheaper screw. Fields you leave out stay as they are. The joints get new ids.", object(json!({
+            "joint_ids": { "type": "array", "items": text, "minItems": 1, "maxItems": 150 },
+            "hardware": { "type": "string", "description": "A hardware id from search_materials, or \"none\" for glue only." },
             "count": { "type": "integer" }, "glue": { "type": "boolean" }
-        }), &["part_a", "part_b"])),
-        ("remove_joint", "Remove a joint by id.", object(json!({ "joint_id": text }), &["joint_id"])),
+        }), &["joint_ids"])),
         ("run_design_checks", "Check manufactured parts: thickness, size against stock, overlaps and joints. Does not calculate strength.", object(json!({}), &[])),
         ("get_manufacturing_plan", "The cut list, sheets needed, hardware and build steps derived from the current parts.", object(json!({}), &[])),
         ("generate_files", "Build the real CAD and manufacturing files (STEP, STL, DXF, cut list, build guide) and report whether every solid is valid.", object(json!({}), &[])),
-        ("get_project", "Read the requirements, parts, wires, firmware file list and tasks of the project.", object(json!({}), &[])),
+        ("get_project", "Read the requirements, parts, joints, wires, firmware file list and tasks of the project. Sizes are in mm. Pass part_ids to see only those parts in full, with their joints and exact formulas.", object(json!({ "part_ids": { "type": "array", "items": text } }), &[])),
         ("get_shopping_list", "List what has to be bought for this project, with quantities, approximate price ranges and which stores sell each part.", object(json!({}), &[])),
-        ("search_components", "Search the component catalog. Returns ids, dimensions and exact pin names. An empty query lists everything.", object(json!({ "query": text }), &[])),
+        ("search_components", "Search the component catalog. Searching by name returns ids, dimensions and exact pin names for the closest matches. An empty query lists every component briefly.", object(json!({ "query": text }), &[])),
         ("add_requirement", "Record one product requirement.", object(json!({ "text": text }), &["text"])),
         ("add_assumption", "Record one assumption or limitation the user should know about.", object(json!({ "text": text }), &["text"])),
         ("create_task", "Delegate a task to an engineer. Returns the task key, usable in depends_on of later tasks.", object(json!({
@@ -129,11 +148,10 @@ pub fn definitions(role: Role) -> Vec<Value> {
             "part_id": text, "position": vec3, "rotation": vec3
         }), &["part_id", "position"])),
         ("remove_component", "Remove a part and its wires.", object(json!({ "part_id": text }), &["part_id"])),
-        ("connect_pins", "Add wires, each joining two pins. Send every wire you need in one call.", object(json!({
-            "wires": { "type": "array", "minItems": 1, "items": object(json!({
-                "from_part": text, "from_pin": text, "to_part": text, "to_pin": text
-            }), &["from_part", "from_pin", "to_part", "to_pin"]) }
-        }), &["wires"])),
+        ("connect_pins", "Wire two pins together.", object(json!({
+            "from_part": text, "from_pin": text, "to_part": text, "to_pin": text
+        }), &["from_part", "from_pin", "to_part", "to_pin"])),
+        ("connect_wires", "Make many wires in one call: much faster than one at a time. Returns one result per wire, in order.", object(json!({ "wires": { "type": "array", "items": object(json!({ "from_part": text, "from_pin": text, "to_part": text, "to_pin": text }), &["from_part", "from_pin", "to_part", "to_pin"]), "minItems": 1, "maxItems": 80 } }), &["wires"])),
         ("disconnect_wire", "Remove a wire by id.", object(json!({ "wire_id": text }), &["wire_id"])),
         ("run_electrical_checks", "Run deterministic electrical rule checks on the current wiring.", object(json!({}), &[])),
         ("write_firmware_file", "Create or replace a firmware source file.", object(json!({ "path": text, "content": text }), &["path", "content"])),
@@ -318,41 +336,109 @@ struct JointId {
 /// The plan without the drawing data, which is too large for an agent to read and repeats the step text.
 fn readable_plan(plan: &oswi_fabrication::Plan) -> Value {
     json!({
-        "cuts": plan.cuts,
+        "cuts": plan.cuts.iter().map(|c| format!("{}: {} x {} {:.0}x{:.0}x{:.0} mm, {} holes ({})", c.label, c.quantity, c.material, c.length_mm, c.width_mm, c.thickness_mm, c.holes, c.parts.join(" "))).collect::<Vec<_>>(),
         "stock": plan.stock.iter().map(|s| json!({ "material": s.material, "units": s.units(), "used_percent": s.used_percent })).collect::<Vec<_>>(),
         "hardware": plan.hardware,
         "supplies": plan.supplies,
-        "steps": plan.steps.iter().map(|s| json!({ "title": s.title, "details": s.details, "tools": s.tools, "safety": s.safety })).collect::<Vec<_>>(),
+        "steps": plan.steps.iter().map(|s| s.title.as_str()).collect::<Vec<_>>(),
     })
+}
+
+/// What an update leaves out stays as it was, so an agent that only saw a summary cannot erase a wall or a profile.
+fn joint_line(j: &oswi_core::fabrication::Joint) -> String {
+    let hardware = j.hardware.as_ref().map_or_else(String::new, |h| format!(" {} x{}", h, j.count));
+    format!("{}: {} + {}{}{}", j.id, j.a, j.b, hardware, if j.glue { " glue" } else { "" })
+}
+
+/// Claude Code hides any tool result over about 50 KB from the agent, so asking about
+/// a few parts returns only those, and old task reports are cut short.
+fn only_parts(graph: &oswi_core::ProductGraph, ids: &[Value]) -> Value {
+    let wanted = |id: &str| ids.iter().any(|v| v.as_str() == Some(id));
+    json!({
+        "parts": graph.parts.iter().filter(|p| wanted(&p.id)).collect::<Vec<_>>(),
+        "joints": graph.joints.iter().filter(|j| wanted(&j.a) || wanted(&j.b)).map(joint_line).collect::<Vec<_>>(),
+        "parameters": graph.parameters,
+    })
+}
+
+fn gist(summary: &str) -> String {
+    match summary.char_indices().nth(300) {
+        Some((end, _)) => format!("{}…", &summary[..end]),
+        None => summary.to_string(),
+    }
+}
+
+fn keep_missing(current: Value, mut input: Value) -> Value {
+    if let (Value::Object(current), Some(sent)) = (current, input.as_object_mut()) {
+        for (key, value) in current {
+            sent.entry(key).or_insert(value);
+        }
+    }
+    input
+}
+
+async fn change_joints(store: &Store, catalog: &Catalog, context: &ToolContext, input: &Value) -> Result<Value> {
+    let ids = input["joint_ids"].as_array().filter(|ids| !ids.is_empty()).ok_or_else(|| anyhow::anyhow!("`joint_ids` must be a list with at least one id"))?;
+    let mut results = Vec::with_capacity(ids.len());
+    for id in ids.iter().take(150).filter_map(Value::as_str) {
+        let graph = store.graph(context.project_id).await?;
+        let Some(old) = graph.joints.iter().find(|j| j.id == id) else {
+            results.push(json!({ "joint_id": id, "error": "no such joint" }));
+            continue;
+        };
+        let before = json!({ "part_a": old.a, "part_b": old.b, "hardware": old.hardware, "count": old.count, "glue": old.glue });
+        let mut after = before.clone();
+        match input["hardware"].as_str() {
+            Some("none") => after["hardware"] = Value::Null,
+            Some(hardware) => after["hardware"] = json!(hardware),
+            None => {}
+        }
+        for field in ["count", "glue"] {
+            if !input[field].is_null() {
+                after[field] = input[field].clone();
+            }
+        }
+        Box::pin(call(store, catalog, context, "remove_joint", json!({ "joint_id": id }))).await?;
+        results.push(match Box::pin(call(store, catalog, context, "add_joint", after)).await {
+            Ok(done) => json!({ "was": id, "now": done["joint_id"] }),
+            Err(error) => {
+                // The new version was refused, so the joint goes back as it was.
+                match Box::pin(call(store, catalog, context, "add_joint", before.clone())).await {
+                    Ok(back) => json!({ "was": id, "now": back["joint_id"], "unchanged_because": error.to_string() }),
+                    Err(_) => json!({ "joint_id": id, "error": error.to_string(), "removed_joint_to_add_again": before }),
+                }
+            }
+        });
+    }
+    Ok(json!({ "results": results }))
 }
 
 pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name: &str, input: Value) -> Result<Value> {
     if !context.role.tools().contains(&name) {
         bail!("the {} role is not allowed to use `{name}`", context.role.title());
     }
-    let project = context.project_id;
-    let origin = Origin { session_id: Some(context.session_id), task_key: context.task_key.as_deref() };
-    // One call per wire costs the agent one model turn each, so wires come as a list.
-    if name == "connect_pins"
-        && let Some(wires) = input.get("wires")
-    {
-        // Models sometimes send the list as a JSON string.
-        let wires: Vec<Value> = match wires {
-            Value::String(text) => serde_json::from_str(text)?,
-            other => serde_json::from_value(other.clone())?,
-        };
-        if wires.is_empty() {
-            bail!("`wires` is empty: list at least one wire");
-        }
-        let mut results = Vec::new();
-        for wire in wires {
-            results.push(match Box::pin(call(store, catalog, context, name, wire.clone())).await {
-                Ok(result) => result,
-                Err(error) => json!({ "error": format!("{error:#}") }),
+    if name == "change_joints" {
+        return change_joints(store, catalog, context, &input).await;
+    }
+    let batches = [("add_parts", ("parts", "add_part")), ("add_joints", ("joints", "add_joint")), ("remove_joints", ("joint_ids", "remove_joint")), ("connect_wires", ("wires", "connect_pins"))];
+    if let Some((list, single)) = batches.iter().find(|b| b.0 == name).map(|b| b.1) {
+        let items = input[list].as_array().filter(|items| !items.is_empty()).ok_or_else(|| anyhow::anyhow!("`{list}` must be a list with at least one item"))?;
+        let mut results = Vec::with_capacity(items.len());
+        for item in items.iter().take(150) {
+            // One bad item does not undo the others; its error comes back in its place.
+            let item = match item.as_str() {
+                Some(id) => json!({ "joint_id": id }),
+                None => item.clone(),
+            };
+            results.push(match Box::pin(call(store, catalog, context, single, item)).await {
+                Ok(done) => done,
+                Err(error) => json!({ "error": error.to_string() }),
             });
         }
-        return Ok(json!(results));
+        return Ok(json!({ "results": results }));
     }
+    let project = context.project_id;
+    let origin = Origin { session_id: Some(context.session_id), task_key: context.task_key.as_deref() };
     let patch = match name {
         "list_models" => return Ok(json!(crate::models::list(&context.exports))),
         "use_model" => {
@@ -373,6 +459,9 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
         "get_project" => {
             let info = store.project(project).await?;
             let graph = store.graph(project).await?;
+            if let Some(ids) = input["part_ids"].as_array().filter(|ids| !ids.is_empty()) {
+                return Ok(only_parts(&graph, ids));
+            }
             let tasks = store.tasks(project).await?;
             let workshop = oswi_fabrication::Workshop::load(&crate::workshop_file(&context.exports));
             return Ok(json!({
@@ -383,8 +472,8 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
                 "assumptions": graph.assumptions,
                 "parameters": graph.parameters,
                 "budget_usd": graph.budget_usd,
-                "joints": graph.joints,
-                "parts": graph.parts,
+                "joints": graph.joints.iter().map(joint_line).collect::<Vec<_>>(),
+                "parts": graph.parts.iter().map(crate::brief::part).collect::<Vec<_>>(),
                 "wires": graph.wires.iter().map(|w| json!({
                     "id": w.id,
                     "from": format!("{}.{}", w.from.part, w.from.pin),
@@ -392,7 +481,7 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
                 })).collect::<Vec<_>>(),
                 "firmware_files": graph.firmware.iter().map(|f| &f.path).collect::<Vec<_>>(),
                 "build_status": tasks.iter().map(|t| json!({
-                    "key": t.key, "title": t.title, "role": t.role, "status": t.status, "summary": t.summary
+                    "key": t.key, "title": t.title, "role": t.role, "status": t.status, "summary": t.summary.as_deref().map(gist)
                 })).collect::<Vec<_>>(),
             }));
         }
@@ -470,9 +559,13 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
         }
         "search_components" => {
             let search: Search = args(input)?;
-            let found: Vec<Value> = catalog
-                .search(&search.query)
+            let matches = catalog.search(&search.query);
+            // Pins and descriptions only for a narrow search: the whole catalog in detail is too big to read.
+            let detailed = if search.query.trim().is_empty() { 0 } else { 8 };
+            let others: Vec<Value> = matches.iter().skip(detailed).map(|c| json!({ "catalog_id": c.id, "name": c.name, "category": c.category })).collect();
+            let found: Vec<Value> = matches
                 .into_iter()
+                .take(detailed)
                 .map(|c| json!({
                     "catalog_id": c.id,
                     "name": c.name,
@@ -485,7 +578,10 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
                     })).collect::<Vec<_>>(),
                 }))
                 .collect();
-            return Ok(json!(found));
+            if others.is_empty() {
+                return Ok(json!(found));
+            }
+            return Ok(json!({ "components": found, "also": others, "note": "Search a component's name to get its pins and size." }));
         }
         "run_electrical_checks" => {
             let findings = oswi_electronics::check(&store.graph(project).await?, catalog);
@@ -498,9 +594,10 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
         "read_firmware_file" => {
             let read: ReadFile = args(input)?;
             let graph = store.graph(project).await?;
+            let paths = graph.firmware.iter().map(|f| f.path.as_str()).collect::<Vec<_>>().join(", ");
             return match graph.firmware.into_iter().find(|f| f.path == read.path) {
                 Some(file) => Ok(json!(file)),
-                None => bail!("no firmware file `{}`", read.path),
+                None => bail!("no firmware file `{}`. The files are: {}", read.path, paths),
             };
         }
         "create_task" => {
@@ -540,12 +637,25 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
             Patch::AddSolid { name: a.name, solid: a.solid }
         }
         "update_part" => {
+            let graph = store.graph(project).await?;
+            let current = input["part_id"].as_str().and_then(|id| graph.part(id)).and_then(|p| p.solid.as_ref());
+            let input = match current {
+                Some(solid) => keep_missing(serde_json::to_value(solid)?, input),
+                None => input,
+            };
             let a: ChangedPart = args(input)?;
             Patch::UpdateSolid { part_id: a.part_id, name: a.name, solid: a.solid }
         }
         "add_joint" => {
             let a: NewJoint = args(input)?;
             Patch::AddJoint { a: a.part_a, b: a.part_b, hardware: a.hardware, count: a.count, glue: a.glue }
+        }
+        "set_motion" => {
+            let mut input = input;
+            if input["seconds"].is_null() {
+                input["seconds"] = json!(3);
+            }
+            Patch::SetMotion { motion: args(input)? }
         }
         "remove_joint" => Patch::RemoveJoint { joint_id: args::<JointId>(input)?.joint_id },
         "add_requirement" => Patch::AddRequirement { text: args::<Text>(input)?.text },
@@ -599,6 +709,15 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
         other => bail!("unknown tool `{other}`"),
     };
     let (_, events) = store.apply_patch(catalog, project, origin, patch).await?;
+    // A bought thing we already have a model for is drawn with it at once, so no agent spends time on it.
+    for event in &events {
+        if let EventPayload::ComponentAdded { part } = &event.payload {
+            if let (Some(_), None, Some(key)) = (&part.custom, &part.solid, crate::models::for_name(&part.name)) {
+                let origin = Origin { session_id: Some(context.session_id), task_key: context.task_key.as_deref() };
+                store.apply_patch(catalog, project, origin, Patch::SetModel { part_id: part.id.clone(), model: key.to_owned() }).await?;
+            }
+        }
+    }
     let result = events.iter().find_map(|e| match &e.payload {
         EventPayload::ComponentAdded { part } => Some(json!({ "part_id": part.id })),
         EventPayload::WireConnected { wire } => Some(json!({ "wire_id": wire.id })),
@@ -612,40 +731,17 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
 #[cfg(test)]
 mod tests {
     use super::*;
-    use oswi_core::{Mode, ProviderKind};
-    use oswi_storage::ManagedPostgres;
 
-    #[tokio::test]
-    async fn connect_pins_adds_every_wire_in_one_call() {
-        let root = std::env::temp_dir().join(format!("oswi-test-{}", uuid::Uuid::new_v4().simple()));
-        let postgres = ManagedPostgres::new(&root).unwrap();
-        let store = Store::connect(postgres.start().await.unwrap()).await.unwrap();
-        let catalog = Catalog::builtin().unwrap();
-        let project = store.create_project("Luz", "LED", Mode::Autopilot, ProviderKind::ClaudeCode, None).await.unwrap();
-        let context = ToolContext { project_id: project.id, session_id: uuid::Uuid::new_v4(), role: Role::Electronics, task_key: None, exports: root.clone() };
-        let add = |id: &str| json!({ "catalog_id": id });
-        let board = call(&store, &catalog, &context, "add_component", add("arduino-uno-r3")).await.unwrap()["part_id"].as_str().unwrap().to_owned();
-        let led = call(&store, &catalog, &context, "add_component", add("led-5mm")).await.unwrap()["part_id"].as_str().unwrap().to_owned();
+    #[test]
+    fn long_task_reports_are_cut_short() {
+        assert_eq!(super::gist("listo"), "listo");
+        assert_eq!(super::gist(&"á".repeat(900)).chars().count(), 301);
+    }
 
-        let wires = json!({ "wires": [
-            { "from_part": board, "from_pin": "D9", "to_part": led, "to_pin": "A" },
-            { "from_part": board, "from_pin": "NOPE", "to_part": led, "to_pin": "K" },
-            { "from_part": board, "from_pin": "GND", "to_part": led, "to_pin": "K" },
-        ] });
-        let results = call(&store, &catalog, &context, "connect_pins", wires).await.unwrap();
-        let results = results.as_array().unwrap();
-        assert!(results[0]["wire_id"].is_string());
-        assert!(results[1]["error"].is_string(), "a bad pin fails alone");
-        assert!(results[2]["wire_id"].is_string());
-        assert_eq!(store.graph(project.id).await.unwrap().wires.len(), 2);
-        assert!(call(&store, &catalog, &context, "connect_pins", json!({ "wires": [] })).await.is_err());
-        let as_text = json!({ "wires": json!([{ "from_part": board, "from_pin": "D8", "to_part": led, "to_pin": "A" }]).to_string() });
-        assert!(call(&store, &catalog, &context, "connect_pins", as_text).await.unwrap()[0]["wire_id"].is_string());
-
-        let single = json!({ "from_part": board, "from_pin": "D10", "to_part": led, "to_pin": "A" });
-        assert!(call(&store, &catalog, &context, "connect_pins", single).await.unwrap()["wire_id"].is_string());
-
-        postgres.stop().await.unwrap();
-        let _ = std::fs::remove_dir_all(root);
+    #[test]
+    fn an_update_keeps_what_it_does_not_mention() {
+        let current = json!({ "shape": "shell", "wall": "2", "size": ["width", "40", "60"], "holes": [1] });
+        let merged = keep_missing(current, json!({ "part_id": "M1", "size": ["80", "40", "60"], "holes": [] }));
+        assert_eq!(merged, json!({ "part_id": "M1", "shape": "shell", "wall": "2", "size": ["80", "40", "60"], "holes": [] }));
     }
 }

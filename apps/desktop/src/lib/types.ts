@@ -197,7 +197,18 @@ export interface Wire {
   color: string;
 }
 
+export interface Motion {
+  name: string;
+  kind: "swing" | "hinge" | "spin" | "slide";
+  parts: string[];
+  pivot: Vec3;
+  axis: "x" | "y" | "z";
+  amount: number;
+  seconds: number;
+}
+
 export interface Graph {
+  motions?: Motion[];
   requirements: { id: string; text: string }[];
   assumptions: string[];
   parts: Part[];
@@ -247,6 +258,7 @@ export type Payload =
   | { type: "ComponentAdded"; part: Part }
   | { type: "ComponentRemoved"; part_id: string }
   | { type: "ModelSet"; part_id: string; model: string }
+  | { type: "MotionSet"; motion: Motion }
   | { type: "ComponentMoved"; part_id: string; position: Vec3; rotation: Vec3 }
   | { type: "WireConnected"; wire: Wire }
   | { type: "WireDisconnected"; wire_id: string }
@@ -317,6 +329,7 @@ export interface ShopLine {
   price_low: number | null;
   price_high: number | null;
   price_seen_in_a_store: boolean;
+  optional: boolean;
   pinout_unverified: boolean;
   stores: { store: string; price: number | null }[];
   material: boolean;
@@ -325,6 +338,8 @@ export interface ShopLine {
 export interface ShoppingList {
   prices_checked_on: string;
   total_low: number;
+  optional_low: number;
+  optional_high: number;
   total_high: number;
   budget_usd: number | null;
   parts_without_price: number;

@@ -1,5 +1,6 @@
 mod booklet;
 mod build;
+mod brief;
 mod models;
 mod shop;
 mod tools;

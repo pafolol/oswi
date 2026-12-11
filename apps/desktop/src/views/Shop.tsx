@@ -19,6 +19,7 @@ function Item({ line }: { line: ShopLine }) {
         {line.quantity > 1 && <span className="absolute top-2 right-2 rounded-full bg-accent px-2.5 py-0.5 font-semibold text-accent-ink">× {line.quantity}</span>}
       </div>
       <h3 className="mt-3 text-[15px] leading-snug font-semibold">{line.name}</h3>
+      {line.optional && <p className="text-[11.5px] font-semibold text-muted">Opcional, no está en el total</p>}
       {line.price_low !== null && line.price_high !== null ? (
         <p className="mt-1">
           <span className="font-display text-[19px] font-semibold">{priceRange(line.price_low, line.price_high)}</span>
@@ -166,8 +167,9 @@ export default function Shop() {
                         : `Dentro de tu presupuesto de $${list.budget_usd}`}
                   </p>
                 )}
+                {list.optional_high > 0 && <p className="mt-0.5">Si además quieres barnizarlo: {priceRange(list.optional_low, list.optional_high)} más.</p>}
                 <p className="max-w-xl text-muted">
-                  Por todo lo de abajo, sin envío, impuestos ni herramientas.
+                  Por lo necesario para armarlo, sin envío, impuestos ni herramientas.
                   {list.prices_checked_on && ` Los precios se consultaron el ${list.prices_checked_on} y cambian seguido, así que confirma en la tienda.`}
                   {list.parts_without_price > 0 && ` ${list.parts_without_price === 1 ? "1 no tiene precio todavía." : `${list.parts_without_price} no tienen precio todavía.`}`}
                 </p>

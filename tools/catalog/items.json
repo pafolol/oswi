@@ -1,0 +1,302 @@
+[
+ [
+  "motor-reductor-dc",
+  "Motor DC con caja reductora amarillo tipo TT, con eje blanco a ambos lados",
+  "70 x 22 x 37 mm"
+ ],
+ [
+  "motor-12v-metalico",
+  "Motor DC 12 V metálico con reductora redonda y eje con cara plana, acostado sobre X",
+  "80 x 37 x 37 mm"
+ ],
+ [
+  "servo-sg90",
+  "Micro servo SG90 azul con brazo blanco y cable de tres hilos",
+  "23 x 29 x 12 mm"
+ ],
+ [
+  "motor-paso-nema17",
+  "Motor a pasos NEMA 17 con tapas de aluminio, cuerpo negro, eje y cuatro tornillos",
+  "42 x 60 x 42 mm"
+ ],
+ [
+  "bomba-agua-mini",
+  "Mini bomba de agua sumergible con salida lateral y cable",
+  "45 x 30 x 24 mm"
+ ],
+ [
+  "bateria-12v-sellada",
+  "Batería de plomo sellada 12 V 7 Ah negra con terminales roja y negra y etiqueta",
+  "151 x 99 x 65 mm"
+ ],
+ [
+  "pila-9v",
+  "Pila alcalina de 9 V con sus dos broches arriba",
+  "26 x 48 x 17 mm"
+ ],
+ [
+  "portapilas-4aa",
+  "Portapilas negro con cuatro pilas AA puestas y cables rojo y negro",
+  "63 x 16 x 58 mm"
+ ],
+ [
+  "powerbank",
+  "Batería portátil USB color grafito con puertos y luces, acostada",
+  "140 x 22 x 68 mm"
+ ],
+ [
+  "arduino-uno",
+  "Placa Arduino Uno: PCB azul, puerto USB plateado, conector de corriente negro, chip y tiras de pines",
+  "69 x 15 x 53 mm"
+ ],
+ [
+  "esp32-devkit",
+  "Placa ESP32 DevKit: PCB negra, módulo metálico con antena, puerto micro USB, dos filas de pines dorados",
+  "55 x 12 x 28 mm"
+ ],
+ [
+  "sensor-ultrasonico",
+  "Sensor ultrasónico HC-SR04 de pie mirando hacia +Z: PCB azul, dos cilindros metálicos con malla, cuatro pines",
+  "45 x 21 x 15 mm"
+ ],
+ [
+  "pantalla-oled",
+  "Pantalla OLED pequeña de pie en PCB azul con cristal negro y texto encendido, cuatro pines",
+  "27 x 28 x 4 mm"
+ ],
+ [
+  "modulo-rele",
+  "Módulo relé de un canal: caja azul sobre PCB y bornera verde con tornillos",
+  "50 x 19 x 26 mm"
+ ],
+ [
+  "caja-electronica",
+  "Caja de plástico gris para electrónica con tapa, cuatro tornillos en las esquinas y un prensaestopas lateral",
+  "120 x 55 x 80 mm"
+ ],
+ [
+  "interruptor-balancin",
+  "Interruptor de balancín rojo con marco negro y dos terminales abajo",
+  "21 x 25 x 15 mm"
+ ],
+ [
+  "boton-arcade",
+  "Botón grande tipo arcade rojo con aro negro y rosca",
+  "33 x 35 x 33 mm"
+ ],
+ [
+  "panel-solar-chico",
+  "Panel solar pequeño acostado con marco de aluminio, celdas azul oscuro y líneas plateadas",
+  "200 x 17 x 150 mm"
+ ],
+ [
+  "foco-led-exterior",
+  "Reflector LED de exterior negro con cristal, soporte en U y cable",
+  "120 x 130 x 40 mm"
+ ],
+ [
+  "ventilador-pc",
+  "Ventilador de computadora negro de pie con siete aspas y marco cuadrado",
+  "80 x 80 x 25 mm"
+ ],
+ [
+  "mosqueton-acero",
+  "Mosquetón de acero con seguro de rosca, acostado",
+  "100 x 10 x 55 mm"
+ ],
+ [
+  "armella-rosca",
+  "Armella cerrada de acero con rosca para madera, de pie",
+  "25 x 60 x 6 mm"
+ ],
+ [
+  "polea-acero",
+  "Polea sencilla de acero de pie con rueda acanalada y ojo giratorio arriba",
+  "40 x 85 x 25 mm"
+ ],
+ [
+  "rueda-giratoria",
+  "Rueda giratoria con placa de cuatro agujeros arriba, horquilla metálica y llanta de hule gris",
+  "60 x 70 x 40 mm"
+ ],
+ [
+  "bisagra-acero",
+  "Bisagra de acero abierta y acostada, con perno central y seis tornillos",
+  "75 x 6 x 50 mm"
+ ],
+ [
+  "jaladera-barra",
+  "Jaladera de barra de acero cepillado con dos postes, acostada",
+  "160 x 35 x 12 mm"
+ ],
+ [
+  "escuadra-metal",
+  "Escuadra metálica en L con refuerzo diagonal y agujeros",
+  "100 x 100 x 20 mm"
+ ],
+ [
+  "pata-niveladora",
+  "Pata niveladora para mueble con base de hule y rosca de acero",
+  "40 x 55 x 40 mm"
+ ],
+ [
+  "manivela-mano",
+  "Manivela de acero con mango de plástico negro giratorio, acostada",
+  "150 x 60 x 30 mm"
+ ],
+ [
+  "maceta-barro",
+  "Maceta de barro con borde, tierra oscura y una planta de hojas verdes",
+  "180 x 280 x 180 mm"
+ ],
+ [
+  "regadera-metal",
+  "Regadera de jardín de metal pintado verde con pico largo, roseta y asa",
+  "420 x 280 x 160 mm"
+ ],
+ [
+  "cubeta-plastico",
+  "Cubeta de plástico azul abierta con asa metálica y mango",
+  "280 x 300 x 280 mm"
+ ],
+ [
+  "plato-mascota",
+  "Plato para mascota de acero inoxidable con base de hule y croquetas dentro",
+  "180 x 55 x 180 mm"
+ ],
+ [
+  "botella-plastico",
+  "Botella de plástico transparente con tapa azul y etiqueta",
+  "85 x 310 x 85 mm"
+ ],
+ [
+  "cojin-cuadrado",
+  "Cojín cuadrado acostado de tela color terracota, abultado, con costura en el borde",
+  "400 x 110 x 400 mm"
+ ],
+ [
+  "candado-laton",
+  "Candado de latón con gancho de acero",
+  "40 x 65 x 18 mm"
+ ],
+ [
+  "manguera-enrollada",
+  "Manguera de jardín verde enrollada y acostada en varias vueltas con conector de latón",
+  "320 x 70 x 320 mm"
+ ],
+ [
+  "altavoz-redondo",
+  "Bocina redonda pequeña de frente hacia +Z con marco metálico, cono negro y dos terminales",
+  "50 x 50 x 20 mm"
+ ],
+ [
+  "camara-modulo",
+  "Módulo de cámara de pie: PCB verde, lente negra redonda y cable plano naranja",
+  "25 x 24 x 9 mm"
+ ],
+ [
+  "sensor-humedad-suelo",
+  "Sensor de humedad de suelo de pie: dos puntas largas doradas hacia abajo, placa y tres cables",
+  "22 x 98 x 6 mm"
+ ],
+ [
+  "silla-madera",
+  "Silla de comedor de madera clara con respaldo de tablas",
+  "450 x 900 x 500 mm"
+ ],
+ [
+  "silla-oficina",
+  "Silla de oficina negra con cinco ruedas, pistón, asiento acolchado y respaldo",
+  "600 x 1000 x 600 mm"
+ ],
+ [
+  "lampara-escritorio",
+  "Lámpara de escritorio negra articulada con foco encendido en luz cálida",
+  "250 x 450 x 150 mm"
+ ],
+ [
+  "laptop",
+  "Computadora portátil gris abierta con teclado y pantalla encendida",
+  "320 x 220 x 230 mm"
+ ],
+ [
+  "monitor",
+  "Monitor de computadora con base y pantalla encendida con un paisaje de colores",
+  "610 x 450 x 200 mm"
+ ],
+ [
+  "libros-pila",
+  "Pila de cuatro libros de distintos colores, acostados",
+  "220 x 120 x 160 mm"
+ ],
+ [
+  "taza-cafe",
+  "Taza de cerámica blanca con asa y café dentro",
+  "110 x 95 x 80 mm"
+ ],
+ [
+  "planta-monstera",
+  "Planta monstera grande en maceta blanca",
+  "500 x 800 x 500 mm"
+ ],
+ [
+  "suculenta",
+  "Suculenta pequeña en maceta de cemento",
+  "100 x 100 x 100 mm"
+ ],
+ [
+  "bicicleta",
+  "Bicicleta urbana roja de pie vista de lado a lo largo de X, dos ruedas con rayos, manubrio, asiento y cadena",
+  "1700 x 1000 x 500 mm"
+ ],
+ [
+  "caja-carton",
+  "Caja de cartón cerrada con cinta adhesiva",
+  "400 x 300 x 300 mm"
+ ],
+ [
+  "caja-herramientas",
+  "Caja de herramientas roja de metal con asa y broches",
+  "420 x 220 x 200 mm"
+ ],
+ [
+  "taladro",
+  "Taladro inalámbrico amarillo y negro con batería y broca, apoyado sobre su batería",
+  "230 x 210 x 80 mm"
+ ],
+ [
+  "martillo",
+  "Martillo con cabeza de acero y mango de madera, acostado",
+  "330 x 35 x 130 mm"
+ ],
+ [
+  "perro-juguete",
+  "Perro mediano color miel estilizado, sentado",
+  "300 x 500 x 450 mm"
+ ],
+ [
+  "gato",
+  "Gato gris estilizado sentado con cola enroscada",
+  "200 x 320 x 280 mm"
+ ],
+ [
+  "pelota",
+  "Pelota de fútbol blanca con parches negros",
+  "220 x 220 x 220 mm"
+ ],
+ [
+  "farol-jardin",
+  "Farol solar de jardín negro con vidrio y luz cálida sobre una estaca",
+  "130 x 500 x 130 mm"
+ ],
+ [
+  "tijeras-poda",
+  "Tijeras de podar con mangos rojos, acostadas",
+  "210 x 25 x 70 mm"
+ ],
+ [
+  "bote-pintura",
+  "Bote de pintura metálico con asa, tapa a un lado y etiqueta de color",
+  "180 x 200 x 180 mm"
+ ]
+]

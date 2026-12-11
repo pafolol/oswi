@@ -1,6 +1,6 @@
 import { ContactShadows, Html, Line, OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Cable, Expand, Focus, ScanEye } from "lucide-react";
+import { Cable, Expand, Focus, Pause, Play, ScanEye } from "lucide-react";
 import { memo, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { roles } from "../lib/roles";
@@ -13,6 +13,7 @@ import { finishOfName, looks, type Finish } from "../lib/finishes";
 import { FinishMaterial } from "./Finish";
 import { Tree } from "./Tree";
 import { PhotoButton, PhotoStudio } from "./Photo";
+import { Moving } from "./Moving";
 import { Sculpted } from "./Sculpted";
 import { GadgetModel, gadgetOf } from "./Gadgets";
 import { Solid, type Drilled } from "./Solid";
@@ -401,15 +402,19 @@ export interface BuildStep {
   hardware?: { id: string; fasteners: Fastener[]; focus: [Vec3, Vec3] | null; marks: Mark[]; drilling: boolean };
 }
 
+const still: never[] = [];
+
 export default function Viewport({ step, hole = 1, onHole }: { step?: BuildStep; hole?: number; onHole?: (n: number) => void }) {
   const parts = useStore((s) => s.snapshot?.graph.parts);
   const wires = useStore((s) => s.snapshot?.graph.wires);
+  const motions = useStore((s) => s.snapshot?.graph.motions) ?? still;
   const findings = useStore((s) => s.snapshot?.findings);
   const catalog = useStore((s) => s.catalog);
   const selected = useStore((s) => s.selectedPart);
   const theme = useStore((s) => s.theme);
   const effects = useStore((s) => s.effects);
   const [xray, setXray] = useState(false);
+  const [playing, setPlaying] = useState(false);
   const [exploded, setExploded] = useState(false);
   const [showWires, setShowWires] = useState(true);
   const [fit, setFit] = useState(0);
@@ -495,23 +500,38 @@ export default function Viewport({ step, hole = 1, onHole }: { step?: BuildStep;
           color="#232647"
         />
         <group name="product">
-        {(step ? parts.filter((p) => step.parts.includes(p.id)) : parts).map((part) => (
-          <PartMesh
-            key={part.id}
-            part={part}
-            component={part.catalog_id ? catalog[part.catalog_id] : undefined}
-            selected={step ? step.lit.includes(part.id) && !step.hardware?.drilling && !(fromBelow(step) && part.id === step.hardware?.fasteners[0].through) : selected === part.id}
-            faulty={!step && faulty.has(part.id)}
-            xray={xray}
-            explode={explode}
-            effect={effects[part.id]}
-            onReady={onReady}
-            labelled={!step}
-            centre={bounds.centre}
-            drilled={drilled.get(part.id)}
-          />
-        ))}
-          {!step && explode === 0 && !xray && <Installed fasteners={bolts} scale={SCALE} />}
+        {(() => {
+          const draw = (part: Part) => (
+            <PartMesh
+              key={part.id}
+              part={part}
+              component={part.catalog_id ? catalog[part.catalog_id] : undefined}
+              selected={step ? step.lit.includes(part.id) && !step.hardware?.drilling && !(fromBelow(step) && part.id === step.hardware?.fasteners[0].through) : selected === part.id}
+              faulty={!step && faulty.has(part.id)}
+              xray={xray}
+              explode={explode}
+              effect={effects[part.id]}
+              onReady={onReady}
+              labelled={!step}
+              centre={bounds.centre}
+              drilled={drilled.get(part.id)}
+            />
+          );
+          if (step) return parts.filter((p) => step.parts.includes(p.id)).map(draw);
+          const moves = new Map<string, number>();
+          motions.forEach((m, i) => m.parts.forEach((id) => moves.has(id) || moves.set(id, i)));
+          return (
+            <>
+              {parts.filter((p) => !moves.has(p.id)).map(draw)}
+              {motions.map((motion, i) => (
+                <Moving key={motion.name} motion={motion} playing={playing && explode === 0} scale={SCALE}>
+                  {parts.filter((p) => moves.get(p.id) === i).map(draw)}
+                </Moving>
+              ))}
+            </>
+          );
+        })()}
+          {!step && explode === 0 && !xray && !playing && <Installed fasteners={bolts} scale={SCALE} />}
           {step?.hardware && !step.hardware.drilling && <Hardware key={step.hardware.id} fasteners={step.hardware.fasteners} scale={SCALE} current={hole} />}
           {step?.hardware && step.hardware.marks.length > 0 && <Measures marks={step.hardware.marks} selected={hole} scale={SCALE} dots={step.hardware.drilling} onSelect={(n) => onHole?.(n)} />}
           {step ? (
@@ -525,6 +545,12 @@ export default function Viewport({ step, hole = 1, onHole }: { step?: BuildStep;
         <Camera parts={parts} request={fit} held={held} step={step} hole={hole} />
       </Canvas>
 
+      {playing && !step && motions.length > 0 && (
+        <p className="pointer-events-none absolute bottom-16 left-1/2 -translate-x-1/2 rounded-full bg-glass px-3 py-1 text-[12px] whitespace-nowrap shadow-float backdrop-blur-xl">
+          {motions.length === 1 ? `${motions[0].name}. ` : ""}Movimiento ilustrativo, no probado.
+        </p>
+      )}
+
       {parts.length === 0 && (
         <div className="pointer-events-none absolute inset-0">
           <Empty title="Tu producto aparecerá aquí">Míralo tomar forma a medida que el equipo agrega cada pieza.</Empty>
@@ -535,6 +561,12 @@ export default function Viewport({ step, hole = 1, onHole }: { step?: BuildStep;
         {wires.length > 0 && (
           <Button onClick={() => setShowWires(!showWires)} className={tool(showWires)} aria-pressed={showWires} title="Cables" aria-label="Mostrar cables">
             <Cable size={16} />
+          </Button>
+        )}
+        {!step && motions.length > 0 && (
+          <Button onClick={() => setPlaying(!playing)} className={`gap-1.5 !px-3 ${playing ? "!bg-accent-soft !text-accent" : ""}`} aria-pressed={playing} title="Ver cómo se mueve">
+            {playing ? <Pause size={16} /> : <Play size={16} />}
+            {playing ? "Parar" : "Mover"}
           </Button>
         )}
         {!step && parts.length > 0 && <PhotoButton outdoors={outdoors} />}

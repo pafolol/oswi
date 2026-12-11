@@ -107,16 +107,21 @@ fn consumer(part: &Part, catalog: &Catalog) -> Option<Consumer> {
             component.supply_current_ma
         }
         None => {
-            let bought = part.bought.as_ref().filter(|b| !b.owned)?;
-            let name = format!("{} {}", part.name, bought.search).to_lowercase();
-            let electric = ["motor", "bomba de", "ventilador", "luz led", "tira led", "lámpara"].iter().any(|w| name.contains(w));
-            if !electric || ["soporte", "escuadra", "tornillo", "caja"].iter().any(|w| part.name.to_lowercase().starts_with(w)) {
+            part.bought.as_ref().filter(|b| !b.owned)?;
+            if !is_electric(&part.name) {
                 return None;
             }
             None
         }
     };
     Some(Consumer { id: part.id.clone(), name: part.name.clone(), milliamps })
+}
+
+/// A bought thing draws power when it is the thing itself, not a screw or a cover named after it.
+fn is_electric(name: &str) -> bool {
+    const STARTS: [&str; 9] = ["motor", "bomba", "ventilador", "controlador", "tira led", "luz", "lámpara", "reflector", "foco"];
+    let name = name.to_lowercase();
+    STARTS.iter().any(|w| name.starts_with(w))
 }
 
 /// Mass in kg and where its middle is, in the part's own coordinates.
@@ -241,6 +246,13 @@ mod tests {
         let stability = result.stability.unwrap();
         assert!((stability.tilt_degrees - 11.31).abs() < 0.1, "{stability:?}");
         assert!((stability.push_kg - 5.44).abs() < 0.05, "{stability:?}");
+    }
+
+    #[test]
+    fn screws_for_a_motor_do_not_draw_power() {
+        assert!(is_electric("Motor de limpiaparabrisas 12 V"));
+        assert!(!is_electric("3 tornillos del motor"));
+        assert!(!is_electric("Tapa de lluvia del motor"));
     }
 
     #[test]
