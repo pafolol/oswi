@@ -58,17 +58,19 @@ function Label({ text, at, background, color, anchor, height, onClick }: { text:
   );
 }
 
-export function Measures({ marks, selected, scale, onSelect }: { marks: Mark[]; selected: number; scale: number; onSelect: (n: number) => void }) {
+export function Measures({ marks, selected, scale, dots, onSelect }: { marks: Mark[]; selected: number; scale: number; dots: boolean; onSelect: (n: number) => void }) {
   const world = (p: Vec3) => p.map((v) => v * scale) as Vec3;
   const current = marks.find((m) => m.number === selected) ?? marks[0];
   return (
     <>
       {marks.map((mark) => (
         <group key={mark.number}>
-          <mesh position={world(mark.at)} renderOrder={19}>
-            <sphereGeometry args={[(mark.bit_mm / 2) * scale, 20, 20]} />
-            <meshBasicMaterial color={mark === current ? ACCENT : INK} depthTest={false} transparent />
-          </mesh>
+          {dots && (
+            <mesh position={world(mark.at)} renderOrder={19}>
+              <sphereGeometry args={[(mark.bit_mm / 2) * scale, 20, 20]} />
+              <meshBasicMaterial color={mark === current ? ACCENT : INK} depthTest={false} transparent />
+            </mesh>
+          )}
           <Label
             text={String(mark.number)}
             at={world(mark.at)}

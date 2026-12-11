@@ -1,12 +1,17 @@
 import { useGLTF } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
-import { Suspense, useMemo, useRef } from "react";
+import { Suspense, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import type { Fastener } from "../lib/types";
 import { models } from "./scene";
 
 const CYCLE_MS = 2600;
 const TRAVEL_MM = 55;
+const DRIVE_MS = 3400;
+const HOVER_MM = 14;
+const PROUD_MM = 0.35;
+const TURNS = 7;
+const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const UP = new THREE.Vector3(0, 1, 0);
 
 function onTop(material: THREE.Material) {
@@ -39,15 +44,46 @@ function Real({ url, scale, overlay }: { url: string; scale: number; overlay: bo
 function Plain({ fastener, scale }: { fastener: Fastener; scale: number }) {
   const length = fastener.length * scale;
   const radius = (fastener.diameter / 2) * scale;
+  const screw = fastener.kind === "screw";
+  const thread = useMemo(() => {
+    if (!screw) return null;
+    const from = fastener.length * 0.3;
+    const to = fastener.length - 3;
+    const turns = (to - from) / 1.8;
+    const count = Math.ceil(turns * 14);
+    const points = Array.from({ length: count }, (_, i) => {
+      const t = i / (count - 1);
+      const angle = t * turns * Math.PI * 2;
+      return new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle)).multiplyScalar(radius * 0.92).setY((from + (to - from) * t) * scale);
+    });
+    return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), points.length, 0.38 * scale, 6);
+  }, [screw, fastener.length, radius, scale]);
+  const material = <meshStandardMaterial color={screw ? "#b9bec6" : "#c98a3e"} metalness={screw ? 0.9 : 0} roughness={0.35} transparent={!screw} />;
+  if (!screw)
+    return (
+      <mesh position={[0, length / 2, 0]} renderOrder={12}>
+        <cylinderGeometry args={[radius, radius, length, 20]} />
+        {material}
+      </mesh>
+    );
+  const tip = 4 * scale;
   return (
-    <mesh position={[0, length / 2, 0]} renderOrder={12}>
-      <cylinderGeometry args={[radius, radius, length, 20]} />
-      <meshStandardMaterial color={fastener.kind === "screw" ? "#b9bec6" : "#c98a3e"} metalness={fastener.kind === "screw" ? 0.9 : 0} roughness={0.35} transparent />
-    </mesh>
+    <group>
+      <Head hardware={fastener.hardware} scale={scale} />
+      <mesh position={[0, (length - tip) / 2, 0]}>
+        <cylinderGeometry args={[radius * 0.72, radius * 0.72, length - tip, 20]} />
+        {material}
+      </mesh>
+      <mesh position={[0, length - tip / 2, 0]}>
+        <coneGeometry args={[radius * 0.72, tip, 20]} />
+        {material}
+      </mesh>
+      <mesh geometry={thread!}>{material}</mesh>
+    </group>
   );
 }
 
-function Piece({ fastener, scale }: { fastener: Fastener; scale: number }) {
+function Dowel({ fastener, scale }: { fastener: Fastener; scale: number }) {
   const group = useRef<THREE.Group>(null);
   const invalidate = useThree((s) => s.invalidate);
   const direction = new THREE.Vector3(...fastener.direction);
@@ -57,7 +93,7 @@ function Piece({ fastener, scale }: { fastener: Fastener; scale: number }) {
   useFrame(() => {
     const g = group.current;
     if (!g) return;
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const still = reducedMotion();
     const t = still ? 0 : (performance.now() % CYCLE_MS) / CYCLE_MS;
     const out = still ? 1 : Math.max(0, 1 - t / 0.6) ** 2;
     g.position.set(...fastener.start).addScaledVector(direction, -out * TRAVEL_MM).multiplyScalar(scale);
@@ -68,6 +104,41 @@ function Piece({ fastener, scale }: { fastener: Fastener; scale: number }) {
     <group ref={group}>
       <group quaternion={turn}>
         <Suspense fallback={null}>{url ? <Real url={url} scale={scale} overlay /> : <Plain fastener={fastener} scale={scale} />}</Suspense>
+      </group>
+    </group>
+  );
+}
+
+function Screw({ fastener, scale, state }: { fastener: Fastener; scale: number; state: "waiting" | "driving" | "in" }) {
+  const group = useRef<THREE.Group>(null);
+  const spin = useRef<THREE.Group>(null);
+  const invalidate = useThree((s) => s.invalidate);
+  const direction = new THREE.Vector3(...fastener.direction);
+  const turn = new THREE.Quaternion().setFromUnitVectors(UP, direction);
+  const url = models[fastener.hardware];
+  const clear = fastener.length + HOVER_MM;
+
+  useEffect(() => invalidate(), [state, invalidate]);
+  useFrame(() => {
+    const g = group.current;
+    if (!g || !spin.current) return;
+    const still = reducedMotion();
+    const t = (performance.now() % DRIVE_MS) / DRIVE_MS;
+    const driven = state === "in" ? 1 : state === "waiting" ? 0 : still ? 0.6 : THREE.MathUtils.smoothstep(t, 0.15, 0.75);
+    g.position
+      .set(...fastener.start)
+      .addScaledVector(direction, -(clear * (1 - driven) + PROUD_MM))
+      .multiplyScalar(scale);
+    spin.current.rotation.y = driven * TURNS * Math.PI * 2;
+    if (state === "driving" && !still) invalidate();
+  });
+
+  return (
+    <group ref={group}>
+      <group quaternion={turn}>
+        <group ref={spin}>
+          <Suspense fallback={null}>{url ? <Real url={url} scale={scale} overlay={false} /> : <Plain fastener={fastener} scale={scale} />}</Suspense>
+        </group>
       </group>
     </group>
   );
@@ -127,13 +198,19 @@ function ClearDepth() {
   );
 }
 
-export function Hardware({ fasteners, scale }: { fasteners: Fastener[]; scale: number }) {
+export function Hardware({ fasteners, scale, current }: { fasteners: Fastener[]; scale: number; current: number }) {
+  const screws = fasteners.filter((f) => f.kind === "screw");
+  const driving = screws.some((f) => f.number === current) ? current : 1;
   return (
     <>
       <ClearDepth />
-      {fasteners.map((f) => (
-        <Piece key={`${f.joint}-${f.number}`} fastener={f} scale={scale} />
-      ))}
+      {fasteners.map((f) =>
+        f.kind === "screw" ? (
+          <Screw key={`${f.joint}-${f.number}`} fastener={f} scale={scale} state={f.number === driving ? "driving" : f.number < driving ? "in" : "waiting"} />
+        ) : (
+          <Dowel key={`${f.joint}-${f.number}`} fastener={f} scale={scale} />
+        ),
+      )}
     </>
   );
 }

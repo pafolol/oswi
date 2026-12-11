@@ -435,7 +435,7 @@ export default function Viewport({ step, hole = 1, onHole }: { step?: BuildStep;
             component={part.catalog_id ? catalog[part.catalog_id] : undefined}
             selected={step ? step.lit.includes(part.id) && !step.hardware?.drilling && !(fromBelow(step) && part.id === step.hardware?.fasteners[0].through) : selected === part.id}
             faulty={!step && faulty.has(part.id)}
-            xray={xray || (fromBelow(step) && part.id === step?.hardware?.fasteners[0].through)}
+            xray={xray}
             explode={explode}
             effect={effects[part.id]}
             onReady={onReady}
@@ -444,8 +444,8 @@ export default function Viewport({ step, hole = 1, onHole }: { step?: BuildStep;
             drilled={drilled.get(part.id)}
           />
         ))}
-          {step?.hardware && !step.hardware.drilling && <Hardware key={step.hardware.id} fasteners={step.hardware.fasteners} scale={SCALE} />}
-          {step?.hardware && step.hardware.marks.length > 0 && <Measures marks={step.hardware.marks} selected={hole} scale={SCALE} onSelect={(n) => onHole?.(n)} />}
+          {step?.hardware && !step.hardware.drilling && <Hardware key={step.hardware.id} fasteners={step.hardware.fasteners} scale={SCALE} current={hole} />}
+          {step?.hardware && step.hardware.marks.length > 0 && <Measures marks={step.hardware.marks} selected={hole} scale={SCALE} dots={step.hardware.drilling} onSelect={(n) => onHole?.(n)} />}
         </group>
         {step ? (
           <Wires wires={wires.filter((w) => step.wires.includes(w.id))} parts={parts} explode={0} active={step.wire} />
