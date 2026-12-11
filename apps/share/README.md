@@ -26,6 +26,14 @@ cd apps/share && python3 -m http.server 8000   # open http://localhost:8000 (sha
 
 Screenshots in `img/` are JPEG copies of `docs/screenshots/*.png` (`sips -s format jpeg -Z 1600`).
 
+## 3D viewer
+
+`viewer/` is the 3D view embedded (iframe) at the top of every `/p/<id>` page: `/viewer/?id=<id>` fetches
+`/p/<id>.json` and renders it with the desktop app's `Viewport`. It is build output of `apps/desktop` (entry
+`viewer.html`), git-ignored because it carries every `.glb` model (~70 MB; browsers only fetch the ones a design uses).
+Rebuild with `cd apps/desktop && npx -y pnpm@10 run build:viewer` and upload the whole `viewer/` folder. Optional
+`&theme=light|dark`, otherwise it follows the system.
+
 ## API
 
 ### `POST /api/share.php`
