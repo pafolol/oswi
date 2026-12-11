@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OSWI</title>
+<meta name="claude:search" content="Landing page de OSWI, una app de macOS donde describes un producto físico y un equipo de agentes de IA diseña su ensamblaje 3D, el circuito, el firmware y la guía de armado. Página oscura con capturas reales de la app, pasos de cómo funciona y el estado del proyecto.">
+<meta name="description" content="Describe un producto. Un equipo de agentes diseña el ensamblaje 3D, el circuito, el firmware y la guía de armado.">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: product landing, confident and precise, hardware-maker tone
+   IDEA a product spec sheet: the real app window is the hero, each section is a "sheet" of the pipeline
+   PICTURE the real 3D pet feeder screenshot in a window frame, then one screenshot per stage
+   COLOUR graphite #1c2430 ground (brand icon), brand blue #5a8ff0, app indigo #4f46e5 accent; white sheets below
+   TYPE Inter Tight 700 display + Inter text
+   LAYOUT laptop: title band across the top, app window full width beneath; stages alternate text/image. Phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10151d);--ink:light-dark(#121722,#e8edf5);--soft:light-dark(#4a5465,#a3aebf);--line:light-dark(#e3e7ee,#263040);--panel:light-dark(#f3f5f9,#161d28);--hero:#1c2430;--hero2:#141a23;--blue:#5a8ff0;--indigo:#4f46e5;--warn:#d97706}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(5vw,16px)}
+.band{padding-block:clamp(40px,6vw,88px)}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--hero) 92%,transparent);backdrop-filter:blur(10px);color:#e8edf5}
+nav .wrap{display:flex;align-items:center;gap:20px;min-height:60px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font:700 19px "Inter Tight",sans-serif;text-decoration:none}
+.brand img{width:30px;height:30px}
+nav .links{display:flex;gap:20px;margin-left:auto;flex-wrap:wrap}
+nav .links a{text-decoration:none;color:#b9c4d6;font-size:15px;padding:8px 0}
+nav .links a:hover{color:#fff}
+.hero{background:linear-gradient(180deg,var(--hero),var(--hero2));color:#e8edf5;padding-bottom:0}
+.hero-top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px 56px;align-items:end}
+.hero h1{font-size:clamp(36px,5vw,58px)}
+.hero h1 span{color:#9fbdf6}
+.lede{font-size:18px;color:#b9c4d6;margin:0 0 20px;max-width:34em}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:12px;font-weight:600;text-decoration:none;border:1px solid transparent}
+.btn.primary{background:var(--indigo);color:#fff}
+.btn.primary:hover{background:#4338ca}
+.btn.ghost{border-color:#3a4658;color:#e8edf5}
+.btn.ghost:hover{border-color:#5a6b85}
+.btn:focus-visible,nav a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.window{margin-top:clamp(32px,4vw,56px);border-radius:14px 14px 0 0;overflow:hidden;background:#f2f3f7;box-shadow:0 -1px 0 #ffffff22,0 30px 80px -20px #000a;transform:translateY(0)}
+.window img{width:100%;height:auto}
+.prompt{display:flex;gap:14px;align-items:flex-start;background:#263040;border:1px solid #33405a;border-radius:14px;padding:14px 16px;font-size:15px;color:#dbe3f0}
+.prompt b{display:block;font-size:13px;color:#9fbdf6;font-weight:600;margin-bottom:2px}
+.dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--blue);margin-top:7px;box-shadow:0 0 0 4px #5a8ff033}
+.team{border-bottom:1px solid var(--line)}
+.team h2,.stages h2,.status h2{font-size:clamp(30px,3.6vw,44px);margin-bottom:12px}
+.intro{color:var(--soft);max-width:40em;margin:0 0 32px;font-size:17px}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:14px}
+.role{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.role i{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;color:#fff;font:700 15px "Inter Tight",sans-serif;font-style:normal;margin-bottom:10px}
+.role h3{font-size:18px;margin-bottom:4px}
+.role p{margin:0;color:var(--soft);font-size:15px}
+.stage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center;padding-block:clamp(28px,4vw,48px);border-top:1px solid var(--line)}
+.stage:first-of-type{border-top:0}
+.stage:nth-of-type(even) .shot{order:-1}
+.stage .n{font:600 14px Inter,sans-serif;color:var(--indigo);margin-bottom:8px}
+.stage h3{font-size:clamp(24px,2.6vw,32px);margin-bottom:10px}
+.stage p{color:var(--soft);margin:0 0 10px}
+.stage ul{margin:0;padding-left:1.1em;color:var(--soft)}
+.stage li{margin:4px 0}
+.shot{border-radius:12px;overflow:hidden;border:1px solid var(--line);box-shadow:0 18px 50px -24px #0005;background:#f2f3f7}
+.status{background:var(--panel);border-block:1px solid var(--line)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.rows li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tag{white-space:nowrap;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;align-self:center}
+.tag.ok{background:color-mix(in srgb,#16a34a 16%,transparent);color:light-dark(#15803d,#4ade80)}
+.tag.mid{background:color-mix(in srgb,var(--warn) 18%,transparent);color:light-dark(#b45309,#fbbf24)}
+.tag.no{background:color-mix(in srgb,var(--soft) 18%,transparent);color:var(--soft)}
+.safe h3{font-size:22px;margin-bottom:10px}
+.safe p{color:var(--soft);margin:0 0 12px}
+.end{background:var(--hero);color:#e8edf5;text-align:left}
+.end .wrap{display:flex;gap:24px 48px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.end h2{font-size:clamp(28px,3.4vw,42px);max-width:16em}
+.end p{color:#b9c4d6;margin:10px 0 0}
+footer{background:var(--hero2);color:#8b97ab;font-size:14px;padding-block:22px}
+footer .wrap{display:flex;gap:12px 24px;flex-wrap:wrap;justify-content:space-between}
+@media(max-width:860px){.hero-top,.grid2{grid-template-columns:minmax(0,1fr)}.stage{grid-template-columns:minmax(0,1fr)}.stage .shot,.stage:nth-of-type(even) .shot{order:-1}}
+@media(max-width:600px){nav .links{display:none}.lede{font-size:17px}}
+@media(prefers-reduced-motion:no-preference){.window{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}@keyframes rise{from{transform:translateY(40px);opacity:0}}}
+</style>
+</head>
+<body>
+
+<nav aria-label="Principal">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="img/icon.svg" alt="">OSWI</a>
+    <div class="links">
+      <a href="#equipo">Equipo</a>
+      <a href="#como-funciona">Cómo funciona</a>
+      <a href="#estado">Estado</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero band" id="top">
+  <div class="wrap">
+    <div class="hero-top">
+      <div>
+        <h1>Describe un producto. <span>Un equipo de agentes lo diseña.</span></h1>
+      </div>
+      <div>
+        <p class="lede">OSWI es una app para macOS que convierte una idea en un diseño de hardware: ensamblaje 3D, circuito revisado, firmware que compila y una guía de armado paso a paso.</p>
+        <div class="cta">
+          <a class="btn primary" href="#como-funciona">Ver cómo funciona</a>
+          <a class="btn ghost" href="#estado">Estado del proyecto</a>
+        </div>
+      </div>
+    </div>
+    <div class="window">
+      <img src="img/diseno-nuevo-producto.jpg" width="1600" height="1000" alt="La app OSWI mostrando el ensamblaje 3D de un comedero para mascotas, con las tarjetas de los agentes Chief, Electronics, Mechanical y Firmware a la derecha.">
+    </div>
+  </div>
+</header>
+
+<section class="team band" id="equipo">
+  <div class="wrap">
+    <h2>Cada parte del producto tiene su especialista</h2>
+    <p class="intro">Escribes lo que quieres construir, como “un comedero que suelte una porción de croquetas con un servo cuando presiono un botón”. El agente jefe lo convierte en requisitos y tareas, y el equipo trabaja en paralelo sobre un mismo modelo del producto.</p>
+    <div class="roles">
+      <div class="role"><i style="background:#7c3aed">C</i><h3>Chief</h3><p>Planea, reparte tareas con dependencias y espera tu aprobación en modo colaborativo.</p></div>
+      <div class="role"><i style="background:#e11d48">E</i><h3>Electronics</h3><p>Elige componentes del catálogo, los cablea y pasa las reglas eléctricas.</p></div>
+      <div class="role"><i style="background:#d97706">M</i><h3>Mechanical</h3><p>Diseña la carcasa, soportes y piezas, y las coloca en el ensamblaje 3D.</p></div>
+      <div class="role"><i style="background:#2563eb">F</i><h3>Firmware</h3><p>Escribe el programa para Arduino o ESP32 y lo compila.</p></div>
+      <div class="role"><i style="background:#16a34a">Q</i><h3>Quality</h3><p>Revisa el diseño completo y abre una tarea de corrección si algo falla.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="stages band" id="como-funciona">
+  <div class="wrap">
+    <h2>De una frase a algo que puedes armar</h2>
+    <p class="intro">Los agentes solo cambian el producto con herramientas validadas. Cada cambio queda como una revisión, así que ves en vivo qué hizo cada uno.</p>
+
+    <div class="stage">
+      <div>
+        <div class="n">1 · Circuito</div>
+        <h3>Conexiones que puedes leer y que se revisan solas</h3>
+        <p>El circuito se dibuja como un diagrama con pines reales. Al terminar corren las reglas eléctricas; si encuentran un error, crean una tarea para corregirlo.</p>
+      </div>
+      <div class="shot"><img src="img/diseno-nuevo-circuito.jpg" width="1600" height="1000" loading="lazy" alt="Vista de circuito: botón conectado a D2 de un Arduino Uno y un servo conectado a D9, 5V y GND, con el aviso “Circuit looks good”."></div>
+    </div>
+
+    <div class="stage">
+      <div>
+        <div class="n">2 · Firmware</div>
+        <h3>Código que compila para tu placa</h3>
+        <p>El agente de firmware escribe el programa y OSWI lo compila con arduino-cli. Ves el uso de memoria y espacio antes de tocar hardware.</p>
+        <ul><li>Arduino Uno y ESP32</li><li>Pines comentados según el cableado</li></ul>
+      </div>
+      <div class="shot"><img src="img/codigo-compilado.jpg" width="1600" height="1000" loading="lazy" alt="Vista de código con un programa para Arduino Uno y el aviso “Compiles for Arduino Uno”, 4% de espacio de programa."></div>
+    </div>
+
+    <div class="stage">
+      <div>
+        <div class="n">3 · Armado</div>
+        <h3>Una guía paso a paso, cable por cable</h3>
+        <p>La guía de armado te dice qué cable tomar y en qué pin va cada extremo, con el modelo 3D al lado. Si el diseño aún tiene problemas, te lo advierte antes de encenderlo.</p>
+      </div>
+      <div class="shot"><img src="img/guia-de-armado.jpg" width="1600" height="1000" loading="lazy" alt="Guía de armado de un rover autónomo en el paso 35 de 65, indicando conectar un cable rojo del regulador de 5V al ESP32."></div>
+    </div>
+
+    <div class="stage">
+      <div>
+        <div class="n">4 · Compartir</div>
+        <h3>Un enlace para ver el diseño en otro lado</h3>
+        <p>Comparte un diseño con un enlace. Quien lo abra puede descargarlo o verlo en realidad aumentada desde un iPhone.</p>
+      </div>
+      <div class="shot"><img src="img/ensamblaje-3d.jpg" width="1600" height="1000" loading="lazy" alt="Ensamblaje 3D de un producto en la app OSWI."></div>
+    </div>
+  </div>
+</section>
+
+<section class="status band" id="estado">
+  <div class="wrap grid2">
+    <div>
+      <h2>Dónde está hoy</h2>
+      <p class="intro">OSWI está en desarrollo. Esto es lo que funciona y lo que falta.</p>
+      <ul class="rows">
+        <li><span>Agentes reales (Claude Code y Codex), en vivo</span><span class="tag ok">Listo</span></li>
+        <li><span>Modelo del producto con revisiones y eventos</span><span class="tag ok">Listo</span></li>
+        <li><span>Cableado, vista de circuito y reglas eléctricas</span><span class="tag ok">Listo</span></li>
+        <li><span>Compilación de firmware</span><span class="tag ok">Listo</span></li>
+        <li><span>Catálogo de componentes y ensamblaje 3D</span><span class="tag mid">En curso</span></li>
+        <li><span>Cargar el firmware a una placa conectada</span><span class="tag mid">Siguiente</span></li>
+        <li><span>Simulación</span><span class="tag no">Pendiente</span></li>
+        <li><span>Lista de materiales con proveedores</span><span class="tag no">Pendiente</span></li>
+      </ul>
+    </div>
+    <div class="safe">
+      <h3>Los agentes no tocan tu máquina</h3>
+      <p>Claude Code corre sin herramientas integradas y Codex con un sandbox de solo lectura. Solo pueden cambiar el proyecto a través de las herramientas de OSWI, y cada rol tiene las suyas, revisadas en el servidor.</p>
+      <p>El servidor de herramientas escucha solo en tu equipo, exige un token por sesión que se revoca al terminar y rechaza peticiones que vienen de un navegador.</p>
+      <div class="prompt"><span class="dot"></span><div><b>Ejemplo de pedido</b>Un rover que esquive obstáculos y parpadee un LED cuando detecte uno, sin pasarse del presupuesto.</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="end band">
+  <div class="wrap">
+    <div>
+      <h2>Tu próxima idea, diseñada por un equipo.</h2>
+      <p>OSWI está en desarrollo para macOS.</p>
+    </div>
+    <a class="btn primary" href="#top">Volver arriba</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>OSWI</span>
+    <span>Capturas reales de la app en desarrollo.</span>
+  </div>
+</footer>
+
+</body>
+</html>

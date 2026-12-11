@@ -13,6 +13,17 @@ Tiny PHP service (Apache + PHP 8, mod_rewrite) that stores shared OSWI designs a
 4. Make `data/` writable by PHP (permissions 755; use 775 if saves fail).
 5. Check: `curl -i -X POST https://oswi.pafodev.com/api/share.php` without the key must return 403.
 
+## Landing page
+
+`index.html` + `img/` are the public landing page, served at `https://oswi.pafodev.com/`. They deploy with the
+rest of this folder (step 2 above). Preview locally:
+
+```sh
+cd apps/share && php -S localhost:8000   # open http://localhost:8000
+```
+
+Screenshots in `img/` are JPEG copies of `docs/screenshots/*.png` (`sips -s format jpeg -Z 1600`).
+
 ## API
 
 ### `POST /api/share.php`
