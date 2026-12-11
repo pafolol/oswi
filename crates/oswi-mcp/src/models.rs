@@ -50,10 +50,22 @@ const BY_NAME: &[(&str, &str)] = &[
     ("powerbank", "cat-powerbank"),
     ("caja estanca", "cat-caja-electronica"),
     ("caja para la electrónica", "cat-caja-electronica"),
+    ("silla de oficina", "cat-silla-oficina"),
+    ("silla", "cat-silla-madera"),
+    ("lámpara de escritorio", "cat-lampara-escritorio"),
+    ("monitor", "cat-monitor"),
+    ("libros", "cat-libros-pila"),
+    ("suculenta", "cat-suculenta"),
+    ("monstera", "cat-planta-monstera"),
+    ("bicicleta", "cat-bicicleta"),
+    ("caja de cartón", "cat-caja-carton"),
+    ("taza", "cat-taza-cafe"),
+    ("caja de herramientas", "cat-caja-herramientas"),
 ];
 
 pub fn for_name(name: &str) -> Option<&'static str> {
     let name = name.to_lowercase();
+    let name = name.strip_prefix("tu ").or_else(|| name.strip_prefix("tus ")).unwrap_or(&name);
     let (_, key) = BY_NAME.iter().find(|(start, _)| name.starts_with(start))?;
     BUILTIN.iter().any(|(k, _)| k == key).then_some(*key)
 }
@@ -103,4 +115,17 @@ pub async fn create(exports: &Path, name: &str, size: [f32; 3], pieces: &Value) 
     let entry = Entry { key: key.clone(), name: name.to_owned(), size };
     tokio::fs::write(folder.join(format!("{key}.json")), serde_json::to_vec_pretty(&entry)?).await?;
     Ok(entry)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::for_name;
+
+    #[test]
+    fn a_thing_is_matched_by_what_it_is_not_by_what_it_mentions() {
+        assert_eq!(for_name("Tu bicicleta"), Some("cat-bicicleta"));
+        assert_eq!(for_name("Mosquetón de carga"), Some("cat-mosqueton-acero"));
+        assert_eq!(for_name("Silla de oficina que ya tienes"), Some("cat-silla-oficina"));
+        assert_eq!(for_name("Tornillos de la bisagra"), None);
+    }
 }
