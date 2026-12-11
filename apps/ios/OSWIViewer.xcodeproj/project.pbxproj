@@ -640,11 +640,11 @@
 				};
 			};
 			buildConfigurationList = 36ED12B401A755A47A24E0A1 /* Build configuration list for PBXProject "OSWIViewer" */;
-			developmentRegion = en;
+			developmentRegion = es;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				Base,
-				en,
+				es,
 			);
 			mainGroup = 2DAACA5705069E4FFA0474FB;
 			minimizedProjectReferenceProxies = 1;

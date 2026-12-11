@@ -88,7 +88,8 @@ enum LensAPI {
         request.timeoutInterval = 60
         let (data, response) = try await URLSession.shared.data(for: request)
         guard (response as? HTTPURLResponse)?.statusCode == 200 else {
-            throw NSError(domain: "Lens", code: 1, userInfo: [NSLocalizedDescriptionKey: String(decoding: data, as: UTF8.self)])
+            // The server answers with short English text; show a friendly message instead.
+            throw NSError(domain: "Lens", code: 1, userInfo: [NSLocalizedDescriptionKey: "La lupa no pudo analizar la foto. Inténtalo de nuevo en un momento."])
         }
         return try JSONDecoder().decode(Response.self, from: data).components
     }
