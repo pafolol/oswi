@@ -1,0 +1,139 @@
+{
+  "id": "keypad-4x4",
+  "name": "4 \u00d7 4 membrane keypad",
+  "manufacturer": "Generic",
+  "category": "switch",
+  "description": "Passive matrix keypad with sixteen embossed keys and an eight-way flex connector.",
+  "dimensions_mm": [
+    68,
+    3.988,
+    122
+  ],
+  "pins": [
+    {
+      "name": "R1",
+      "kind": "passive",
+      "position": [
+        -8.89,
+        0.99,
+        60.625
+      ],
+      "required": true
+    },
+    {
+      "name": "R2",
+      "kind": "passive",
+      "position": [
+        -6.35,
+        0.99,
+        60.625
+      ],
+      "required": true
+    },
+    {
+      "name": "R3",
+      "kind": "passive",
+      "position": [
+        -3.81,
+        0.99,
+        60.625
+      ],
+      "required": true
+    },
+    {
+      "name": "R4",
+      "kind": "passive",
+      "position": [
+        -1.27,
+        0.99,
+        60.625
+      ],
+      "required": true
+    },
+    {
+      "name": "C1",
+      "kind": "passive",
+      "position": [
+        1.27,
+        0.99,
+        60.625
+      ],
+      "required": true
+    },
+    {
+      "name": "C2",
+      "kind": "passive",
+      "position": [
+        3.81,
+        0.99,
+        60.625
+      ],
+      "required": true
+    },
+    {
+      "name": "C3",
+      "kind": "passive",
+      "position": [
+        6.35,
+        0.99,
+        60.625
+      ],
+      "required": true
+    },
+    {
+      "name": "C4",
+      "kind": "passive",
+      "position": [
+        8.89,
+        0.99,
+        60.625
+      ],
+      "required": true
+    }
+  ],
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        68,
+        1.62,
+        70
+      ],
+      "position": [
+        0,
+        0.81,
+        -26
+      ],
+      "color": "#253646"
+    },
+    {
+      "shape": "box",
+      "size": [
+        20.9,
+        0.3,
+        47.6
+      ],
+      "position": [
+        0,
+        0.3,
+        31.2
+      ],
+      "color": "#c69f68"
+    },
+    {
+      "shape": "box",
+      "size": [
+        20.32,
+        3.95,
+        7.6
+      ],
+      "position": [
+        0,
+        1.975,
+        57.2
+      ],
+      "color": "#25272c"
+    }
+  ],
+  "verification": "unverified"
+}

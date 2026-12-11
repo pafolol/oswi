@@ -1,0 +1,109 @@
+{
+  "id": "joystick",
+  "name": "Two-axis thumb joystick",
+  "manufacturer": "Generic",
+  "category": "switch",
+  "description": "Dual analog potentiometers and an active-low push switch on a 5-pin breakout.",
+  "dimensions_mm": [
+    26,
+    20.62,
+    37.5
+  ],
+  "pins": [
+    {
+      "name": "GND",
+      "kind": "ground",
+      "position": [
+        -5.08,
+        4.35,
+        18.75
+      ],
+      "required": true
+    },
+    {
+      "name": "+5V",
+      "kind": "power_in",
+      "position": [
+        -2.54,
+        4.35,
+        18.75
+      ],
+      "required": true
+    },
+    {
+      "name": "VRx",
+      "kind": "passive",
+      "position": [
+        0.0,
+        4.35,
+        18.75
+      ],
+      "required": true
+    },
+    {
+      "name": "VRy",
+      "kind": "passive",
+      "position": [
+        2.54,
+        4.35,
+        18.75
+      ],
+      "required": true
+    },
+    {
+      "name": "SW",
+      "kind": "digital_out",
+      "position": [
+        5.08,
+        4.35,
+        18.75
+      ],
+      "required": true
+    }
+  ],
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        26,
+        1.6,
+        32
+      ],
+      "position": [
+        0,
+        2.2,
+        -2.75
+      ],
+      "color": "#24624c"
+    },
+    {
+      "shape": "box",
+      "size": [
+        14.2,
+        7,
+        14.1
+      ],
+      "position": [
+        0,
+        6.55,
+        -3
+      ],
+      "color": "#aaadaf"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        17.5,
+        4.8,
+        17.5
+      ],
+      "position": [
+        0,
+        18.2,
+        -3
+      ],
+      "color": "#303237"
+    }
+  ],
+  "verification": "unverified"
+}

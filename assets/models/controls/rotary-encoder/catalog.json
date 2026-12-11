@@ -1,0 +1,109 @@
+{
+  "id": "rotary-encoder",
+  "name": "Incremental rotary encoder",
+  "manufacturer": "Generic",
+  "category": "switch",
+  "description": "Panel-mount quadrature encoder with common contact C and an independent momentary switch.",
+  "dimensions_mm": [
+    12.63,
+    29,
+    14.44
+  ],
+  "pins": [
+    {
+      "name": "A",
+      "kind": "passive",
+      "position": [
+        -2.5,
+        0,
+        7
+      ],
+      "required": true
+    },
+    {
+      "name": "C",
+      "kind": "passive",
+      "position": [
+        0,
+        0,
+        7
+      ],
+      "required": true
+    },
+    {
+      "name": "B",
+      "kind": "passive",
+      "position": [
+        2.5,
+        0,
+        7
+      ],
+      "required": true
+    },
+    {
+      "name": "SW1",
+      "kind": "passive",
+      "position": [
+        -2.5,
+        0,
+        -7
+      ],
+      "required": true
+    },
+    {
+      "name": "SW2",
+      "kind": "passive",
+      "position": [
+        2.5,
+        0,
+        -7
+      ],
+      "required": true
+    }
+  ],
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        12.1,
+        6.94,
+        12.4
+      ],
+      "position": [
+        0,
+        6.67,
+        0
+      ],
+      "color": "#9c9fa0"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        7,
+        6.65,
+        7
+      ],
+      "position": [
+        0,
+        13.455,
+        0
+      ],
+      "color": "#b5b7b8"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        6,
+        12.25,
+        6
+      ],
+      "position": [
+        0,
+        22.875,
+        0
+      ],
+      "color": "#c0c3c4"
+    }
+  ],
+  "verification": "unverified"
+}

@@ -1,0 +1,70 @@
+{
+  "id": "push-button",
+  "name": "6 mm push button",
+  "manufacturer": "Generic",
+  "category": "switch",
+  "description": "Momentary normally-open push button.",
+  "dimensions_mm": [
+    6,
+    5,
+    6
+  ],
+  "pins": [
+    {
+      "name": "1",
+      "kind": "passive",
+      "position": [
+        -3,
+        0,
+        0
+      ],
+      "required": true
+    },
+    {
+      "name": "2",
+      "kind": "passive",
+      "position": [
+        3,
+        0,
+        0
+      ],
+      "required": true
+    }
+  ],
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        6,
+        3.5,
+        6
+      ],
+      "position": [
+        0,
+        1.75,
+        0
+      ],
+      "color": "#2b2d30"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        3.5,
+        1.5,
+        3.5
+      ],
+      "position": [
+        0,
+        4.2,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#1a1b1d"
+    }
+  ],
+  "verification": "unverified"
+}
