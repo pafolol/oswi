@@ -213,17 +213,21 @@ struct ARProjectView: View {
                         .accessibilityLabel("Escala al \(percent) por ciento, ahora mide \(now). Las cotas y la copia transparente son del tamaño real.")
                 }
                 Spacer()
-                Text(status)
-                    .font(Theme.rounded(14, .bold))
-                    .foregroundStyle(Theme.ink)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 14).padding(.vertical, 8)
-                    .background(Self.glass, in: .capsule)
+                if !status.isEmpty {
+                    Text(status)
+                        .font(Theme.rounded(14, .bold))
+                        .foregroundStyle(Theme.ink)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 14).padding(.vertical, 8)
+                        .background(Self.glass, in: .capsule)
+                        .transition(.opacity)
+                }
                 bottomRow
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
             .animation(reduceMotion ? nil : .snappy, value: hud.scalePercent)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: status.isEmpty)
         }
         .sheet(item: $shot) { ActivitySheet(image: $0.image).presentationDetents([.medium, .large]) }
     }
@@ -420,6 +424,8 @@ private struct ARProjectContainer: UIViewRepresentable {
         private var gestures: [EntityGestureRecognizer] = []
         private var missedFrames = 0
         private var lastStatus = ""
+        /// The user has pinched, rotated or dragged once: the gesture hint has done its job and stays hidden.
+        private var gesturesLearned = false
         /// Model is parked invisible until ARKit has resolved its new anchor, so it never flashes at the world origin.
         private var pending: (rest: Transform, firstTime: Bool, deadline: Date)?
         private var dropTask: Task<Void, Never>?
@@ -710,6 +716,12 @@ private struct ARProjectContainer: UIViewRepresentable {
             if hud.dimLabels.labels != labels { hud.dimLabels.labels = labels }
         }
 
+        @objc private func userGestured(_ gesture: UIGestureRecognizer) {
+            guard gesture.state == .began, !gesturesLearned else { return }
+            gesturesLearned = true
+            setStatus("")
+        }
+
         private func setStatus(_ text: String) {
             guard text != lastStatus else { return }
             lastStatus = text
@@ -790,8 +802,9 @@ private struct ARProjectContainer: UIViewRepresentable {
             if firstPlacement {
                 hud.placed = true
                 gestures = view.installGestures([.rotation, .scale, .translation], for: model)
+                for gesture in gestures { gesture.addTarget(self, action: #selector(userGestured(_:))) }
             }
-            setStatus("Pellizca para escalar · gira con dos dedos")
+            setStatus(gesturesLearned ? "" : "Pellizca para escalar · gira con dos dedos")
         }
 
         /// The anchor is live: show the model, drop it, thud, settle.
