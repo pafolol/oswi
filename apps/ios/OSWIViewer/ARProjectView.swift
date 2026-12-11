@@ -65,6 +65,12 @@ enum PlacementMath {
         return SIMD3(max(extents.x, side), max(extents.y, 0.02 / scale), max(extents.z, side))
     }
 
+    /// Pinch and +/- stay between 10 % and 30×: past that the model vanishes or swallows the room.
+    static func clampScale(_ scale: Float) -> Float { min(max(scale, 0.1), 30) }
+
+    /// One tap of the + / − buttons.
+    static let zoomStep: Float = 1.25
+
     /// Where the 1:1 ghost goes along the model's x so its left edge sits 2 cm past the scaled model's right edge.
     /// The pinch scales around the holder origin, which for shared designs isn't the content's centre.
     static func ghostOffset(minX: Float, maxX: Float, factor: Float) -> Float {
@@ -130,6 +136,18 @@ final class ARHud: ObservableObject {
     func resetSize(reduceMotion: Bool) {
         enlarged = false
         scale(to: 1, reduceMotion: reduceMotion)
+    }
+
+    private var zoomTarget: Float = 1
+    private var zoomEnds = Date.distantPast
+
+    /// + / − buttons; taps in quick succession keep multiplying instead of restarting from mid-animation.
+    func zoom(by step: Float, reduceMotion: Bool) {
+        guard let model, !locked else { return }
+        let base = Date() < zoomEnds ? zoomTarget : model.scale.x
+        zoomTarget = PlacementMath.clampScale(base * step)
+        zoomEnds = Date().addingTimeInterval(0.3)
+        scale(to: zoomTarget, reduceMotion: reduceMotion)
     }
 
     private func scale(to factor: Float, reduceMotion: Bool) {
@@ -224,6 +242,7 @@ struct ARProjectView: View {
             .padding(.horizontal, 16)
             .padding(.top, 8)
             .animation(reduceMotion ? nil : .snappy, value: hud.scalePercent)
+            if hud.placed { zoomButtons }
         }
         .sheet(item: $shot) { ActivitySheet(image: $0.image).presentationDetents([.medium, .large]) }
     }
@@ -250,6 +269,25 @@ struct ARProjectView: View {
             .accessibilityElement(children: .combine)
             UnitToggle(unit: $unit, background: Self.glass)
         }
+    }
+
+    /// Big + / − on the right edge, thumb height, for anyone who'd rather not pinch.
+    private var zoomButtons: some View {
+        VStack(spacing: 12) {
+            zoomButton("plus", label: "Agrandar", step: PlacementMath.zoomStep)
+            zoomButton("minus", label: "Achicar", step: 1 / PlacementMath.zoomStep)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
+        .padding(.trailing, 16)
+    }
+
+    private func zoomButton(_ symbol: String, label: String, step: Float) -> some View {
+        Button { hud.zoom(by: step, reduceMotion: reduceMotion) } label: {
+            Image(systemName: symbol).font(.system(size: 24, weight: .heavy)).frame(width: 60, height: 60)
+        }
+        .buttonStyle(ARControlStyle())
+        .buttonRepeatBehavior(.enabled)
+        .accessibilityLabel(label)
     }
 
     private var bottomRow: some View {
@@ -389,6 +427,10 @@ private struct ARProjectContainer: UIViewRepresentable {
         view.addSubview(coaching)
 
         view.addGestureRecognizer(UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.tap)))
+        // Pinch anywhere on screen: RealityKit's own scale gesture only starts when both fingers land on the model.
+        let pinch = UIPinchGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.pinch))
+        pinch.delegate = context.coordinator
+        view.addGestureRecognizer(pinch)
         context.coordinator.view = view
         hud.view = view
         context.coordinator.observe(view)
@@ -405,7 +447,7 @@ private struct ARProjectContainer: UIViewRepresentable {
 
     func makeCoordinator() -> Coordinator { Coordinator(project: project, hud: hud, status: $status, skipped: $skipped) }
 
-    final class Coordinator: NSObject {
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
         let project: Project
         let hud: ARHud
         let status: Binding<String>
@@ -743,6 +785,19 @@ private struct ARProjectContainer: UIViewRepresentable {
             setStatus("Toca para ponerlo aquí")
         }
 
+        private var pinchStart: Float = 1
+
+        @MainActor @objc func pinch(_ gesture: UIPinchGestureRecognizer) {
+            guard let model, anchor != nil else { return }
+            if gesture.state == .began { pinchStart = model.scale.x }
+            guard gesture.state == .changed, !hud.locked else { return }
+            model.scale = SIMD3(repeating: PlacementMath.clampScale(pinchStart * Float(gesture.scale)))
+        }
+
+        /// Pinch alongside RealityKit's two-finger rotate and drag.
+        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
+                               shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
+
         @MainActor @objc func tap(_ gesture: UITapGestureRecognizer) {
             guard let view, let model, !hud.locked else { return }
             let point = gesture.location(in: view)
@@ -789,9 +844,9 @@ private struct ARProjectContainer: UIViewRepresentable {
 
             if firstPlacement {
                 hud.placed = true
-                gestures = view.installGestures([.rotation, .scale, .translation], for: model)
+                gestures = view.installGestures([.rotation, .translation], for: model)
             }
-            setStatus("Pellizca para escalar · gira con dos dedos")
+            setStatus("Pellizca en cualquier parte o usa + / − para escalar")
         }
 
         /// The anchor is live: show the model, drop it, thud, settle.

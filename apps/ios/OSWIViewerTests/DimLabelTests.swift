@@ -58,4 +58,10 @@ final class PlacementMathTests: XCTestCase {
         let offset = PlacementMath.ghostOffset(minX: -0.02, maxX: 0.11, factor: 2)
         XCTAssertEqual(offset - 0.02, 0.22 + 0.02, accuracy: 1e-6, "ghost's left edge sits 2 cm past the model")
     }
+
+    func testScaleIsClamped() {
+        XCTAssertEqual(PlacementMath.clampScale(0.01), 0.1)
+        XCTAssertEqual(PlacementMath.clampScale(2), 2)
+        XCTAssertEqual(PlacementMath.clampScale(100), 30)
+    }
 }
