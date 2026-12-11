@@ -66,3 +66,9 @@ pnpm --dir apps/desktop build
 ```
 
 The storage test creates and removes a temporary PostgreSQL cluster. No test calls a model.
+
+### Libraries for the catalog's sensors, screens and motors
+
+```sh
+for lib in "Servo" "ESP32Servo" "Stepper" "AccelStepper" "Adafruit GFX Library" "Adafruit SSD1306" "Adafruit ILI9341" "Adafruit NeoPixel" "LiquidCrystal" "Adafruit MPU6050" "Adafruit BME280 Library" "Adafruit_VL53L0X" "DHT sensor library" "OneWire" "DallasTemperature" "HX711 Arduino Library" "MFRC522" "TinyGPSPlus" "Keypad" "Encoder"; do arduino-cli lib install "$lib"; done
+```

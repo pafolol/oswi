@@ -11045,5 +11045,4288 @@
       "https://www.pjrc.com/store/teensy40.html"
     ],
     "usb_powered": true
+  },
+  {
+    "id": "buzzer",
+    "name": "5 V active buzzer",
+    "manufacturer": "Generic",
+    "category": "actuator",
+    "description": "Polarized two-lead magnetic sounder with an internal oscillator.",
+    "dimensions_mm": [
+      12,
+      12.008,
+      12
+    ],
+    "pins": [
+      {
+        "name": "+",
+        "kind": "power_in",
+        "position": [
+          -3.8,
+          0,
+          0
+        ],
+        "required": true
+      },
+      {
+        "name": "-",
+        "kind": "ground",
+        "position": [
+          3.8,
+          0,
+          0
+        ],
+        "required": true
+      }
+    ],
+    "geometry": [
+      {
+        "shape": "cylinder",
+        "size": [
+          12,
+          8,
+          12
+        ],
+        "position": [
+          0,
+          8,
+          0
+        ],
+        "color": "#24272a"
+      },
+      {
+        "shape": "cylinder",
+        "size": [
+          0.54,
+          4,
+          0.54
+        ],
+        "position": [
+          -3.8,
+          2,
+          0
+        ],
+        "color": "#bfc5c9"
+      },
+      {
+        "shape": "cylinder",
+        "size": [
+          0.54,
+          4,
+          0.54
+        ],
+        "position": [
+          3.8,
+          2,
+          0
+        ],
+        "color": "#bfc5c9"
+      }
+    ],
+    "verification": "unverified"
+  },
+  {
+    "id": "lcd-1602",
+    "name": "16 × 2 character LCD",
+    "manufacturer": "Generic",
+    "category": "display",
+    "description": "Parallel HD44780-compatible STN display with LED backlight.",
+    "dimensions_mm": [
+      80,
+      8.6,
+      36
+    ],
+    "pins": [
+      {
+        "name": "VSS",
+        "kind": "ground",
+        "position": [
+          -32.5,
+          1.64,
+          -16.22
+        ],
+        "required": true
+      },
+      {
+        "name": "VDD",
+        "kind": "power_in",
+        "position": [
+          -29.96,
+          1.64,
+          -16.22
+        ],
+        "required": true
+      },
+      {
+        "name": "VO",
+        "kind": "analog_in",
+        "position": [
+          -27.42,
+          1.64,
+          -16.22
+        ],
+        "required": true
+      },
+      {
+        "name": "RS",
+        "kind": "digital_in",
+        "position": [
+          -24.88,
+          1.64,
+          -16.22
+        ],
+        "required": true
+      },
+      {
+        "name": "RW",
+        "kind": "digital_in",
+        "position": [
+          -22.34,
+          1.64,
+          -16.22
+        ],
+        "required": true
+      },
+      {
+        "name": "E",
+        "kind": "digital_in",
+        "position": [
+          -19.8,
+          1.64,
+          -16.22
+        ],
+        "required": true
+      },
+      {
+        "name": "D0",
+        "kind": "digital_io",
+        "position": [
+          -17.26,
+          1.64,
+          -16.22
+        ],
+        "required": true
+      },
+      {
+        "name": "D1",
+        "kind": "digital_io",
+        "position": [
+          -14.72,
+          1.64,
+          -16.22
+        ],
+        "required": true
+      },
+      {
+        "name": "D2",
+        "kind": "digital_io",
+        "position": [
+          -12.18,
+          1.64,
+          -16.22
+        ],
+        "required": true
+      },
+      {
+        "name": "D3",
+        "kind": "digital_io",
+        "position": [
+          -9.64,
+          1.64,
+          -16.22
+        ],
+        "required": true
+      },
+      {
+        "name": "D4",
+        "kind": "digital_io",
+        "position": [
+          -7.1,
+          1.64,
+          -16.22
+        ],
+        "required": true
+      },
+      {
+        "name": "D5",
+        "kind": "digital_io",
+        "position": [
+          -4.56,
+          1.64,
+          -16.22
+        ],
+        "required": true
+      },
+      {
+        "name": "D6",
+        "kind": "digital_io",
+        "position": [
+          -2.02,
+          1.64,
+          -16.22
+        ],
+        "required": true
+      },
+      {
+        "name": "D7",
+        "kind": "digital_io",
+        "position": [
+          0.52,
+          1.64,
+          -16.22
+        ],
+        "required": true
+      },
+      {
+        "name": "A",
+        "kind": "power_in",
+        "position": [
+          3.06,
+          1.64,
+          -16.22
+        ],
+        "required": true
+      },
+      {
+        "name": "K",
+        "kind": "ground",
+        "position": [
+          5.6,
+          1.64,
+          -16.22
+        ],
+        "required": true
+      }
+    ],
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          80,
+          1.6,
+          36
+        ],
+        "position": [
+          0,
+          0.8,
+          0
+        ],
+        "color": "#225849"
+      },
+      {
+        "shape": "box",
+        "size": [
+          71.2,
+          7,
+          24.6
+        ],
+        "position": [
+          0,
+          5.1,
+          1
+        ],
+        "color": "#222626"
+      }
+    ],
+    "verification": "unverified"
+  },
+  {
+    "id": "led-strip",
+    "name": "Addressable RGB LED strip",
+    "manufacturer": "Generic",
+    "category": "led",
+    "description": "Five-pixel length of 5 V single-wire RGB tape, cut at both ends.",
+    "dimensions_mm": [
+      83.33,
+      1.88,
+      10
+    ],
+    "pins": [
+      {
+        "name": "5V",
+        "kind": "power_in",
+        "position": [
+          -40.415,
+          0.39,
+          -3
+        ],
+        "required": true
+      },
+      {
+        "name": "DIN",
+        "kind": "digital_in",
+        "position": [
+          -40.415,
+          0.39,
+          0
+        ],
+        "required": true
+      },
+      {
+        "name": "GND",
+        "kind": "ground",
+        "position": [
+          -40.415,
+          0.39,
+          3
+        ],
+        "required": true
+      },
+      {
+        "name": "5V_OUT",
+        "kind": "power_out",
+        "position": [
+          40.415,
+          0.39,
+          -3
+        ],
+        "required": true
+      },
+      {
+        "name": "DOUT",
+        "kind": "digital_out",
+        "position": [
+          40.415,
+          0.39,
+          0
+        ],
+        "required": true
+      },
+      {
+        "name": "GND_OUT",
+        "kind": "ground",
+        "position": [
+          40.415,
+          0.39,
+          3
+        ],
+        "required": true
+      }
+    ],
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          83.33,
+          0.34,
+          10
+        ],
+        "position": [
+          0,
+          0.17,
+          0
+        ],
+        "color": "#e3dfce"
+      },
+      {
+        "shape": "box",
+        "size": [
+          5,
+          1.54,
+          5
+        ],
+        "position": [
+          -33.332,
+          1.11,
+          0
+        ],
+        "color": "#ebe7d6"
+      },
+      {
+        "shape": "box",
+        "size": [
+          5,
+          1.54,
+          5
+        ],
+        "position": [
+          -16.666,
+          1.11,
+          0
+        ],
+        "color": "#ebe7d6"
+      },
+      {
+        "shape": "box",
+        "size": [
+          5,
+          1.54,
+          5
+        ],
+        "position": [
+          0.0,
+          1.11,
+          0
+        ],
+        "color": "#ebe7d6"
+      },
+      {
+        "shape": "box",
+        "size": [
+          5,
+          1.54,
+          5
+        ],
+        "position": [
+          16.666,
+          1.11,
+          0
+        ],
+        "color": "#ebe7d6"
+      },
+      {
+        "shape": "box",
+        "size": [
+          5,
+          1.54,
+          5
+        ],
+        "position": [
+          33.332,
+          1.11,
+          0
+        ],
+        "color": "#ebe7d6"
+      }
+    ],
+    "verification": "unverified"
+  },
+  {
+    "id": "neopixel-ring",
+    "name": "12-pixel addressable RGB ring",
+    "manufacturer": "Generic",
+    "category": "led",
+    "description": "Circular chain of twelve 5050 RGB LEDs with serial data input and output.",
+    "dimensions_mm": [
+      37,
+      3.12,
+      37
+    ],
+    "pins": [
+      {
+        "name": "5V",
+        "kind": "power_in",
+        "position": [
+          14.4889,
+          1.62,
+          -3.8823
+        ],
+        "required": true
+      },
+      {
+        "name": "DIN",
+        "kind": "digital_in",
+        "position": [
+          -3.8823,
+          1.62,
+          -14.4889
+        ],
+        "required": true
+      },
+      {
+        "name": "GND",
+        "kind": "ground",
+        "position": [
+          -14.4889,
+          1.62,
+          3.8823
+        ],
+        "required": true
+      },
+      {
+        "name": "DOUT",
+        "kind": "digital_out",
+        "position": [
+          3.8823,
+          1.62,
+          14.4889
+        ],
+        "required": true
+      }
+    ],
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          7.9,
+          1.58,
+          7.6
+        ],
+        "position": [
+          15.0,
+          0.79,
+          -0.0
+        ],
+        "color": "#292d2c",
+        "rotation": [
+          0,
+          -90.0,
+          0
+        ]
+      },
+      {
+        "shape": "box",
+        "size": [
+          7.9,
+          1.58,
+          7.6
+        ],
+        "position": [
+          12.99,
+          0.79,
+          -7.5
+        ],
+        "color": "#292d2c",
+        "rotation": [
+          0,
+          -60.0,
+          0
+        ]
+      },
+      {
+        "shape": "box",
+        "size": [
+          7.9,
+          1.58,
+          7.6
+        ],
+        "position": [
+          7.5,
+          0.79,
+          -12.99
+        ],
+        "color": "#292d2c",
+        "rotation": [
+          0,
+          -30.0,
+          0
+        ]
+      },
+      {
+        "shape": "box",
+        "size": [
+          7.9,
+          1.58,
+          7.6
+        ],
+        "position": [
+          0.0,
+          0.79,
+          -15.0
+        ],
+        "color": "#292d2c",
+        "rotation": [
+          0,
+          -0.0,
+          0
+        ]
+      },
+      {
+        "shape": "box",
+        "size": [
+          7.9,
+          1.58,
+          7.6
+        ],
+        "position": [
+          -7.5,
+          0.79,
+          -12.99
+        ],
+        "color": "#292d2c",
+        "rotation": [
+          0,
+          30.0,
+          0
+        ]
+      },
+      {
+        "shape": "box",
+        "size": [
+          7.9,
+          1.58,
+          7.6
+        ],
+        "position": [
+          -12.99,
+          0.79,
+          -7.5
+        ],
+        "color": "#292d2c",
+        "rotation": [
+          0,
+          60.0,
+          0
+        ]
+      },
+      {
+        "shape": "box",
+        "size": [
+          7.9,
+          1.58,
+          7.6
+        ],
+        "position": [
+          -15.0,
+          0.79,
+          -0.0
+        ],
+        "color": "#292d2c",
+        "rotation": [
+          0,
+          90.0,
+          0
+        ]
+      },
+      {
+        "shape": "box",
+        "size": [
+          7.9,
+          1.58,
+          7.6
+        ],
+        "position": [
+          -12.99,
+          0.79,
+          7.5
+        ],
+        "color": "#292d2c",
+        "rotation": [
+          0,
+          120.0,
+          0
+        ]
+      },
+      {
+        "shape": "box",
+        "size": [
+          7.9,
+          1.58,
+          7.6
+        ],
+        "position": [
+          -7.5,
+          0.79,
+          12.99
+        ],
+        "color": "#292d2c",
+        "rotation": [
+          0,
+          150.0,
+          0
+        ]
+      },
+      {
+        "shape": "box",
+        "size": [
+          7.9,
+          1.58,
+          7.6
+        ],
+        "position": [
+          -0.0,
+          0.79,
+          15.0
+        ],
+        "color": "#292d2c",
+        "rotation": [
+          0,
+          180.0,
+          0
+        ]
+      },
+      {
+        "shape": "box",
+        "size": [
+          7.9,
+          1.58,
+          7.6
+        ],
+        "position": [
+          7.5,
+          0.79,
+          12.99
+        ],
+        "color": "#292d2c",
+        "rotation": [
+          0,
+          210.0,
+          0
+        ]
+      },
+      {
+        "shape": "box",
+        "size": [
+          7.9,
+          1.58,
+          7.6
+        ],
+        "position": [
+          12.99,
+          0.79,
+          7.5
+        ],
+        "color": "#292d2c",
+        "rotation": [
+          0,
+          240.0,
+          0
+        ]
+      }
+    ],
+    "verification": "unverified"
+  },
+  {
+    "id": "relay-module",
+    "name": "Single-channel relay module",
+    "manufacturer": "Generic",
+    "category": "switch",
+    "description": "5 V SPDT relay breakout with a logic input and three screw-clamp contacts.",
+    "dimensions_mm": [
+      50,
+      16.66,
+      26
+    ],
+    "pins": [
+      {
+        "name": "VCC",
+        "kind": "power_in",
+        "position": [
+          -22,
+          7.14,
+          -2.54
+        ],
+        "required": true
+      },
+      {
+        "name": "GND",
+        "kind": "ground",
+        "position": [
+          -22,
+          7.14,
+          0
+        ],
+        "required": true
+      },
+      {
+        "name": "IN",
+        "kind": "digital_in",
+        "position": [
+          -22,
+          7.14,
+          2.54
+        ],
+        "required": true
+      },
+      {
+        "name": "NC",
+        "kind": "passive",
+        "position": [
+          21.7,
+          4.31,
+          -5.08
+        ],
+        "required": true
+      },
+      {
+        "name": "COM",
+        "kind": "passive",
+        "position": [
+          21.7,
+          4.31,
+          0
+        ],
+        "required": true
+      },
+      {
+        "name": "NO",
+        "kind": "passive",
+        "position": [
+          21.7,
+          4.31,
+          5.08
+        ],
+        "required": true
+      }
+    ],
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          50,
+          1.6,
+          26
+        ],
+        "position": [
+          0,
+          0.8,
+          0
+        ],
+        "color": "#20447c"
+      },
+      {
+        "shape": "box",
+        "size": [
+          19.6,
+          15,
+          15.8
+        ],
+        "position": [
+          -1,
+          9.1,
+          0
+        ],
+        "color": "#185a98"
+      },
+      {
+        "shape": "box",
+        "size": [
+          10,
+          10,
+          15.24
+        ],
+        "position": [
+          17.6,
+          6.6,
+          0
+        ],
+        "color": "#286851"
+      }
+    ],
+    "verification": "unverified"
+  },
+  {
+    "id": "speaker",
+    "name": "40 mm miniature loudspeaker",
+    "manufacturer": "Generic",
+    "category": "actuator",
+    "description": "Moving-coil 8 ohm speaker with paper cone, ferrite magnet and two solder eyes.",
+    "dimensions_mm": [
+      40,
+      14.32,
+      40
+    ],
+    "pins": [
+      {
+        "name": "+",
+        "kind": "passive",
+        "position": [
+          -4.5,
+          9.34,
+          17.16
+        ],
+        "required": true
+      },
+      {
+        "name": "-",
+        "kind": "passive",
+        "position": [
+          4.5,
+          9.34,
+          17.16
+        ],
+        "required": true
+      }
+    ],
+    "geometry": [
+      {
+        "shape": "cylinder",
+        "size": [
+          20.8,
+          6,
+          20.8
+        ],
+        "position": [
+          0,
+          3,
+          0
+        ],
+        "color": "#4a4948"
+      },
+      {
+        "shape": "cylinder",
+        "size": [
+          37.6,
+          3,
+          37.6
+        ],
+        "position": [
+          0,
+          12.8,
+          0
+        ],
+        "color": "#343635"
+      }
+    ],
+    "verification": "unverified"
+  },
+  {
+    "id": "tft-24",
+    "name": "2.4 inch SPI TFT",
+    "manufacturer": "Generic",
+    "category": "display",
+    "description": "ILI9341-compatible 320 × 240 display with a four-wire SPI interface and separate backlight supply.",
+    "dimensions_mm": [
+      68,
+      6.6,
+      50
+    ],
+    "pins": [
+      {
+        "name": "VCC",
+        "kind": "power_in",
+        "position": [
+          -10.16,
+          6.6,
+          -22.65
+        ],
+        "required": true
+      },
+      {
+        "name": "GND",
+        "kind": "ground",
+        "position": [
+          -7.62,
+          6.6,
+          -22.65
+        ],
+        "required": true
+      },
+      {
+        "name": "CS",
+        "kind": "digital_in",
+        "position": [
+          -5.08,
+          6.6,
+          -22.65
+        ],
+        "required": true
+      },
+      {
+        "name": "RESET",
+        "kind": "digital_in",
+        "position": [
+          -2.54,
+          6.6,
+          -22.65
+        ],
+        "required": true
+      },
+      {
+        "name": "DC",
+        "kind": "digital_in",
+        "position": [
+          0.0,
+          6.6,
+          -22.65
+        ],
+        "required": true
+      },
+      {
+        "name": "MOSI",
+        "kind": "digital_in",
+        "position": [
+          2.54,
+          6.6,
+          -22.65
+        ],
+        "required": true
+      },
+      {
+        "name": "SCK",
+        "kind": "digital_in",
+        "position": [
+          5.08,
+          6.6,
+          -22.65
+        ],
+        "required": true
+      },
+      {
+        "name": "LED",
+        "kind": "power_in",
+        "position": [
+          7.62,
+          6.6,
+          -22.65
+        ],
+        "required": true
+      },
+      {
+        "name": "MISO",
+        "kind": "digital_out",
+        "position": [
+          10.16,
+          6.6,
+          -22.65
+        ],
+        "required": true
+      }
+    ],
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          68,
+          1.6,
+          50
+        ],
+        "position": [
+          0,
+          0.8,
+          0
+        ],
+        "color": "#963b34"
+      },
+      {
+        "shape": "box",
+        "size": [
+          54.9,
+          2.74,
+          40.3
+        ],
+        "position": [
+          -1.9,
+          2.97,
+          2
+        ],
+        "color": "#20272b"
+      }
+    ],
+    "verification": "unverified"
+  },
+  {
+    "id": "battery-9v",
+    "name": "9 V alkaline battery",
+    "manufacturer": "Generic",
+    "category": "power_source",
+    "description": "Upright PP3 alkaline battery with polarized snap terminals.",
+    "dimensions_mm": [
+      26.5,
+      48.5,
+      17.5
+    ],
+    "pins": [
+      {
+        "name": "+",
+        "kind": "power_out",
+        "position": [
+          -6.35,
+          48.5,
+          0
+        ],
+        "voltage": 9
+      },
+      {
+        "name": "-",
+        "kind": "ground",
+        "position": [
+          6.35,
+          48.5,
+          0
+        ]
+      }
+    ],
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          26.5,
+          45.2,
+          17.5
+        ],
+        "position": [
+          0,
+          22.6,
+          0
+        ],
+        "color": "#263c48"
+      },
+      {
+        "shape": "box",
+        "size": [
+          20,
+          2,
+          9
+        ],
+        "position": [
+          0,
+          46.2,
+          0
+        ],
+        "color": "#b6b9bf"
+      }
+    ],
+    "verification": "unverified",
+    "references": [
+      "https://data.energizer.com/pdfs/522.pdf"
+    ]
+  },
+  {
+    "id": "boost-converter",
+    "name": "Adjustable MT3608 boost converter",
+    "manufacturer": "Generic",
+    "category": "regulator",
+    "description": "Adjustable step-up module with a multi-turn trimmer and solder connections.",
+    "dimensions_mm": [
+      36,
+      12,
+      17
+    ],
+    "pins": [
+      {
+        "name": "VIN+",
+        "kind": "power_in",
+        "position": [
+          -16,
+          1.6,
+          -5.5
+        ]
+      },
+      {
+        "name": "VIN-",
+        "kind": "ground",
+        "position": [
+          -16,
+          1.6,
+          5.5
+        ]
+      },
+      {
+        "name": "VOUT+",
+        "kind": "power_out",
+        "position": [
+          16,
+          1.6,
+          -5.5
+        ]
+      },
+      {
+        "name": "VOUT-",
+        "kind": "ground",
+        "position": [
+          16,
+          1.6,
+          5.5
+        ]
+      }
+    ],
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          36,
+          1.5,
+          17
+        ],
+        "position": [
+          0,
+          0.75,
+          0
+        ],
+        "color": "#185a99"
+      },
+      {
+        "shape": "box",
+        "size": [
+          10,
+          9.5,
+          5
+        ],
+        "position": [
+          -6,
+          6.25,
+          0
+        ],
+        "color": "#166cb0"
+      },
+      {
+        "shape": "box",
+        "size": [
+          7,
+          4,
+          7
+        ],
+        "position": [
+          7,
+          3.5,
+          0
+        ],
+        "color": "#373a3c"
+      }
+    ],
+    "verification": "unverified",
+    "references": [
+      "https://uploads.envistiamall.com/repository/assets/Envistia_Mall_MT3608_Boost_Converter_EM-POWER-0009.pdf"
+    ]
+  },
+  {
+    "id": "dc-jack",
+    "name": "5.5 × 2.1 mm switched DC jack",
+    "manufacturer": "Generic",
+    "category": "connector",
+    "description": "Right-angle through-hole barrel receptacle with three solder tails.",
+    "dimensions_mm": [
+      14.5,
+      14,
+      9
+    ],
+    "pins": [
+      {
+        "name": "CENTER",
+        "kind": "passive",
+        "position": [
+          5,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "SLEEVE",
+        "kind": "passive",
+        "position": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "SWITCH",
+        "kind": "passive",
+        "position": [
+          2,
+          0,
+          4
+        ]
+      }
+    ],
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          14.5,
+          10.5,
+          9
+        ],
+        "position": [
+          0,
+          8.75,
+          0
+        ],
+        "color": "#282a2a"
+      },
+      {
+        "shape": "box",
+        "size": [
+          1,
+          3.5,
+          2
+        ],
+        "position": [
+          5,
+          1.75,
+          0
+        ],
+        "color": "#b3b6b7"
+      }
+    ],
+    "verification": "unverified"
+  },
+  {
+    "id": "holder-18650",
+    "name": "Single 18650 cell holder",
+    "manufacturer": "Generic",
+    "category": "power_source",
+    "description": "Open single-cell holder with axial solder tabs.",
+    "dimensions_mm": [
+      78,
+      20,
+      21
+    ],
+    "pins": [
+      {
+        "name": "V+",
+        "kind": "power_out",
+        "position": [
+          38,
+          2,
+          0
+        ],
+        "voltage": 3.7
+      },
+      {
+        "name": "GND",
+        "kind": "ground",
+        "position": [
+          -38,
+          2,
+          0
+        ]
+      }
+    ],
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          73,
+          2,
+          21
+        ],
+        "position": [
+          0,
+          1,
+          0
+        ],
+        "color": "#262930"
+      },
+      {
+        "shape": "box",
+        "size": [
+          2,
+          19,
+          21
+        ],
+        "position": [
+          -35.5,
+          10,
+          0
+        ],
+        "color": "#262930"
+      },
+      {
+        "shape": "box",
+        "size": [
+          2,
+          19,
+          21
+        ],
+        "position": [
+          35.5,
+          10,
+          0
+        ],
+        "color": "#262930"
+      }
+    ],
+    "verification": "unverified"
+  },
+  {
+    "id": "lipo-battery",
+    "name": "Single-cell LiPo pouch",
+    "manufacturer": "Generic",
+    "category": "power_source",
+    "description": "3.7 V nominal flat lithium-polymer cell with short stripped leads.",
+    "dimensions_mm": [
+      62,
+      6,
+      30
+    ],
+    "pins": [
+      {
+        "name": "V+",
+        "kind": "power_out",
+        "position": [
+          31,
+          3,
+          -3
+        ],
+        "voltage": 3.7
+      },
+      {
+        "name": "GND",
+        "kind": "ground",
+        "position": [
+          31,
+          3,
+          3
+        ]
+      }
+    ],
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          49,
+          6,
+          30
+        ],
+        "position": [
+          -6.5,
+          3,
+          0
+        ],
+        "color": "#acb4bb"
+      },
+      {
+        "shape": "box",
+        "size": [
+          5,
+          5,
+          29
+        ],
+        "position": [
+          16,
+          2.5,
+          0
+        ],
+        "color": "#c38117"
+      }
+    ],
+    "verification": "unverified"
+  },
+  {
+    "id": "tp4056-charger",
+    "name": "TP4056 protected USB-C charger",
+    "manufacturer": "Generic",
+    "category": "regulator",
+    "description": "Single-cell charger with USB-C input, battery pads and protected load pads.",
+    "dimensions_mm": [
+      28,
+      4.8,
+      17
+    ],
+    "pins": [
+      {
+        "name": "IN+",
+        "kind": "power_in",
+        "position": [
+          -11.8,
+          1.6,
+          -6.6
+        ],
+        "voltage": 5
+      },
+      {
+        "name": "IN-",
+        "kind": "ground",
+        "position": [
+          -11.8,
+          1.6,
+          6.6
+        ]
+      },
+      {
+        "name": "OUT+",
+        "kind": "power_out",
+        "position": [
+          12,
+          1.6,
+          -6.6
+        ]
+      },
+      {
+        "name": "B+",
+        "kind": "passive",
+        "position": [
+          12,
+          1.6,
+          -2.2
+        ]
+      },
+      {
+        "name": "B-",
+        "kind": "ground",
+        "position": [
+          12,
+          1.6,
+          2.2
+        ]
+      },
+      {
+        "name": "OUT-",
+        "kind": "ground",
+        "position": [
+          12,
+          1.6,
+          6.6
+        ]
+      }
+    ],
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          28,
+          1.5,
+          17
+        ],
+        "position": [
+          0,
+          0.75,
+          0
+        ],
+        "color": "#155ba4"
+      },
+      {
+        "shape": "box",
+        "size": [
+          7,
+          3.3,
+          9
+        ],
+        "position": [
+          -10.5,
+          3.15,
+          0
+        ],
+        "color": "#a9aeb2"
+      }
+    ],
+    "verification": "unverified",
+    "references": [
+      "https://www.nznelectronics.co.nz/apps/nzn/doc/tp4056-usb-c-lithium-battery-charging-module-5v-1a-18650-protection/28575571542112"
+    ]
+  },
+  {
+    "id": "joystick",
+    "name": "Two-axis thumb joystick",
+    "manufacturer": "Generic",
+    "category": "switch",
+    "description": "Dual analog potentiometers and an active-low push switch on a 5-pin breakout.",
+    "dimensions_mm": [
+      26,
+      20.62,
+      37.5
+    ],
+    "pins": [
+      {
+        "name": "GND",
+        "kind": "ground",
+        "position": [
+          -5.08,
+          4.35,
+          18.75
+        ],
+        "required": true
+      },
+      {
+        "name": "+5V",
+        "kind": "power_in",
+        "position": [
+          -2.54,
+          4.35,
+          18.75
+        ],
+        "required": true
+      },
+      {
+        "name": "VRx",
+        "kind": "passive",
+        "position": [
+          0.0,
+          4.35,
+          18.75
+        ],
+        "required": true
+      },
+      {
+        "name": "VRy",
+        "kind": "passive",
+        "position": [
+          2.54,
+          4.35,
+          18.75
+        ],
+        "required": true
+      },
+      {
+        "name": "SW",
+        "kind": "digital_out",
+        "position": [
+          5.08,
+          4.35,
+          18.75
+        ],
+        "required": true
+      }
+    ],
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          26,
+          1.6,
+          32
+        ],
+        "position": [
+          0,
+          2.2,
+          -2.75
+        ],
+        "color": "#24624c"
+      },
+      {
+        "shape": "box",
+        "size": [
+          14.2,
+          7,
+          14.1
+        ],
+        "position": [
+          0,
+          6.55,
+          -3
+        ],
+        "color": "#aaadaf"
+      },
+      {
+        "shape": "cylinder",
+        "size": [
+          17.5,
+          4.8,
+          17.5
+        ],
+        "position": [
+          0,
+          18.2,
+          -3
+        ],
+        "color": "#303237"
+      }
+    ],
+    "verification": "unverified"
+  },
+  {
+    "id": "keypad-4x4",
+    "name": "4 × 4 membrane keypad",
+    "manufacturer": "Generic",
+    "category": "switch",
+    "description": "Passive matrix keypad with sixteen embossed keys and an eight-way flex connector.",
+    "dimensions_mm": [
+      68,
+      3.988,
+      122
+    ],
+    "pins": [
+      {
+        "name": "R1",
+        "kind": "passive",
+        "position": [
+          -8.89,
+          0.99,
+          60.625
+        ],
+        "required": true
+      },
+      {
+        "name": "R2",
+        "kind": "passive",
+        "position": [
+          -6.35,
+          0.99,
+          60.625
+        ],
+        "required": true
+      },
+      {
+        "name": "R3",
+        "kind": "passive",
+        "position": [
+          -3.81,
+          0.99,
+          60.625
+        ],
+        "required": true
+      },
+      {
+        "name": "R4",
+        "kind": "passive",
+        "position": [
+          -1.27,
+          0.99,
+          60.625
+        ],
+        "required": true
+      },
+      {
+        "name": "C1",
+        "kind": "passive",
+        "position": [
+          1.27,
+          0.99,
+          60.625
+        ],
+        "required": true
+      },
+      {
+        "name": "C2",
+        "kind": "passive",
+        "position": [
+          3.81,
+          0.99,
+          60.625
+        ],
+        "required": true
+      },
+      {
+        "name": "C3",
+        "kind": "passive",
+        "position": [
+          6.35,
+          0.99,
+          60.625
+        ],
+        "required": true
+      },
+      {
+        "name": "C4",
+        "kind": "passive",
+        "position": [
+          8.89,
+          0.99,
+          60.625
+        ],
+        "required": true
+      }
+    ],
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          68,
+          1.62,
+          70
+        ],
+        "position": [
+          0,
+          0.81,
+          -26
+        ],
+        "color": "#253646"
+      },
+      {
+        "shape": "box",
+        "size": [
+          20.9,
+          0.3,
+          47.6
+        ],
+        "position": [
+          0,
+          0.3,
+          31.2
+        ],
+        "color": "#c69f68"
+      },
+      {
+        "shape": "box",
+        "size": [
+          20.32,
+          3.95,
+          7.6
+        ],
+        "position": [
+          0,
+          1.975,
+          57.2
+        ],
+        "color": "#25272c"
+      }
+    ],
+    "verification": "unverified"
+  },
+  {
+    "id": "potentiometer",
+    "name": "10 kΩ linear potentiometer",
+    "manufacturer": "Generic",
+    "category": "switch",
+    "description": "Single-gang linear panel potentiometer. Terminal 2 is the wiper.",
+    "dimensions_mm": [
+      16,
+      24,
+      23
+    ],
+    "pins": [
+      {
+        "name": "1",
+        "kind": "passive",
+        "position": [
+          -5,
+          6.84,
+          10.72
+        ],
+        "required": true
+      },
+      {
+        "name": "2",
+        "kind": "passive",
+        "position": [
+          0,
+          6.84,
+          10.72
+        ],
+        "required": true
+      },
+      {
+        "name": "3",
+        "kind": "passive",
+        "position": [
+          5,
+          6.84,
+          10.72
+        ],
+        "required": true
+      }
+    ],
+    "geometry": [
+      {
+        "shape": "cylinder",
+        "size": [
+          16,
+          7.8,
+          16
+        ],
+        "position": [
+          0,
+          3.9,
+          -3.5
+        ],
+        "color": "#9d9fa1"
+      },
+      {
+        "shape": "cylinder",
+        "size": [
+          6,
+          16.2,
+          6
+        ],
+        "position": [
+          0,
+          15.9,
+          -3.5
+        ],
+        "color": "#c3a36a"
+      },
+      {
+        "shape": "box",
+        "size": [
+          12.8,
+          1.3,
+          7.4
+        ],
+        "position": [
+          0,
+          6.6,
+          3.5
+        ],
+        "color": "#a26e46"
+      }
+    ],
+    "verification": "unverified"
+  },
+  {
+    "id": "rotary-encoder",
+    "name": "Incremental rotary encoder",
+    "manufacturer": "Generic",
+    "category": "switch",
+    "description": "Panel-mount quadrature encoder with common contact C and an independent momentary switch.",
+    "dimensions_mm": [
+      12.63,
+      29,
+      14.44
+    ],
+    "pins": [
+      {
+        "name": "A",
+        "kind": "passive",
+        "position": [
+          -2.5,
+          0,
+          7
+        ],
+        "required": true
+      },
+      {
+        "name": "C",
+        "kind": "passive",
+        "position": [
+          0,
+          0,
+          7
+        ],
+        "required": true
+      },
+      {
+        "name": "B",
+        "kind": "passive",
+        "position": [
+          2.5,
+          0,
+          7
+        ],
+        "required": true
+      },
+      {
+        "name": "SW1",
+        "kind": "passive",
+        "position": [
+          -2.5,
+          0,
+          -7
+        ],
+        "required": true
+      },
+      {
+        "name": "SW2",
+        "kind": "passive",
+        "position": [
+          2.5,
+          0,
+          -7
+        ],
+        "required": true
+      }
+    ],
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          12.1,
+          6.94,
+          12.4
+        ],
+        "position": [
+          0,
+          6.67,
+          0
+        ],
+        "color": "#9c9fa0"
+      },
+      {
+        "shape": "cylinder",
+        "size": [
+          7,
+          6.65,
+          7
+        ],
+        "position": [
+          0,
+          13.455,
+          0
+        ],
+        "color": "#b5b7b8"
+      },
+      {
+        "shape": "cylinder",
+        "size": [
+          6,
+          12.25,
+          6
+        ],
+        "position": [
+          0,
+          22.875,
+          0
+        ],
+        "color": "#c0c3c4"
+      }
+    ],
+    "verification": "unverified"
+  },
+  {
+    "id": "toggle-switch",
+    "name": "Miniature toggle switch",
+    "manufacturer": "Generic",
+    "category": "switch",
+    "description": "Maintained SPDT panel switch with solder eyes.",
+    "dimensions_mm": [
+      9.9,
+      29.294,
+      13.2
+    ],
+    "pins": [
+      {
+        "name": "1",
+        "kind": "passive",
+        "position": [
+          0,
+          0,
+          4.5
+        ],
+        "required": true
+      },
+      {
+        "name": "COM",
+        "kind": "passive",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "required": true
+      },
+      {
+        "name": "3",
+        "kind": "passive",
+        "position": [
+          0,
+          0,
+          -4.5
+        ],
+        "required": true
+      }
+    ],
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          8.4,
+          8.1,
+          13.2
+        ],
+        "position": [
+          0,
+          7.95,
+          0
+        ],
+        "color": "#95633c"
+      },
+      {
+        "shape": "cylinder",
+        "size": [
+          6,
+          6,
+          6
+        ],
+        "position": [
+          0,
+          15,
+          0
+        ],
+        "color": "#a7a8a6"
+      },
+      {
+        "shape": "cylinder",
+        "size": [
+          3.1,
+          11,
+          3.1
+        ],
+        "position": [
+          0,
+          23.5,
+          1.6
+        ],
+        "color": "#b4b6b7"
+      }
+    ],
+    "verification": "unverified"
+  },
+  {
+    "id": "breadboard",
+    "name": "170-point mini breadboard",
+    "manufacturer": "Generic",
+    "category": "prototyping",
+    "description": "Two terminal strips. Each group A–E or F–J at one number is internally connected.",
+    "dimensions_mm": [
+      46,
+      6.503,
+      35
+    ],
+    "pins": [
+      {
+        "name": "E1",
+        "kind": "passive",
+        "position": [
+          -20.32,
+          5.2,
+          3.81
+        ]
+      },
+      {
+        "name": "E2",
+        "kind": "passive",
+        "position": [
+          -17.78,
+          5.2,
+          3.81
+        ]
+      },
+      {
+        "name": "E3",
+        "kind": "passive",
+        "position": [
+          -15.24,
+          5.2,
+          3.81
+        ]
+      },
+      {
+        "name": "E4",
+        "kind": "passive",
+        "position": [
+          -12.7,
+          5.2,
+          3.81
+        ]
+      },
+      {
+        "name": "E5",
+        "kind": "passive",
+        "position": [
+          -10.16,
+          5.2,
+          3.81
+        ]
+      },
+      {
+        "name": "E6",
+        "kind": "passive",
+        "position": [
+          -7.62,
+          5.2,
+          3.81
+        ]
+      },
+      {
+        "name": "E7",
+        "kind": "passive",
+        "position": [
+          -5.08,
+          5.2,
+          3.81
+        ]
+      },
+      {
+        "name": "E8",
+        "kind": "passive",
+        "position": [
+          -2.54,
+          5.2,
+          3.81
+        ]
+      },
+      {
+        "name": "E9",
+        "kind": "passive",
+        "position": [
+          0.0,
+          5.2,
+          3.81
+        ]
+      },
+      {
+        "name": "E10",
+        "kind": "passive",
+        "position": [
+          2.54,
+          5.2,
+          3.81
+        ]
+      },
+      {
+        "name": "E11",
+        "kind": "passive",
+        "position": [
+          5.08,
+          5.2,
+          3.81
+        ]
+      },
+      {
+        "name": "E12",
+        "kind": "passive",
+        "position": [
+          7.62,
+          5.2,
+          3.81
+        ]
+      },
+      {
+        "name": "E13",
+        "kind": "passive",
+        "position": [
+          10.16,
+          5.2,
+          3.81
+        ]
+      },
+      {
+        "name": "E14",
+        "kind": "passive",
+        "position": [
+          12.7,
+          5.2,
+          3.81
+        ]
+      },
+      {
+        "name": "E15",
+        "kind": "passive",
+        "position": [
+          15.24,
+          5.2,
+          3.81
+        ]
+      },
+      {
+        "name": "E16",
+        "kind": "passive",
+        "position": [
+          17.78,
+          5.2,
+          3.81
+        ]
+      },
+      {
+        "name": "E17",
+        "kind": "passive",
+        "position": [
+          20.32,
+          5.2,
+          3.81
+        ]
+      },
+      {
+        "name": "D1",
+        "kind": "passive",
+        "position": [
+          -20.32,
+          5.2,
+          6.35
+        ]
+      },
+      {
+        "name": "D2",
+        "kind": "passive",
+        "position": [
+          -17.78,
+          5.2,
+          6.35
+        ]
+      },
+      {
+        "name": "D3",
+        "kind": "passive",
+        "position": [
+          -15.24,
+          5.2,
+          6.35
+        ]
+      },
+      {
+        "name": "D4",
+        "kind": "passive",
+        "position": [
+          -12.7,
+          5.2,
+          6.35
+        ]
+      },
+      {
+        "name": "D5",
+        "kind": "passive",
+        "position": [
+          -10.16,
+          5.2,
+          6.35
+        ]
+      },
+      {
+        "name": "D6",
+        "kind": "passive",
+        "position": [
+          -7.62,
+          5.2,
+          6.35
+        ]
+      },
+      {
+        "name": "D7",
+        "kind": "passive",
+        "position": [
+          -5.08,
+          5.2,
+          6.35
+        ]
+      },
+      {
+        "name": "D8",
+        "kind": "passive",
+        "position": [
+          -2.54,
+          5.2,
+          6.35
+        ]
+      },
+      {
+        "name": "D9",
+        "kind": "passive",
+        "position": [
+          0.0,
+          5.2,
+          6.35
+        ]
+      },
+      {
+        "name": "D10",
+        "kind": "passive",
+        "position": [
+          2.54,
+          5.2,
+          6.35
+        ]
+      },
+      {
+        "name": "D11",
+        "kind": "passive",
+        "position": [
+          5.08,
+          5.2,
+          6.35
+        ]
+      },
+      {
+        "name": "D12",
+        "kind": "passive",
+        "position": [
+          7.62,
+          5.2,
+          6.35
+        ]
+      },
+      {
+        "name": "D13",
+        "kind": "passive",
+        "position": [
+          10.16,
+          5.2,
+          6.35
+        ]
+      },
+      {
+        "name": "D14",
+        "kind": "passive",
+        "position": [
+          12.7,
+          5.2,
+          6.35
+        ]
+      },
+      {
+        "name": "D15",
+        "kind": "passive",
+        "position": [
+          15.24,
+          5.2,
+          6.35
+        ]
+      },
+      {
+        "name": "D16",
+        "kind": "passive",
+        "position": [
+          17.78,
+          5.2,
+          6.35
+        ]
+      },
+      {
+        "name": "D17",
+        "kind": "passive",
+        "position": [
+          20.32,
+          5.2,
+          6.35
+        ]
+      },
+      {
+        "name": "C1",
+        "kind": "passive",
+        "position": [
+          -20.32,
+          5.2,
+          8.89
+        ]
+      },
+      {
+        "name": "C2",
+        "kind": "passive",
+        "position": [
+          -17.78,
+          5.2,
+          8.89
+        ]
+      },
+      {
+        "name": "C3",
+        "kind": "passive",
+        "position": [
+          -15.24,
+          5.2,
+          8.89
+        ]
+      },
+      {
+        "name": "C4",
+        "kind": "passive",
+        "position": [
+          -12.7,
+          5.2,
+          8.89
+        ]
+      },
+      {
+        "name": "C5",
+        "kind": "passive",
+        "position": [
+          -10.16,
+          5.2,
+          8.89
+        ]
+      },
+      {
+        "name": "C6",
+        "kind": "passive",
+        "position": [
+          -7.62,
+          5.2,
+          8.89
+        ]
+      },
+      {
+        "name": "C7",
+        "kind": "passive",
+        "position": [
+          -5.08,
+          5.2,
+          8.89
+        ]
+      },
+      {
+        "name": "C8",
+        "kind": "passive",
+        "position": [
+          -2.54,
+          5.2,
+          8.89
+        ]
+      },
+      {
+        "name": "C9",
+        "kind": "passive",
+        "position": [
+          0.0,
+          5.2,
+          8.89
+        ]
+      },
+      {
+        "name": "C10",
+        "kind": "passive",
+        "position": [
+          2.54,
+          5.2,
+          8.89
+        ]
+      },
+      {
+        "name": "C11",
+        "kind": "passive",
+        "position": [
+          5.08,
+          5.2,
+          8.89
+        ]
+      },
+      {
+        "name": "C12",
+        "kind": "passive",
+        "position": [
+          7.62,
+          5.2,
+          8.89
+        ]
+      },
+      {
+        "name": "C13",
+        "kind": "passive",
+        "position": [
+          10.16,
+          5.2,
+          8.89
+        ]
+      },
+      {
+        "name": "C14",
+        "kind": "passive",
+        "position": [
+          12.7,
+          5.2,
+          8.89
+        ]
+      },
+      {
+        "name": "C15",
+        "kind": "passive",
+        "position": [
+          15.24,
+          5.2,
+          8.89
+        ]
+      },
+      {
+        "name": "C16",
+        "kind": "passive",
+        "position": [
+          17.78,
+          5.2,
+          8.89
+        ]
+      },
+      {
+        "name": "C17",
+        "kind": "passive",
+        "position": [
+          20.32,
+          5.2,
+          8.89
+        ]
+      },
+      {
+        "name": "B1",
+        "kind": "passive",
+        "position": [
+          -20.32,
+          5.2,
+          11.43
+        ]
+      },
+      {
+        "name": "B2",
+        "kind": "passive",
+        "position": [
+          -17.78,
+          5.2,
+          11.43
+        ]
+      },
+      {
+        "name": "B3",
+        "kind": "passive",
+        "position": [
+          -15.24,
+          5.2,
+          11.43
+        ]
+      },
+      {
+        "name": "B4",
+        "kind": "passive",
+        "position": [
+          -12.7,
+          5.2,
+          11.43
+        ]
+      },
+      {
+        "name": "B5",
+        "kind": "passive",
+        "position": [
+          -10.16,
+          5.2,
+          11.43
+        ]
+      },
+      {
+        "name": "B6",
+        "kind": "passive",
+        "position": [
+          -7.62,
+          5.2,
+          11.43
+        ]
+      },
+      {
+        "name": "B7",
+        "kind": "passive",
+        "position": [
+          -5.08,
+          5.2,
+          11.43
+        ]
+      },
+      {
+        "name": "B8",
+        "kind": "passive",
+        "position": [
+          -2.54,
+          5.2,
+          11.43
+        ]
+      },
+      {
+        "name": "B9",
+        "kind": "passive",
+        "position": [
+          0.0,
+          5.2,
+          11.43
+        ]
+      },
+      {
+        "name": "B10",
+        "kind": "passive",
+        "position": [
+          2.54,
+          5.2,
+          11.43
+        ]
+      },
+      {
+        "name": "B11",
+        "kind": "passive",
+        "position": [
+          5.08,
+          5.2,
+          11.43
+        ]
+      },
+      {
+        "name": "B12",
+        "kind": "passive",
+        "position": [
+          7.62,
+          5.2,
+          11.43
+        ]
+      },
+      {
+        "name": "B13",
+        "kind": "passive",
+        "position": [
+          10.16,
+          5.2,
+          11.43
+        ]
+      },
+      {
+        "name": "B14",
+        "kind": "passive",
+        "position": [
+          12.7,
+          5.2,
+          11.43
+        ]
+      },
+      {
+        "name": "B15",
+        "kind": "passive",
+        "position": [
+          15.24,
+          5.2,
+          11.43
+        ]
+      },
+      {
+        "name": "B16",
+        "kind": "passive",
+        "position": [
+          17.78,
+          5.2,
+          11.43
+        ]
+      },
+      {
+        "name": "B17",
+        "kind": "passive",
+        "position": [
+          20.32,
+          5.2,
+          11.43
+        ]
+      },
+      {
+        "name": "A1",
+        "kind": "passive",
+        "position": [
+          -20.32,
+          5.2,
+          13.97
+        ]
+      },
+      {
+        "name": "A2",
+        "kind": "passive",
+        "position": [
+          -17.78,
+          5.2,
+          13.97
+        ]
+      },
+      {
+        "name": "A3",
+        "kind": "passive",
+        "position": [
+          -15.24,
+          5.2,
+          13.97
+        ]
+      },
+      {
+        "name": "A4",
+        "kind": "passive",
+        "position": [
+          -12.7,
+          5.2,
+          13.97
+        ]
+      },
+      {
+        "name": "A5",
+        "kind": "passive",
+        "position": [
+          -10.16,
+          5.2,
+          13.97
+        ]
+      },
+      {
+        "name": "A6",
+        "kind": "passive",
+        "position": [
+          -7.62,
+          5.2,
+          13.97
+        ]
+      },
+      {
+        "name": "A7",
+        "kind": "passive",
+        "position": [
+          -5.08,
+          5.2,
+          13.97
+        ]
+      },
+      {
+        "name": "A8",
+        "kind": "passive",
+        "position": [
+          -2.54,
+          5.2,
+          13.97
+        ]
+      },
+      {
+        "name": "A9",
+        "kind": "passive",
+        "position": [
+          0.0,
+          5.2,
+          13.97
+        ]
+      },
+      {
+        "name": "A10",
+        "kind": "passive",
+        "position": [
+          2.54,
+          5.2,
+          13.97
+        ]
+      },
+      {
+        "name": "A11",
+        "kind": "passive",
+        "position": [
+          5.08,
+          5.2,
+          13.97
+        ]
+      },
+      {
+        "name": "A12",
+        "kind": "passive",
+        "position": [
+          7.62,
+          5.2,
+          13.97
+        ]
+      },
+      {
+        "name": "A13",
+        "kind": "passive",
+        "position": [
+          10.16,
+          5.2,
+          13.97
+        ]
+      },
+      {
+        "name": "A14",
+        "kind": "passive",
+        "position": [
+          12.7,
+          5.2,
+          13.97
+        ]
+      },
+      {
+        "name": "A15",
+        "kind": "passive",
+        "position": [
+          15.24,
+          5.2,
+          13.97
+        ]
+      },
+      {
+        "name": "A16",
+        "kind": "passive",
+        "position": [
+          17.78,
+          5.2,
+          13.97
+        ]
+      },
+      {
+        "name": "A17",
+        "kind": "passive",
+        "position": [
+          20.32,
+          5.2,
+          13.97
+        ]
+      },
+      {
+        "name": "F1",
+        "kind": "passive",
+        "position": [
+          -20.32,
+          5.2,
+          -3.81
+        ]
+      },
+      {
+        "name": "F2",
+        "kind": "passive",
+        "position": [
+          -17.78,
+          5.2,
+          -3.81
+        ]
+      },
+      {
+        "name": "F3",
+        "kind": "passive",
+        "position": [
+          -15.24,
+          5.2,
+          -3.81
+        ]
+      },
+      {
+        "name": "F4",
+        "kind": "passive",
+        "position": [
+          -12.7,
+          5.2,
+          -3.81
+        ]
+      },
+      {
+        "name": "F5",
+        "kind": "passive",
+        "position": [
+          -10.16,
+          5.2,
+          -3.81
+        ]
+      },
+      {
+        "name": "F6",
+        "kind": "passive",
+        "position": [
+          -7.62,
+          5.2,
+          -3.81
+        ]
+      },
+      {
+        "name": "F7",
+        "kind": "passive",
+        "position": [
+          -5.08,
+          5.2,
+          -3.81
+        ]
+      },
+      {
+        "name": "F8",
+        "kind": "passive",
+        "position": [
+          -2.54,
+          5.2,
+          -3.81
+        ]
+      },
+      {
+        "name": "F9",
+        "kind": "passive",
+        "position": [
+          0.0,
+          5.2,
+          -3.81
+        ]
+      },
+      {
+        "name": "F10",
+        "kind": "passive",
+        "position": [
+          2.54,
+          5.2,
+          -3.81
+        ]
+      },
+      {
+        "name": "F11",
+        "kind": "passive",
+        "position": [
+          5.08,
+          5.2,
+          -3.81
+        ]
+      },
+      {
+        "name": "F12",
+        "kind": "passive",
+        "position": [
+          7.62,
+          5.2,
+          -3.81
+        ]
+      },
+      {
+        "name": "F13",
+        "kind": "passive",
+        "position": [
+          10.16,
+          5.2,
+          -3.81
+        ]
+      },
+      {
+        "name": "F14",
+        "kind": "passive",
+        "position": [
+          12.7,
+          5.2,
+          -3.81
+        ]
+      },
+      {
+        "name": "F15",
+        "kind": "passive",
+        "position": [
+          15.24,
+          5.2,
+          -3.81
+        ]
+      },
+      {
+        "name": "F16",
+        "kind": "passive",
+        "position": [
+          17.78,
+          5.2,
+          -3.81
+        ]
+      },
+      {
+        "name": "F17",
+        "kind": "passive",
+        "position": [
+          20.32,
+          5.2,
+          -3.81
+        ]
+      },
+      {
+        "name": "G1",
+        "kind": "passive",
+        "position": [
+          -20.32,
+          5.2,
+          -6.35
+        ]
+      },
+      {
+        "name": "G2",
+        "kind": "passive",
+        "position": [
+          -17.78,
+          5.2,
+          -6.35
+        ]
+      },
+      {
+        "name": "G3",
+        "kind": "passive",
+        "position": [
+          -15.24,
+          5.2,
+          -6.35
+        ]
+      },
+      {
+        "name": "G4",
+        "kind": "passive",
+        "position": [
+          -12.7,
+          5.2,
+          -6.35
+        ]
+      },
+      {
+        "name": "G5",
+        "kind": "passive",
+        "position": [
+          -10.16,
+          5.2,
+          -6.35
+        ]
+      },
+      {
+        "name": "G6",
+        "kind": "passive",
+        "position": [
+          -7.62,
+          5.2,
+          -6.35
+        ]
+      },
+      {
+        "name": "G7",
+        "kind": "passive",
+        "position": [
+          -5.08,
+          5.2,
+          -6.35
+        ]
+      },
+      {
+        "name": "G8",
+        "kind": "passive",
+        "position": [
+          -2.54,
+          5.2,
+          -6.35
+        ]
+      },
+      {
+        "name": "G9",
+        "kind": "passive",
+        "position": [
+          0.0,
+          5.2,
+          -6.35
+        ]
+      },
+      {
+        "name": "G10",
+        "kind": "passive",
+        "position": [
+          2.54,
+          5.2,
+          -6.35
+        ]
+      },
+      {
+        "name": "G11",
+        "kind": "passive",
+        "position": [
+          5.08,
+          5.2,
+          -6.35
+        ]
+      },
+      {
+        "name": "G12",
+        "kind": "passive",
+        "position": [
+          7.62,
+          5.2,
+          -6.35
+        ]
+      },
+      {
+        "name": "G13",
+        "kind": "passive",
+        "position": [
+          10.16,
+          5.2,
+          -6.35
+        ]
+      },
+      {
+        "name": "G14",
+        "kind": "passive",
+        "position": [
+          12.7,
+          5.2,
+          -6.35
+        ]
+      },
+      {
+        "name": "G15",
+        "kind": "passive",
+        "position": [
+          15.24,
+          5.2,
+          -6.35
+        ]
+      },
+      {
+        "name": "G16",
+        "kind": "passive",
+        "position": [
+          17.78,
+          5.2,
+          -6.35
+        ]
+      },
+      {
+        "name": "G17",
+        "kind": "passive",
+        "position": [
+          20.32,
+          5.2,
+          -6.35
+        ]
+      },
+      {
+        "name": "H1",
+        "kind": "passive",
+        "position": [
+          -20.32,
+          5.2,
+          -8.89
+        ]
+      },
+      {
+        "name": "H2",
+        "kind": "passive",
+        "position": [
+          -17.78,
+          5.2,
+          -8.89
+        ]
+      },
+      {
+        "name": "H3",
+        "kind": "passive",
+        "position": [
+          -15.24,
+          5.2,
+          -8.89
+        ]
+      },
+      {
+        "name": "H4",
+        "kind": "passive",
+        "position": [
+          -12.7,
+          5.2,
+          -8.89
+        ]
+      },
+      {
+        "name": "H5",
+        "kind": "passive",
+        "position": [
+          -10.16,
+          5.2,
+          -8.89
+        ]
+      },
+      {
+        "name": "H6",
+        "kind": "passive",
+        "position": [
+          -7.62,
+          5.2,
+          -8.89
+        ]
+      },
+      {
+        "name": "H7",
+        "kind": "passive",
+        "position": [
+          -5.08,
+          5.2,
+          -8.89
+        ]
+      },
+      {
+        "name": "H8",
+        "kind": "passive",
+        "position": [
+          -2.54,
+          5.2,
+          -8.89
+        ]
+      },
+      {
+        "name": "H9",
+        "kind": "passive",
+        "position": [
+          0.0,
+          5.2,
+          -8.89
+        ]
+      },
+      {
+        "name": "H10",
+        "kind": "passive",
+        "position": [
+          2.54,
+          5.2,
+          -8.89
+        ]
+      },
+      {
+        "name": "H11",
+        "kind": "passive",
+        "position": [
+          5.08,
+          5.2,
+          -8.89
+        ]
+      },
+      {
+        "name": "H12",
+        "kind": "passive",
+        "position": [
+          7.62,
+          5.2,
+          -8.89
+        ]
+      },
+      {
+        "name": "H13",
+        "kind": "passive",
+        "position": [
+          10.16,
+          5.2,
+          -8.89
+        ]
+      },
+      {
+        "name": "H14",
+        "kind": "passive",
+        "position": [
+          12.7,
+          5.2,
+          -8.89
+        ]
+      },
+      {
+        "name": "H15",
+        "kind": "passive",
+        "position": [
+          15.24,
+          5.2,
+          -8.89
+        ]
+      },
+      {
+        "name": "H16",
+        "kind": "passive",
+        "position": [
+          17.78,
+          5.2,
+          -8.89
+        ]
+      },
+      {
+        "name": "H17",
+        "kind": "passive",
+        "position": [
+          20.32,
+          5.2,
+          -8.89
+        ]
+      },
+      {
+        "name": "I1",
+        "kind": "passive",
+        "position": [
+          -20.32,
+          5.2,
+          -11.43
+        ]
+      },
+      {
+        "name": "I2",
+        "kind": "passive",
+        "position": [
+          -17.78,
+          5.2,
+          -11.43
+        ]
+      },
+      {
+        "name": "I3",
+        "kind": "passive",
+        "position": [
+          -15.24,
+          5.2,
+          -11.43
+        ]
+      },
+      {
+        "name": "I4",
+        "kind": "passive",
+        "position": [
+          -12.7,
+          5.2,
+          -11.43
+        ]
+      },
+      {
+        "name": "I5",
+        "kind": "passive",
+        "position": [
+          -10.16,
+          5.2,
+          -11.43
+        ]
+      },
+      {
+        "name": "I6",
+        "kind": "passive",
+        "position": [
+          -7.62,
+          5.2,
+          -11.43
+        ]
+      },
+      {
+        "name": "I7",
+        "kind": "passive",
+        "position": [
+          -5.08,
+          5.2,
+          -11.43
+        ]
+      },
+      {
+        "name": "I8",
+        "kind": "passive",
+        "position": [
+          -2.54,
+          5.2,
+          -11.43
+        ]
+      },
+      {
+        "name": "I9",
+        "kind": "passive",
+        "position": [
+          0.0,
+          5.2,
+          -11.43
+        ]
+      },
+      {
+        "name": "I10",
+        "kind": "passive",
+        "position": [
+          2.54,
+          5.2,
+          -11.43
+        ]
+      },
+      {
+        "name": "I11",
+        "kind": "passive",
+        "position": [
+          5.08,
+          5.2,
+          -11.43
+        ]
+      },
+      {
+        "name": "I12",
+        "kind": "passive",
+        "position": [
+          7.62,
+          5.2,
+          -11.43
+        ]
+      },
+      {
+        "name": "I13",
+        "kind": "passive",
+        "position": [
+          10.16,
+          5.2,
+          -11.43
+        ]
+      },
+      {
+        "name": "I14",
+        "kind": "passive",
+        "position": [
+          12.7,
+          5.2,
+          -11.43
+        ]
+      },
+      {
+        "name": "I15",
+        "kind": "passive",
+        "position": [
+          15.24,
+          5.2,
+          -11.43
+        ]
+      },
+      {
+        "name": "I16",
+        "kind": "passive",
+        "position": [
+          17.78,
+          5.2,
+          -11.43
+        ]
+      },
+      {
+        "name": "I17",
+        "kind": "passive",
+        "position": [
+          20.32,
+          5.2,
+          -11.43
+        ]
+      },
+      {
+        "name": "J1",
+        "kind": "passive",
+        "position": [
+          -20.32,
+          5.2,
+          -13.97
+        ]
+      },
+      {
+        "name": "J2",
+        "kind": "passive",
+        "position": [
+          -17.78,
+          5.2,
+          -13.97
+        ]
+      },
+      {
+        "name": "J3",
+        "kind": "passive",
+        "position": [
+          -15.24,
+          5.2,
+          -13.97
+        ]
+      },
+      {
+        "name": "J4",
+        "kind": "passive",
+        "position": [
+          -12.7,
+          5.2,
+          -13.97
+        ]
+      },
+      {
+        "name": "J5",
+        "kind": "passive",
+        "position": [
+          -10.16,
+          5.2,
+          -13.97
+        ]
+      },
+      {
+        "name": "J6",
+        "kind": "passive",
+        "position": [
+          -7.62,
+          5.2,
+          -13.97
+        ]
+      },
+      {
+        "name": "J7",
+        "kind": "passive",
+        "position": [
+          -5.08,
+          5.2,
+          -13.97
+        ]
+      },
+      {
+        "name": "J8",
+        "kind": "passive",
+        "position": [
+          -2.54,
+          5.2,
+          -13.97
+        ]
+      },
+      {
+        "name": "J9",
+        "kind": "passive",
+        "position": [
+          0.0,
+          5.2,
+          -13.97
+        ]
+      },
+      {
+        "name": "J10",
+        "kind": "passive",
+        "position": [
+          2.54,
+          5.2,
+          -13.97
+        ]
+      },
+      {
+        "name": "J11",
+        "kind": "passive",
+        "position": [
+          5.08,
+          5.2,
+          -13.97
+        ]
+      },
+      {
+        "name": "J12",
+        "kind": "passive",
+        "position": [
+          7.62,
+          5.2,
+          -13.97
+        ]
+      },
+      {
+        "name": "J13",
+        "kind": "passive",
+        "position": [
+          10.16,
+          5.2,
+          -13.97
+        ]
+      },
+      {
+        "name": "J14",
+        "kind": "passive",
+        "position": [
+          12.7,
+          5.2,
+          -13.97
+        ]
+      },
+      {
+        "name": "J15",
+        "kind": "passive",
+        "position": [
+          15.24,
+          5.2,
+          -13.97
+        ]
+      },
+      {
+        "name": "J16",
+        "kind": "passive",
+        "position": [
+          17.78,
+          5.2,
+          -13.97
+        ]
+      },
+      {
+        "name": "J17",
+        "kind": "passive",
+        "position": [
+          20.32,
+          5.2,
+          -13.97
+        ]
+      }
+    ],
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          46,
+          6.5,
+          35
+        ],
+        "position": [
+          0,
+          3.25,
+          0
+        ],
+        "color": "#edeae0"
+      }
+    ],
+    "verification": "unverified"
+  },
+  {
+    "id": "capacitor",
+    "name": "47 µF radial capacitor",
+    "manufacturer": "Generic",
+    "category": "capacitor",
+    "description": "Polarized aluminum electrolytic capacitor, 16 V.",
+    "dimensions_mm": [
+      5,
+      11,
+      5.005
+    ],
+    "pins": [
+      {
+        "name": "+",
+        "kind": "passive",
+        "position": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "-",
+        "kind": "passive",
+        "position": [
+          1,
+          0,
+          0
+        ]
+      }
+    ],
+    "geometry": [
+      {
+        "shape": "cylinder",
+        "size": [
+          5,
+          8,
+          5
+        ],
+        "position": [
+          0,
+          7,
+          0
+        ],
+        "color": "#183354"
+      }
+    ],
+    "verification": "unverified"
+  },
+  {
+    "id": "diode",
+    "name": "1N4007 rectifier diode",
+    "manufacturer": "Generic",
+    "category": "diode",
+    "description": "Axial DO-41 rectifier with a silver cathode band.",
+    "dimensions_mm": [
+      14,
+      2.702,
+      2.702
+    ],
+    "pins": [
+      {
+        "name": "A",
+        "kind": "passive",
+        "position": [
+          -7,
+          1.35,
+          0
+        ]
+      },
+      {
+        "name": "K",
+        "kind": "passive",
+        "position": [
+          7,
+          1.35,
+          0
+        ]
+      }
+    ],
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          5.3,
+          2.7,
+          2.7
+        ],
+        "position": [
+          0,
+          1.35,
+          0
+        ],
+        "color": "#242528"
+      },
+      {
+        "shape": "box",
+        "size": [
+          14,
+          0.78,
+          0.78
+        ],
+        "position": [
+          0,
+          1.35,
+          0
+        ],
+        "color": "#a7a9aa"
+      }
+    ],
+    "verification": "unverified"
+  },
+  {
+    "id": "jumper-wires",
+    "name": "Male-to-male jumper wires",
+    "manufacturer": "Generic",
+    "category": "prototyping",
+    "description": "Three individual preformed wires with 2.54 mm single-position housings.",
+    "dimensions_mm": [
+      57.54,
+      8.22,
+      9.34
+    ],
+    "pins": [
+      {
+        "name": "Red-1",
+        "kind": "passive",
+        "position": [
+          -28.77,
+          1.27,
+          3.4
+        ]
+      },
+      {
+        "name": "Red-2",
+        "kind": "passive",
+        "position": [
+          28.77,
+          1.27,
+          3.4
+        ]
+      },
+      {
+        "name": "Yellow-1",
+        "kind": "passive",
+        "position": [
+          -28.77,
+          1.27,
+          -0.0
+        ]
+      },
+      {
+        "name": "Yellow-2",
+        "kind": "passive",
+        "position": [
+          28.77,
+          1.27,
+          -0.0
+        ]
+      },
+      {
+        "name": "Blue-1",
+        "kind": "passive",
+        "position": [
+          -28.77,
+          1.27,
+          -3.4
+        ]
+      },
+      {
+        "name": "Blue-2",
+        "kind": "passive",
+        "position": [
+          28.77,
+          1.27,
+          -3.4
+        ]
+      }
+    ],
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          7.4,
+          2.54,
+          2.54
+        ],
+        "position": [
+          -19.55,
+          1.27,
+          3.4
+        ],
+        "color": "#222326"
+      },
+      {
+        "shape": "box",
+        "size": [
+          7.4,
+          2.54,
+          2.54
+        ],
+        "position": [
+          19.55,
+          1.27,
+          3.4
+        ],
+        "color": "#222326"
+      },
+      {
+        "shape": "box",
+        "size": [
+          32,
+          1.3,
+          1.3
+        ],
+        "position": [
+          0,
+          2.0,
+          3.4
+        ],
+        "color": "#b8342e"
+      },
+      {
+        "shape": "box",
+        "size": [
+          7.4,
+          2.54,
+          2.54
+        ],
+        "position": [
+          -19.55,
+          1.27,
+          -0.0
+        ],
+        "color": "#222326"
+      },
+      {
+        "shape": "box",
+        "size": [
+          7.4,
+          2.54,
+          2.54
+        ],
+        "position": [
+          19.55,
+          1.27,
+          -0.0
+        ],
+        "color": "#222326"
+      },
+      {
+        "shape": "box",
+        "size": [
+          32,
+          1.3,
+          1.3
+        ],
+        "position": [
+          0,
+          2.0,
+          -0.0
+        ],
+        "color": "#dfb43a"
+      },
+      {
+        "shape": "box",
+        "size": [
+          7.4,
+          2.54,
+          2.54
+        ],
+        "position": [
+          -19.55,
+          1.27,
+          -3.4
+        ],
+        "color": "#222326"
+      },
+      {
+        "shape": "box",
+        "size": [
+          7.4,
+          2.54,
+          2.54
+        ],
+        "position": [
+          19.55,
+          1.27,
+          -3.4
+        ],
+        "color": "#222326"
+      },
+      {
+        "shape": "box",
+        "size": [
+          32,
+          1.3,
+          1.3
+        ],
+        "position": [
+          0,
+          2.0,
+          -3.4
+        ],
+        "color": "#2976a3"
+      }
+    ],
+    "verification": "unverified"
+  },
+  {
+    "id": "transistor",
+    "name": "2N3904 NPN transistor",
+    "manufacturer": "Generic",
+    "category": "transistor",
+    "description": "TO-92 package, E-B-C left to right facing the marking with leads down.",
+    "dimensions_mm": [
+      4.9,
+      10.5,
+      3.703
+    ],
+    "pins": [
+      {
+        "name": "E",
+        "kind": "passive",
+        "position": [
+          -1.27,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "B",
+        "kind": "passive",
+        "position": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "C",
+        "kind": "passive",
+        "position": [
+          1.27,
+          0,
+          0
+        ]
+      }
+    ],
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          4.9,
+          4.5,
+          3.7
+        ],
+        "position": [
+          0,
+          8.25,
+          0
+        ],
+        "color": "#252627"
+      }
+    ],
+    "verification": "unverified"
+  },
+  {
+    "id": "gears",
+    "name": "Spur gear pair",
+    "manufacturer": "Generic",
+    "category": "mechanical",
+    "description": "Module 1 spur gears with 16 and 32 teeth, raised bosses and 4 mm shaft bores.",
+    "dimensions_mm": [
+      50.4,
+      7,
+      34
+    ],
+    "pins": [],
+    "geometry": [
+      {
+        "shape": "cylinder",
+        "size": [
+          34,
+          4,
+          34
+        ],
+        "position": [
+          -8.15,
+          2,
+          0
+        ],
+        "color": "#e6dec7",
+        "metal": false
+      },
+      {
+        "shape": "cylinder",
+        "size": [
+          18,
+          4,
+          18
+        ],
+        "position": [
+          16.35,
+          2,
+          0
+        ],
+        "color": "#526773",
+        "metal": false
+      },
+      {
+        "shape": "cylinder",
+        "size": [
+          8.2,
+          3,
+          8.2
+        ],
+        "position": [
+          -8.15,
+          5.5,
+          0
+        ],
+        "color": "#e6dec7",
+        "metal": false
+      },
+      {
+        "shape": "cylinder",
+        "size": [
+          8.2,
+          3,
+          8.2
+        ],
+        "position": [
+          16.35,
+          5.5,
+          0
+        ],
+        "color": "#526773",
+        "metal": false
+      }
+    ],
+    "verification": "unverified"
+  },
+  {
+    "id": "motor-bracket",
+    "name": "Gearmotor L bracket",
+    "manufacturer": "Generic",
+    "category": "mechanical",
+    "description": "Right-angle steel face mount with two adjustable chassis slots.",
+    "dimensions_mm": [
+      24,
+      25,
+      30
+    ],
+    "pins": [],
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          24,
+          1.6,
+          30
+        ],
+        "position": [
+          0,
+          0.8,
+          0
+        ],
+        "color": "#adb4bc",
+        "metal": true
+      },
+      {
+        "shape": "box",
+        "size": [
+          1.6,
+          23.4,
+          30
+        ],
+        "position": [
+          -11.2,
+          13.3,
+          0
+        ],
+        "color": "#adb4bc",
+        "metal": true
+      }
+    ],
+    "verification": "unverified"
+  },
+  {
+    "id": "screws-standoffs",
+    "name": "M3 screws and standoffs",
+    "manufacturer": "Generic",
+    "category": "mechanical",
+    "description": "Pair of M3 × 8 socket screws with 15 mm female brass hex spacers.",
+    "dimensions_mm": [
+      15.54,
+      15,
+      13.08
+    ],
+    "pins": [],
+    "geometry": [
+      {
+        "shape": "cylinder",
+        "size": [
+          5.54,
+          15,
+          6.26
+        ],
+        "position": [
+          -5,
+          7.5,
+          -3.41
+        ],
+        "color": "#b99242",
+        "metal": true
+      },
+      {
+        "shape": "cylinder",
+        "size": [
+          5.54,
+          15,
+          6.26
+        ],
+        "position": [
+          5,
+          7.5,
+          -3.41
+        ],
+        "color": "#b99242",
+        "metal": true
+      },
+      {
+        "shape": "cylinder",
+        "size": [
+          5.5,
+          3,
+          5.5
+        ],
+        "position": [
+          -5,
+          9.5,
+          3.79
+        ],
+        "color": "#353c46",
+        "metal": true
+      },
+      {
+        "shape": "cylinder",
+        "size": [
+          3,
+          8,
+          3
+        ],
+        "position": [
+          -5,
+          4,
+          3.79
+        ],
+        "color": "#353c46",
+        "metal": true
+      },
+      {
+        "shape": "cylinder",
+        "size": [
+          5.5,
+          3,
+          5.5
+        ],
+        "position": [
+          5,
+          9.5,
+          3.79
+        ],
+        "color": "#353c46",
+        "metal": true
+      },
+      {
+        "shape": "cylinder",
+        "size": [
+          3,
+          8,
+          3
+        ],
+        "position": [
+          5,
+          4,
+          3.79
+        ],
+        "color": "#353c46",
+        "metal": true
+      }
+    ],
+    "verification": "unverified"
+  },
+  {
+    "id": "servo-bracket",
+    "name": "Servo U bracket",
+    "manufacturer": "Generic",
+    "category": "mechanical",
+    "description": "Bent aluminum yoke with horn mounting holes and a chassis bolt pattern.",
+    "dimensions_mm": [
+      34,
+      28,
+      22
+    ],
+    "pins": [],
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          34,
+          2,
+          22
+        ],
+        "position": [
+          0,
+          1,
+          0
+        ],
+        "color": "#353c46",
+        "metal": true
+      },
+      {
+        "shape": "box",
+        "size": [
+          2,
+          26,
+          22
+        ],
+        "position": [
+          -16,
+          15,
+          0
+        ],
+        "color": "#353c46",
+        "metal": true
+      },
+      {
+        "shape": "box",
+        "size": [
+          2,
+          26,
+          22
+        ],
+        "position": [
+          16,
+          15,
+          0
+        ],
+        "color": "#353c46",
+        "metal": true
+      }
+    ],
+    "verification": "unverified"
   }
 ]

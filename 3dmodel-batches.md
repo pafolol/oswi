@@ -16,11 +16,11 @@ Models marked **in app** already exist in the catalog and only need a 3D model. 
 | 1 | Boards | 10 | 1.35M (actual about 275k) | 2 h (actual about 30 min) | Fable 5.2, medium | Done |
 | 2 | Sensors | 15 | 1.25M | 2.5 h | Codex GPT-6.2-Astra | Done |
 | 3 | Motors and drivers | 12 | 800k | 1.5 h | Codex GPT-6.2-Astra | Done |
-| 4 | Screens, lights and sound | 9 | 550k | 1 h | Not assigned | Waiting |
-| 5 | Power | 8 | 450k | 1 h | Not assigned | Waiting |
-| 6 | Controls | 6 | 270k | 35 min | Not assigned | Waiting |
-| 7 | Basic parts | 6 | 180k | 25 min | Not assigned | Waiting |
-| 8 | Mechanical | 6 | 180k | 25 min | Not assigned | Waiting |
+| 4 | Screens, lights and sound | 9 | 550k | 1 h | Emidolo | Done |
+| 5 | Power | 8 | 450k | 1 h | Emidolo | Done |
+| 6 | Controls | 6 | 270k | 35 min | Emidolo | Done |
+| 7 | Basic parts | 6 | 180k | 25 min | Emidolo | Done |
+| 8 | Mechanical | 6 | 180k | 25 min | Emidolo | Done |
 
 ## Batch 1: Boards
 
@@ -70,50 +70,50 @@ Models marked **in app** already exist in the catalog and only need a 3D model. 
 
 ## Batch 4: Screens, lights and sound
 
-- [ ] `ssd1306-oled` 0.96 inch OLED screen (in app)
-- [ ] `led-5mm` 5 mm LED (in app)
-- [ ] `lcd-1602` LCD 16×2
-- [ ] `tft-24` 2.4 inch color TFT
-- [ ] `neopixel-ring` NeoPixel ring
-- [ ] `led-strip` LED strip
-- [ ] `buzzer` Buzzer
-- [ ] `speaker` Small speaker
-- [ ] `relay-module` Relay module
+- [x] `ssd1306-oled` 0.96 inch OLED screen (in app)
+- [x] `led-5mm` 5 mm LED (in app)
+- [x] `lcd-1602` LCD 16×2
+- [x] `tft-24` 2.4 inch color TFT
+- [x] `neopixel-ring` NeoPixel ring
+- [x] `led-strip` LED strip
+- [x] `buzzer` Buzzer
+- [x] `speaker` Small speaker
+- [x] `relay-module` Relay module
 
 ## Batch 5: Power
 
-- [ ] `battery-4aa` 4×AA battery holder (in app)
-- [ ] `buck-5v` 5 V step-down regulator (in app)
-- [ ] `holder-18650` 18650 holder
-- [ ] `lipo-battery` LiPo battery
-- [ ] `tp4056-charger` TP4056 USB charger
-- [ ] `boost-converter` Boost converter
-- [ ] `battery-9v` 9 V battery
-- [ ] `dc-jack` DC power jack
+- [x] `battery-4aa` 4×AA battery holder (in app)
+- [x] `buck-5v` 5 V step-down regulator (in app)
+- [x] `holder-18650` 18650 holder
+- [x] `lipo-battery` LiPo battery
+- [x] `tp4056-charger` TP4056 USB charger
+- [x] `boost-converter` Boost converter
+- [x] `battery-9v` 9 V battery
+- [x] `dc-jack` DC power jack
 
 ## Batch 6: Controls
 
-- [ ] `push-button` 6 mm push button (in app)
-- [ ] `toggle-switch` Toggle switch
-- [ ] `potentiometer` Potentiometer
-- [ ] `joystick` Joystick module
-- [ ] `rotary-encoder` Rotary encoder
-- [ ] `keypad-4x4` 4×4 keypad
+- [x] `push-button` 6 mm push button (in app)
+- [x] `toggle-switch` Toggle switch
+- [x] `potentiometer` Potentiometer
+- [x] `joystick` Joystick module
+- [x] `rotary-encoder` Rotary encoder
+- [x] `keypad-4x4` 4×4 keypad
 
 ## Batch 7: Basic parts
 
-- [ ] `resistor-220`, `resistor-1k`, `resistor-2k` Resistors, one shape with three color codes (in app)
-- [ ] `capacitor` Capacitor
-- [ ] `diode` Diode
-- [ ] `transistor` Transistor
-- [ ] `breadboard` Breadboard
-- [ ] `jumper-wires` Jumper wires
+- [x] `resistor-220`, `resistor-1k`, `resistor-2k` Resistors, one shape with three color codes (in app)
+- [x] `capacitor` Capacitor
+- [x] `diode` Diode
+- [x] `transistor` Transistor
+- [x] `breadboard` Breadboard
+- [x] `jumper-wires` Jumper wires
 
 ## Batch 8: Mechanical
 
-- [ ] `wheel-65mm` 65 mm wheel (in app)
-- [ ] `caster-ball` Ball caster (in app)
-- [ ] `servo-bracket` Servo bracket
-- [ ] `motor-bracket` Motor bracket
-- [ ] `screws-standoffs` Screws and standoffs
-- [ ] `gears` Gears
+- [x] `wheel-65mm` 65 mm wheel (in app)
+- [x] `caster-ball` Ball caster (in app)
+- [x] `servo-bracket` Servo bracket
+- [x] `motor-bracket` Motor bracket
+- [x] `screws-standoffs` Screws and standoffs
+- [x] `gears` Gears
