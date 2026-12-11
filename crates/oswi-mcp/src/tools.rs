@@ -216,6 +216,17 @@ struct JointId {
     joint_id: String,
 }
 
+/// The plan without the drawing data, which is too large for an agent to read and repeats the step text.
+fn readable_plan(plan: &oswi_fabrication::Plan) -> Value {
+    json!({
+        "cuts": plan.cuts,
+        "stock": plan.stock.iter().map(|s| json!({ "material": s.material, "units": s.units(), "used_percent": s.used_percent })).collect::<Vec<_>>(),
+        "hardware": plan.hardware,
+        "supplies": plan.supplies,
+        "steps": plan.steps.iter().map(|s| json!({ "title": s.title, "details": s.details, "tools": s.tools, "safety": s.safety })).collect::<Vec<_>>(),
+    })
+}
+
 pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name: &str, input: Value) -> Result<Value> {
     if !context.role.tools().contains(&name) {
         bail!("the {} role is not allowed to use `{name}`", context.role.title());
@@ -260,7 +271,7 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
             store.append(project, origin, EventPayload::ValidationCompleted { findings: crate::check_project(&graph, catalog) }).await?;
             return Ok(json!({ "findings": findings, "note": "Geometry and stock checks only. Strength is not calculated." }));
         }
-        "get_manufacturing_plan" => return Ok(json!(oswi_fabrication::plan(&store.graph(project).await?, catalog))),
+        "get_manufacturing_plan" => return Ok(readable_plan(&oswi_fabrication::plan(&store.graph(project).await?, catalog))),
         "generate_files" => {
             let manifest = crate::generate_files(store, catalog, &context.exports, project, origin).await?;
             return Ok(json!(manifest));

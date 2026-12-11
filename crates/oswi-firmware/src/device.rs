@@ -111,10 +111,10 @@ pub async fn upload(files: &[FirmwareFile], fqbn: &str, port: &str, work: &Path)
     let mut group = KillGroup(child.id());
     let output = tokio::time::timeout(COMPILE_LIMIT, child.wait_with_output()).await.context("the upload took longer than 8 minutes")??;
     group.0 = None;
-    let result: Value = serde_json::from_slice(&output.stdout).unwrap_or_default();
-    if output.status.success() && result["success"].as_bool().unwrap_or(false) {
+    if output.status.success() {
         return Ok(());
     }
+    let result: Value = serde_json::from_slice(&output.stdout).unwrap_or_default();
     let text = ["compiler_err", "error"].iter().filter_map(|k| result[k].as_str()).collect::<Vec<_>>().join("\n");
     let upload_text = result["upload_result"].to_string();
     let stderr = String::from_utf8_lossy(&output.stderr);

@@ -97,6 +97,7 @@ fn project_name(prompt: &str) -> String {
     let clause = stripped.split([',', '.', ';']).next().unwrap_or(stripped);
     let clause = clause.split(" that ").next().unwrap_or(clause);
     let clause = clause.split(" with ").next().unwrap_or(clause);
+    let clause = clause.split(" using ").next().unwrap_or(clause);
     let mut words: Vec<&str> = clause.split_whitespace().take(6).collect();
     while words.last().is_some_and(|w| ["a", "an", "the", "and", "or", "of", "to", "for", "in", "on"].contains(w)) {
         words.pop();
@@ -348,7 +349,7 @@ impl App {
                 let (project, graph, _, _) = store.snapshot(by.id).await?;
                 let today = chrono::Local::now().format("%Y-%m-%d").to_string();
                 let workshop = oswi_fabrication::Workshop::load(&oswi_mcp::workshop_file(&self.engine.exports));
-                let job = oswi_mcp::booklet_job(&project.name, &graph, &self.engine.catalog, &workshop, &today);
+                let job = oswi_mcp::booklet_job(project.name.trim_end_matches(" using"), &graph, &self.engine.catalog, &workshop, &today);
                 let folder = self.engine.exports.join(format!("{}-booklet", by.id));
                 let file = oswi_fabrication::booklet(job, &folder).await?;
                 if !quiet {

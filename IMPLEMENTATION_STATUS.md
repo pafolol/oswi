@@ -29,8 +29,8 @@ Last updated: 2026-12-10
 | CAD files (CadQuery, sandboxed, no network) | STEP re-imported with the right number of solids; all valid; unit test checks a drilled panel's volume |
 | Cut list, sheet layout, build guide, material shopping list | Unit tests and visual review |
 | PDF build booklet | Desk (49 pages), plant waterer and phone stand generated and inspected page by page. Hidden-line drawings, drilling views with dimensions, hardware at 1:1, wiring table. Never printed on paper, so the 1:1 page is unmeasured |
-| User tool profile | Unit tests; a real run of a side table with only a drill and a saw: the agents used screws only, no dowels or large holes. The profile only warns on older designs, it does not redesign them |
-| Photorealistic screws and dowels | Four Blender models checked for exact size and orientation, seen driving into countersunk holes in the build guide |
+| User tool profile | Unit tests; a real run of a side table with only a drill and a saw: the agents used screws only, no dowels or large holes. Their written notes gave their own screw positions and said no countersink bit was needed, contradicting the build guide; the instructions were tightened afterwards and that has not been re-run. The profile only warns on older designs, it does not redesign them |
+| Photorealistic screws and dowels | Four Blender models checked for exact size and orientation. The wood screws were seen in the app driving into countersunk holes; the dowel and confirmat models have not been looked at closely in the app |
 | Old electronics projects still open | Rover project reviewed after the change; unit test loads a graph saved in the old format |
 
 The parts library and history still use their earlier layouts.
@@ -99,4 +99,4 @@ macOS pauses rendering while the window is fully hidden, so the conversation and
 
 ## Written but not yet tested on hardware
 
-Upload to a board over USB and a serial monitor. Port filtering, the refusal paths and error messages are tested; nothing has been flashed to a real board yet. Only the user can start an upload, after a confirmation; agents have no tool for it.
+Upload to a board over USB and a serial monitor. Port filtering, the refusal paths and error messages are tested; nothing has been flashed to a real board yet, and the serial monitor has never received data (Arduino's tool rejects a simulated port). Only the user can start an upload, after a confirmation; agents have no tool for it.

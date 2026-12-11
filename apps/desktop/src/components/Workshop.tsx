@@ -49,7 +49,7 @@ function Form({ initial }: { initial: Workshop }) {
           <Toggle key={id} on={draft.tools.includes(id)} label={label} hint={hint} onClick={() => flip(id)} />
         ))}
         <Toggle on={draft.store_cuts} label="The store cuts for me" hint="Many hardware stores do" onClick={() => setDraft({ ...draft, store_cuts: !draft.store_cuts })} />
-        <Toggle on={bed !== null} label="3D printer" hint="Yours, or one you can use" onClick={() => setDraft({ ...draft, printer_bed_mm: bed ? null : [220, 220, 250] })} />
+        <Toggle on={bed !== null} label="3D printer" hint="Yours, or one you can use" onClick={() => setDraft({ ...draft, printer_bed_mm: bed ? null : [0, 0, 0] })} />
       </div>
       {bed && (
         <fieldset className="mt-3 flex flex-wrap items-center gap-2">
@@ -61,7 +61,8 @@ function Form({ initial }: { initial: Workshop }) {
                 type="number"
                 min={20}
                 max={1999}
-                value={bed[i]}
+                value={bed[i] || ""}
+                placeholder="mm"
                 onChange={(e) => setDraft({ ...draft, printer_bed_mm: bed.map((v, k) => (k === i ? Number(e.target.value) : v)) as [number, number, number] })}
                 className="h-8 w-20 rounded-lg bg-active px-2 tabular-nums"
               />
@@ -70,7 +71,7 @@ function Form({ initial }: { initial: Workshop }) {
         </fieldset>
       )}
       <div className="mt-4 flex justify-end">
-        <Button variant="primary" disabled={busy} onClick={() => void save()}>
+        <Button variant="primary" disabled={busy || (bed?.some((v) => v < 20 || v >= 2000) ?? false)} onClick={() => void save()}>
           Save my tools
         </Button>
       </div>
