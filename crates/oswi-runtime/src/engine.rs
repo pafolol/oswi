@@ -333,7 +333,7 @@ impl Engine {
              The user asked for: {}\n\
              1. Call look_at_product and study the picture as the user would. Would they immediately recognise it as what they asked for? The picture draws every bought part as a plain shape: the user sees realistic 3D models for every part that has a `model` in get_project, so never report that as missing or unverified. \
              Look for the main object not being visible, things the user already has not being drawn, parts floating in the air, in the wrong place, the wrong size or the wrong way round.\n\
-             2. Call get_project and check every requirement and every answer the user gave is covered. Call get_shopping_list to check the cost against their budget (total_low is what counts; optional supplies like sandpaper and varnish are not part of it and need no fix), and run_design_checks for parts that collide or are not held.\n\
+             2. Call get_project and check every requirement and every answer the user gave is covered. Call get_shopping_list to check the cost against their budget (total_low is what counts; optional supplies like varnish are not part of it and need no fix), and run_design_checks for parts that collide or are not held.\n\
              {looks}3. Call report_goal. Only say it is met if it truly is. {next}",
             project.prompt
         );

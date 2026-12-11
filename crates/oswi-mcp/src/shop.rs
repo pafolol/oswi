@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::sync::LazyLock;
 
-const OPTIONAL: [&str; 2] = ["sandpaper", "finish-poly"];
+const OPTIONAL: [&str; 1] = ["finish-poly"];
 const PRICES: &str = include_str!("../../../assets/catalog/prices.json");
 const MATERIAL_PRICES: &str = include_str!("../../../assets/catalog/material-prices.json");
 const SEARCH: [(&str, &str); 3] = [
@@ -66,7 +66,7 @@ pub struct Line {
     pub pinout_unverified: bool,
     pub stores: Vec<Store>,
     pub material: bool,
-    /// Finishing supplies: worth buying, but the thing can be built without them, so they stay out of the total.
+    /// The varnish: worth buying, but the thing can be built without it, so it stays out of the total.
     pub optional: bool,
 }
 

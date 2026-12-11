@@ -52,7 +52,7 @@ pub fn definitions(role: Role) -> Vec<Value> {
         }), &["name", "value"])),
         ("add_part", "Create one part that will be manufactured, with exact geometry. Returns its part id. To create several, use add_parts.", part.clone()),
         ("add_parts", "Create many manufactured parts in one call: much faster than one at a time. Returns one result per part, in order, with its part id or what was wrong with it.", object(json!({ "parts": { "type": "array", "items": part, "minItems": 1, "maxItems": 60 } }), &["parts"])),
-        ("update_part", "Replace the definition of a manufactured part. Send the complete definition.", object(update, &["part_id", "shape", "material", "size", "position"])),
+        ("update_part", "Change a manufactured part. Send part_id and only the fields that change; the rest stay as they are. A field you send replaces the old one completely, so holes must be the full list.", object(update, &["part_id"])),
         ("add_joint", "Fix two touching parts together. To make several joints, use add_joints.", joint.clone()),
         ("add_joints", "Make many joints in one call: much faster than one at a time. Returns one result per joint, in order.", object(json!({ "joints": { "type": "array", "items": joint, "minItems": 1, "maxItems": 150 } }), &["joints"])),
         ("set_motion", "Say how the finished product moves, so the user can watch it. Only for things that really move in use. Calling it again with the same name replaces it; an empty parts list removes it.", object(json!({
@@ -344,6 +344,16 @@ fn readable_plan(plan: &oswi_fabrication::Plan) -> Value {
     })
 }
 
+/// What an update leaves out stays as it was, so an agent that only saw a summary cannot erase a wall or a profile.
+fn keep_missing(current: Value, mut input: Value) -> Value {
+    if let (Value::Object(current), Some(sent)) = (current, input.as_object_mut()) {
+        for (key, value) in current {
+            sent.entry(key).or_insert(value);
+        }
+    }
+    input
+}
+
 async fn change_joints(store: &Store, catalog: &Catalog, context: &ToolContext, input: &Value) -> Result<Value> {
     let ids = input["joint_ids"].as_array().filter(|ids| !ids.is_empty()).ok_or_else(|| anyhow::anyhow!("`joint_ids` must be a list with at least one id"))?;
     let mut results = Vec::with_capacity(ids.len());
@@ -370,8 +380,10 @@ async fn change_joints(store: &Store, catalog: &Catalog, context: &ToolContext, 
             Ok(done) => json!({ "was": id, "now": done["joint_id"] }),
             Err(error) => {
                 // The new version was refused, so the joint goes back as it was.
-                Box::pin(call(store, catalog, context, "add_joint", before)).await?;
-                json!({ "joint_id": id, "error": error.to_string() })
+                match Box::pin(call(store, catalog, context, "add_joint", before.clone())).await {
+                    Ok(back) => json!({ "was": id, "now": back["joint_id"], "unchanged_because": error.to_string() }),
+                    Err(_) => json!({ "joint_id": id, "error": error.to_string(), "removed_joint_to_add_again": before }),
+                }
             }
         });
     }
@@ -602,6 +614,12 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
             Patch::AddSolid { name: a.name, solid: a.solid }
         }
         "update_part" => {
+            let graph = store.graph(project).await?;
+            let current = input["part_id"].as_str().and_then(|id| graph.part(id)).and_then(|p| p.solid.as_ref());
+            let input = match current {
+                Some(solid) => keep_missing(serde_json::to_value(solid)?, input),
+                None => input,
+            };
             let a: ChangedPart = args(input)?;
             Patch::UpdateSolid { part_id: a.part_id, name: a.name, solid: a.solid }
         }
@@ -685,4 +703,16 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
         _ => None,
     });
     Ok(result.unwrap_or_else(|| json!({ "ok": true })))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_update_keeps_what_it_does_not_mention() {
+        let current = json!({ "shape": "shell", "wall": "2", "size": ["width", "40", "60"], "holes": [1] });
+        let merged = keep_missing(current, json!({ "part_id": "M1", "size": ["80", "40", "60"], "holes": [] }));
+        assert_eq!(merged, json!({ "part_id": "M1", "shape": "shell", "wall": "2", "size": ["80", "40", "60"], "holes": [] }));
+    }
 }

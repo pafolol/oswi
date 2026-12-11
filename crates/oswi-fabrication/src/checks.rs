@@ -90,7 +90,9 @@ fn loose_groups(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
         groups = rest;
     }
     let made: Vec<&str> = made_parts(graph, catalog).map(|(p, _)| p.id.as_str()).collect();
-    groups.retain(|g| g.iter().any(|id| made.contains(id)));
+    // A crank or a wheel that is declared to move is loose on purpose.
+    let moves = |id: &&str| graph.motions.iter().any(|m| m.parts.iter().any(|p| p == id));
+    groups.retain(|g| g.iter().any(|id| made.contains(id)) && !g.iter().all(moves));
     groups.sort_by_key(|g| std::cmp::Reverse(g.len()));
     groups
         .into_iter()

@@ -167,7 +167,7 @@ export default function Shop() {
                         : `Dentro de tu presupuesto de $${list.budget_usd}`}
                   </p>
                 )}
-                {list.optional_high > 0 && <p className="mt-0.5">Si además quieres lijarlo y barnizarlo: {priceRange(list.optional_low, list.optional_high)} más.</p>}
+                {list.optional_high > 0 && <p className="mt-0.5">Si además quieres barnizarlo: {priceRange(list.optional_low, list.optional_high)} más.</p>}
                 <p className="max-w-xl text-muted">
                   Por lo necesario para armarlo, sin envío, impuestos ni herramientas.
                   {list.prices_checked_on && ` Los precios se consultaron el ${list.prices_checked_on} y cambian seguido, así que confirma en la tienda.`}
