@@ -74,6 +74,40 @@ fn through_walls(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
     out
 }
 
+/// Parts joined to each other but to nothing else, such as a mechanism that never got fixed to its frame.
+fn loose_groups(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
+    let mut groups: Vec<Vec<&str>> = Vec::new();
+    for joint in &graph.joints {
+        let (a, b) = (joint.a.as_str(), joint.b.as_str());
+        let (touching, mut rest): (Vec<_>, Vec<_>) = groups.into_iter().partition(|g| g.contains(&a) || g.contains(&b));
+        let mut merged: Vec<&str> = touching.into_iter().flatten().collect();
+        for id in [a, b] {
+            if !merged.contains(&id) {
+                merged.push(id);
+            }
+        }
+        rest.push(merged);
+        groups = rest;
+    }
+    let made: Vec<&str> = made_parts(graph, catalog).map(|(p, _)| p.id.as_str()).collect();
+    groups.retain(|g| g.iter().any(|id| made.contains(id)));
+    groups.sort_by_key(|g| std::cmp::Reverse(g.len()));
+    groups
+        .into_iter()
+        .skip(1)
+        .filter_map(|group| {
+            let first = graph.part(group.iter().find(|id| made.contains(id))?)?;
+            Some(finding(
+                "loose_group",
+                Severity::Warning,
+                format!("{} y lo que va unido a ella ({} piezas en total) no están sujetas al resto.", first.name, group.len()),
+                "Une ese conjunto a la estructura principal, o anota que está pensado para quitarse.",
+                group.iter().map(|id| (*id).to_owned()).collect(),
+            ))
+        })
+        .collect()
+}
+
 pub fn check(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
     let made: Vec<_> = made_parts(graph, catalog).collect();
     let mut out = Vec::new();
@@ -167,6 +201,8 @@ pub fn check(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
             }
         }
     }
+
+    out.extend(loose_groups(graph, catalog));
 
     if made.iter().any(|(_, m)| matches!(m.form, Form::Sheet | Form::Board)) {
         out.push(finding(

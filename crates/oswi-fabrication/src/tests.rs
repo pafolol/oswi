@@ -458,3 +458,15 @@ fn hardware_wording_does_not_assume_a_gender() {
     assert!(line.starts_with("Únelas con 2 × ") && line.ends_with(" donde se juntan las dos piezas."), "{line}");
     assert!(!line.contains("colocad"), "{line}");
 }
+
+#[test]
+fn a_group_that_is_not_fixed_to_the_rest_is_pointed_out() {
+    let (catalog, mut graph) = desk();
+    assert!(!check(&graph, &catalog).iter().any(|f| f.rule == "loose_group"));
+    for (name, y) in [("Drawer bottom", "100"), ("Drawer top", "118")] {
+        graph.apply(&catalog, Patch::AddSolid { name: name.into(), solid: solid(["300", "18", "300"], ["0", y, "0"]) }).unwrap();
+    }
+    let ids: Vec<String> = graph.parts.iter().rev().take(2).map(|p| p.id.clone()).collect();
+    graph.apply(&catalog, Patch::AddJoint { a: ids[0].clone(), b: ids[1].clone(), hardware: None, count: 1, glue: true }).unwrap();
+    assert!(check(&graph, &catalog).iter().any(|f| f.rule == "loose_group" && f.parts.len() == 2));
+}
