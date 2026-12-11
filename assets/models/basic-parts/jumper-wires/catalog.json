@@ -1,0 +1,197 @@
+{
+  "id": "jumper-wires",
+  "name": "Male-to-male jumper wires",
+  "manufacturer": "Generic",
+  "category": "prototyping",
+  "description": "Three individual preformed wires with 2.54 mm single-position housings.",
+  "dimensions_mm": [
+    57.54,
+    8.22,
+    9.34
+  ],
+  "pins": [
+    {
+      "name": "Red-1",
+      "kind": "passive",
+      "position": [
+        -28.77,
+        1.27,
+        3.4
+      ]
+    },
+    {
+      "name": "Red-2",
+      "kind": "passive",
+      "position": [
+        28.77,
+        1.27,
+        3.4
+      ]
+    },
+    {
+      "name": "Yellow-1",
+      "kind": "passive",
+      "position": [
+        -28.77,
+        1.27,
+        -0.0
+      ]
+    },
+    {
+      "name": "Yellow-2",
+      "kind": "passive",
+      "position": [
+        28.77,
+        1.27,
+        -0.0
+      ]
+    },
+    {
+      "name": "Blue-1",
+      "kind": "passive",
+      "position": [
+        -28.77,
+        1.27,
+        -3.4
+      ]
+    },
+    {
+      "name": "Blue-2",
+      "kind": "passive",
+      "position": [
+        28.77,
+        1.27,
+        -3.4
+      ]
+    }
+  ],
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        7.4,
+        2.54,
+        2.54
+      ],
+      "position": [
+        -19.55,
+        1.27,
+        3.4
+      ],
+      "color": "#222326"
+    },
+    {
+      "shape": "box",
+      "size": [
+        7.4,
+        2.54,
+        2.54
+      ],
+      "position": [
+        19.55,
+        1.27,
+        3.4
+      ],
+      "color": "#222326"
+    },
+    {
+      "shape": "box",
+      "size": [
+        32,
+        1.3,
+        1.3
+      ],
+      "position": [
+        0,
+        2.0,
+        3.4
+      ],
+      "color": "#b8342e"
+    },
+    {
+      "shape": "box",
+      "size": [
+        7.4,
+        2.54,
+        2.54
+      ],
+      "position": [
+        -19.55,
+        1.27,
+        -0.0
+      ],
+      "color": "#222326"
+    },
+    {
+      "shape": "box",
+      "size": [
+        7.4,
+        2.54,
+        2.54
+      ],
+      "position": [
+        19.55,
+        1.27,
+        -0.0
+      ],
+      "color": "#222326"
+    },
+    {
+      "shape": "box",
+      "size": [
+        32,
+        1.3,
+        1.3
+      ],
+      "position": [
+        0,
+        2.0,
+        -0.0
+      ],
+      "color": "#dfb43a"
+    },
+    {
+      "shape": "box",
+      "size": [
+        7.4,
+        2.54,
+        2.54
+      ],
+      "position": [
+        -19.55,
+        1.27,
+        -3.4
+      ],
+      "color": "#222326"
+    },
+    {
+      "shape": "box",
+      "size": [
+        7.4,
+        2.54,
+        2.54
+      ],
+      "position": [
+        19.55,
+        1.27,
+        -3.4
+      ],
+      "color": "#222326"
+    },
+    {
+      "shape": "box",
+      "size": [
+        32,
+        1.3,
+        1.3
+      ],
+      "position": [
+        0,
+        2.0,
+        -3.4
+      ],
+      "color": "#2976a3"
+    }
+  ],
+  "verification": "unverified"
+}
