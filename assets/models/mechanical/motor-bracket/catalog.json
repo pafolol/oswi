@@ -1,0 +1,46 @@
+{
+  "id": "motor-bracket",
+  "name": "Gearmotor L bracket",
+  "manufacturer": "Generic",
+  "category": "mechanical",
+  "description": "Right-angle steel face mount with two adjustable chassis slots.",
+  "dimensions_mm": [
+    24,
+    25,
+    30
+  ],
+  "pins": [],
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        24,
+        1.6,
+        30
+      ],
+      "position": [
+        0,
+        0.8,
+        0
+      ],
+      "color": "#adb4bc",
+      "metal": true
+    },
+    {
+      "shape": "box",
+      "size": [
+        1.6,
+        23.4,
+        30
+      ],
+      "position": [
+        -11.2,
+        13.3,
+        0
+      ],
+      "color": "#adb4bc",
+      "metal": true
+    }
+  ],
+  "verification": "unverified"
+}

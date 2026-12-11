@@ -1,0 +1,61 @@
+{
+  "id": "servo-bracket",
+  "name": "Servo U bracket",
+  "manufacturer": "Generic",
+  "category": "mechanical",
+  "description": "Bent aluminum yoke with horn mounting holes and a chassis bolt pattern.",
+  "dimensions_mm": [
+    34,
+    28,
+    22
+  ],
+  "pins": [],
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        34,
+        2,
+        22
+      ],
+      "position": [
+        0,
+        1,
+        0
+      ],
+      "color": "#353c46",
+      "metal": true
+    },
+    {
+      "shape": "box",
+      "size": [
+        2,
+        26,
+        22
+      ],
+      "position": [
+        -16,
+        15,
+        0
+      ],
+      "color": "#353c46",
+      "metal": true
+    },
+    {
+      "shape": "box",
+      "size": [
+        2,
+        26,
+        22
+      ],
+      "position": [
+        16,
+        15,
+        0
+      ],
+      "color": "#353c46",
+      "metal": true
+    }
+  ],
+  "verification": "unverified"
+}

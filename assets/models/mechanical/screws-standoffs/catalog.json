@@ -1,0 +1,106 @@
+{
+  "id": "screws-standoffs",
+  "name": "M3 screws and standoffs",
+  "manufacturer": "Generic",
+  "category": "mechanical",
+  "description": "Pair of M3 × 8 socket screws with 15 mm female brass hex spacers.",
+  "dimensions_mm": [
+    15.54,
+    15,
+    13.08
+  ],
+  "pins": [],
+  "geometry": [
+    {
+      "shape": "cylinder",
+      "size": [
+        5.54,
+        15,
+        6.26
+      ],
+      "position": [
+        -5,
+        7.5,
+        -3.41
+      ],
+      "color": "#b99242",
+      "metal": true
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        5.54,
+        15,
+        6.26
+      ],
+      "position": [
+        5,
+        7.5,
+        -3.41
+      ],
+      "color": "#b99242",
+      "metal": true
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        5.5,
+        3,
+        5.5
+      ],
+      "position": [
+        -5,
+        9.5,
+        3.79
+      ],
+      "color": "#353c46",
+      "metal": true
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        3,
+        8,
+        3
+      ],
+      "position": [
+        -5,
+        4,
+        3.79
+      ],
+      "color": "#353c46",
+      "metal": true
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        5.5,
+        3,
+        5.5
+      ],
+      "position": [
+        5,
+        9.5,
+        3.79
+      ],
+      "color": "#353c46",
+      "metal": true
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        3,
+        8,
+        3
+      ],
+      "position": [
+        5,
+        4,
+        3.79
+      ],
+      "color": "#353c46",
+      "metal": true
+    }
+  ],
+  "verification": "unverified"
+}

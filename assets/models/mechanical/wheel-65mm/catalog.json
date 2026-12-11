@@ -1,0 +1,76 @@
+{
+  "id": "wheel-65mm",
+  "name": "65 mm robot wheel",
+  "manufacturer": "Generic",
+  "category": "wheel",
+  "description": "Rubber-tyred wheel that presses onto a TT motor shaft.",
+  "dimensions_mm": [
+    65,
+    65,
+    27
+  ],
+  "pins": [],
+  "geometry": [
+    {
+      "shape": "cylinder",
+      "size": [
+        65,
+        26,
+        65
+      ],
+      "position": [
+        0,
+        32.5,
+        0
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "color": "#202224"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        48,
+        27,
+        48
+      ],
+      "position": [
+        0,
+        32.5,
+        0
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "color": "#f2c014"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        10,
+        28,
+        10
+      ],
+      "position": [
+        0,
+        32.5,
+        0
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "color": "#d9d9d5"
+    }
+  ],
+  "verification": "unverified",
+  "references": [
+    "https://www.adafruit.com/product/3766"
+  ]
+}
