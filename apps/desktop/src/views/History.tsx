@@ -51,6 +51,8 @@ function summary(p: Payload): string {
       return `Requirement ${p.requirement.id}: ${p.requirement.text}`;
     case "AssumptionAdded":
       return `Assumption: ${p.text}`;
+    case "GoalChecked":
+      return p.met ? `Checked against your idea: ${p.summary}` : `Not there yet: ${p.summary}`;
     case "DesignExplained":
       return `Your team explained the design: ${p.summary}`;
     case "QuestionAsked":

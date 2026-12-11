@@ -579,8 +579,105 @@ def shopping_page(book):
         book.table([["Piece", "Qty", "Name", "Size (mm)", "Material"]] + book.job["cuts"], [14 * mm, 12 * mm, 52 * mm, 42 * mm, 58 * mm])
 
 
+def cloth_triangles(part):
+    length, sag, width = part["box"]
+    def point(i, j):
+        along, across = i / 12 - 1, j / 4 - 1
+        open_ = 0.04 + 0.96 * math.sqrt(max(0.0, 1 - abs(along) ** 2.4))
+        curl = across ** 2 * open_ * min(width * 0.22, sag * 0.6)
+        return (along * length / 2, sag * along ** 2 + curl, across * open_ * width / 2)
+    def moved(p):
+        x, y, z = p
+        rx, ry, rz = (math.radians(v) for v in part["rotation"])
+        x, y = x * math.cos(rz) - y * math.sin(rz), x * math.sin(rz) + y * math.cos(rz)
+        x, z = x * math.cos(ry) + z * math.sin(ry), -x * math.sin(ry) + z * math.cos(ry)
+        y, z = y * math.cos(rx) - z * math.sin(rx), y * math.sin(rx) + z * math.cos(rx)
+        return tuple(v + o for v, o in zip((x, y, z), part["position"]))
+    for i in range(24):
+        for j in range(8):
+            a, b, c, d = (moved(point(*k)) for k in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)))
+            yield (a, b, c)
+            yield (a, c, d)
+
+
+def split(triangle, longest, depth=0):
+    sides = [math.dist(triangle[i], triangle[(i + 1) % 3]) for i in range(3)]
+    worst = max(range(3), key=lambda i: sides[i])
+    if depth > 7 or sides[worst] <= longest:
+        yield triangle
+        return
+    a, b, c = triangle[worst], triangle[(worst + 1) % 3], triangle[(worst + 2) % 3]
+    middle = tuple((x + y) / 2 for x, y in zip(a, b))
+    yield from split((a, middle, c), longest, depth + 1)
+    yield from split((middle, b, c), longest, depth + 1)
+
+
+def picture(job):
+    """A coloured picture of the whole product from three sides, for the team to look at."""
+    out = Path(job["out_dir"]) / "picture.pdf"
+    book = Book(out, job)
+    meshes = []
+    for part in job["parts"]:
+        if part.get("sling"):
+            triangles = list(cloth_triangles(part))
+        else:
+            points, faces = book.shapes[part["id"]].tessellate(1.0, 0.3)
+            triangles = [tuple((points[i].x, points[i].y, points[i].z) for i in face) for face in faces]
+        meshes.append((part, triangles))
+    every = [p for _, triangles in meshes for t in triangles for p in t]
+    if not every:
+        raise SystemExit("there is nothing to draw yet")
+    longest = max(60.0, max(max(p[k] for p in every) - min(p[k] for p in every) for k in range(3)) / 25)
+    meshes = [(part, [s for t in triangles for s in split(t, longest)]) for part, triangles in meshes]
+    page_w, page_h = 1200, 800
+    c = pdf.Canvas(str(out), pagesize=(page_w, page_h))
+    panels = [("Seen from a corner", View(ISO), (10, 10, 780, 760)), ("From the front", View((0, 0.001, 1)), (800, 400, 390, 370)), ("From above", View((0, 1, 0)), (800, 10, 390, 360))]
+    light = unit((0.4, 0.8, 0.5))
+    for title, view, box in panels:
+        frame = Frame([view.flat(p) for p in every], box, pad=24)
+        drawn = []
+        for part, triangles in meshes:
+            base = HexColor(part.get("color") or "#8a9199")
+            for t in triangles:
+                normal = unit(cross(tuple(b - a for a, b in zip(t[0], t[1])), tuple(b - a for a, b in zip(t[0], t[2]))))
+                shade = 0.55 + 0.45 * abs(dot(normal, light))
+                drawn.append((sum(dot(p, view.toward) for p in t) / 3, t, (base.red * shade, base.green * shade, base.blue * shade)))
+        for _, t, colour in sorted(drawn, key=lambda d: d[0]):
+            c.setFillColorRGB(*colour)
+            c.setStrokeColorRGB(*colour)
+            c.setLineWidth(0.4)
+            path = c.beginPath()
+            path.moveTo(*frame.at(view.flat(t[0])))
+            path.lineTo(*frame.at(view.flat(t[1])))
+            path.lineTo(*frame.at(view.flat(t[2])))
+            path.close()
+            c.drawPath(path, fill=1, stroke=1)
+        c.setFillColor(INK)
+        c.setFont("Helvetica-Bold", 14)
+        c.drawString(box[0] + 6, box[1] + box[3] - 6, title)
+        if title.startswith("Seen"):
+            taken = []
+            for part, triangles in meshes:
+                points = [p for t in triangles for p in t]
+                middle = tuple(sum(p[k] for p in points) / len(points) for k in range(3))
+                x, y = frame.at(view.flat(middle))
+                if all(math.dist((x, y), other) > 24 for other in taken):
+                    taken.append((x, y))
+                    c.setFillColor(white)
+                    c.rect(x - 13, y - 6, 26, 12, fill=1, stroke=0)
+                    c.setFillColor(INK)
+                    c.setFont("Helvetica", 9)
+                    c.drawCentredString(x, y - 3, part["id"])
+    c.showPage()
+    c.save()
+    print(json.dumps({"pages": 1}))
+
+
 def main(job_path):
     job = json.loads(Path(job_path).read_text())
+    if job.get("picture"):
+        picture(job)
+        return
     out = Path(job["out_dir"]) / "booklet.pdf"
     book = Book(out, job)
     cover(book)

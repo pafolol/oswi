@@ -55,6 +55,7 @@ pub enum EventPayload {
         multiple: bool,
     },
     DesignExplained { summary: String },
+    GoalChecked { met: bool, summary: String, missing: Vec<String> },
     ParameterChanged { parameter: Parameter },
     PartUpdated { part: Part },
     JointAdded { joint: Joint },

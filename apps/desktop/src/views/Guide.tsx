@@ -123,7 +123,7 @@ function Instructions({ step, hole, onHole }: { step: Step; hole: number; onHole
           {title("Get your parts together")}
           <p>Here is everything you need. Tick them off as you find or buy them.</p>
           <ul className="space-y-2">
-            {graph.parts.map((p) => (
+            {graph.parts.filter((p) => !p.bought?.owned).map((p) => (
               <li key={p.id}>
                 <label className="flex cursor-pointer items-center gap-3">
                   <input type="checkbox" className="size-4 accent-[var(--accent)]" />
@@ -267,7 +267,7 @@ function Instructions({ step, hole, onHole }: { step: Step; hole: number; onHole
   }
 }
 
-function view(all: Step[], index: number, partIds: string[]): BuildStep {
+function view(all: Step[], index: number, partIds: string[], owned: string[]): BuildStep {
   const step = all[index];
   if (step.kind === "fab") {
     const { parts, lit, fasteners, focus, phase, id, marks } = step.step;
@@ -279,7 +279,7 @@ function view(all: Step[], index: number, partIds: string[]): BuildStep {
     const made = all.flatMap((s) => (s.kind === "fab" ? s.step.parts : s.kind === "place" ? [s.part.id] : []));
     const added = all.slice(0, index + 1).flatMap((s) => (s.kind === "install" ? [s.part.id] : []));
     const installed = all.flatMap((s) => (s.kind === "fab" && s.step.phase === "assemble" ? s.step.fasteners : []));
-    return { parts: [...new Set([...made, ...added])], lit: [step.part.id], wires: [], wire: null, installed };
+    return { parts: [...new Set([...made, ...added, ...owned])], lit: [step.part.id], wires: [], wire: null, installed };
   }
   const wired = all.slice(0, index + 1).flatMap((s) => (s.kind === "wire" ? [s.wire.id] : []));
   if (step.kind === "place") return { parts: placed, lit: [step.part.id], wires: [], wire: null };
@@ -360,7 +360,7 @@ export default function Guide() {
         </div>
       </section>
       <div className="min-w-0 flex-1">
-        <Viewport step={view(all, index, graph.parts.map((p) => p.id))} hole={hole} onHole={pickHole} />
+        <Viewport step={view(all, index, graph.parts.map((p) => p.id), graph.parts.filter((p) => p.bought?.owned).map((p) => p.id))} hole={hole} onHole={pickHole} />
       </div>
     </div>
   );

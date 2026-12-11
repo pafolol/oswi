@@ -15,6 +15,8 @@ use uuid::Uuid;
 
 const MAX_ATTEMPTS: i32 = 2;
 const MAX_CORRECTION_ROUNDS: u32 = 1;
+/// How many times the finished product is compared with what the user asked for.
+const MAX_GOAL_CHECKS: u32 = 3;
 const AGENT_TIMEOUT: Duration = Duration::from_secs(15 * 60);
 pub const MAX_CONCURRENT_AGENTS: usize = 3;
 
@@ -200,6 +202,7 @@ impl Engine {
 
         let mut running: JoinSet<(String, Result<String>)> = JoinSet::new();
         let mut corrections = 0;
+        let mut goal_checks = 0;
         loop {
             let tasks = self.store.tasks(id).await?;
             let done: Vec<&str> = tasks.iter().filter(|t| t.status == TaskStatus::Completed).map(|t| t.key.as_str()).collect();
@@ -243,6 +246,21 @@ impl Engine {
                         batch.push(key);
                         continue;
                     }
+                let unfinished = self
+                    .store
+                    .tasks(id)
+                    .await?
+                    .iter()
+                    .any(|t| batch.contains(&t.key) && matches!(t.status, TaskStatus::Failed | TaskStatus::Blocked));
+                if !cancel.is_cancelled() && !unfinished && goal_checks < MAX_GOAL_CHECKS {
+                    goal_checks += 1;
+                    let fixes = self.check_goal(&project, goal_checks, cancel.clone()).await?;
+                    if !fixes.is_empty() {
+                        batch.extend(fixes);
+                        corrections = 0;
+                        continue;
+                    }
+                }
                 break;
             };
             let (key, result) = joined.context("agent task panicked")?;
@@ -285,6 +303,40 @@ impl Engine {
         self.store
             .set_status(id, if failed { ProjectStatus::Failed } else { ProjectStatus::Idle })
             .await
+    }
+
+    /// The architect looks at the result and, if it is not what was asked for, orders fixes.
+    /// Returns the keys of the new tasks.
+    async fn check_goal(&self, project: &Project, round: u32, cancel: CancellationToken) -> Result<Vec<String>> {
+        let next = if round < MAX_GOAL_CHECKS {
+            "If it is not met, create_task for each fix with an exact brief (which part ids are wrong, what is missing, sizes and positions in mm), then end your turn."
+        } else {
+            "This is the last check: do not create tasks. Report honestly what is still missing."
+        };
+        let prompt = format!(
+            "The engineers have finished. This is goal check {round} of {MAX_GOAL_CHECKS}. Do not ask the user anything.\n\
+             The user asked for: {}\n\
+             1. Call look_at_product and study the picture as the user would. Would they immediately recognise it as what they asked for? \
+             Look for the main object not being visible, things the user already has not being drawn, parts floating in the air, in the wrong place, the wrong size or the wrong way round.\n\
+             2. Call get_project and check every requirement and every answer the user gave is covered. Call get_shopping_list to check the cost against their budget, and run_design_checks for parts that collide or are not held.\n\
+             3. Call report_goal. Only say it is met if it truly is. {next}",
+            project.prompt
+        );
+        let resume = self.store.last_provider_session(project.id, Role::Chief, project.provider).await?;
+        if let Err(error) = self.run_agent(project, Role::Chief, None, prompt, resume, cancel).await {
+            tracing::warn!(%error, "goal check failed");
+        }
+        let mut fixes = Vec::new();
+        for task in self.store.tasks(project.id).await? {
+            if task.status == TaskStatus::Proposed {
+                let status = if round < MAX_GOAL_CHECKS { TaskStatus::Pending } else { TaskStatus::Cancelled };
+                self.store.set_task_status(project.id, &task.key, status, None).await?;
+                if status == TaskStatus::Pending {
+                    fixes.push(task.key);
+                }
+            }
+        }
+        Ok(fixes)
     }
 
     async fn create_correction_task(&self, project: Uuid) -> Result<Option<String>> {

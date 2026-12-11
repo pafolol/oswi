@@ -68,7 +68,7 @@ export interface Part {
   name: string;
   catalog_id: string | null;
   custom: { shape: "box" | "cylinder" | "sling"; size: Vec3; color: string } | null;
-  bought?: { search: string; install: string };
+  bought?: { search: string; install: string; owned?: boolean };
   position: Vec3;
   rotation: Vec3;
   solid?: { shape: "box" | "cylinder" | "extrusion" | "shell"; material: string };
@@ -235,6 +235,7 @@ export type Payload =
   | { type: "AgentMessage"; role: RoleId; text: string }
   | { type: "QuestionAsked"; question: string; options: string[]; details?: string[]; multiple?: boolean }
   | { type: "DesignExplained"; summary: string }
+  | { type: "GoalChecked"; met: boolean; summary: string; missing: string[] }
   | { type: "AgentFinished"; role: RoleId; ok: boolean; error: string | null }
   | { type: "ToolCalled"; role: RoleId; call_id: string; tool: string; input: Record<string, unknown> }
   | { type: "ToolCompleted"; role: RoleId; call_id: string; ok: boolean; output: string }

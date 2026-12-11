@@ -80,7 +80,7 @@ pub struct ShoppingList {
 
 pub fn shopping_list(graph: &ProductGraph, catalog: &Catalog) -> ShoppingList {
     let mut lines: Vec<Line> = Vec::new();
-    for part in graph.parts.iter().filter(|p| p.solid.is_none()) {
+    for part in graph.parts.iter().filter(|p| p.solid.is_none() && !p.is_owned()) {
         let component = part.catalog_id.as_deref().and_then(|id| catalog.get(id));
         if let Some(component) = component
             && let Some(line) = lines.iter_mut().find(|l| l.catalog_id.as_deref() == Some(component.id.as_str()))

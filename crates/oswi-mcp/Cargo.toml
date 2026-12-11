@@ -5,6 +5,7 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
+base64 = "0.22"
 oswi-core.workspace = true
 oswi-catalog.workspace = true
 oswi-electronics.workspace = true

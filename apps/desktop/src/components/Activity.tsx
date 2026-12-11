@@ -164,7 +164,8 @@ type Item =
   | { kind: "turn"; seq: number; turn: Turn }
   | { kind: "approval"; seq: number; id: string; role: RoleId; tool: string; input: unknown; resolved: boolean | null }
   | { kind: "checks"; seq: number; errors: number }
-  | { kind: "question"; seq: number; count: number };
+  | { kind: "question"; seq: number; count: number }
+  | { kind: "goal"; seq: number; met: boolean; summary: string; missing: string[] };
 
 function build(events: OswiEvent[], turns: Turn[]): Item[] {
   const items: Item[] = turns.map((turn) => ({ kind: "turn", seq: turn.startSeq, turn }));
@@ -173,6 +174,7 @@ function build(events: OswiEvent[], turns: Turn[]): Item[] {
   for (const e of events) {
     const p = e.payload;
     if (p.type === "UserMessage") items.push({ kind: "user", seq: e.seq, text: p.text });
+    if (p.type === "GoalChecked") items.push({ kind: "goal", seq: e.seq, met: p.met, summary: p.summary, missing: p.missing });
     if (p.type === "ApprovalRequested")
       items.push({ kind: "approval", seq: e.seq, id: p.approval_id, role: p.role, tool: p.tool, input: p.input, resolved: resolved.get(p.approval_id) ?? null });
     if (p.type === "ValidationCompleted") items.push({ kind: "checks", seq: e.seq, errors: p.findings.filter((f) => f.severity === "error").length });
@@ -258,6 +260,21 @@ export function Activity() {
               title={tasks.find((t) => t.key === item.turn.task)?.title ?? (item.turn.role === "chief" ? "Planning" : null)}
               defaultOpen={item.turn.session === lastChief && status !== "executing" && tasks.every((t) => t.status === "proposed" || t.status === "cancelled")}
             />
+          ) : item.kind === "goal" ? (
+            <div key={item.seq} className={`selectable rounded-2xl bg-raised p-3 shadow-float ring-2 ${item.met ? "ring-ok" : "ring-warn"}`}>
+              <p className="flex items-center gap-2 font-semibold">
+                {item.met ? <Check size={15} className="text-ok" /> : <AlertTriangle size={15} className="text-warn" />}
+                {item.met ? "This matches your idea" : "Not there yet"}
+              </p>
+              <p className="mt-1 text-muted">{item.summary}</p>
+              {item.missing.length > 0 && (
+                <ul className="mt-1 list-disc pl-5 text-muted">
+                  {item.missing.map((m) => (
+                    <li key={m}>{m}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
           ) : item.kind === "question" ? (
             <Question key={item.seq} count={item.count} />
           ) : item.kind === "checks" ? (

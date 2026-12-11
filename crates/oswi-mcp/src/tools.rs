@@ -83,6 +83,18 @@ pub fn definitions(role: Role) -> Vec<Value> {
             "search": { "type": "string", "description": "Words to type into a store to find it, including the size." },
             "install": { "type": "string", "description": "One or two plain sentences telling a beginner how to fit it." }
         }), &["name", "shape", "size", "position", "search", "install"])),
+        ("add_existing_item", "Draw something the user ALREADY HAS that the product hangs from, sits on or moves: their hammock, two trees, a wall, a door, a table, a plant pot. Without it the 3D model looks like loose parts. It is never put on the shopping list or the build steps. Millimetres; position is the base centre. A hammock or other hanging cloth uses shape sling: size is [length, how far the middle hangs below the ends, width], position is its lowest point, and rotation [0, 90, 0] makes it run along Z. A tree trunk or post is a cylinder.", object(json!({
+            "name": text,
+            "shape": { "type": "string", "enum": ["box", "cylinder", "sling"] },
+            "size": vec3, "position": vec3, "rotation": vec3,
+            "color": { "type": "string", "description": "Hex such as #c8553d" }
+        }), &["name", "shape", "size", "position"])),
+        ("look_at_product", "See a picture of the product as it is designed now, from three sides.", object(json!({}), &[])),
+        ("report_goal", "After checking the finished design against what the user asked for, say whether it really delivers it.", object(json!({
+            "met": { "type": "boolean" },
+            "summary": { "type": "string", "description": "One or two plain sentences for the user, in their language." },
+            "missing": { "type": "array", "items": text, "description": "What is still wrong or missing, in plain words. Empty when met." }
+        }), &["met", "summary"])),
         ("ask_user", "Ask the user up to 4 design questions before planning. They see them one at a time as big buttons, and can also type their own answer. After calling it, end your turn without creating tasks; the answers arrive as the next message. You can ask again, up to 3 rounds, if something important is still unclear.", object(json!({
             "questions": { "type": "array", "minItems": 1, "maxItems": 4, "items": object(json!({
                 "question": { "type": "string", "description": "One short question in the user's language." },
@@ -162,7 +174,9 @@ struct AddBought {
     position: [f32; 3],
     rotation: Option<[f32; 3]>,
     color: Option<String>,
+    #[serde(default)]
     search: String,
+    #[serde(default)]
     install: String,
 }
 
@@ -184,6 +198,14 @@ struct Choice {
     label: String,
     #[serde(default)]
     detail: String,
+}
+
+#[derive(Deserialize)]
+struct Verdict {
+    met: bool,
+    summary: String,
+    #[serde(default)]
+    missing: Vec<String>,
 }
 
 #[derive(Deserialize)]
@@ -353,6 +375,13 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
             }
             return Ok(json!({ "ok": true, "next": "End your turn now with one short sentence. The answers will arrive as the next message." }));
         }
+        "report_goal" => {
+            let v: Verdict = args(input)?;
+            let short = |text: &str| text.trim().chars().take(400).collect::<String>();
+            let missing = v.missing.iter().map(|m| short(m)).filter(|m| !m.is_empty()).take(8).collect();
+            store.append(project, origin, EventPayload::GoalChecked { met: v.met, summary: short(&v.summary), missing }).await?;
+            return Ok(json!({ "ok": true }));
+        }
         "explain_design" => {
             let summary = args::<Summary>(input)?.summary.trim().chars().take(1_500).collect::<String>();
             if summary.is_empty() {
@@ -472,14 +501,19 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
                 rotation: a.rotation.unwrap_or_default(),
             }
         }
-        "add_bought_part" => {
-            let a: AddBought = args(input)?;
+        "add_bought_part" | "add_existing_item" => {
+            let mut a: AddBought = args(input)?;
+            let owned = name == "add_existing_item";
+            if owned {
+                a.search = a.name.clone();
+                a.install = "You already have this.".into();
+            }
             Patch::AddBoughtPart {
                 name: a.name,
                 geometry: Geometry { shape: a.shape, size: a.size, color: a.color.unwrap_or_else(|| "#b8895a".into()) },
                 position: a.position,
                 rotation: a.rotation.unwrap_or_default(),
-                bought: Bought { search: a.search, install: a.install },
+                bought: Bought { search: a.search, install: a.install, owned },
             }
         }
         "move_component" => {

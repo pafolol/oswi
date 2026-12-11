@@ -21,6 +21,9 @@ pub struct Geometry {
 pub struct Bought {
     pub search: String,
     pub install: String,
+    /// The user already has it: drawn so the product makes sense, never bought or built.
+    #[serde(default)]
+    pub owned: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -145,6 +148,12 @@ pub fn is_safe_relative_path(path: &str) -> bool {
         && path.split('/').all(|s| !s.is_empty() && s != "." && s != "..")
 }
 
+impl Part {
+    pub fn is_owned(&self) -> bool {
+        self.bought.as_ref().is_some_and(|b| b.owned)
+    }
+}
+
 impl ProductGraph {
     pub fn part(&self, id: &str) -> Option<&Part> {
         self.parts.iter().find(|p| p.id == id)
@@ -238,7 +247,7 @@ impl ProductGraph {
             }
             Patch::AddBoughtPart { name, geometry, position, rotation, bought } => {
                 let name = check_text("name", &name)?;
-                let bought = Bought { search: check_text("search", &bought.search)?, install: check_text("install", &bought.install)? };
+                let bought = Bought { search: check_text("search", &bought.search)?, install: check_text("install", &bought.install)?, owned: bought.owned };
                 if geometry.size.iter().any(|s| !s.is_finite() || *s <= 0.0 || *s > 6_000.0) {
                     return Err(PatchError::Invalid("each size must be between 0 and 6000 mm".into()));
                 }

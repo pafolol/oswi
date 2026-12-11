@@ -101,6 +101,7 @@ function Surface({ shape, glow, intensity, transparent, textured }: SurfaceProps
         opacity={transparent ? 0.22 : 1}
         depthWrite={!transparent}
         side={shape.shape === "sling" ? THREE.DoubleSide : THREE.FrontSide}
+        vertexColors={shape.shape === "sling"}
       />
     </mesh>
   );

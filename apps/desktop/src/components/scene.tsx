@@ -113,17 +113,23 @@ export function useGrain(size: Vec3) {
   }, [source, repeat]);
 }
 
+/** A hanging cloth: gathered to a point at both ends, with the sides curling up. */
 export function Sling({ size }: { size: Vec3 }) {
   const [length, sag, width] = size;
   const geometry = useMemo(() => {
-    const across = 40;
-    const cloth = new THREE.PlaneGeometry(length, width, across, 1);
+    const cloth = new THREE.PlaneGeometry(length, width, 48, 12);
     const at = cloth.attributes.position;
+    const colors: number[] = [];
     for (let i = 0; i < at.count; i++) {
-      const x = at.getX(i);
-      const z = at.getY(i);
-      at.setXYZ(i, x, sag * ((2 * x) / length) ** 2 - sag / 2, z);
+      const along = (2 * at.getX(i)) / length;
+      const across = (2 * at.getY(i)) / width;
+      const open = 0.04 + 0.96 * Math.sqrt(Math.max(0, 1 - Math.abs(along) ** 2.4));
+      const curl = across ** 2 * open * Math.min(width * 0.22, sag * 0.6);
+      at.setXYZ(i, (along * length) / 2, sag * along ** 2 - sag / 2 + curl, (across * open * width) / 2);
+      const shade = Math.floor((across + 1) * 4) % 2 ? 1 : 0.72;
+      colors.push(shade, shade, shade);
     }
+    cloth.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
     cloth.computeVertexNormals();
     return cloth;
   }, [length, sag, width]);

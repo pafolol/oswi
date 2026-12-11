@@ -54,7 +54,7 @@ fn electronic(graph: &ProductGraph, catalog: &Catalog) -> Vec<GuideStep> {
 /// The single build order shared by the app and the printed booklet.
 pub fn guide_order(graph: &ProductGraph, catalog: &Catalog, fabrication: &[Step]) -> Vec<GuideStep> {
     let mut order = made_order(graph, catalog, fabrication);
-    let installs = graph.parts.iter().filter(|p| p.bought.is_some()).map(|p| GuideStep::Install { id: format!("install-{}", p.id), part: p.id.clone() });
+    let installs = graph.parts.iter().filter(|p| p.bought.is_some() && !p.is_owned()).map(|p| GuideStep::Install { id: format!("install-{}", p.id), part: p.id.clone() });
     let last_check = fabrication.iter().rfind(|s| s.phase == "check").map(|s| s.id.as_str());
     let end = order
         .iter()
@@ -183,7 +183,7 @@ fn pages(graph: &ProductGraph, catalog: &Catalog, plan: Option<&Plan>) -> Vec<Va
                 let note = graph.part(part).and_then(|p| p.bought.as_ref()).map(|b| b.install.clone()).unwrap_or_default();
                 let mut value = page("install", format!("Add the {}", name(part)), vec![note]);
                 placed.push(part.clone());
-                let shown: Vec<&str> = graph.parts.iter().filter(|p| p.solid.is_some()).map(|p| p.id.as_str()).chain(placed.iter().map(String::as_str)).collect();
+                let shown: Vec<&str> = graph.parts.iter().filter(|p| p.solid.is_some() || p.is_owned()).map(|p| p.id.as_str()).chain(placed.iter().map(String::as_str)).collect();
                 value["show"] = json!(shown);
                 value["lit"] = json!([part]);
                 value
@@ -252,16 +252,15 @@ fn model_parts(graph: &ProductGraph, catalog: &Catalog) -> Vec<Value> {
         .iter()
         .filter_map(|p| {
             if let Some(i) = solids.iter().position(|s| s["id"] == p.id.as_str()) {
-                return Some(json!({ "id": p.id, "name": p.name, "solid": solids.swap_remove(i) }));
+                return Some(json!({ "id": p.id, "name": p.name, "color": p.custom.as_ref().map(|g| &g.color), "solid": solids.swap_remove(i) }));
             }
-            let size = p
-                .catalog_id
-                .as_deref()
-                .and_then(|id| catalog.get(id))
+            let component = p.catalog_id.as_deref().and_then(|id| catalog.get(id));
+            let size = component
                 .map(|c| c.dimensions_mm)
                 .or_else(|| p.custom.as_ref().map(|g| g.size))?;
             let sling = p.custom.as_ref().is_some_and(|g| g.shape == Shape::Sling);
-            Some(json!({ "id": p.id, "name": p.name, "box": size, "sling": sling, "position": p.position, "rotation": p.rotation }))
+            let color = p.custom.as_ref().map(|g| g.color.clone()).or_else(|| component.and_then(|c| c.geometry.first()).map(|g| g.color.clone()));
+            Some(json!({ "id": p.id, "name": p.name, "box": size, "sling": sling, "color": color, "position": p.position, "rotation": p.rotation }))
         })
         .collect()
 }
@@ -294,6 +293,13 @@ fn hardware(catalog: &Catalog, plan: &Plan) -> Vec<Value> {
             }))
         })
         .collect()
+}
+
+/// A picture of the product as it stands, as PNG bytes.
+pub async fn product_picture(graph: &ProductGraph, catalog: &Catalog, folder: &std::path::Path) -> anyhow::Result<Vec<u8>> {
+    let job = json!({ "title": "Product", "footer": "", "parts": model_parts(graph, catalog) });
+    let png = oswi_fabrication::picture(job, folder).await?;
+    Ok(tokio::fs::read(png).await?)
 }
 
 pub fn booklet_job(title: &str, graph: &ProductGraph, catalog: &Catalog, workshop: &Workshop, today: &str) -> Value {
