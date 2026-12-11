@@ -294,8 +294,16 @@ function closeUp(parts: Part[], step: BuildStep, hole: number) {
   let view: THREE.Vector3;
   let smallest = 200;
   if (mark) {
+    const screw = hardware.drilling ? undefined : hardware.fasteners.find((f) => f.kind === "screw" && f.number === mark.number);
     box.expandByPoint(new THREE.Vector3(...mark.at));
-    for (const m of mark.measures) box.expandByPoint(new THREE.Vector3(...m.from));
+    if (screw) box.expandByPoint(new THREE.Vector3(...screw.start).addScaledVector(new THREE.Vector3(...screw.direction), -(screw.length + 14)));
+    else for (const m of mark.measures) box.expandByPoint(new THREE.Vector3(...m.from));
+    if (screw) {
+      const face = faceOf(mark, parts);
+      const sideways = VIEW.clone().addScaledVector(face, -VIEW.dot(face)).normalize();
+      const radius = Math.max(55, screw.length * 1.2);
+      return { sphere: new THREE.Sphere(box.getCenter(new THREE.Vector3()).multiplyScalar(SCALE), radius * SCALE), direction: sideways.addScaledVector(face, 0.55).normalize() };
+    }
     view = faceOf(mark, parts).multiplyScalar(hardware.drilling ? 1.5 : 0.75);
     smallest = hardware.drilling ? 95 : 130;
   } else {

@@ -22,7 +22,7 @@ use std::sync::{Arc, Mutex, RwLock};
 use uuid::Uuid;
 
 pub use booklet::{GuideStep, booklet_job, guide_order};
-pub use build::compile_project;
+pub use build::{board_of, compile_project};
 pub use shop::{shopping_list, store_url};
 pub use tools::definitions;
 
@@ -35,6 +35,10 @@ pub struct ToolContext {
     pub role: Role,
     pub task_key: Option<String>,
     pub exports: PathBuf,
+}
+
+pub fn workshop_file(exports: &Path) -> PathBuf {
+    exports.with_file_name("workshop.json")
 }
 
 pub fn check_project(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {

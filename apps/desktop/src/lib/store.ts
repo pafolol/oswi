@@ -30,6 +30,7 @@ interface State {
   checked: { at: number; errors: number } | null;
   activityOpen: boolean;
   paletteOpen: boolean;
+  workshopOpen: boolean;
   theme: Theme;
   mode: Mode;
   boot: () => Promise<() => void>;
@@ -39,7 +40,7 @@ interface State {
   run: (method: string, params: Record<string, unknown>) => Promise<boolean>;
   setView: (view: View) => void;
   select: (part: string | null) => void;
-  toggle: (key: "activityOpen" | "paletteOpen") => void;
+  toggle: (key: "activityOpen" | "paletteOpen" | "workshopOpen") => void;
   setTheme: (theme: Theme) => void;
   setMode: (mode: Mode) => void;
   dismissError: () => void;
@@ -216,6 +217,7 @@ export const useStore = create<State>((set, get) => {
     checked: null,
     activityOpen: true,
     paletteOpen: false,
+    workshopOpen: false,
     theme: initialTheme(),
     mode: (localStorage.getItem("oswi.mode") as Mode | null) ?? "simple",
 

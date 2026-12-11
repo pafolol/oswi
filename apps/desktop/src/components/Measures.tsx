@@ -82,7 +82,8 @@ export function Measures({ marks, selected, scale, dots, onSelect }: { marks: Ma
           />
         </group>
       ))}
-      {current &&
+      {dots &&
+        current &&
         current.measures.map((measure, i) => {
           const from = new THREE.Vector3(...measure.from);
           const to = new THREE.Vector3(...current.at);
@@ -100,7 +101,7 @@ export function Measures({ marks, selected, scale, dots, onSelect }: { marks: Ma
             </group>
           );
         })}
-      {current && (
+      {dots && current && (
         <Label
           text={current.depth_mm === null ? `⌀ ${round(current.bit_mm)} mm, through` : `⌀ ${round(current.bit_mm)} mm, ${round(current.depth_mm)} deep`}
           at={world(current.at)}

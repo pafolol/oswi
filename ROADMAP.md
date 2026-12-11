@@ -6,9 +6,9 @@
 | 2. Real agents: Codex, Claude Code, streaming, delegation, Team view | Done except API providers |
 | 3. Engineering state: Product Graph, events, revisions, validated patches, MCP server | Done except fine-grained invalidation |
 | 4. Physical products: catalog, 3D assembly, Blender, parametric CAD | Parametric CAD and woodworking done; Blender renders not started |
-| 5. Electronics and firmware | Wiring, circuit view and checks done; compilation done |
+| 5. Electronics and firmware | Wiring, circuit view, checks and compilation done; upload and serial monitor written, untested on hardware |
 | 6. Simulation | Not started |
-| 7. Product delivery: procurement, BOM, renders, manual, exports | Cut list, shopping list, build guide, STEP/STL/DXF/SVG/CSV done; renders and PDF not started |
+| 7. Product delivery: procurement, BOM, renders, manual, exports | Cut list, shopping list, build guide, STEP/STL/DXF/SVG/CSV done; PDF booklet done; renders not started |
 | 8. Sharing | Not started |
 | 9. Polish | Ongoing |
 
@@ -16,8 +16,7 @@
 
 1. Connector openings and header pin clearance checked against each board's real port positions.
 2. Product renders with a headless Blender worker, using the same textures.
-3. User tool and workshop profile.
-4. Flash a connected board, with explicit permission, and show its serial output.
-5. Verify the catalog against datasheets and mark entries accordingly.
-6. First simulation backend: AVR8js with an Arduino Uno target.
-7. Sharing, after agreeing a format with the iOS AR viewer.
+3. Test upload and serial monitor on a real ESP32.
+4. Verify the catalog against datasheets and mark entries accordingly.
+5. First simulation backend: AVR8js with an Arduino Uno target.
+6. Sharing, after agreeing a format with the iOS AR viewer.

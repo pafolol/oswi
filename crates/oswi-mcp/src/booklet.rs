@@ -2,7 +2,7 @@ use crate::{check_project, shopping_list};
 use oswi_catalog::{Catalog, FastenerKind, Form};
 use oswi_core::graph::{Part, Wire};
 use oswi_core::{ProductGraph, Severity};
-use oswi_fabrication::{Plan, Step};
+use oswi_fabrication::{Plan, Step, Workshop};
 use serde::Serialize;
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -189,11 +189,17 @@ fn pages(graph: &ProductGraph, catalog: &Catalog, plan: Option<&Plan>) -> Vec<Va
                 value["widths"] = json!([14, 64, 64, 36]);
                 value
             }
-            GuideStep::Program { .. } => page(
-                "program",
-                "Give it its program",
-                vec!["Open the project in OSWI and look at the Code tab for the program.".into(), "Plug the board into your computer with a USB cable and upload it. The program starts running as soon as it is uploaded.".into()],
-            ),
+            GuideStep::Program { .. } => {
+                let mut value = page(
+                    "program",
+                    "Give it its program",
+                    vec!["Plug the board into your computer with a USB cable, open this step in the OSWI build guide and press Upload.".into(), "The program starts running as soon as it is uploaded.".into()],
+                );
+                if graph.parts.iter().any(|p| category(graph, catalog, &p.id) == Some("power_source")) {
+                    value["safety"] = json!("Take the batteries out before you plug in the USB cable, so two power supplies never feed the board at once.");
+                }
+                value
+            }
             GuideStep::Test { .. } => {
                 let mut lines = vec!["Check your wires once more, then add power. If anything gets hot or smells odd, unplug it straight away.".to_string()];
                 if !graph.requirements.is_empty() {
@@ -259,10 +265,11 @@ fn hardware(catalog: &Catalog, plan: &Plan) -> Vec<Value> {
         .collect()
 }
 
-pub fn booklet_job(title: &str, graph: &ProductGraph, catalog: &Catalog, today: &str) -> Value {
+pub fn booklet_job(title: &str, graph: &ProductGraph, catalog: &Catalog, workshop: &Workshop, today: &str) -> Value {
     let plan = oswi_fabrication::uses_fabrication(graph).then(|| oswi_fabrication::plan(graph, catalog));
     let shop = shopping_list(graph, catalog);
-    let findings = check_project(graph, catalog);
+    let mut findings = check_project(graph, catalog);
+    findings.extend(workshop.check(graph, catalog));
     let dimensions: Vec<Value> = graph.parameters.iter().map(|p| json!([p.label, format!("{} mm", number(p.value))])).collect();
     let sizes = graph.parameters.iter().take(2).map(|p| format!("{} {} mm", p.label.to_lowercase(), number(p.value))).collect::<Vec<_>>().join(", ");
     let version = oswi_fabrication::fingerprint(graph, catalog);
@@ -310,6 +317,8 @@ pub fn booklet_job(title: &str, graph: &ProductGraph, catalog: &Catalog, today: 
     if graph.parts.iter().any(|p| p.catalog_id.as_deref().is_some_and(|id| id.contains("18650"))) {
         limits.push("Use protected 18650 cells only. Never short them, and charge them in a proper charger.".into());
     }
+    let missing = workshop.missing(plan.as_ref().map(|p| p.steps.as_slice()).unwrap_or_default());
+    limits.extend(missing.iter().map(|m| format!("Buy or borrow: {}. {}", m.name.to_lowercase(), m.instead)));
     limits.extend(findings.iter().filter(|f| f.severity != Severity::Info).map(|f| format!("Unfixed {}: {}", if f.severity == Severity::Error { "problem" } else { "warning" }, f.message)));
 
     let steps = pages(graph, catalog, plan.as_ref());

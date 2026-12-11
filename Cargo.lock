@@ -2813,6 +2813,7 @@ dependencies = [
  "anyhow",
  "libc",
  "oswi-core",
+ "serde",
  "serde_json",
  "tokio",
 ]
@@ -2861,6 +2862,7 @@ dependencies = [
  "oswi-core",
  "oswi-electronics",
  "oswi-fabrication",
+ "oswi-firmware",
  "oswi-mcp",
  "oswi-providers",
  "oswi-storage",

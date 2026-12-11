@@ -1,4 +1,4 @@
-import { Box, ChevronDown, CircuitBoard, Code2, FolderOpen, ListChecks, Scissors, Moon, PanelRight, Plus, Search, ShoppingBag, Square, Sun, Users } from "lucide-react";
+import { Box, ChevronDown, CircuitBoard, Code2, FolderOpen, ListChecks, Scissors, Moon, PanelRight, Plus, Search, ShoppingBag, Square, Sun, Users, Wrench } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { kinds } from "../lib/project";
@@ -118,6 +118,9 @@ export function TopBar() {
             />
           </span>
         )}
+        <Button onClick={() => toggle("workshopOpen")} aria-label="My tools" title="My tools">
+          <Wrench size={16} />
+        </Button>
         <Button onClick={() => toggle("paletteOpen")} aria-label="Search" title="Search  ⌘K">
           <Search size={16} />
         </Button>

@@ -4,6 +4,7 @@ import { lazy, Suspense, useEffect } from "react";
 import { Activity } from "./components/Activity";
 import { CommandPalette } from "./components/CommandPalette";
 import { tabsFor, TopBar } from "./components/TopBar";
+import { WorkshopDialog } from "./components/Workshop";
 import { Button, Empty } from "./components/ui";
 import { useStore } from "./lib/store";
 import { Components } from "./views/Components";
@@ -113,6 +114,7 @@ export default function App() {
           </div>
         )}
         <CommandPalette />
+        <WorkshopDialog />
         {error && (
           <div role="alert" className="fixed bottom-5 left-1/2 z-50 flex max-w-xl -translate-x-1/2 items-center gap-3 rounded-full bg-raised py-2 pr-2 pl-4 shadow-float">
             <span className="size-2 shrink-0 rounded-full bg-danger" />

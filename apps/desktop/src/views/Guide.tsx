@@ -1,6 +1,7 @@
 import { AlertTriangle, ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { motion } from "motion/react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { Board } from "../components/Board";
 import { BookletButton } from "../components/BookletButton";
 import { PartPicture } from "../components/PartPicture";
 import { Button, Empty } from "../components/ui";
@@ -19,6 +20,29 @@ function Warning({ children }: { children: ReactNode }) {
     <div className="flex gap-2.5 rounded-2xl p-3 ring-2 ring-warn">
       <AlertTriangle size={17} className="mt-0.5 shrink-0 text-warn" />
       <div>{children}</div>
+    </div>
+  );
+}
+
+function Tools() {
+  const missing = useStore((s) => s.snapshot!.missingTools);
+  return (
+    <div className="rounded-2xl bg-active p-3">
+      {missing.length > 0 && (
+        <>
+          <p className="font-semibold">You’ll need to buy or borrow</p>
+          <ul className="mt-1 space-y-1">
+            {missing.map((m) => (
+              <li key={m.name}>
+                {m.name}. <span className="text-muted">{m.instead}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <Button className="!px-0 !text-accent" onClick={() => useStore.getState().toggle("workshopOpen")}>
+        {missing.length > 0 ? "Change my tools" : "Tell us what tools you have"}
+      </Button>
     </div>
   );
 }
@@ -69,6 +93,7 @@ function Fabricate({ step, hole, onHole }: { step: FabStep; hole: number; onHole
         <span className="block text-[12px] text-muted">You’re done when</span>
         {step.done_when}
       </p>
+      {step.phase === "gather" && <Tools />}
       {step.phase === "gather" && (
         <Button variant="secondary" onClick={() => useStore.getState().setView("shop")}>
           Where to buy them
@@ -197,7 +222,7 @@ function Instructions({ step, hole, onHole }: { step: Step; hole: number; onHole
         <>
           {title("Give it its program")}
           <p>{ok ? "Your team wrote the program and it compiles." : "Your team wrote the program, but it hasn’t compiled successfully yet."}</p>
-          <p>OSWI can’t copy it onto the board yet. For now, open it in the free Arduino app, plug the board into your computer with a USB cable and press Upload.</p>
+          <Board />
           <Button variant="secondary" onClick={() => useStore.getState().setView("code")}>
             Show me the program
           </Button>
@@ -262,6 +287,7 @@ export default function Guide() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (useStore.getState().workshopOpen) return;
       if (e.target instanceof HTMLTextAreaElement || e.metaKey) return;
       if (e.key === "ArrowRight") go(index + 1);
       if (e.key === "ArrowLeft") go(index - 1);

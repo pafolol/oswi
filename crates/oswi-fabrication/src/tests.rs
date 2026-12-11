@@ -327,3 +327,31 @@ fn every_measurement_leads_from_a_real_edge_to_its_hole() {
         }
     }
 }
+
+#[test]
+fn the_workshop_flags_what_the_user_cannot_do() {
+    let catalog = Catalog::builtin().unwrap();
+    let graph: ProductGraph = serde_json::from_str(include_str!("../testdata/dowelled-desk.json")).unwrap();
+    let plan = plan(&graph, &catalog);
+    let basic = Workshop { configured: true, tools: vec!["drill".into(), "saw".into()], ..Workshop::default() };
+    assert!(basic.check(&graph, &catalog).iter().any(|f| f.rule == "dowels_without_clamps"));
+    let missing: Vec<String> = basic.missing(&plan.steps).into_iter().map(|m| m.name).collect();
+    assert!(missing.contains(&"Countersink bit".to_string()) && missing.contains(&"Hole saw".to_string()), "{missing:?}");
+    assert!(!missing.contains(&"Drill".to_string()) && !missing.contains(&"Saw".to_string()), "{missing:?}");
+    assert!(basic.describe().unwrap().contains("Use screws, not dowels"));
+    assert!(Workshop::default().check(&graph, &catalog).is_empty() && Workshop::default().missing(&plan.steps).is_empty());
+}
+
+#[test]
+fn a_part_bigger_than_the_printer_is_an_error() {
+    let catalog = Catalog::builtin().unwrap();
+    let mut graph: ProductGraph = serde_json::from_str(include_str!("../testdata/dowelled-desk.json")).unwrap();
+    graph.parts.truncate(1);
+    graph.joints.clear();
+    let part = &mut graph.parts[0];
+    part.solid.as_mut().unwrap().material = "filament-pla".into();
+    part.resolved.as_mut().unwrap().size = [230.0, 20.0, 100.0];
+    let printer = |bed| Workshop { configured: true, printer_bed_mm: Some(bed), ..Workshop::default() };
+    assert!(printer([220.0, 220.0, 250.0]).check(&graph, &catalog).iter().any(|f| f.rule == "printer_too_small"));
+    assert!(printer([250.0, 220.0, 250.0]).check(&graph, &catalog).is_empty());
+}

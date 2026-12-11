@@ -74,7 +74,7 @@ fn drill_tools(diameters: &[f32], countersunk: bool) -> Vec<String> {
     sizes.sort_by(f32::total_cmp);
     sizes.dedup();
     let mut list = vec!["Drill".to_string()];
-    list.extend(sizes.iter().map(|d| format!("{} mm drill bit", mm(*d))));
+    list.extend(sizes.iter().map(|d| format!("{} mm {}", mm(*d), if *d >= 25.0 { "hole saw" } else { "drill bit" })));
     if countersunk {
         list.push("Countersink bit".into());
     }

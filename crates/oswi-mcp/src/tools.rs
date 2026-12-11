@@ -227,7 +227,9 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
             let info = store.project(project).await?;
             let graph = store.graph(project).await?;
             let tasks = store.tasks(project).await?;
+            let workshop = oswi_fabrication::Workshop::load(&crate::workshop_file(&context.exports));
             return Ok(json!({
+                "workshop": workshop.describe(),
                 "name": info.name,
                 "user_request": info.prompt,
                 "requirements": graph.requirements,
@@ -253,7 +255,8 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
         "search_materials" => return Ok(json!(catalog.materials())),
         "run_design_checks" => {
             let graph = store.graph(project).await?;
-            let findings = oswi_fabrication::check(&graph, catalog);
+            let mut findings = oswi_fabrication::check(&graph, catalog);
+            findings.extend(oswi_fabrication::Workshop::load(&crate::workshop_file(&context.exports)).check(&graph, catalog));
             store.append(project, origin, EventPayload::ValidationCompleted { findings: crate::check_project(&graph, catalog) }).await?;
             return Ok(json!({ "findings": findings, "note": "Geometry and stock checks only. Strength is not calculated." }));
         }

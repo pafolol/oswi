@@ -5,6 +5,7 @@ mod export;
 mod fasteners;
 mod layout;
 mod steps;
+mod workshop;
 
 pub use cad::{CadReport, FileEntry, Manifest, Overlap, PartReport, booklet, find_cad_python, fingerprint, generate, job_parts, read_manifest};
 pub use checks::check;
@@ -12,6 +13,7 @@ pub use export::csv_field;
 pub use fasteners::Fastener;
 pub use layout::{CutItem, Piece, Placement, Stock, plan_stock};
 pub use steps::{Mark, Measure, Step, steps};
+pub use workshop::{Missing, TOOLS, Workshop};
 
 use oswi_catalog::{Catalog, Form, Material};
 use oswi_core::graph::Part;

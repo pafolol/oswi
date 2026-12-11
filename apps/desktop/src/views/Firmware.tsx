@@ -6,6 +6,7 @@ import "monaco-editor/languages/definitions/markdown/register";
 import { Check, CircleDashed, Hammer, X } from "lucide-react";
 import { motion } from "motion/react";
 import { useState } from "react";
+import { Board } from "../components/Board";
 import { Presence } from "../components/Presence";
 import { Button, Empty, Segmented } from "../components/ui";
 import { useStore } from "../lib/store";
@@ -118,6 +119,7 @@ export default function Firmware() {
   return (
     <div className="board flex h-full flex-col gap-3 p-3">
       <BuildStatus />
+      <Board />
       <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl bg-raised shadow-float">
         <div className="overflow-x-auto p-2">
           <Segmented<string> value={file.path} onChange={setPath} options={files.map((f) => ({ id: f.path, label: f.path.split("/").at(-1) }))} />

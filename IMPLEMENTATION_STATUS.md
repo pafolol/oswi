@@ -28,6 +28,9 @@ Last updated: 2026-12-10
 | A 3D printed product with real agents | Adjustable phone stand: 11 PLA parts, all solids valid, STL files laid flat for printing. Not printed physically |
 | CAD files (CadQuery, sandboxed, no network) | STEP re-imported with the right number of solids; all valid; unit test checks a drilled panel's volume |
 | Cut list, sheet layout, build guide, material shopping list | Unit tests and visual review |
+| PDF build booklet | Desk (49 pages), plant waterer and phone stand generated and inspected page by page. Hidden-line drawings, drilling views with dimensions, hardware at 1:1, wiring table. Never printed on paper, so the 1:1 page is unmeasured |
+| User tool profile | Unit tests; a real run of a side table with only a drill and a saw: the agents used screws only, no dowels or large holes. The profile only warns on older designs, it does not redesign them |
+| Photorealistic screws and dowels | Four Blender models checked for exact size and orientation, seen driving into countersunk holes in the build guide |
 | Old electronics projects still open | Rover project reviewed after the change; unit test loads a graph saved in the old format |
 
 The parts library and history still use their earlier layouts.
@@ -93,3 +96,7 @@ macOS pauses rendering while the window is fully hidden, so the conversation and
 - Shop prices are per-unit ranges in `assets/catalog/prices.json`, looked up on 2026-12-10 and not live. Three sensors are estimates only. Store buttons without a price open that store's search.
 - The Money Advisor is a read-only agent. It cannot change the design or buy anything.
 - The Arduino Uno pin positions in the catalog do not match a real Uno's layout. Pin names are right.
+
+## Written but not yet tested on hardware
+
+Upload to a board over USB and a serial monitor. Port filtering, the refusal paths and error messages are tested; nothing has been flashed to a real board yet. Only the user can start an upload, after a confirmation; agents have no tool for it.

@@ -1,3 +1,7 @@
+mod device;
+
+pub use device::{Monitor, Port, baud_rate, list_ports, program_hash, upload};
+
 use anyhow::{Context, Result, bail};
 use oswi_core::CompileReport;
 use oswi_core::graph::FirmwareFile;
@@ -45,6 +49,22 @@ pub fn sketch(files: &[FirmwareFile]) -> Result<Sketch<'_>> {
         })
         .collect();
     Ok(Sketch { name, files: selected })
+}
+
+async fn write_sketch(sketch: &Sketch<'_>, work: &Path) -> Result<(PathBuf, PathBuf)> {
+    tokio::fs::create_dir_all(work).await?;
+    let work = tokio::fs::canonicalize(work).await?;
+    let sketch_dir = work.join("sketch").join(&sketch.name);
+    let _ = tokio::fs::remove_dir_all(work.join("sketch")).await;
+    tokio::fs::create_dir_all(&sketch_dir).await?;
+    for (path, content) in &sketch.files {
+        let target = sketch_dir.join(path);
+        if let Some(parent) = target.parent() {
+            tokio::fs::create_dir_all(parent).await?;
+        }
+        tokio::fs::write(target, content).await?;
+    }
+    Ok((work, sketch_dir))
 }
 
 fn home() -> Result<PathBuf> {
@@ -118,18 +138,7 @@ pub async fn compile(files: &[FirmwareFile], fqbn: &str, work: &Path) -> Result<
     let compiler = find_compiler().context("arduino-cli is not installed. Install it with `brew install arduino-cli`.")?;
     let _turn = ONE_AT_A_TIME.acquire().await?;
 
-    tokio::fs::create_dir_all(work).await?;
-    let work = tokio::fs::canonicalize(work).await?;
-    let sketch_dir = work.join("sketch").join(&sketch.name);
-    let _ = tokio::fs::remove_dir_all(work.join("sketch")).await;
-    tokio::fs::create_dir_all(&sketch_dir).await?;
-    for (path, content) in &sketch.files {
-        let target = sketch_dir.join(path);
-        if let Some(parent) = target.parent() {
-            tokio::fs::create_dir_all(parent).await?;
-        }
-        tokio::fs::write(target, content).await?;
-    }
+    let (work, sketch_dir) = write_sketch(&sketch, work).await?;
     let build = work.join("build").join(fqbn.replace(':', "-"));
     let home = home()?;
 

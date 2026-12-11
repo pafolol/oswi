@@ -9,6 +9,7 @@ chrono.workspace = true
 oswi-core.workspace = true
 oswi-catalog.workspace = true
 oswi-electronics.workspace = true
+oswi-firmware.workspace = true
 oswi-fabrication.workspace = true
 oswi-storage.workspace = true
 oswi-providers.workspace = true

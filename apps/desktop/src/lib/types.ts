@@ -279,6 +279,7 @@ export interface Snapshot {
   running: boolean;
   advisorBusy: boolean;
   guide: GuideStep[];
+  missingTools: { name: string; instead: string }[];
   fabrication: Fabrication | null;
   files: Files | null;
 }
@@ -328,3 +329,10 @@ export type GuideStep =
   | { kind: "make"; id: string; parts: string[] }
   | { kind: "place"; id: string; part: string }
   | { kind: "wire"; id: string; wire: string; power: boolean };
+
+export interface Workshop {
+  configured: boolean;
+  tools: string[];
+  printer_bed_mm: [number, number, number] | null;
+  store_cuts: boolean;
+}
