@@ -1,9 +1,9 @@
 {
   "id": "led-strip",
-  "name": "Addressable RGB LED strip",
+  "name": "Tira LED RGB direccionable",
   "manufacturer": "Generic",
   "category": "led",
-  "description": "Five-pixel length of 5 V single-wire RGB tape, cut at both ends.",
+  "description": "Tramo de cinco píxeles de cinta RGB de 5 V con un solo cable de datos, cortada en ambos extremos.",
   "dimensions_mm": [
     83.33,
     1.88,

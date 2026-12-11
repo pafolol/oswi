@@ -1,9 +1,9 @@
 {
   "id": "diode",
-  "name": "1N4007 rectifier diode",
+  "name": "Diodo rectificador 1N4007",
   "manufacturer": "Generic",
   "category": "diode",
-  "description": "Axial DO-41 rectifier with a silver cathode band.",
+  "description": "Rectificador axial DO-41 con una banda plateada que marca el cátodo.",
   "dimensions_mm": [
     14,
     2.702,

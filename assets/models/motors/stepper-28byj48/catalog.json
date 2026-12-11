@@ -1,9 +1,9 @@
 {
   "id": "stepper-28byj48",
-  "name": "28BYJ-48 geared stepper",
+  "name": "Motor paso a paso con reductora 28BYJ-48",
   "manufacturer": "Generic",
   "category": "motor",
-  "description": "Five-wire unipolar geared stepper, 5 V winding variant, with an offset double-flat output.",
+  "description": "Motor a pasos unipolar con reductor y cinco cables, versión de bobinas de 5 V, con eje de doble cara plana desplazado.",
   "dimensions_mm": [
     42,
     29,

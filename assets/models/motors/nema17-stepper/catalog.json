@@ -1,9 +1,9 @@
 {
   "id": "nema17-stepper",
-  "name": "NEMA 17 bipolar stepper",
+  "name": "Motor paso a paso bipolar NEMA 17",
   "manufacturer": "Generic",
   "category": "motor",
-  "description": "42 mm square-frame bipolar stepper with a 40 mm body, 5 mm D shaft and four winding contacts.",
+  "description": "Motor a pasos bipolar de marco cuadrado de 42 mm, cuerpo de 40 mm, eje de 5 mm con cara plana y cuatro contactos de bobina.",
   "dimensions_mm": [
     42.3,
     64,

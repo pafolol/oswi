@@ -1,9 +1,9 @@
 {
   "id": "mq2-gas",
-  "name": "MQ-2 gas sensor module",
+  "name": "Módulo sensor de gas MQ-2",
   "manufacturer": "Generic",
   "category": "gas_sensor",
-  "description": "Heated metal-oxide gas sensor with analog output and an adjustable comparator.",
+  "description": "Sensor de gas de óxido metálico con calentador, salida analógica y comparador ajustable.",
   "dimensions_mm": [
     36.0,
     15.56,

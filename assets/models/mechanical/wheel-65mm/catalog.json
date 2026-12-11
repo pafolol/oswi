@@ -1,9 +1,9 @@
 {
   "id": "wheel-65mm",
-  "name": "65 mm robot wheel",
+  "name": "Rueda para robot de 65 mm",
   "manufacturer": "Generic",
   "category": "wheel",
-  "description": "Rubber-tyred wheel that presses onto a TT motor shaft.",
+  "description": "Rueda con llanta de goma que se encaja a presión en el eje de un motor TT.",
   "dimensions_mm": [
     65,
     65,

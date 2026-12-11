@@ -1,9 +1,9 @@
 {
   "id": "line-follower-tcrt5000",
-  "name": "TCRT5000 line follower module",
+  "name": "Módulo seguidor de línea TCRT5000",
   "manufacturer": "Generic",
   "category": "reflectance_sensor",
-  "description": "Reflective infrared emitter and phototransistor with an adjustable digital threshold.",
+  "description": "Emisor infrarrojo reflectivo y fototransistor, con umbral digital ajustable.",
   "dimensions_mm": [
     36.0,
     9.6,

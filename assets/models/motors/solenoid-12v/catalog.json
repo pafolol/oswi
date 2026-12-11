@@ -1,9 +1,9 @@
 {
   "id": "solenoid-12v",
-  "name": "12 V open-frame solenoid",
+  "name": "Solenoide de armazón abierto de 12 V",
   "manufacturer": "Generic",
   "category": "motor",
-  "description": "Spring-return linear solenoid with an open steel yoke, sliding plunger and cross-drilled linkage eye.",
+  "description": "Solenoide lineal con resorte de retorno, yugo de acero abierto, émbolo deslizante y ojal de unión con agujero transversal.",
   "dimensions_mm": [
     48,
     19,

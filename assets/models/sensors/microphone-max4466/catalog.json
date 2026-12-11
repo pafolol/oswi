@@ -1,9 +1,9 @@
 {
   "id": "microphone-max4466",
-  "name": "MAX4466 electret microphone amplifier",
+  "name": "Micrófono electret con amplificador MAX4466",
   "manufacturer": "Generic",
   "category": "audio_sensor",
-  "description": "Electret microphone breakout with adjustable gain and a DC-biased analog output.",
+  "description": "Módulo de micrófono electret con ganancia ajustable y salida analógica con voltaje de reposo.",
   "dimensions_mm": [
     20.0,
     12.1,

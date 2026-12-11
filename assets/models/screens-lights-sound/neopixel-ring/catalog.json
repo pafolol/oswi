@@ -1,9 +1,9 @@
 {
   "id": "neopixel-ring",
-  "name": "12-pixel addressable RGB ring",
+  "name": "Anillo RGB direccionable de 12 píxeles",
   "manufacturer": "Generic",
   "category": "led",
-  "description": "Circular chain of twelve 5050 RGB LEDs with serial data input and output.",
+  "description": "Anillo de doce LED RGB 5050 en cadena, con entrada y salida de datos en serie.",
   "dimensions_mm": [
     37,
     3.12,

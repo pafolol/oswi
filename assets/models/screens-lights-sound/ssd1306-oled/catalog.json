@@ -1,9 +1,9 @@
 {
   "id": "ssd1306-oled",
-  "name": "0.96 inch SSD1306 OLED, I2C",
+  "name": "OLED SSD1306 de 0.96 pulgadas, I2C",
   "manufacturer": "Generic",
   "category": "display",
-  "description": "128 × 64 monochrome OLED module on the I2C bus.",
+  "description": "Módulo OLED monocromático de 128 × 64 que se conecta por el bus I2C.",
   "dimensions_mm": [
     27,
     4,

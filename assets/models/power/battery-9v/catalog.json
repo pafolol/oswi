@@ -1,9 +1,9 @@
 {
   "id": "battery-9v",
-  "name": "9 V alkaline battery",
+  "name": "Pila alcalina de 9 V",
   "manufacturer": "Generic",
   "category": "power_source",
-  "description": "Upright PP3 alkaline battery with polarized snap terminals.",
+  "description": "Batería alcalina PP3 de pie, con broches de conexión con polaridad.",
   "dimensions_mm": [
     26.5,
     48.5,

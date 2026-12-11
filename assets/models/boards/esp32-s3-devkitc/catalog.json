@@ -4,7 +4,7 @@
   "name": "ESP32-S3-DevKitC-1",
   "manufacturer": "Espressif",
   "category": "microcontroller",
-  "description": "ESP32-S3 development board with Wi-Fi and Bluetooth LE, 3.3 V logic, two USB-C ports, powered through its 5V pin or USB.",
+  "description": "Placa de desarrollo ESP32-S3 con Wi-Fi y Bluetooth LE, lógica de 3.3 V y dos puertos USB-C. Se alimenta por el pin 5V o por USB.",
   "dimensions_mm": [
     62.7,
     13.2,

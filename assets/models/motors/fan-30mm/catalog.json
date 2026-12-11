@@ -1,9 +1,9 @@
 {
   "id": "fan-30mm",
-  "name": "30 mm axial fan",
+  "name": "Ventilador axial de 30 mm",
   "manufacturer": "Generic",
   "category": "motor",
-  "description": "30 \u00d7 30 \u00d7 10 mm two-wire brushless DC fan, 5 V variant.",
+  "description": "Ventilador de corriente continua sin escobillas de 30 \u00d7 30 \u00d7 10 mm y dos cables, versi\u00f3n de 5 V.",
   "dimensions_mm": [
     30,
     10,

@@ -4,7 +4,7 @@
   "name": "Arduino Nano",
   "manufacturer": "Arduino",
   "category": "microcontroller",
-  "description": "Breadboard-sized ATmega328P board with 5 V logic, powered through VIN, the 5V pin or mini-USB.",
+  "description": "Placa con ATmega328P del tamaño de un protoboard, lógica de 5 V. Se alimenta por VIN, por el pin 5V o por mini-USB.",
   "dimensions_mm": [
     43.2,
     18.5,

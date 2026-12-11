@@ -1,9 +1,9 @@
 {
   "id": "a4988-driver",
-  "name": "A4988 stepper driver carrier",
+  "name": "Driver para motor paso a paso A4988",
   "manufacturer": "Generic",
   "category": "motor_driver",
-  "description": "Adjustable bipolar microstepping driver on a two-row StepStick-format carrier.",
+  "description": "Driver de micropasos para motores a pasos bipolares, ajustable, en formato StepStick de dos filas de pines.",
   "dimensions_mm": [
     20.32,
     12.35,

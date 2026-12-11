@@ -1,9 +1,9 @@
 {
   "id": "breadboard",
-  "name": "170-point mini breadboard",
+  "name": "Protoboard mini de 170 puntos",
   "manufacturer": "Generic",
   "category": "prototyping",
-  "description": "Two terminal strips. Each group A–E or F–J at one number is internally connected.",
+  "description": "Dos tiras de terminales. Cada grupo A–E o F–J en un mismo número está conectado por dentro.",
   "dimensions_mm": [
     46,
     6.503,

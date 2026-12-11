@@ -1,9 +1,9 @@
 {
   "id": "jumper-wires",
-  "name": "Male-to-male jumper wires",
+  "name": "Cables jumper macho-macho",
   "manufacturer": "Generic",
   "category": "prototyping",
-  "description": "Three individual preformed wires with 2.54 mm single-position housings.",
+  "description": "Tres cables individuales preformados con conectores de una posición a 2.54 mm.",
   "dimensions_mm": [
     57.54,
     8.22,

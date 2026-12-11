@@ -1,9 +1,9 @@
 {
   "id": "vl53l0x",
-  "name": "VL53L0X time-of-flight breakout",
+  "name": "Sensor de tiempo de vuelo VL53L0X",
   "manufacturer": "Generic",
   "category": "distance_sensor",
-  "description": "Optical time-of-flight ranging carrier with shutdown and interrupt contacts.",
+  "description": "Módulo medidor de distancia por tiempo de vuelo óptico, con contactos de apagado e interrupción.",
   "dimensions_mm": [
     20.0,
     9.6,

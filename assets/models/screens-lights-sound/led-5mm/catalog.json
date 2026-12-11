@@ -1,9 +1,9 @@
 {
   "id": "led-5mm",
-  "name": "5 mm LED",
+  "name": "LED de 5 mm",
   "manufacturer": "Generic",
   "category": "led",
-  "description": "Indicator LED. Needs a series resistor.",
+  "description": "LED indicador. Necesita una resistencia en serie.",
   "dimensions_mm": [
     5,
     9,

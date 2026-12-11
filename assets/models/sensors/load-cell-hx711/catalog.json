@@ -1,9 +1,9 @@
 {
   "id": "load-cell-hx711",
-  "name": "HX711 load cell amplifier",
+  "name": "Amplificador HX711 para celda de carga",
   "manufacturer": "Generic",
   "category": "load_cell_interface",
-  "description": "Dual-channel 24-bit bridge ADC breakout with excitation terminals and a clocked digital interface.",
+  "description": "Módulo conversor analógico-digital de 24 bits y dos canales para celdas de carga, con terminales de excitación y una interfaz digital por reloj.",
   "dimensions_mm": [
     33.0,
     9.65,

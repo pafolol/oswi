@@ -1,9 +1,9 @@
 {
   "id": "transistor",
-  "name": "2N3904 NPN transistor",
+  "name": "Transistor NPN 2N3904",
   "manufacturer": "Generic",
   "category": "transistor",
-  "description": "TO-92 package, E-B-C left to right facing the marking with leads down.",
+  "description": "Encapsulado TO-92, E-B-C de izquierda a derecha mirando la marca con las patas hacia abajo.",
   "dimensions_mm": [
     4.9,
     10.5,

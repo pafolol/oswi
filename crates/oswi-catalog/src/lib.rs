@@ -137,6 +137,9 @@ pub struct Component {
     pub manufacturer: String,
     pub category: String,
     pub description: String,
+    /// English description and name, used only by `search` so agents can query in English.
+    #[serde(default)]
+    pub keywords: String,
     pub dimensions_mm: [f32; 3],
     #[serde(default)]
     pub pins: Vec<Pin>,
@@ -231,7 +234,7 @@ impl Catalog {
             .components
             .iter()
             .filter_map(|c| {
-                let hay = format!("{} {} {} {}", c.id, c.name, c.category, c.description).to_lowercase();
+                let hay = format!("{} {} {} {} {}", c.id, c.name, c.category, c.description, c.keywords).to_lowercase();
                 let score = terms.iter().filter(|t| hay.contains(t.as_str())).count();
                 (terms.is_empty() || score > 0).then_some((score, c))
             })
@@ -256,6 +259,34 @@ mod tests {
     fn search_ranks_matches() {
         let catalog = Catalog::builtin().unwrap();
         assert_eq!(catalog.search("ultrasonic distance")[0].id, "hc-sr04");
+    }
+
+    #[test]
+    fn search_finds_english_and_spanish_queries() {
+        let catalog = Catalog::builtin().unwrap();
+        for (query, id) in [
+            ("accelerometer gyroscope", "mpu6050"),
+            ("pressure", "bme280"),
+            ("sound", "buzzer"),
+            ("h-bridge", "tb6612fng"),
+            ("temperature humidity", "bme280"),
+            ("charger lithium", "lipo-battery"),
+            ("sensor ultrasónico", "hc-sr04"),
+        ] {
+            let ids: Vec<_> = catalog.search(query).iter().map(|c| c.id.as_str()).collect();
+            assert!(ids.contains(&id), "`{query}` should find {id}, got {ids:?}");
+        }
+    }
+
+    #[test]
+    fn material_names_are_spanish() {
+        let english = ["board", "post", "plywood", "pine", "birch", "filament", "screw", "dowel", "grommet", "centre", "glue", "sandpaper", "polyurethane", "tube", "sheet", "brace", "hinge", "cabinet", "bolt", "nuts", "washers", "file", "thread", "polyester", "cotton", "canvas", "fabric", "rope", "webbing", "acrylic", "aluminium", "steel", "square", "round", "flat", "bar", "heavy", "set", "wood"];
+        let catalog = Catalog::builtin().unwrap();
+        for m in catalog.materials() {
+            let name = m.name.to_lowercase();
+            let found: Vec<_> = name.split(|c: char| !c.is_alphanumeric()).filter(|w| english.contains(w)).collect();
+            assert!(found.is_empty(), "{} ({}) still has English words {found:?}", m.id, m.name);
+        }
     }
 
     #[test]

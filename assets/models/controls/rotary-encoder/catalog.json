@@ -1,9 +1,9 @@
 {
   "id": "rotary-encoder",
-  "name": "Incremental rotary encoder",
+  "name": "Encoder rotativo incremental",
   "manufacturer": "Generic",
   "category": "switch",
-  "description": "Panel-mount quadrature encoder with common contact C and an independent momentary switch.",
+  "description": "Encoder en cuadratura para panel, con contacto común C y un pulsador momentáneo independiente.",
   "dimensions_mm": [
     12.63,
     29,
