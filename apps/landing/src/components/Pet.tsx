@@ -1,7 +1,7 @@
 import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 
-export type PetName = "chief" | "electronics" | "mechanical" | "firmware" | "quality" | "economist";
+export type PetName = "chief" | "electronics" | "mechanical" | "firmware" | "quality" | "economist" | "woodworking" | "metalworking" | "textile";
 
 // The pet art has no face; the apps draw the eyes on top. eyeY = vertical eye position per pet.
 const EYE_Y: Record<PetName, string> = {
@@ -11,9 +11,12 @@ const EYE_Y: Record<PetName, string> = {
   electronics: "60%",
   quality: "58%",
   economist: "56%",
+  woodworking: "57%",
+  metalworking: "62%",
+  textile: "67%",
 };
 
-export const PETS: PetName[] = ["chief", "electronics", "mechanical", "firmware", "quality", "economist"];
+export const PETS: PetName[] = ["chief", "electronics", "mechanical", "firmware", "quality", "economist", "woodworking", "metalworking", "textile"];
 
 type PetProps = {
   name: PetName;

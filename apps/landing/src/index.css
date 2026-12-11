@@ -28,6 +28,12 @@
   --color-quality-d: #b8eac8;
   --color-economist: #ffe1f0;
   --color-economist-d: #ffc2df;
+  --color-woodworking: #f4e4d2;
+  --color-woodworking-d: #e5caae;
+  --color-metalworking: #e3e8ef;
+  --color-metalworking-d: #c6cfdb;
+  --color-textile: #f9e6a2;
+  --color-textile-d: #edcf68;
 
   --font-display: Nunito, ui-rounded, system-ui, sans-serif;
   --font-sans: Inter, system-ui, sans-serif;
@@ -100,7 +106,8 @@
   }
   h1,
   h2,
-  h3 {
+  h3,
+  h4 {
     @apply font-display;
     font-weight: 900;
     letter-spacing: -0.02em;

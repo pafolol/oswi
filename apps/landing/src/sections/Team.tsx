@@ -2,8 +2,10 @@ import { motion, useReducedMotion, type Variants } from "motion/react";
 import { BlurFade } from "@/components/ui/blur-fade";
 import { Pet, type PetName } from "@/components/Pet";
 
+type Fabricator = "woodworking" | "metalworking" | "textile";
+
 // Full literal class strings so Tailwind can see them: card colour, chunky bottom edge that grows on hover and sinks on press.
-const CARD: Record<PetName, string> = {
+const CARD: Record<Exclude<PetName, Fabricator>, string> = {
   chief:
     "bg-chief shadow-[0_6px_0_var(--color-chief-d)] hover:shadow-[0_10px_0_var(--color-chief-d)] active:shadow-[0_3px_0_var(--color-chief-d)]",
   electronics:
@@ -18,13 +20,20 @@ const CARD: Record<PetName, string> = {
     "bg-economist shadow-[0_6px_0_var(--color-economist-d)] hover:shadow-[0_10px_0_var(--color-economist-d)] active:shadow-[0_3px_0_var(--color-economist-d)]",
 };
 
-const MATES: { pet: PetName; name: string; role: string; text: string }[] = [
+const MATES: { pet: Exclude<PetName, Fabricator>; name: string; role: string; text: string }[] = [
   { pet: "chief", name: "Chief", role: "El capitán", text: "Lee tu idea, la convierte en tareas y las reparte. Si quieres, espera a que apruebes el plan." },
   { pet: "electronics", name: "Electrónica", role: "La de los cables", text: "Elige las piezas, conecta cada pin y pasa las reglas eléctricas antes de dar el visto bueno." },
   { pet: "mechanical", name: "Mecánica", role: "La del casco", text: "Diseña el chasis, los soportes y las ruedas, y acomoda todo en el ensamblaje 3D." },
   { pet: "firmware", name: "Firmware", role: "El de los audífonos", text: "Escribe el programa para Arduino o ESP32, separado en archivos y con comentarios por pin." },
   { pet: "quality", name: "Quality", role: "El que todo revisa", text: "Revisa el diseño, el código y el presupuesto. Si algo falla, abre una tarea para corregirlo." },
   { pet: "economist", name: "Asesor", role: "El de las monedas", text: "Busca cuánto cuesta cada pieza y dónde comprarla, y te responde cuánto vas a gastar." },
+];
+
+// The three material specialists are presented as one pack, in this order.
+const FABRICANTES: { pet: Fabricator; name: string; text: string; bg: string }[] = [
+  { pet: "woodworking", name: "Carpintería", text: "Muebles y estructuras de madera, con lista de cortes y guía de armado.", bg: "bg-woodworking" },
+  { pet: "metalworking", name: "Herrería", text: "Tubo, barra y lámina de metal. Todo atornillado, nunca soldado.", bg: "bg-metalworking" },
+  { pet: "textile", name: "Textil", text: "Hamacas, fundas, correas y todo lo cosido o anudado.", bg: "bg-textile" },
 ];
 
 // Parent card labels: rest / hover. The pet child reacts to the same labels.
@@ -81,6 +90,33 @@ export function Team() {
               </BlurFade>
             </li>
           ))}
+          <li className="min-[560px]:col-span-full">
+            <BlurFade inView direction="up" offset={18} delay={0.1}>
+              <article className="rounded-[26px] bg-lav px-[22px] pt-[22px] pb-6 text-ink shadow-[0_6px_0_var(--color-lav2)]">
+                <h3 className="text-2xl">Los fabricantes</h3>
+                <p className="font-display text-sm font-extrabold opacity-75">Tres especialistas, uno por material.</p>
+                <ul className="mt-4 grid grid-cols-1 gap-3.5 min-[900px]:grid-cols-3">
+                  {FABRICANTES.map((f, i) => (
+                    <li key={f.pet}>
+                      <motion.div
+                        initial="rest"
+                        whileHover={reduce ? undefined : "hover"}
+                        className={`grid h-full grid-cols-[80px_minmax(0,1fr)] items-center gap-x-4 rounded-[20px] px-4 py-3.5 ${f.bg}`}
+                      >
+                        <motion.div variants={reduce ? undefined : hop} style={{ transformOrigin: "50% 100%" }} className="w-20">
+                          <Pet name={f.pet} blinkOffset={(MATES.length + i) * 0.7} className="w-full" />
+                        </motion.div>
+                        <div>
+                          <h4 className="text-xl">{f.name}</h4>
+                          <p className="mt-1 text-[15px] leading-normal">{f.text}</p>
+                        </div>
+                      </motion.div>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            </BlurFade>
+          </li>
         </ul>
       </div>
     </section>

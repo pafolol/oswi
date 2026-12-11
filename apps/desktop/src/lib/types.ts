@@ -1,4 +1,4 @@
-export type RoleId = "chief" | "electronics" | "mechanical" | "firmware" | "quality" | "economist" | "woodworking";
+export type RoleId = "chief" | "electronics" | "mechanical" | "firmware" | "quality" | "economist" | "woodworking" | "metalworking" | "textile";
 export type ProviderKind = "claude_code" | "codex";
 export type Mode = "autopilot" | "collaborative";
 export type ProjectStatus = "idle" | "planning" | "awaiting_approval" | "executing" | "failed";

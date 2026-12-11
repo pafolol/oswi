@@ -33,7 +33,7 @@ extension Color {
 // MARK: - Mascots
 
 enum PetKind: String, CaseIterable {
-    case chief, electronics, mechanical, firmware, quality, economist
+    case chief, electronics, mechanical, firmware, quality, economist, woodworking, metalworking, textile
 
     /// Eye line in the 0–100 image space (matches the desktop Pet.tsx).
     var face: CGFloat {
@@ -43,6 +43,9 @@ enum PetKind: String, CaseIterable {
         case .mechanical, .firmware: 63
         case .quality: 64
         case .economist: 62
+        case .woodworking: 63
+        case .metalworking: 68
+        case .textile: 73
         }
     }
 

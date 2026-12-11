@@ -326,7 +326,7 @@ impl Engine {
         let looks = if plain.is_empty() || oswi_fabrication::find_blender().is_none() {
             String::new()
         } else {
-            format!("These parts still look like plain blocks: {}. The prototype is not met until the Mechanical Engineer has modelled them with model_part or use_model.\n", plain.join(", "))
+            format!("These parts still look like plain blocks: {}. The prototype is not met until the engineers have modelled them with model_part or use_model.\n", plain.join(", "))
         };
         let prompt = format!(
             "The engineers have finished. This is goal check {round} of {MAX_GOAL_CHECKS}. Do not ask the user anything.\n\
@@ -359,14 +359,14 @@ impl Engine {
         let only_errors = |found: Vec<Finding>| found.into_iter().filter(|f| f.severity == Severity::Error).collect::<Vec<_>>();
         let electrical = if graph.wires.is_empty() { Vec::new() } else { only_errors(oswi_electronics::check(&graph, &self.catalog)) };
         let (errors, role, kind, area) = if electrical.is_empty() {
-            let wooden = oswi_fabrication::made_parts(&graph, &self.catalog).any(|(_, m)| m.family == Family::Wood);
-            let role = if wooden { Role::Woodworking } else { Role::Mechanical };
             let mut found = oswi_fabrication::check(&graph, &self.catalog);
             let folder = self.exports.join(project.to_string());
             if let Some(manifest) = oswi_fabrication::read_manifest(&folder, &graph, &self.catalog).await {
                 found.extend(manifest.findings(&graph));
             }
-            (only_errors(found), role, "design", "del diseño")
+            let errors = only_errors(found);
+            let role = correction_role(&graph, &self.catalog, &errors);
+            (errors, role, "design", "del diseño")
         } else {
             (electrical, Role::Electronics, "electrical", "eléctrica")
         };
@@ -550,6 +550,20 @@ fn task_prompt(project: &Project, task: &Task) -> String {
     )
 }
 
+/// Who fixes design errors: the specialist for the material of the parts with errors,
+/// or of the made parts present when the errors name none. Wood, then metal, then textile.
+fn correction_role(graph: &oswi_core::ProductGraph, catalog: &Catalog, errors: &[Finding]) -> Role {
+    let named = |id: &str| errors.iter().any(|f| f.parts.iter().any(|p| p == id));
+    let mut families: Vec<Family> = oswi_fabrication::made_parts(graph, catalog).filter(|(p, _)| named(&p.id)).map(|(_, m)| m.family).collect();
+    if families.is_empty() {
+        families = oswi_fabrication::made_parts(graph, catalog).map(|(_, m)| m.family).collect();
+    }
+    [(Family::Wood, Role::Woodworking), (Family::Metal, Role::Metalworking), (Family::Textile, Role::Textile)]
+        .into_iter()
+        .find(|(family, _)| families.contains(family))
+        .map_or(Role::Mechanical, |(_, role)| role)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -562,6 +576,48 @@ mod tests {
             assert!(text.contains("in Spanish (Latin American, using tú)"), "{role:?}");
             assert!(text.contains("Work only through the oswi tools"), "{role:?}");
         }
+    }
+
+    fn graph_with(parts: &[(&str, [&str; 3])]) -> (Catalog, oswi_core::ProductGraph) {
+        use oswi_core::fabrication::{Expr, Solid, SolidShape};
+        let catalog = Catalog::builtin().unwrap();
+        let mut graph = oswi_core::ProductGraph::default();
+        for (material, size) in parts {
+            let solid = Solid {
+                shape: SolidShape::Box,
+                material: (*material).into(),
+                size: size.map(Expr::from),
+                position: ["0", "0", "0"].map(Expr::from),
+                rotation: [0.0; 3],
+                holes: Vec::new(),
+                fillet: None,
+                profile: Vec::new(),
+                wall: None,
+            };
+            graph.apply(&catalog, oswi_core::Patch::AddSolid { name: (*material).into(), solid }).unwrap();
+        }
+        (catalog, graph)
+    }
+
+    fn error_on(part: &str) -> Finding {
+        Finding { rule: "x".into(), severity: Severity::Error, message: String::new(), suggestion: String::new(), parts: vec![part.into()] }
+    }
+
+    #[test]
+    fn corrections_go_to_the_role_of_the_parts_with_errors() {
+        let (catalog, graph) = graph_with(&[("plywood-birch-18", ["300", "18", "300"]), ("steel-tube-25", ["25", "25", "500"]), ("webbing-25", ["25", "3", "1000"])]);
+        let id = |i: usize| graph.parts[i].id.as_str();
+        assert_eq!(correction_role(&graph, &catalog, &[error_on(id(0))]), Role::Woodworking);
+        assert_eq!(correction_role(&graph, &catalog, &[error_on(id(1))]), Role::Metalworking);
+        assert_eq!(correction_role(&graph, &catalog, &[error_on(id(2))]), Role::Textile);
+    }
+
+    #[test]
+    fn corrections_without_a_named_part_follow_the_made_parts() {
+        let (catalog, graph) = graph_with(&[("steel-tube-25", ["25", "25", "500"])]);
+        assert_eq!(correction_role(&graph, &catalog, &[]), Role::Metalworking);
+        let (catalog, graph) = graph_with(&[("filament-pla", ["50", "50", "50"])]);
+        assert_eq!(correction_role(&graph, &catalog, &[]), Role::Mechanical);
     }
 }
 

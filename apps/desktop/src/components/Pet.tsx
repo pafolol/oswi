@@ -3,7 +3,9 @@ import economist from "../assets/pets/economist.webp";
 import electronics from "../assets/pets/electronics.webp";
 import firmware from "../assets/pets/firmware.webp";
 import mechanical from "../assets/pets/mechanical.webp";
+import metalworking from "../assets/pets/metalworking.webp";
 import quality from "../assets/pets/quality.webp";
+import textile from "../assets/pets/textile.webp";
 import woodworking from "../assets/pets/woodworking.webp";
 import { roles } from "../lib/roles";
 import type { RoleId } from "../lib/types";
@@ -18,6 +20,8 @@ const bodies: Record<RoleId, { src: string; face: number }> = {
   quality: { src: quality, face: 64 },
   economist: { src: economist, face: 62 },
   woodworking: { src: woodworking, face: 63 },
+  metalworking: { src: metalworking, face: 68 },
+  textile: { src: textile, face: 73 },
 };
 
 const ink = "#14142b";
