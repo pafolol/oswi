@@ -1,0 +1,134 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* OSWI landing palette (from the approved static page): white + lavender, purple, yellow, coral, ink. Light only. */
+@theme {
+  --color-lav: #f1effd;
+  --color-lav2: #e4dffb;
+  --color-pur: #6d4df2;
+  --color-pur-d: #4f33c9;
+  --color-yel: #ffd23f;
+  --color-yel2: #e9b800;
+  --color-cor: #f25a6b;
+  --color-cor2: #d43d50;
+  --color-ink: #16161f;
+  --color-soft: #5d5b6e;
+  --color-line: #ebe8f5;
+
+  /* per-pet cards: bg (--color-*) and its bottom "shadow" (--color-*-d) */
+  --color-chief: #ece6ff;
+  --color-chief-d: #d6cbff;
+  --color-electronics: #ffe3e6;
+  --color-electronics-d: #ffc7ce;
+  --color-mechanical: #fff1d1;
+  --color-mechanical-d: #ffe09a;
+  --color-firmware: #e0ecff;
+  --color-firmware-d: #c3d8ff;
+  --color-quality: #dcf5e4;
+  --color-quality-d: #b8eac8;
+  --color-economist: #ffe1f0;
+  --color-economist-d: #ffc2df;
+
+  --font-display: Nunito, ui-rounded, system-ui, sans-serif;
+  --font-sans: Inter, system-ui, sans-serif;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  /* shadcn semantic colors */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+:root {
+  color-scheme: light;
+  /* page container grows on big monitors so the layout doesn't look lost in the middle */
+  --page: 1200px;
+  --radius: 1rem;
+  --background: #fff;
+  --foreground: #16161f;
+  --card: #fff;
+  --card-foreground: #16161f;
+  --popover: #fff;
+  --popover-foreground: #16161f;
+  --primary: #6d4df2;
+  --primary-foreground: #fff;
+  --secondary: #f1effd;
+  --secondary-foreground: #16161f;
+  --muted: #f1effd;
+  --muted-foreground: #5d5b6e;
+  --accent: #f1effd;
+  --accent-foreground: #16161f;
+  --destructive: #f25a6b;
+  --border: #ebe8f5;
+  --input: #ebe8f5;
+  --ring: #6d4df2;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    min-width: 0;
+  }
+  html {
+    scroll-padding-top: 76px;
+  }
+  body {
+    @apply bg-background text-ink font-sans;
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.6;
+    overflow-x: clip;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    margin: 0;
+    text-wrap: balance;
+  }
+}
+
+@media (min-width: 1600px) {
+  :root { --page: 1400px; }
+}
+@media (min-width: 1900px) {
+  :root { --page: 1560px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+/* Scroll snap: after a scroll the page settles on the nearest section start.
+   "proximity" only snaps when you stop close to one, so long sections still scroll freely.
+   Phones skip it: tall stacked sections + snap feels like fighting the thumb. */
+@media (min-width: 760px) {
+  html { scroll-snap-type: y proximity; }
+  #top,
+  main > section[id],
+  [data-snap] {
+    scroll-snap-align: start;
+  }
+}

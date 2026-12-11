@@ -6,7 +6,7 @@ Tiny PHP service (Apache + PHP 8, mod_rewrite) that stores shared OSWI designs a
 ## Deploy (Hostinger shared hosting)
 
 1. In hPanel create the subdomain `oswi.pafodev.com` (document root = its `public_html`).
-2. Upload the contents of this folder (`api/`, `data/`, `.htaccess`, `p.php`, `config.example.php`) into that `public_html`. Make sure the hidden files (`.htaccess`, `data/.htaccess`) are uploaded too.
+2. Upload the contents of this folder (`api/`, `data/`, `.htaccess`, `p.php`, `config.example.php`, and the landing: `index.html`, `assets/`, `img/`) into that `public_html`. Make sure the hidden files (`.htaccess`, `data/.htaccess`) are uploaded too.
 3. Copy `config.example.php` to `config.php` and set `key` (a long random string). Optionally change `base_url`. `config.php` is git-ignored and blocked by `.htaccess`.
    Build the desktop app with the same value: `VITE_SHARE_KEY=<key>` (and `VITE_SHARE_URL` if the host changes) in `apps/desktop/.env.local`, or every upload gets 403.
    The key ships inside the desktop app, so it only stops casual abuse; it is not a secret.
@@ -15,8 +15,10 @@ Tiny PHP service (Apache + PHP 8, mod_rewrite) that stores shared OSWI designs a
 
 ## Landing page
 
-`index.html` + `img/` are the public landing page, served at `https://oswi.pafodev.com/`. They deploy with the
-rest of this folder (step 2 above). Preview locally:
+`index.html` + `assets/` + `img/` are the public landing page, served at `https://oswi.pafodev.com/`. They are
+build output of the React app in `apps/landing` — don't edit them here. Rebuild with
+`cd apps/landing && npx -y pnpm@10 run build` (copies `dist/` into this folder, nothing else is touched), then
+upload `index.html`, `assets/` and `img/` with the rest of this folder (step 2 above). Preview locally:
 
 ```sh
 cd apps/share && python3 -m http.server 8000   # open http://localhost:8000 (shared /p/ links need PHP)
