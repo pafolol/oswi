@@ -36,6 +36,12 @@ pub fn definitions(role: Role) -> Vec<Value> {
         "fillet": { "type": ["number", "string"], "description": "Radius that rounds the edges, mainly for printed parts." },
         "profile": { "type": "array", "items": { "type": "array", "items": { "type": ["number", "string"] }, "minItems": 2, "maxItems": 2 }, "description": "For extrusion: side outline as [x, y] points in order, with the lowest point at y=0 and x centred on 0. It is extruded along z." }
     });
+    let part = object(solid.clone(), &["name", "shape", "material", "size", "position"]);
+    let joint = object(json!({
+        "part_a": text, "part_b": text,
+        "hardware": { "type": "string", "description": "A hardware id from search_materials. Leave out for glue only." },
+        "count": { "type": "integer" }, "glue": { "type": "boolean" }
+    }), &["part_a", "part_b"]);
     let mut update = solid.clone();
     update["part_id"] = text.clone();
     let all = [
@@ -44,13 +50,11 @@ pub fn definitions(role: Role) -> Vec<Value> {
         ("set_parameter", "Create or change a named dimension in mm that parts refer to. Changing it regenerates every part that uses it.", object(json!({
             "name": { "type": "string", "description": "lowercase, for example width" }, "label": text, "value": { "type": "number" }, "min": { "type": "number" }, "max": { "type": "number" }
         }), &["name", "value"])),
-        ("add_part", "Create a part that will be manufactured, with exact geometry. Returns its part id.", object(solid, &["name", "shape", "material", "size", "position"])),
+        ("add_part", "Create one part that will be manufactured, with exact geometry. Returns its part id. To create several, use add_parts.", part.clone()),
+        ("add_parts", "Create many manufactured parts in one call: much faster than one at a time. Returns one result per part, in order, with its part id or what was wrong with it.", object(json!({ "parts": { "type": "array", "items": part, "minItems": 1, "maxItems": 60 } }), &["parts"])),
         ("update_part", "Replace the definition of a manufactured part. Send the complete definition.", object(update, &["part_id", "shape", "material", "size", "position"])),
-        ("add_joint", "Fix two touching parts together.", object(json!({
-            "part_a": text, "part_b": text,
-            "hardware": { "type": "string", "description": "A hardware id from search_materials. Leave out for glue only." },
-            "count": { "type": "integer" }, "glue": { "type": "boolean" }
-        }), &["part_a", "part_b"])),
+        ("add_joint", "Fix two touching parts together. To make several joints, use add_joints.", joint.clone()),
+        ("add_joints", "Make many joints in one call: much faster than one at a time. Returns one result per joint, in order.", object(json!({ "joints": { "type": "array", "items": joint, "minItems": 1, "maxItems": 150 } }), &["joints"])),
         ("remove_joint", "Remove a joint by id.", object(json!({ "joint_id": text }), &["joint_id"])),
         ("run_design_checks", "Check manufactured parts: thickness, size against stock, overlaps and joints. Does not calculate strength.", object(json!({}), &[])),
         ("get_manufacturing_plan", "The cut list, sheets needed, hardware and build steps derived from the current parts.", object(json!({}), &[])),
@@ -327,6 +331,18 @@ fn readable_plan(plan: &oswi_fabrication::Plan) -> Value {
 pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name: &str, input: Value) -> Result<Value> {
     if !context.role.tools().contains(&name) {
         bail!("the {} role is not allowed to use `{name}`", context.role.title());
+    }
+    if let Some((list, single)) = [("add_parts", ("parts", "add_part")), ("add_joints", ("joints", "add_joint"))].iter().find(|b| b.0 == name).map(|b| b.1) {
+        let items = input[list].as_array().filter(|items| !items.is_empty()).ok_or_else(|| anyhow::anyhow!("`{list}` must be a list with at least one item"))?;
+        let mut results = Vec::with_capacity(items.len());
+        for item in items.iter().take(150) {
+            // One bad item does not undo the others; its error comes back in its place.
+            results.push(match Box::pin(call(store, catalog, context, single, item.clone())).await {
+                Ok(done) => done,
+                Err(error) => json!({ "error": error.to_string() }),
+            });
+        }
+        return Ok(json!({ "results": results }));
     }
     let project = context.project_id;
     let origin = Origin { session_id: Some(context.session_id), task_key: context.task_key.as_deref() };

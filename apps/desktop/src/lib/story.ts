@@ -36,6 +36,10 @@ export function sentence(tool: string, input: Record<string, unknown>, graph: Gr
       return `Ajustando ${text("label") || text("name").replaceAll("_", " ")} a ${text("value")} mm`;
     case "add_part":
       return `Creando ${clean(text("name"))}`;
+    case "add_parts":
+      return `Creando ${Array.isArray(input.parts) ? input.parts.length : "varias"} piezas`;
+    case "add_joints":
+      return `Haciendo ${Array.isArray(input.joints) ? input.joints.length : "varias"} uniones`;
     case "update_part":
       return `Remodelando ${clean(text("name")) || partName(graph, input.part_id)}`;
     case "add_joint":
