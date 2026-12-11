@@ -21,7 +21,7 @@ struct ARProjectView: View {
                             Text(summary).font(.caption).foregroundStyle(.secondary).lineLimit(2)
                         }
                         if skipped > 0 {
-                            Text("\(skipped) piezas no se pudieron mostrar").font(.caption).foregroundStyle(.orange)
+                            Text(skipped == 1 ? "1 pieza no se pudo mostrar" : "\(skipped) piezas no se pudieron mostrar").font(.caption).foregroundStyle(.orange)
                         }
                     }
                     Spacer()

@@ -83,23 +83,23 @@ enum ProjectLoader {
 
     /// Reads either a shared design (`format: "oswi.design"`) or a plain `Project`.
     static func decode(_ data: Data, from url: URL) throws -> Project {
+        struct Header: Decodable { let format: String?; let version: Int? }
         struct Shared: Decodable {
             struct Graph: Decodable { let parts: [Project.Part] }
-            let format: String?
-            let version: Int?
             let name: String?
             let graph: Graph?
         }
         let decoder = JSONDecoder()
-        let shared = try? decoder.decode(Shared.self, from: data)
-        guard let format = shared?.format else {
+        let header = try? decoder.decode(Header.self, from: data)
+        guard let format = header?.format else {
             var project = try decoder.decode(Project.self, from: data)
             project.sourceURL = url
             return project
         }
         guard format == "oswi.design" else { throw failure("El código no es un proyecto de OSWI.") }
-        guard (shared?.version ?? 1) <= 1 else { throw failure("Este diseño es de una versión más nueva de OSWI. Actualiza la app.") }
-        guard let name = shared?.name, let graph = shared?.graph else { throw failure("El diseño está incompleto.") }
+        guard (header?.version ?? 1) <= 1 else { throw failure("Este diseño es de una versión más nueva de OSWI. Actualiza la app.") }
+        guard let shared = try? decoder.decode(Shared.self, from: data) else { throw failure("El diseño está incompleto o dañado.") }
+        guard let name = shared.name, let graph = shared.graph else { throw failure("El diseño está incompleto o dañado.") }
         return Project(id: url.deletingPathExtension().lastPathComponent, name: name, parts: graph.parts, sourceURL: url)
     }
 

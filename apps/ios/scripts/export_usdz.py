@@ -38,29 +38,35 @@ def convert(glb: Path, usdz: Path) -> None:
     )
 
 
+def jobs():
+    """(id, glb, catalog entry, preview png, batch) for every model."""
+    for catalog in sorted(MODELS.glob("*/*/catalog.json")):
+        folder = catalog.parent
+        yield folder.name, folder / f"{folder.name}.glb", json.loads(catalog.read_text()), folder / "preview.png", folder.parent.name
+    # The default board predates the per-folder layout: GLB at the models root, metadata in the shared catalog.
+    shared = {c["id"]: c for c in json.loads((ROOT / "assets" / "catalog" / "components.json").read_text())}
+    yield "esp32-devkitc", MODELS / "esp32-devkitc.glb", shared["esp32-devkitc"], MODELS / "previews" / "esp32-hero.png", "boards"
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     index = []
-    for catalog in sorted(MODELS.glob("*/*/catalog.json")):
-        folder = catalog.parent
-        glb = folder / f"{folder.name}.glb"
+    for id, glb, entry, preview, batch in jobs():
         if not glb.exists():
-            print(f"skip {folder.name}: no GLB")
+            print(f"skip {id}: no GLB")
             continue
-        entry = json.loads(catalog.read_text())
-        convert(glb, OUT / f"{folder.name}.usdz")
-        preview = folder / "preview.png"
+        convert(glb, OUT / f"{id}.usdz")
         if preview.exists():  # small thumbnail for the list (macOS sips)
             subprocess.run(["sips", "-Z", "320", "-s", "format", "jpeg", str(preview),
-                            "--out", str(OUT / f"{folder.name}.jpg")], check=True, capture_output=True)
+                            "--out", str(OUT / f"{id}.jpg")], check=True, capture_output=True)
         index.append({
-            "id": folder.name,
-            "name": entry.get("name", folder.name),
+            "id": id,
+            "name": entry.get("name", id),
             "category": entry.get("category", ""),
-            "batch": folder.parent.name,
+            "batch": batch,
             "description": entry.get("description", ""),
         })
-        print(f"ok {folder.parent.name}/{folder.name}")
+        print(f"ok {batch}/{id}")
     (OUT / "components.json").write_text(json.dumps(index, indent=1, ensure_ascii=False) + "\n")
     print(f"done: {len(index)} models -> {OUT}")
 

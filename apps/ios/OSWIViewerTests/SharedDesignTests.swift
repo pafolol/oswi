@@ -35,6 +35,13 @@ final class SharedDesignTests: XCTestCase {
         XCTAssertThrowsError(try ProjectLoader.decode(design(format: "other"), from: url))
     }
 
+    func testMalformedPartIsReportedInSpanish() {
+        let data = Data(#"{"format":"oswi.design","version":1,"name":"Rover","graph":{"parts":[{"name":"Board"}]}}"#.utf8)
+        XCTAssertThrowsError(try ProjectLoader.decode(data, from: url)) {
+            XCTAssertEqual($0.localizedDescription, "El diseño está incompleto o dañado.")
+        }
+    }
+
     func testPlainProjectStillDecodes() throws {
         let data = Data(#"{"id":"demo","name":"Demo","model":"x.usdz","scale":2}"#.utf8)
         let project = try ProjectLoader.decode(data, from: url)
