@@ -1,5 +1,5 @@
 use crate::event::EventPayload;
-use crate::fabrication::{self, Joint, Parameter, Resolved, Solid, SolidShape};
+use crate::fabrication::{self, Axis, Joint, Parameter, Resolved, Solid, SolidShape};
 use oswi_catalog::{Catalog, Shape};
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
@@ -66,6 +66,34 @@ pub struct FirmwareFile {
     pub content: String,
 }
 
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum MotionKind {
+    /// Goes back and forth around a point, like a hammock or a swing.
+    Swing,
+    /// Opens and closes around a hinge, from where it is drawn.
+    Hinge,
+    /// Keeps turning around its axis, like a wheel or a crank.
+    Spin,
+    /// Slides back and forth, like a drawer.
+    Slide,
+}
+
+/// A way the finished product moves, as designed. Used only to animate it.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct Motion {
+    pub name: String,
+    pub kind: MotionKind,
+    pub parts: Vec<String>,
+    /// A point the movement goes around, in mm.
+    pub pivot: [f32; 3],
+    pub axis: Axis,
+    /// Degrees, or millimetres for a slide.
+    pub amount: f32,
+    /// How long one full cycle takes.
+    pub seconds: f32,
+}
+
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct ProductGraph {
     pub requirements: Vec<Requirement>,
@@ -81,6 +109,8 @@ pub struct ProductGraph {
     pub joints: Vec<Joint>,
     #[serde(default)]
     pub budget_usd: Option<f64>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub motions: Vec<Motion>,
 }
 
 #[derive(Debug, Clone)]
@@ -102,6 +132,7 @@ pub enum Patch {
     RemoveJoint { joint_id: String },
     SetBudget { usd: f64 },
     SetModel { part_id: String, model: String },
+    SetMotion { motion: Motion },
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -401,6 +432,25 @@ impl ProductGraph {
                 part.model = Some(model.clone());
                 Ok(vec![EventPayload::ModelSet { part_id, model }])
             }
+            Patch::SetMotion { mut motion } => {
+                if let Some(missing) = motion.parts.iter().find(|id| self.part(id).is_none()) {
+                    return Err(PatchError::UnknownPart(missing.clone()));
+                }
+                // A motion with no parts removes the one with that name.
+                self.motions.retain(|m| m.name != motion.name);
+                let limit = match motion.kind {
+                    MotionKind::Swing => 45.0,
+                    MotionKind::Hinge => 180.0,
+                    MotionKind::Spin => 360.0,
+                    MotionKind::Slide => 2000.0,
+                };
+                motion.amount = if motion.amount.is_finite() { motion.amount.clamp(-limit, limit) } else { 0.0 };
+                motion.seconds = if motion.seconds.is_finite() { motion.seconds.clamp(0.5, 20.0) } else { 3.0 };
+                if !motion.parts.is_empty() {
+                    self.motions.push(motion.clone());
+                }
+                Ok(vec![EventPayload::MotionSet { motion }])
+            }
             Patch::RemovePart { part_id } => {
                 if self.part(&part_id).is_none() {
                     return Err(PatchError::UnknownPart(part_id));
@@ -420,6 +470,10 @@ impl ProductGraph {
                         .map(|j| EventPayload::JointRemoved { joint_id: j.id.clone() }),
                 );
                 self.joints.retain(|j| j.a != part_id && j.b != part_id);
+                for motion in &mut self.motions {
+                    motion.parts.retain(|id| *id != part_id);
+                }
+                self.motions.retain(|m| !m.parts.is_empty());
                 events.push(EventPayload::ComponentRemoved { part_id });
                 Ok(events)
             }

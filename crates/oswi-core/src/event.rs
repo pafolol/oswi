@@ -1,5 +1,5 @@
 use crate::fabrication::{Joint, Parameter};
-use crate::graph::{FirmwareFile, Part, Requirement, Wire};
+use crate::graph::{FirmwareFile, Motion, Part, Requirement, Wire};
 use crate::project::{Finding, ProjectStatus, Task, TaskStatus};
 use crate::role::Role;
 use chrono::{DateTime, Utc};
@@ -39,6 +39,7 @@ pub enum EventPayload {
     ComponentAdded { part: Part },
     ComponentRemoved { part_id: String },
     ModelSet { part_id: String, model: String },
+    MotionSet { motion: Motion },
     ComponentMoved { part_id: String, position: [f32; 3], rotation: [f32; 3] },
     WireConnected { wire: Wire },
     WireDisconnected { wire_id: String },

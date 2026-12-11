@@ -30,6 +30,8 @@ function summary(p: Payload): string {
       return `Se agregó ${p.part.name} (${p.part.id})`;
     case "ComponentRemoved":
       return `Se quitó ${p.part_id}`;
+    case "MotionSet":
+      return `Movimiento: ${p.motion.name}`;
     case "ModelSet":
       return `Se modeló ${p.part_id} en 3D`;
     case "ComponentMoved":

@@ -53,6 +53,7 @@ const graphEvents = new Set([
   "ComponentRemoved",
   "ComponentMoved",
   "ModelSet",
+  "MotionSet",
   "WireConnected",
   "WireDisconnected",
   "ParameterChanged",
@@ -96,6 +97,11 @@ function reduce(snapshot: Snapshot, event: OswiEvent): Snapshot {
         parts: graph.parts.map((x) => (x.id === p.part_id ? { ...x, position: p.position, rotation: p.rotation } : x)),
       };
       break;
+    case "MotionSet": {
+      const others = (graph.motions ?? []).filter((m) => m.name !== p.motion.name);
+      next.graph = { ...graph, motions: p.motion.parts.length ? [...others, p.motion] : others };
+      break;
+    }
     case "ModelSet":
       next.graph = { ...graph, parts: graph.parts.map((x) => (x.id === p.part_id ? { ...x, model: p.model } : x)) };
       break;

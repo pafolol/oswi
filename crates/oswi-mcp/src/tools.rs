@@ -55,6 +55,15 @@ pub fn definitions(role: Role) -> Vec<Value> {
         ("update_part", "Replace the definition of a manufactured part. Send the complete definition.", object(update, &["part_id", "shape", "material", "size", "position"])),
         ("add_joint", "Fix two touching parts together. To make several joints, use add_joints.", joint.clone()),
         ("add_joints", "Make many joints in one call: much faster than one at a time. Returns one result per joint, in order.", object(json!({ "joints": { "type": "array", "items": joint, "minItems": 1, "maxItems": 150 } }), &["joints"])),
+        ("set_motion", "Say how the finished product moves, so the user can watch it. Only for things that really move in use. Calling it again with the same name replaces it; an empty parts list removes it.", object(json!({
+            "name": { "type": "string", "description": "In Spanish, what happens, for example \"La hamaca se mece\"." },
+            "kind": { "type": "string", "enum": ["swing", "hinge", "spin", "slide"], "description": "swing: back and forth around a point (hammock, swing). hinge: opens and closes from where it is drawn (door, lid). spin: turns all the way round (wheel, crank, fan). slide: moves along the axis and back (drawer)." },
+            "parts": { "type": "array", "items": text, "description": "Ids of every part that moves together." },
+            "pivot": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3, "description": "[x, y, z] in mm of the point it moves around: for a hammock the middle of the line between the two ends it hangs from; for a door a point on the hinge edge; for a wheel its centre." },
+            "axis": { "type": "string", "enum": ["x", "y", "z"], "description": "The axis it turns around, or slides along. A hammock hanging along x swings around x." },
+            "amount": { "type": "number", "description": "Degrees (swing to each side, or how far a hinge opens; negative goes the other way), or mm for slide." },
+            "seconds": { "type": "number", "description": "Seconds for one full cycle." }
+        }), &["name", "kind", "parts", "pivot", "axis", "amount"])),
         ("remove_joint", "Remove a joint by id.", object(json!({ "joint_id": text }), &["joint_id"])),
         ("run_design_checks", "Check manufactured parts: thickness, size against stock, overlaps and joints. Does not calculate strength.", object(json!({}), &[])),
         ("get_manufacturing_plan", "The cut list, sheets needed, hardware and build steps derived from the current parts.", object(json!({}), &[])),
@@ -539,6 +548,13 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
         "add_joint" => {
             let a: NewJoint = args(input)?;
             Patch::AddJoint { a: a.part_a, b: a.part_b, hardware: a.hardware, count: a.count, glue: a.glue }
+        }
+        "set_motion" => {
+            let mut input = input;
+            if input["seconds"].is_null() {
+                input["seconds"] = json!(3);
+            }
+            Patch::SetMotion { motion: args(input)? }
         }
         "remove_joint" => Patch::RemoveJoint { joint_id: args::<JointId>(input)?.joint_id },
         "add_requirement" => Patch::AddRequirement { text: args::<Text>(input)?.text },
