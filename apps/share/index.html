@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OSWI</title>
-<meta name="claude:search" content="Landing page de OSWI, una app de macOS donde describes un producto físico y un equipo de agentes de IA diseña su ensamblaje 3D, el circuito, el firmware y la guía de armado. Página oscura con capturas reales de la app, pasos de cómo funciona y el estado del proyecto.">
+<meta name="claude:search" content="Landing page de OSWI, una app de macOS donde describes un producto físico y un equipo de agentes de IA diseña su ensamblaje 3D, el circuito, el firmware , la guía de armado y la tienda de piezas. Página oscura con capturas reales de la app, pasos de cómo funciona y el estado del proyecto.">
 <meta name="description" content="Describe un producto. Un equipo de agentes diseña el ensamblaje 3D, el circuito, el firmware y la guía de armado.">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -69,6 +69,7 @@ nav .links a:hover{color:#fff}
 .stage ul{margin:0;padding-left:1.1em;color:var(--soft)}
 .stage li{margin:4px 0}
 .shot{border-radius:12px;overflow:hidden;border:1px solid var(--line);box-shadow:0 18px 50px -24px #0005;background:#f2f3f7}
+.team-shot{margin-top:24px}
 .status{background:var(--panel);border-block:1px solid var(--line)}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
 .rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
@@ -118,7 +119,7 @@ footer .wrap{display:flex;gap:12px 24px;flex-wrap:wrap;justify-content:space-bet
       </div>
     </div>
     <div class="window">
-      <img src="img/diseno-nuevo-producto.jpg" width="1600" height="1000" alt="La app OSWI mostrando el ensamblaje 3D de un comedero para mascotas, con las tarjetas de los agentes Chief, Electronics, Mechanical y Firmware a la derecha.">
+      <img src="img/esp32-en-la-app.jpg" width="1600" height="1000" alt="La app OSWI mostrando el ensamblaje 3D de un rover autónomo con un ESP32, ruedas y sensor ultrasónico, con las tarjetas de los agentes a la derecha.">
     </div>
   </div>
 </header>
@@ -134,6 +135,7 @@ footer .wrap{display:flex;gap:12px 24px;flex-wrap:wrap;justify-content:space-bet
       <div class="role"><i style="background:#2563eb">F</i><h3>Firmware</h3><p>Escribe el programa para Arduino o ESP32 y lo compila.</p></div>
       <div class="role"><i style="background:#16a34a">Q</i><h3>Quality</h3><p>Revisa el diseño completo y abre una tarea de corrección si algo falla.</p></div>
     </div>
+    <div class="shot team-shot"><img src="img/equipo-mascotas.jpg" width="1600" height="1000" loading="lazy" alt="Pestaña Equipo: las mascotas de Chief, Electronics, Mechanical, Firmware y Quality arriba, y debajo el flujo de tareas conectadas que va completando el equipo."></div>
   </div>
 </section>
 
@@ -172,11 +174,12 @@ footer .wrap{display:flex;gap:12px 24px;flex-wrap:wrap;justify-content:space-bet
 
     <div class="stage">
       <div>
-        <div class="n">4 · Compartir</div>
-        <h3>Un enlace para ver el diseño en otro lado</h3>
-        <p>Comparte un diseño con un enlace. Quien lo abra puede descargarlo o verlo en realidad aumentada desde un iPhone.</p>
+        <div class="n">4 · Tienda</div>
+        <h3>Qué comprar y cuánto cuesta</h3>
+        <p>La tienda lista cada pieza con un rango de precio y enlaces a varias tiendas. El asesor de compras responde preguntas como cuál es el total o qué pieza es la más cara.</p>
+        <p>Los precios son aproximados y se consultan en el momento; revisa la tienda antes de comprar.</p>
       </div>
-      <div class="shot"><img src="img/ensamblaje-3d.jpg" width="1600" height="1000" loading="lazy" alt="Ensamblaje 3D de un producto en la app OSWI."></div>
+      <div class="shot"><img src="img/tienda.jpg" width="1600" height="1000" loading="lazy" alt="Tienda de un rover autónomo con un total de 28 a 65 dólares: ESP32, driver de motores, motores, ruedas, sensor ultrasónico y servo, con el asesor de compras a la derecha."></div>
     </div>
   </div>
 </section>
@@ -191,6 +194,7 @@ footer .wrap{display:flex;gap:12px 24px;flex-wrap:wrap;justify-content:space-bet
         <li><span>Modelo del producto con revisiones y eventos</span><span class="tag ok">Listo</span></li>
         <li><span>Cableado, vista de circuito y reglas eléctricas</span><span class="tag ok">Listo</span></li>
         <li><span>Compilación de firmware</span><span class="tag ok">Listo</span></li>
+        <li><span>Modo sencillo: guía de armado y tienda</span><span class="tag ok">Listo</span></li>
         <li><span>Catálogo de componentes y ensamblaje 3D</span><span class="tag mid">En curso</span></li>
         <li><span>Cargar el firmware a una placa conectada</span><span class="tag mid">Siguiente</span></li>
         <li><span>Simulación</span><span class="tag no">Pendiente</span></li>
@@ -210,7 +214,7 @@ footer .wrap{display:flex;gap:12px 24px;flex-wrap:wrap;justify-content:space-bet
   <div class="wrap">
     <div>
       <h2>Tu próxima idea, diseñada por un equipo.</h2>
-      <p>OSWI está en desarrollo para macOS.</p>
+      <p>OSWI está en desarrollo para macOS. Cualquier diseño se comparte con un enlace y se abre en realidad aumentada desde un iPhone.</p>
     </div>
     <a class="btn primary" href="#top">Volver arriba</a>
   </div>
