@@ -182,14 +182,14 @@ def make_pcb(side):
         x = p["x"]
         if x >= 2.5:
             if top:
-                i = int(round((x - L.MOD_SIDE_PADS[0]) / 1.27))
+                i = min(13, int(round((x - L.MOD_SIDE_PADS[0]) / 1.27)))
                 line(tr, route((L.MOD_SIDE_PADS[i], s * 9.6), (x, s * 12.0)), 0.2)
         else:
             vx, vy = x + 0.5, s * 8.75
             if top:
                 line(tr, [(x, s * 12.0), (x, s * 9.25), (vx, vy)], 0.2)
             else:
-                j = int(round((x + 17.78) / 2.54))
+                j = min(9, max(0, int(round((x + 17.78) / 2.54))))
                 line(tr, route((vx, vy), (1.4, s * (0.6 + 0.7 * j)), diag_first=True), 0.2)
                 add_via(1.4, s * (0.6 + 0.7 * j))
             add_via(vx, vy)

@@ -18,8 +18,8 @@ def make():
                  description="Breadboard-sized ATmega328P board with 5 V logic, powered through VIN, the 5V pin or mini-USB.",
                  protocols=["i2c", "spi", "uart", "pwm"], supply_current_ma=30,
                  references=["https://docs.arduino.cc/hardware/nano/"])
-    top = [D(12), D(11), D(10), D(9), D(8), D(7), D(6), D(5), D(4), D(3), D(2), gnd(), P("RESET", "digital_in", "RST"),
-           P("D0", "digital_io", "RX0", fn=["uart_rx"]), P("D1", "digital_io", "TX1", fn=["uart_tx"])]
+    top = [P("D1", "digital_io", "TX1", fn=["uart_tx"]), P("D0", "digital_io", "RX0", fn=["uart_rx"]), P("RESET", "digital_in", "RST"), gnd(),
+           D(2), D(3), D(4), D(5), D(6), D(7), D(8), D(9), D(10), D(11), D(12)]
     bot = [D(13), P("3V3", "power_out", "3V3", v=3.3), P("AREF", "passive", "REF"), A(0), A(1), A(2), A(3),
            A(4, "digital_io", ["i2c_sda"]), A(5, "digital_io", ["i2c_scl"]), A(6), A(7), P("5V", "power_out", "5V", v=5.0),
            P("RESET", "digital_in", "RST"), gnd(), P("VIN", "power_in", "VIN", v=9.0, vmax=12.0)]
