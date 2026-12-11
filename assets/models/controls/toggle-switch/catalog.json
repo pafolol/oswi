@@ -1,9 +1,9 @@
 {
   "id": "toggle-switch",
-  "name": "Miniature toggle switch",
+  "name": "Interruptor de palanca miniatura",
   "manufacturer": "Generic",
   "category": "switch",
-  "description": "Maintained SPDT panel switch with solder eyes.",
+  "description": "Interruptor SPDT de palanca para panel, con ojales para soldar.",
   "dimensions_mm": [
     9.9,
     29.294,

@@ -49,14 +49,14 @@ function Messages({ projectId, port, onClose }: { projectId: string; port: strin
   return (
     <div>
       <div className="flex items-center justify-between">
-        <p className="font-semibold">What your board is saying</p>
-        <Button onClick={onClose}>Stop listening</Button>
+        <p className="font-semibold">Lo que dice tu placa</p>
+        <Button onClick={onClose}>Dejar de escuchar</Button>
       </div>
       {error ? (
         <p className="selectable text-danger">{error}</p>
       ) : (
         <pre ref={box} className="selectable mt-1 h-36 overflow-auto rounded-xl bg-active p-3 font-mono text-[11.5px] whitespace-pre-wrap">
-          {lines.length ? lines.map(([n, text]) => <div key={n}>{text}</div>) : open ? "Listening. Press the reset button on the board if nothing appears." : "The connection closed."}
+          {lines.length ? lines.map(([n, text]) => <div key={n}>{text}</div>) : open ? "Escuchando. Si no aparece nada, presiona el botón de reinicio de la placa." : "Se cerró la conexión."}
         </pre>
       )}
     </div>
@@ -93,7 +93,7 @@ export function Board() {
   }, [none, look]);
 
   const port = device?.ports.find((p) => p.address === chosen)?.address ?? (device?.ports.length === 1 ? device.ports[0].address : "");
-  const board = device ? (boards[device.fqbn] ?? "board") : "board";
+  const board = device ? (boards[device.fqbn] ?? "tu placa") : "tu placa";
   useEffect(() => {
     if (!port) setListening(false);
   }, [port]);
@@ -121,19 +121,19 @@ export function Board() {
         </span>
         <div className="min-w-40 flex-1">
           <h2 className="text-[16px] font-semibold">
-            {state === "uploading" ? `Putting the program on your ${board}…` : state === "done" ? "It’s on your board and running" : none ? `Plug your ${board} in with a USB cable` : `Put the program on your ${board}`}
+            {state === "uploading" ? `Cargando el programa en ${board}…` : state === "done" ? "Ya está en la placa y funcionando" : none ? `Conecta ${board} con un cable USB` : `Carga el programa en ${board}`}
           </h2>
           <p className="text-muted">
             {state === "uploading"
-              ? "Don’t unplug it. This can take a few minutes the first time."
+              ? "No la desconectes. La primera vez puede tardar unos minutos."
               : none
-                ? "It shows up here by itself. Use a cable that carries data, not only power."
-                : "Nothing is sent until you say yes."}
+                ? "Aparece aquí solita. Usa un cable que transmita datos, no solo energía."
+                : "No se envía nada hasta que tú digas que sí."}
           </p>
         </div>
         {device && device.ports.length > 1 && (
-          <select aria-label="Which board" value={port} onChange={(e) => setChosen(e.target.value)} className="h-9 rounded-full bg-active px-3">
-            <option value="">Choose a port</option>
+          <select aria-label="Cuál placa" value={port} onChange={(e) => setChosen(e.target.value)} className="h-9 rounded-full bg-active px-3">
+            <option value="">Elige un puerto</option>
             {device.ports.map((p) => (
               <option key={p.address} value={p.address}>
                 {p.name} ({p.address.replace("/dev/cu.", "")})
@@ -143,12 +143,12 @@ export function Board() {
         )}
         {none ? (
           <Button variant="secondary" onClick={() => void look()}>
-            <RefreshCw size={14} /> Look again
+            <RefreshCw size={14} /> Buscar de nuevo
           </Button>
         ) : (
           <>
             <Button variant="secondary" disabled={!port || state === "uploading"} onClick={() => setListening(!listening)}>
-              {listening ? "Stop listening" : "Listen"}
+              {listening ? "Dejar de escuchar" : "Escuchar"}
             </Button>
             <Button
               variant="primary"
@@ -159,7 +159,7 @@ export function Board() {
                 setState("confirm");
               }}
             >
-              <Upload size={15} /> Upload
+              <Upload size={15} /> Cargar
             </Button>
           </>
         )}
@@ -168,22 +168,22 @@ export function Board() {
       {battery && state !== "done" && (
         <p className="flex gap-2 text-muted">
           <AlertTriangle size={16} className="mt-0.5 shrink-0 text-warn" />
-          Take the batteries out before you plug in the USB cable, so two power supplies never feed the board at once.
+          Saca las baterías antes de conectar el cable USB, para que dos fuentes de energía nunca alimenten la placa al mismo tiempo.
         </p>
       )}
 
       {state === "confirm" && confirmed && (
-        <div role="alertdialog" aria-label="Confirm upload" className="rounded-2xl p-3 ring-2 ring-warn">
+        <div role="alertdialog" aria-label="Confirmar la carga" className="rounded-2xl p-3 ring-2 ring-warn">
           <p className="flex gap-2">
             <AlertTriangle size={17} className="mt-0.5 shrink-0 text-warn" />
             <span>
-              This replaces whatever is on the {board} at <b>{confirmed.port.replace("/dev/cu.", "")}</b> with this project’s program. It starts straight away, so anything connected to it, like a motor or a pump, may switch on.
+              Esto reemplaza lo que haya en {board}, en <b>{confirmed.port.replace("/dev/cu.", "")}</b>, con el programa de este proyecto. Arranca de inmediato, así que todo lo que esté conectado, como un motor o una bomba, podría encenderse.
             </span>
           </p>
           <div className="mt-2 flex justify-end gap-2">
-            <Button onClick={() => setState("idle")}>Cancel</Button>
+            <Button onClick={() => setState("idle")}>Cancelar</Button>
             <Button variant="primary" onClick={() => void upload()}>
-              Yes, upload it
+              Sí, cargarlo
             </Button>
           </div>
         </div>

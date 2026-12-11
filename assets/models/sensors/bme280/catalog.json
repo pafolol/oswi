@@ -1,9 +1,9 @@
 {
   "id": "bme280",
-  "name": "BME280 environmental sensor breakout",
+  "name": "Sensor ambiental BME280",
   "manufacturer": "Generic",
   "category": "environment_sensor",
-  "description": "Six-contact pressure, humidity and temperature breakout for I\u00b2C or SPI.",
+  "description": "M\u00f3dulo sensor de presi\u00f3n, humedad y temperatura con seis contactos, para I\u00b2C o SPI.",
   "dimensions_mm": [
     18.0,
     9.55,

@@ -1,9 +1,9 @@
 {
   "id": "gears",
-  "name": "Spur gear pair",
+  "name": "Par de engranajes rectos",
   "manufacturer": "Generic",
   "category": "mechanical",
-  "description": "Module 1 spur gears with 16 and 32 teeth, raised bosses and 4 mm shaft bores.",
+  "description": "Engranajes rectos de módulo 1, con 16 y 32 dientes, cubos elevados y agujeros de eje de 4 mm.",
   "dimensions_mm": [
     50.4,
     7,

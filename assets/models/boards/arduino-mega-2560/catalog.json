@@ -4,7 +4,7 @@
   "name": "Arduino Mega 2560 Rev3",
   "manufacturer": "Arduino",
   "category": "microcontroller",
-  "description": "ATmega2560 development board with 54 digital pins and 16 analog inputs, 5 V logic, powered through VIN or USB.",
+  "description": "Placa de desarrollo con ATmega2560, 54 pines digitales y 16 entradas analógicas, lógica de 5 V. Se alimenta por VIN o por USB.",
   "dimensions_mm": [
     101.52,
     15.0,

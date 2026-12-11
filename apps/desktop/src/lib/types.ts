@@ -329,6 +329,15 @@ export interface ShoppingList {
   lines: ShopLine[];
 }
 
+/** What a share link serves; mirrors `SharedDesign` in crates/oswi-core/src/share.rs. */
+export interface SharedDesign {
+  format: "oswi.design";
+  version: number;
+  name: string;
+  prompt: string;
+  graph: Graph;
+}
+
 export type GuideStep =
   | { kind: "gather" | "check" | "program" | "test" | "fab"; id: string }
   | { kind: "make"; id: string; parts: string[] }

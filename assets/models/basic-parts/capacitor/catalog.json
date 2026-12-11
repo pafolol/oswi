@@ -1,9 +1,9 @@
 {
   "id": "capacitor",
-  "name": "47 µF radial capacitor",
+  "name": "Capacitor radial de 47 µF",
   "manufacturer": "Generic",
   "category": "capacitor",
-  "description": "Polarized aluminum electrolytic capacitor, 16 V.",
+  "description": "Capacitor electrolítico de aluminio con polaridad, de 16 V.",
   "dimensions_mm": [
     5,
     11,

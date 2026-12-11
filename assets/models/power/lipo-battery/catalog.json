@@ -1,9 +1,9 @@
 {
   "id": "lipo-battery",
-  "name": "Single-cell LiPo pouch",
+  "name": "Batería LiPo de una celda (pouch)",
   "manufacturer": "Generic",
   "category": "power_source",
-  "description": "3.7 V nominal flat lithium-polymer cell with short stripped leads.",
+  "description": "Celda plana de litio-polímero de 3.7 V nominales, con cables cortos pelados.",
   "dimensions_mm": [
     62,
     6,

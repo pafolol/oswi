@@ -31,7 +31,7 @@ function Sheet({ children, onClose }: { children: ReactNode; onClose: () => void
         transition={{ type: "spring", stiffness: 260, damping: 24 }}
         className="relative my-auto w-full max-w-xl rounded-[28px] bg-raised p-6 shadow-float"
       >
-        <Button className="absolute top-3 right-3 w-8 !px-0" aria-label="Look at the product first" onClick={onClose}>
+        <Button className="absolute top-3 right-3 w-8 !px-0" aria-label="Ver primero el producto" onClick={onClose}>
           <X size={16} />
         </Button>
         {children}
@@ -85,21 +85,21 @@ function Ask({ questions, onClose }: { questions: Asked[]; onClose: () => void }
       <div className="flex items-center gap-3 pr-10">
         <Pet role="chief" mood="waiting" size={56} />
         <div>
-          <p className="font-semibold">Before I design it</p>
-          <p className="text-muted">{questions.length > 1 ? `Question ${index + 1} of ${questions.length}` : "One quick question"}</p>
+          <p className="font-semibold">Antes de diseñarlo</p>
+          <p className="text-muted">{questions.length > 1 ? `Pregunta ${index + 1} de ${questions.length}` : "Una pregunta rápida"}</p>
         </div>
       </div>
       {questions.length > 1 && (
         <div className="mt-3 flex gap-1.5">
           {questions.map((q, i) => (
-            <button key={q.seq} type="button" aria-label={`Question ${i + 1}`} onClick={() => setIndex(i)} className={`h-1.5 flex-1 rounded-full transition-colors ${i === index || textOf(answers[q.seq] ?? blank) ? "bg-accent" : "bg-active"} ${i === index ? "" : "opacity-60"}`} />
+            <button key={q.seq} type="button" aria-label={`Pregunta ${i + 1}`} onClick={() => setIndex(i)} className={`h-1.5 flex-1 rounded-full transition-colors ${i === index || textOf(answers[q.seq] ?? blank) ? "bg-accent" : "bg-active"} ${i === index ? "" : "opacity-60"}`} />
           ))}
         </div>
       )}
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={current.seq} initial={{ opacity: 0, x: 22 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -22 }} transition={{ duration: 0.16 }}>
           <h2 className="selectable mt-4 text-[21px] leading-snug font-semibold">{current.question}</h2>
-          {current.multiple && <p className="mt-1 text-muted">Pick as many as you like.</p>}
+          {current.multiple && <p className="mt-1 text-muted">Elige todas las que quieras.</p>}
           <div className="mt-4 space-y-2">
             {current.options.map((option, i) => {
               const chosen = answer.picked.includes(option);
@@ -118,7 +118,7 @@ function Ask({ questions, onClose }: { questions: Asked[]; onClose: () => void }
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-x-2 text-[15px] font-semibold">
                       {option}
-                      {i === 0 && <span className="rounded-full bg-raised px-2 py-0.5 text-[11.5px] font-medium text-accent">Recommended</span>}
+                      {i === 0 && <span className="rounded-full bg-raised px-2 py-0.5 text-[11.5px] font-medium text-accent">Recomendada</span>}
                     </span>
                     {current.details[i] && <span className="block text-muted">{current.details[i]}</span>}
                   </span>
@@ -134,8 +134,8 @@ function Ask({ questions, onClose }: { questions: Asked[]; onClose: () => void }
                 maxLength={500}
                 onChange={(e) => setAnswers({ ...answers, [current.seq]: { picked: current.multiple ? answer.picked : [], own: e.target.value } })}
                 onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && next()}
-                placeholder="Or write your own answer"
-                aria-label="Your own answer"
+                placeholder="O escribe tu propia respuesta"
+                aria-label="Tu propia respuesta"
                 data-bare
                 className="selectable min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-faint"
               />
@@ -146,14 +146,14 @@ function Ask({ questions, onClose }: { questions: Asked[]; onClose: () => void }
       <div className="mt-5 flex items-center gap-2">
         {index > 0 && (
           <Button variant="secondary" className="!h-10" onClick={() => setIndex(index - 1)}>
-            <ArrowLeft size={15} /> Back
+            <ArrowLeft size={15} /> Atrás
           </Button>
         )}
-        <Button disabled={sending} onClick={() => void send("Decide the rest yourself and start designing.")}>
-          Decide for me
+        <Button disabled={sending} onClick={() => void send("Decide tú lo demás y empieza a diseñar.")}>
+          Decide por mí
         </Button>
         <Button variant="primary" className="ml-auto !h-10 !px-5" disabled={!ready || sending} onClick={next}>
-          {last ? "Send" : "Next"} <ArrowRight size={15} />
+          {last ? "Enviar" : "Siguiente"} <ArrowRight size={15} />
         </Button>
       </div>
     </Sheet>
@@ -170,7 +170,7 @@ function Proposal({ summary, onClose }: { summary: string; onClose: () => void }
     <Sheet onClose={onClose}>
       <div className="flex items-center gap-3 pr-10">
         <Pet role="chief" mood="happy" size={56} />
-        <h2 className="text-[21px] leading-snug font-semibold">Here’s what we’ll make</h2>
+        <h2 className="text-[21px] leading-snug font-semibold">Esto es lo que vamos a hacer</h2>
       </div>
       <ul className="selectable mt-4 space-y-2.5 text-[15px]">
         {lines.map((line, i) => (
@@ -185,17 +185,17 @@ function Proposal({ summary, onClose }: { summary: string; onClose: () => void }
           value={change}
           onChange={(e) => setChange(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && sendChange()}
-          placeholder="Want something different? Tell us"
-          aria-label="What should be different"
+          placeholder="¿Quieres algo distinto? Cuéntanos"
+          aria-label="Qué debería cambiar"
           data-bare
           className="selectable min-w-0 flex-1 bg-transparent py-1 text-[15px] outline-none placeholder:text-faint"
         />
         <Button variant="secondary" disabled={!change.trim()} onClick={sendChange}>
-          Change it
+          Cambiarlo
         </Button>
       </div>
       <Button variant="primary" className="mt-3 !h-11 w-full text-[15px]" onClick={() => void run("projects.approve", { id: projectId })}>
-        Yes, design it <ArrowRight size={16} />
+        Sí, diséñalo <ArrowRight size={16} />
       </Button>
     </Sheet>
   );

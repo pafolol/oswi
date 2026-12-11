@@ -7,18 +7,18 @@ import type { Workshop } from "../lib/types";
 import { Button } from "./ui";
 
 const tools: [string, string, string][] = [
-  ["drill", "Drill", "Makes holes and drives screws"],
-  ["saw", "Saw", "Any hand or power saw"],
-  ["countersink", "Countersink bit", "Lets screw heads sit flat"],
-  ["clamps", "Clamps", "Hold pieces while glue dries"],
-  ["square", "Square", "Checks that corners are straight"],
-  ["mallet", "Mallet", "A soft hammer"],
-  ["hole_saw", "Hole saw", "Cuts big round holes"],
-  ["hacksaw", "Hacksaw", "Cuts metal"],
-  ["metal_file", "Metal file", "Smooths cut metal"],
-  ["spanner", "Spanner", "Tightens nuts and bolts"],
-  ["fabric_scissors", "Fabric scissors", "Cuts cloth cleanly"],
-  ["sewing", "Sewing machine or needle", "Sews seams and hems"],
+  ["drill", "Taladro", "Hace agujeros y atornilla"],
+  ["saw", "Sierra", "Cualquier sierra, manual o eléctrica"],
+  ["countersink", "Broca avellanadora", "Deja las cabezas de los tornillos al ras"],
+  ["clamps", "Prensas", "Sostienen las piezas mientras seca el pegamento"],
+  ["square", "Escuadra", "Revisa que las esquinas queden rectas"],
+  ["mallet", "Mazo", "Un martillo suave"],
+  ["hole_saw", "Sierra de copa", "Corta agujeros redondos grandes"],
+  ["hacksaw", "Sierra para metal", "Corta metal"],
+  ["metal_file", "Lima para metal", "Alisa el metal cortado"],
+  ["spanner", "Llave de tuercas", "Aprieta tuercas y tornillos"],
+  ["fabric_scissors", "Tijeras para tela", "Cortan la tela limpio"],
+  ["sewing", "Máquina de coser o aguja", "Cose costuras y dobladillos"],
 ];
 
 function Toggle({ on, label, hint, onClick }: { on: boolean; label: string; hint: string; onClick: () => void }) {
@@ -53,13 +53,13 @@ function Form({ initial }: { initial: Workshop }) {
         {tools.map(([id, label, hint]) => (
           <Toggle key={id} on={draft.tools.includes(id)} label={label} hint={hint} onClick={() => flip(id)} />
         ))}
-        <Toggle on={draft.store_cuts} label="The store cuts for me" hint="Many hardware stores do" onClick={() => setDraft({ ...draft, store_cuts: !draft.store_cuts })} />
-        <Toggle on={bed !== null} label="3D printer" hint="Yours, or one you can use" onClick={() => setDraft({ ...draft, printer_bed_mm: bed ? null : [0, 0, 0] })} />
+        <Toggle on={draft.store_cuts} label="La tienda corta por mí" hint="Muchas ferreterías lo hacen" onClick={() => setDraft({ ...draft, store_cuts: !draft.store_cuts })} />
+        <Toggle on={bed !== null} label="Impresora 3D" hint="Tuya, o una que puedas usar" onClick={() => setDraft({ ...draft, printer_bed_mm: bed ? null : [0, 0, 0] })} />
       </div>
       {bed && (
         <fieldset className="mt-3 flex flex-wrap items-center gap-2">
-          <legend className="mb-1 text-muted">Largest thing your printer can make, in mm</legend>
-          {["Width", "Depth", "Height"].map((label, i) => (
+          <legend className="mb-1 text-muted">Lo más grande que puede imprimir tu impresora, en mm</legend>
+          {["Ancho", "Fondo", "Alto"].map((label, i) => (
             <label key={label} className="flex items-center gap-1.5">
               <span className="text-[12.5px] text-muted">{label}</span>
               <input
@@ -77,7 +77,7 @@ function Form({ initial }: { initial: Workshop }) {
       )}
       <div className="mt-4 flex justify-end">
         <Button variant="primary" disabled={busy || (bed?.some((v) => v < 20 || v >= 2000) ?? false)} onClick={() => void save()}>
-          Save my tools
+          Guardar mis herramientas
         </Button>
       </div>
     </>
@@ -103,7 +103,7 @@ export function WorkshopDialog() {
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 grid place-items-center bg-black/30 p-4" onClick={close}>
           <motion.div
             role="dialog"
-            aria-label="Your tools"
+            aria-label="Tus herramientas"
             initial={{ scale: 0.96, y: 10 }}
             animate={{ scale: 1, y: 0 }}
             exit={{ scale: 0.96, y: 10 }}
@@ -112,10 +112,10 @@ export function WorkshopDialog() {
           >
             <div className="mb-3 flex items-start justify-between gap-3">
               <div>
-                <h2 className="text-[21px] font-semibold">What tools do you have?</h2>
-                <p className="text-muted">Your team designs around them, and tells you what to borrow.</p>
+                <h2 className="text-[21px] font-semibold">¿Qué herramientas tienes?</h2>
+                <p className="text-muted">Tu equipo diseña con ellas en mente y te dice qué pedir prestado.</p>
               </div>
-              <Button onClick={close} aria-label="Close">
+              <Button onClick={close} aria-label="Cerrar">
                 <X size={16} />
               </Button>
             </div>

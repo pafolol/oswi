@@ -1,0 +1,1273 @@
+[
+ {
+  "id": "breadboard",
+  "name": "Protoboard mini de 170 puntos",
+  "category": "prototyping",
+  "batch": "basic-parts",
+  "description": "Dos tiras de terminales. Cada grupo A–E o F–J en un mismo número está conectado por dentro.",
+  "dimensions_mm": [
+   46,
+   6.503,
+   35
+  ],
+  "price": {
+   "low": 1,
+   "high": 5.25,
+   "store": "SparkFun"
+  }
+ },
+ {
+  "id": "capacitor",
+  "name": "Capacitor radial de 47 µF",
+  "category": "capacitor",
+  "batch": "basic-parts",
+  "description": "Capacitor electrolítico de aluminio con polaridad, de 16 V.",
+  "dimensions_mm": [
+   5,
+   11,
+   5.005
+  ],
+  "price": {
+   "low": 0.05,
+   "high": 0.3,
+   "store": "DigiKey"
+  }
+ },
+ {
+  "id": "diode",
+  "name": "Diodo rectificador 1N4007",
+  "category": "diode",
+  "batch": "basic-parts",
+  "description": "Rectificador axial DO-41 con una banda plateada que marca el cátodo.",
+  "dimensions_mm": [
+   14,
+   2.702,
+   2.702
+  ],
+  "price": {
+   "low": 0.05,
+   "high": 0.2,
+   "store": "DigiKey"
+  }
+ },
+ {
+  "id": "jumper-wires",
+  "name": "Cables jumper macho-macho",
+  "category": "prototyping",
+  "batch": "basic-parts",
+  "description": "Tres cables individuales preformados con conectores de una posición a 2.54 mm.",
+  "dimensions_mm": [
+   57.54,
+   8.22,
+   9.34
+  ],
+  "price": {
+   "low": 2.0,
+   "high": 5.0,
+   "store": "Adafruit"
+  }
+ },
+ {
+  "id": "resistor-1k",
+  "name": "Resistencia de 1 kΩ",
+  "category": "resistor",
+  "batch": "basic-parts",
+  "description": "Resistencia axial de un cuarto de watt, útil como la parte de arriba de un divisor de voltaje.",
+  "dimensions_mm": [
+   10,
+   2.5,
+   2.5
+  ],
+  "price": {
+   "low": 0.02,
+   "high": 0.15,
+   "store": "DigiKey"
+  }
+ },
+ {
+  "id": "resistor-220",
+  "name": "Resistencia de 220 Ω",
+  "category": "resistor",
+  "batch": "basic-parts",
+  "description": "Resistencia axial de un cuarto de watt.",
+  "dimensions_mm": [
+   10,
+   2.5,
+   2.5
+  ],
+  "price": {
+   "low": 0.02,
+   "high": 0.3,
+   "store": "SparkFun"
+  }
+ },
+ {
+  "id": "resistor-2k",
+  "name": "Resistencia de 2 kΩ",
+  "category": "resistor",
+  "batch": "basic-parts",
+  "description": "Resistencia axial de un cuarto de watt, útil como la parte de abajo de un divisor de voltaje.",
+  "dimensions_mm": [
+   10,
+   2.5,
+   2.5
+  ],
+  "price": {
+   "low": 0.02,
+   "high": 0.15,
+   "store": "DigiKey"
+  }
+ },
+ {
+  "id": "transistor",
+  "name": "Transistor NPN 2N3904",
+  "category": "transistor",
+  "batch": "basic-parts",
+  "description": "Encapsulado TO-92, E-B-C de izquierda a derecha mirando la marca con las patas hacia abajo.",
+  "dimensions_mm": [
+   4.9,
+   10.5,
+   3.703
+  ],
+  "price": {
+   "low": 0.05,
+   "high": 0.3,
+   "store": "DigiKey"
+  }
+ },
+ {
+  "id": "arduino-mega-2560",
+  "name": "Arduino Mega 2560 Rev3",
+  "category": "microcontroller",
+  "batch": "boards",
+  "description": "Placa de desarrollo con ATmega2560, 54 pines digitales y 16 entradas analógicas, lógica de 5 V. Se alimenta por VIN o por USB.",
+  "dimensions_mm": [
+   101.52,
+   15.0,
+   53.3
+  ],
+  "price": {
+   "low": 20,
+   "high": 52,
+   "store": "SparkFun"
+  }
+ },
+ {
+  "id": "arduino-nano",
+  "name": "Arduino Nano",
+  "category": "microcontroller",
+  "batch": "boards",
+  "description": "Placa con ATmega328P del tamaño de un protoboard, lógica de 5 V. Se alimenta por VIN, por el pin 5V o por mini-USB.",
+  "dimensions_mm": [
+   43.2,
+   18.5,
+   17.8
+  ],
+  "price": {
+   "low": 22,
+   "high": 27,
+   "store": "DigiKey"
+  }
+ },
+ {
+  "id": "arduino-uno-r3",
+  "name": "Arduino Uno R3",
+  "category": "microcontroller",
+  "batch": "boards",
+  "description": "Placa de desarrollo con ATmega328P y lógica de 5 V. Se alimenta por VIN o por USB.",
+  "dimensions_mm": [
+   68.6,
+   15,
+   53.4
+  ],
+  "price": {
+   "low": 25,
+   "high": 30,
+   "store": "SparkFun"
+  }
+ },
+ {
+  "id": "esp32-c3-mini",
+  "name": "ESP32-C3-DevKitM-1",
+  "category": "microcontroller",
+  "batch": "boards",
+  "description": "Placa de desarrollo compacta ESP32-C3 (RISC-V) con Wi-Fi y Bluetooth LE, lógica de 3.3 V. Se alimenta por el pin 5V o por USB.",
+  "dimensions_mm": [
+   42.0,
+   12.6,
+   25.4
+  ],
+  "price": {
+   "low": 8,
+   "high": 11,
+   "store": "DigiKey"
+  }
+ },
+ {
+  "id": "esp32-s3-devkitc",
+  "name": "ESP32-S3-DevKitC-1",
+  "category": "microcontroller",
+  "batch": "boards",
+  "description": "Placa de desarrollo ESP32-S3 con Wi-Fi y Bluetooth LE, lógica de 3.3 V y dos puertos USB-C. Se alimenta por el pin 5V o por USB.",
+  "dimensions_mm": [
+   62.7,
+   13.2,
+   25.4
+  ],
+  "price": {
+   "low": 15,
+   "high": 20,
+   "store": "DigiKey"
+  }
+ },
+ {
+  "id": "esp8266-nodemcu",
+  "name": "NodeMCU ESP8266 (ESP-12E)",
+  "category": "microcontroller",
+  "batch": "boards",
+  "description": "Placa de desarrollo Wi-Fi ESP8266 (módulo ESP-12E), lógica de 3.3 V. Se alimenta por VIN o por micro-USB.",
+  "dimensions_mm": [
+   48.0,
+   12.9,
+   26.0
+  ],
+  "price": {
+   "low": 4,
+   "high": 9,
+   "store": "ProtoSupplies"
+  }
+ },
+ {
+  "id": "raspberry-pi-5",
+  "name": "Raspberry Pi 5",
+  "category": "microcontroller",
+  "batch": "boards",
+  "description": "Computadora de una sola placa con Linux y cuatro núcleos, con conector GPIO de 40 pines a 3.3 V. Se alimenta por USB-C (5 V, hasta 5 A).",
+  "dimensions_mm": [
+   85.0,
+   19.8,
+   56.0
+  ],
+  "price": {
+   "low": 77.5,
+   "high": 130,
+   "store": "PiShop.us"
+  }
+ },
+ {
+  "id": "raspberry-pi-pico-w",
+  "name": "Raspberry Pi Pico W",
+  "category": "microcontroller",
+  "batch": "boards",
+  "description": "Placa con microcontrolador RP2040, Wi-Fi de 2.4 GHz y Bluetooth, lógica de 3.3 V. Se alimenta por VSYS o por micro-USB.",
+  "dimensions_mm": [
+   51.0,
+   12.0,
+   21.0
+  ],
+  "price": {
+   "low": 4.95,
+   "high": 8,
+   "store": "SparkFun"
+  }
+ },
+ {
+  "id": "raspberry-pi-zero-2w",
+  "name": "Raspberry Pi Zero 2 W",
+  "category": "microcontroller",
+  "batch": "boards",
+  "description": "Computadora compacta de una sola placa con Linux, cuatro núcleos, Wi-Fi y conector GPIO de 40 pines a 3.3 V. Se alimenta por micro-USB (5 V).",
+  "dimensions_mm": [
+   65.0,
+   12.4,
+   30.0
+  ],
+  "price": {
+   "low": 15,
+   "high": 20,
+   "store": "PiShop.us"
+  }
+ },
+ {
+  "id": "teensy-4-0",
+  "name": "Teensy 4.0",
+  "category": "microcontroller",
+  "batch": "boards",
+  "description": "Placa ARM Cortex-M7 (i.MX RT1062) de 600 MHz, lógica de 3.3 V (no tolera 5 V). Se alimenta por VIN o por micro-USB.",
+  "dimensions_mm": [
+   35.56,
+   12.6,
+   17.78
+  ],
+  "price": {
+   "low": 23.8,
+   "high": 27,
+   "store": "SparkFun"
+  }
+ },
+ {
+  "id": "joystick",
+  "name": "Joystick de pulgar de dos ejes",
+  "category": "switch",
+  "batch": "controls",
+  "description": "Dos potenciómetros analógicos y un pulsador activo en bajo, en un módulo de 5 pines.",
+  "dimensions_mm": [
+   26,
+   20.62,
+   37.5
+  ],
+  "price": {
+   "low": 1.5,
+   "high": 6,
+   "store": "Adafruit"
+  }
+ },
+ {
+  "id": "keypad-4x4",
+  "name": "Teclado de membrana 4 × 4",
+  "category": "switch",
+  "batch": "controls",
+  "description": "Teclado matricial pasivo con dieciséis teclas en relieve y un conector flexible de ocho vías.",
+  "dimensions_mm": [
+   68,
+   3.988,
+   122
+  ],
+  "price": {
+   "low": 2,
+   "high": 6,
+   "store": "Adafruit"
+  }
+ },
+ {
+  "id": "potentiometer",
+  "name": "Potenciómetro lineal de 10 kΩ",
+  "category": "switch",
+  "batch": "controls",
+  "description": "Potenciómetro lineal simple para panel. El terminal 2 es el cursor.",
+  "dimensions_mm": [
+   16,
+   24,
+   23
+  ],
+  "price": {
+   "low": 0.5,
+   "high": 1.5,
+   "store": "Adafruit"
+  }
+ },
+ {
+  "id": "push-button",
+  "name": "Pulsador de 6 mm",
+  "category": "switch",
+  "batch": "controls",
+  "description": "Pulsador momentáneo normalmente abierto.",
+  "dimensions_mm": [
+   6,
+   5,
+   6
+  ],
+  "price": {
+   "low": 0.1,
+   "high": 0.5,
+   "store": "SparkFun"
+  }
+ },
+ {
+  "id": "rotary-encoder",
+  "name": "Encoder rotativo incremental",
+  "category": "switch",
+  "batch": "controls",
+  "description": "Encoder en cuadratura para panel, con contacto común C y un pulsador momentáneo independiente.",
+  "dimensions_mm": [
+   12.63,
+   29,
+   14.44
+  ],
+  "price": {
+   "low": 1,
+   "high": 4.5,
+   "store": "Adafruit"
+  }
+ },
+ {
+  "id": "toggle-switch",
+  "name": "Interruptor de palanca miniatura",
+  "category": "switch",
+  "batch": "controls",
+  "description": "Interruptor SPDT de palanca para panel, con ojales para soldar.",
+  "dimensions_mm": [
+   9.9,
+   29.294,
+   13.2
+  ],
+  "price": {
+   "low": 0.5,
+   "high": 2,
+   "store": "Adafruit"
+  }
+ },
+ {
+  "id": "caster-ball",
+  "name": "Rueda loca de bola",
+  "category": "caster",
+  "batch": "mechanical",
+  "description": "Rueda loca de bola que sostiene la parte delantera o trasera de un chasis de dos ruedas.",
+  "dimensions_mm": [
+   32,
+   22,
+   32
+  ],
+  "price": {
+   "low": 1.5,
+   "high": 5.5,
+   "store": "Pololu"
+  }
+ },
+ {
+  "id": "gears",
+  "name": "Par de engranajes rectos",
+  "category": "mechanical",
+  "batch": "mechanical",
+  "description": "Engranajes rectos de módulo 1, con 16 y 32 dientes, cubos elevados y agujeros de eje de 4 mm.",
+  "dimensions_mm": [
+   50.4,
+   7,
+   34
+  ],
+  "price": {
+   "low": 2,
+   "high": 8,
+   "store": null
+  }
+ },
+ {
+  "id": "motor-bracket",
+  "name": "Soporte en L para motorreductor",
+  "category": "mechanical",
+  "batch": "mechanical",
+  "description": "Soporte de acero en ángulo recto para montar el motor, con dos ranuras ajustables para el chasis.",
+  "dimensions_mm": [
+   24,
+   25,
+   30
+  ],
+  "price": {
+   "low": 1.5,
+   "high": 7,
+   "store": "Pololu"
+  }
+ },
+ {
+  "id": "screws-standoffs",
+  "name": "Tornillos y separadores M3",
+  "category": "mechanical",
+  "batch": "mechanical",
+  "description": "Par de tornillos allen M3 × 8 con separadores hexagonales hembra de latón de 15 mm.",
+  "dimensions_mm": [
+   15.54,
+   15,
+   13.08
+  ],
+  "price": {
+   "low": 0.2,
+   "high": 1,
+   "store": "DigiKey"
+  }
+ },
+ {
+  "id": "servo-bracket",
+  "name": "Soporte en U para servo",
+  "category": "mechanical",
+  "batch": "mechanical",
+  "description": "Soporte de aluminio doblado en U, con agujeros para el brazo del servo y un patrón de tornillos para el chasis.",
+  "dimensions_mm": [
+   34,
+   28,
+   22
+  ],
+  "price": {
+   "low": 2,
+   "high": 6,
+   "store": null
+  }
+ },
+ {
+  "id": "wheel-65mm",
+  "name": "Rueda para robot de 65 mm",
+  "category": "wheel",
+  "batch": "mechanical",
+  "description": "Rueda con llanta de goma que se encaja a presión en el eje de un motor TT.",
+  "dimensions_mm": [
+   65,
+   65,
+   27
+  ],
+  "price": {
+   "low": 1,
+   "high": 2,
+   "store": "Adafruit"
+  }
+ },
+ {
+  "id": "a4988-driver",
+  "name": "Driver para motor paso a paso A4988",
+  "category": "motor_driver",
+  "batch": "motors",
+  "description": "Driver de micropasos para motores a pasos bipolares, ajustable, en formato StepStick de dos filas de pines.",
+  "dimensions_mm": [
+   20.32,
+   12.35,
+   15.24
+  ],
+  "price": {
+   "low": 2,
+   "high": 9,
+   "store": "Pololu"
+  }
+ },
+ {
+  "id": "fan-30mm",
+  "name": "Ventilador axial de 30 mm",
+  "category": "motor",
+  "batch": "motors",
+  "description": "Ventilador de corriente continua sin escobillas de 30 × 30 × 10 mm y dos cables, versión de 5 V.",
+  "dimensions_mm": [
+   30,
+   10,
+   30
+  ],
+  "price": {
+   "low": 3,
+   "high": 10.5,
+   "store": "DigiKey"
+  }
+ },
+ {
+  "id": "l298n-driver",
+  "name": "Módulo doble puente H L298N",
+  "category": "motor_driver",
+  "batch": "motors",
+  "description": "Módulo de doble puente H con regulador de 5 V integrado, bornes de tornillo y habilitación independiente por canal.",
+  "dimensions_mm": [
+   43,
+   26,
+   43
+  ],
+  "price": {
+   "low": 3,
+   "high": 8,
+   "store": "ProtoSupplies"
+  }
+ },
+ {
+  "id": "mg996r-servo",
+  "name": "Servo MG996R con engranajes metálicos",
+  "category": "servo",
+  "batch": "motors",
+  "description": "Servo RC de tamaño estándar con engranajes de metal, eje estriado y cable PWM de tres hilos.",
+  "dimensions_mm": [
+   54.5,
+   42.9,
+   19.7
+  ],
+  "price": {
+   "low": 4.99,
+   "high": 12,
+   "store": "Waveshare"
+  }
+ },
+ {
+  "id": "n20-gear-motor",
+  "name": "Micro motorreductor metálico N20",
+  "category": "motor",
+  "batch": "motors",
+  "description": "Micromotorreductor con escobillas, caja de engranajes rectos de latón al descubierto y eje de 3 mm con cara plana.",
+  "dimensions_mm": [
+   37,
+   10,
+   12
+  ],
+  "price": {
+   "low": 4,
+   "high": 13,
+   "store": "Adafruit"
+  }
+ },
+ {
+  "id": "nema17-stepper",
+  "name": "Motor paso a paso bipolar NEMA 17",
+  "category": "motor",
+  "batch": "motors",
+  "description": "Motor a pasos bipolar de marco cuadrado de 42 mm, cuerpo de 40 mm, eje de 5 mm con cara plana y cuatro contactos de bobina.",
+  "dimensions_mm": [
+   42.3,
+   64,
+   42.3
+  ],
+  "price": {
+   "low": 10,
+   "high": 15,
+   "store": "Adafruit"
+  }
+ },
+ {
+  "id": "sg90-servo",
+  "name": "Micro servo SG90",
+  "category": "servo",
+  "batch": "motors",
+  "description": "Servo de hobby de 9 g con conector de tres cables, de 5 V nominales.",
+  "dimensions_mm": [
+   22.8,
+   29,
+   12.2
+  ],
+  "price": {
+   "low": 1.69,
+   "high": 4,
+   "store": "Waveshare"
+  }
+ },
+ {
+  "id": "solenoid-12v",
+  "name": "Solenoide de armazón abierto de 12 V",
+  "category": "motor",
+  "batch": "motors",
+  "description": "Solenoide lineal con resorte de retorno, yugo de acero abierto, émbolo deslizante y ojal de unión con agujero transversal.",
+  "dimensions_mm": [
+   48,
+   19,
+   16
+  ],
+  "price": {
+   "low": 4,
+   "high": 8,
+   "store": "Adafruit"
+  }
+ },
+ {
+  "id": "stepper-28byj48",
+  "name": "Motor paso a paso con reductora 28BYJ-48",
+  "category": "motor",
+  "batch": "motors",
+  "description": "Motor a pasos unipolar con reductor y cinco cables, versión de bobinas de 5 V, con eje de doble cara plana desplazado.",
+  "dimensions_mm": [
+   42,
+   29,
+   36
+  ],
+  "price": {
+   "low": 2,
+   "high": 5,
+   "store": "Adafruit"
+  }
+ },
+ {
+  "id": "tb6612fng",
+  "name": "Driver de motores doble TB6612FNG",
+  "category": "motor_driver",
+  "batch": "motors",
+  "description": "Doble puente H para dos motores de corriente continua. VM alimenta los motores y VCC alimenta la lógica.",
+  "dimensions_mm": [
+   20.3,
+   4,
+   20.3
+  ],
+  "price": {
+   "low": 4.95,
+   "high": 7,
+   "store": "Pololu"
+  }
+ },
+ {
+  "id": "tt-gear-motor",
+  "name": "Motor TT con reductora",
+  "category": "motor",
+  "batch": "motors",
+  "description": "Motorreductor de corriente continua de plástico amarillo, normalmente de 3 a 6 V, con eje de doble cara plana.",
+  "dimensions_mm": [
+   70,
+   22.5,
+   18.8
+  ],
+  "price": {
+   "low": 1,
+   "high": 3,
+   "store": "Adafruit"
+  }
+ },
+ {
+  "id": "water-pump-mini",
+  "name": "Mini bomba de agua sumergible de CC",
+  "category": "motor",
+  "batch": "motors",
+  "description": "Bomba centrífuga de bajo voltaje con dos cables, entrada axial y salida radial para manguera.",
+  "dimensions_mm": [
+   46,
+   32,
+   23
+  ],
+  "price": {
+   "low": 2,
+   "high": 5,
+   "store": "Adafruit"
+  }
+ },
+ {
+  "id": "battery-4aa",
+  "name": "Portapilas 4 × AA",
+  "category": "power_source",
+  "batch": "power",
+  "description": "Portapilas para cuatro pilas AA en serie, unos 6 V con pilas alcalinas.",
+  "dimensions_mm": [
+   62,
+   18,
+   58
+  ],
+  "price": {
+   "low": 1.5,
+   "high": 3,
+   "store": "SparkFun"
+  }
+ },
+ {
+  "id": "battery-9v",
+  "name": "Pila alcalina de 9 V",
+  "category": "power_source",
+  "batch": "power",
+  "description": "Batería alcalina PP3 de pie, con broches de conexión con polaridad.",
+  "dimensions_mm": [
+   26.5,
+   48.5,
+   17.5
+  ],
+  "price": {
+   "low": 2,
+   "high": 6,
+   "store": "SparkFun"
+  }
+ },
+ {
+  "id": "boost-converter",
+  "name": "Convertidor elevador MT3608 ajustable",
+  "category": "regulator",
+  "batch": "power",
+  "description": "Módulo elevador de voltaje ajustable, con potenciómetro de varias vueltas y conexiones para soldar.",
+  "dimensions_mm": [
+   36,
+   12,
+   17
+  ],
+  "price": {
+   "low": 0.95,
+   "high": 3,
+   "store": "ProtoSupplies"
+  }
+ },
+ {
+  "id": "buck-5v",
+  "name": "Módulo reductor de 5 V",
+  "category": "regulator",
+  "batch": "power",
+  "description": "Módulo reductor de voltaje con salida fija de 5 V, para alimentar la lógica desde un paquete de baterías de 6 a 12 V.",
+  "dimensions_mm": [
+   22,
+   6,
+   17
+  ],
+  "price": {
+   "low": 3,
+   "high": 14,
+   "store": "Pololu"
+  }
+ },
+ {
+  "id": "dc-jack",
+  "name": "Jack de alimentación CC de 5.5 × 2.1 mm con interruptor",
+  "category": "connector",
+  "batch": "power",
+  "description": "Conector hembra de barril en ángulo recto, para montar en orificios, con tres terminales para soldar.",
+  "dimensions_mm": [
+   14.5,
+   14,
+   9
+  ],
+  "price": {
+   "low": 0.5,
+   "high": 1.5,
+   "store": "Adafruit"
+  }
+ },
+ {
+  "id": "holder-18650",
+  "name": "Portapilas para una celda 18650",
+  "category": "power_source",
+  "batch": "power",
+  "description": "Portapilas abierto para una sola celda, con terminales axiales para soldar.",
+  "dimensions_mm": [
+   78,
+   20,
+   21
+  ],
+  "price": {
+   "low": 0.75,
+   "high": 2,
+   "store": "SparkFun"
+  }
+ },
+ {
+  "id": "lipo-battery",
+  "name": "Batería LiPo de una celda (pouch)",
+  "category": "power_source",
+  "batch": "power",
+  "description": "Celda plana de litio-polímero de 3.7 V nominales, con cables cortos pelados.",
+  "dimensions_mm": [
+   62,
+   6,
+   30
+  ],
+  "price": {
+   "low": 5,
+   "high": 10,
+   "store": "Adafruit"
+  }
+ },
+ {
+  "id": "tp4056-charger",
+  "name": "Cargador USB-C TP4056 con protección",
+  "category": "regulator",
+  "batch": "power",
+  "description": "Cargador de una sola celda con entrada USB-C, pads para la batería y pads protegidos para la carga.",
+  "dimensions_mm": [
+   28,
+   4.8,
+   17
+  ],
+  "price": {
+   "low": 1,
+   "high": 3,
+   "store": "Addicore"
+  }
+ },
+ {
+  "id": "buzzer",
+  "name": "Buzzer activo de 5 V",
+  "category": "actuator",
+  "batch": "screens-lights-sound",
+  "description": "Buzzer magnético de dos patas con polaridad y oscilador interno.",
+  "dimensions_mm": [
+   12,
+   12.008,
+   12
+  ],
+  "price": {
+   "low": 0.3,
+   "high": 0.95,
+   "store": "Adafruit"
+  }
+ },
+ {
+  "id": "lcd-1602",
+  "name": "LCD de 16 × 2 caracteres",
+  "category": "display",
+  "batch": "screens-lights-sound",
+  "description": "Pantalla LCD STN en paralelo, compatible con HD44780, con luz de fondo LED.",
+  "dimensions_mm": [
+   80,
+   8.6,
+   36
+  ],
+  "price": {
+   "low": 3,
+   "high": 10,
+   "store": "Adafruit"
+  }
+ },
+ {
+  "id": "led-5mm",
+  "name": "LED de 5 mm",
+  "category": "led",
+  "batch": "screens-lights-sound",
+  "description": "LED indicador. Necesita una resistencia en serie.",
+  "dimensions_mm": [
+   5,
+   9,
+   5
+  ],
+  "price": {
+   "low": 0.05,
+   "high": 0.5,
+   "store": "SparkFun"
+  }
+ },
+ {
+  "id": "led-strip",
+  "name": "Tira LED RGB direccionable",
+  "category": "led",
+  "batch": "screens-lights-sound",
+  "description": "Tramo de cinco píxeles de cinta RGB de 5 V con un solo cable de datos, cortada en ambos extremos.",
+  "dimensions_mm": [
+   83.33,
+   1.88,
+   10
+  ],
+  "price": {
+   "low": 5,
+   "high": 20,
+   "store": "Adafruit"
+  }
+ },
+ {
+  "id": "neopixel-ring",
+  "name": "Anillo RGB direccionable de 12 píxeles",
+  "category": "led",
+  "batch": "screens-lights-sound",
+  "description": "Anillo de doce LED RGB 5050 en cadena, con entrada y salida de datos en serie.",
+  "dimensions_mm": [
+   37,
+   3.12,
+   37
+  ],
+  "price": {
+   "low": 3,
+   "high": 9,
+   "store": "Adafruit"
+  }
+ },
+ {
+  "id": "relay-module",
+  "name": "Módulo de relé de un canal",
+  "category": "switch",
+  "batch": "screens-lights-sound",
+  "description": "Módulo de relé SPDT de 5 V con entrada lógica y tres contactos de borne de tornillo.",
+  "dimensions_mm": [
+   50,
+   16.66,
+   26
+  ],
+  "price": {
+   "low": 1,
+   "high": 3,
+   "store": "ProtoSupplies"
+  }
+ },
+ {
+  "id": "speaker",
+  "name": "Bocina en miniatura de 40 mm",
+  "category": "actuator",
+  "batch": "screens-lights-sound",
+  "description": "Parlante de bobina móvil de 8 ohm con cono de papel, imán de ferrita y dos ojales para soldar.",
+  "dimensions_mm": [
+   40,
+   14.32,
+   40
+  ],
+  "price": {
+   "low": 1,
+   "high": 3,
+   "store": "SparkFun"
+  }
+ },
+ {
+  "id": "ssd1306-oled",
+  "name": "OLED SSD1306 de 0.96 pulgadas, I2C",
+  "category": "display",
+  "batch": "screens-lights-sound",
+  "description": "Módulo OLED monocromático de 128 × 64 que se conecta por el bus I2C.",
+  "dimensions_mm": [
+   27,
+   4,
+   27
+  ],
+  "price": {
+   "low": 3,
+   "high": 8,
+   "store": "ProtoSupplies"
+  }
+ },
+ {
+  "id": "tft-24",
+  "name": "TFT SPI de 2.4 pulgadas",
+  "category": "display",
+  "batch": "screens-lights-sound",
+  "description": "Pantalla de 320 × 240 compatible con ILI9341, con interfaz SPI de cuatro hilos y alimentación separada para la luz de fondo.",
+  "dimensions_mm": [
+   68,
+   6.6,
+   50
+  ],
+  "price": {
+   "low": 9,
+   "high": 30,
+   "store": "Waveshare"
+  }
+ },
+ {
+  "id": "bme280",
+  "name": "Sensor ambiental BME280",
+  "category": "environment_sensor",
+  "batch": "sensors",
+  "description": "Módulo sensor de presión, humedad y temperatura con seis contactos, para I²C o SPI.",
+  "dimensions_mm": [
+   18.0,
+   9.55,
+   15.0
+  ],
+  "price": {
+   "low": 5,
+   "high": 15,
+   "store": "Adafruit"
+  }
+ },
+ {
+  "id": "dht22",
+  "name": "Sensor de temperatura y humedad DHT22",
+  "category": "environment_sensor",
+  "batch": "sensors",
+  "description": "Sensor AM2302/DHT22 con cuatro patas y carcasa ventilada, con interfaz digital de un solo cable.",
+  "dimensions_mm": [
+   15.1,
+   7.34,
+   32.0
+  ],
+  "price": {
+   "low": 4,
+   "high": 10,
+   "store": "Waveshare"
+  }
+ },
+ {
+  "id": "ds18b20",
+  "name": "Termómetro digital DS18B20",
+  "category": "temperature_sensor",
+  "batch": "sensors",
+  "description": "Termómetro digital en encapsulado TO-92 de tres patas, con bus 1-Wire.",
+  "dimensions_mm": [
+   4.86,
+   17.05,
+   3.869
+  ],
+  "price": {
+   "low": 1.5,
+   "high": 4,
+   "store": "Adafruit"
+  }
+ },
+ {
+  "id": "gps-neo6m",
+  "name": "Receptor GPS NEO-6M con antena de parche",
+  "category": "gnss_receiver",
+  "batch": "sensors",
+  "description": "Receptor GPS por UART, con pila de respaldo y antena cerámica de parche con cable.",
+  "dimensions_mm": [
+   72.95,
+   9.65,
+   25.5
+  ],
+  "price": {
+   "low": 8,
+   "high": 15,
+   "store": "ProtoSupplies"
+  }
+ },
+ {
+  "id": "hc-sr04",
+  "name": "Sensor ultrasónico HC-SR04",
+  "category": "distance_sensor",
+  "batch": "sensors",
+  "description": "Sensor de distancia por ultrasonido, alimentación de 5 V. La salida ECHO es de 5 V y necesita un divisor de voltaje antes de entrar a un pin de 3.3 V.",
+  "dimensions_mm": [
+   45,
+   20,
+   15
+  ],
+  "price": {
+   "low": 1.95,
+   "high": 5.25,
+   "store": "ProtoSupplies"
+  }
+ },
+ {
+  "id": "light-ldr-module",
+  "name": "Módulo fotorresistencia con comparador",
+  "category": "light_sensor",
+  "batch": "sensors",
+  "description": "Sensor de luz CdS con salida analógica y un umbral digital ajustable con LM393.",
+  "dimensions_mm": [
+   32.0,
+   9.6,
+   14.0
+  ],
+  "price": {
+   "low": 1,
+   "high": 3,
+   "store": null
+  }
+ },
+ {
+  "id": "line-follower-tcrt5000",
+  "name": "Módulo seguidor de línea TCRT5000",
+  "category": "reflectance_sensor",
+  "batch": "sensors",
+  "description": "Emisor infrarrojo reflectivo y fototransistor, con umbral digital ajustable.",
+  "dimensions_mm": [
+   36.0,
+   9.6,
+   12.0
+  ],
+  "price": {
+   "low": 1,
+   "high": 3,
+   "store": null
+  }
+ },
+ {
+  "id": "load-cell-hx711",
+  "name": "Amplificador HX711 para celda de carga",
+  "category": "load_cell_interface",
+  "batch": "sensors",
+  "description": "Módulo conversor analógico-digital de 24 bits y dos canales para celdas de carga, con terminales de excitación y una interfaz digital por reloj.",
+  "dimensions_mm": [
+   33.0,
+   9.65,
+   20.0
+  ],
+  "price": {
+   "low": 2,
+   "high": 5,
+   "store": "SparkFun"
+  }
+ },
+ {
+  "id": "microphone-max4466",
+  "name": "Micrófono electret con amplificador MAX4466",
+  "category": "audio_sensor",
+  "batch": "sensors",
+  "description": "Módulo de micrófono electret con ganancia ajustable y salida analógica con voltaje de reposo.",
+  "dimensions_mm": [
+   20.0,
+   12.1,
+   14.0
+  ],
+  "price": {
+   "low": 3,
+   "high": 7,
+   "store": "Adafruit"
+  }
+ },
+ {
+  "id": "mpu6050",
+  "name": "Módulo IMU MPU-6050 (GY-521)",
+  "category": "imu",
+  "batch": "sensors",
+  "description": "Acelerómetro y giroscopio de tres ejes que se conecta por el bus I2C.",
+  "dimensions_mm": [
+   21,
+   4,
+   16
+  ],
+  "price": {
+   "low": 2.5,
+   "high": 5,
+   "store": "ProtoSupplies"
+  }
+ },
+ {
+  "id": "mq2-gas",
+  "name": "Módulo sensor de gas MQ-2",
+  "category": "gas_sensor",
+  "batch": "sensors",
+  "description": "Sensor de gas de óxido metálico con calentador, salida analógica y comparador ajustable.",
+  "dimensions_mm": [
+   36.0,
+   15.56,
+   22.0
+  ],
+  "price": {
+   "low": 2,
+   "high": 5,
+   "store": null
+  }
+ },
+ {
+  "id": "pir-hc-sr501",
+  "name": "Detector de movimiento PIR HC-SR501",
+  "category": "motion_sensor",
+  "batch": "sensors",
+  "description": "Módulo de movimiento por infrarrojo pasivo, con lente de polietileno segmentada y tiempo y sensibilidad ajustables.",
+  "dimensions_mm": [
+   32.0,
+   23.85,
+   24.0
+  ],
+  "price": {
+   "low": 1.5,
+   "high": 3,
+   "store": "ProtoSupplies"
+  }
+ },
+ {
+  "id": "rfid-rc522",
+  "name": "Módulo lector RFID MFRC522",
+  "category": "rfid_reader",
+  "batch": "sensors",
+  "description": "Lector de 13.56 MHz con antena de lazo impresa y un conector de ocho contactos configurado para SPI.",
+  "dimensions_mm": [
+   60.0,
+   9.7,
+   40.0
+  ],
+  "price": {
+   "low": 2.5,
+   "high": 10,
+   "store": "ProtoSupplies"
+  }
+ },
+ {
+  "id": "soil-moisture",
+  "name": "Sensor capacitivo de humedad del suelo v1.2",
+  "category": "moisture_sensor",
+  "batch": "sensors",
+  "description": "Sonda capacitiva con recubrimiento y conector de tres contactos con salida analógica.",
+  "dimensions_mm": [
+   98.8,
+   7.02,
+   22.8
+  ],
+  "price": {
+   "low": 1.95,
+   "high": 5,
+   "store": "ProtoSupplies"
+  }
+ },
+ {
+  "id": "vl53l0x",
+  "name": "Sensor de tiempo de vuelo VL53L0X",
+  "category": "distance_sensor",
+  "batch": "sensors",
+  "description": "Módulo medidor de distancia por tiempo de vuelo óptico, con contactos de apagado e interrupción.",
+  "dimensions_mm": [
+   20.0,
+   9.6,
+   13.0
+  ],
+  "price": {
+   "low": 4,
+   "high": 15,
+   "store": "Adafruit"
+  }
+ },
+ {
+  "id": "esp32-devkitc",
+  "name": "ESP32-DevKitC V4",
+  "category": "microcontroller",
+  "batch": "boards",
+  "description": "Placa de desarrollo ESP32 con Wi-Fi y Bluetooth, lógica de 3.3 V. Se alimenta por el pin 5V o por USB.",
+  "dimensions_mm": [
+   54.4,
+   13,
+   27.9
+  ],
+  "price": null
+ }
+]

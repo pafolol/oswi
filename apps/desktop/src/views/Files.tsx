@@ -5,12 +5,12 @@ import { Button, Empty } from "../components/ui";
 import { useStore } from "../lib/store";
 
 const about: Record<string, { label: string; icon: typeof Box }> = {
-  step: { label: "3D model for CAD programs and machine shops", icon: Box },
-  stl: { label: "Shape of one part, for 3D printing or CAD", icon: Layers },
-  dxf: { label: "Flat outline for a CNC router or laser cutter", icon: PenTool },
-  svg: { label: "How the pieces fit on each sheet", icon: PenTool },
-  csv: { label: "Spreadsheet", icon: FileSpreadsheet },
-  guide: { label: "Step-by-step instructions", icon: FileText },
+  step: { label: "Modelo 3D para programas CAD y talleres de maquinado", icon: Box },
+  stl: { label: "Forma de una pieza, para imprimir en 3D o usar en CAD", icon: Layers },
+  dxf: { label: "Contorno plano para una fresadora CNC o cortadora láser", icon: PenTool },
+  svg: { label: "Cómo se acomodan las piezas en cada plancha", icon: PenTool },
+  csv: { label: "Hoja de cálculo", icon: FileSpreadsheet },
+  guide: { label: "Instrucciones paso a paso", icon: FileText },
 };
 
 export default function Files() {
@@ -27,7 +27,7 @@ export default function Files() {
     setBusy(false);
   };
 
-  if (!made) return <Empty title="No files yet">Manufacturing files appear once there are parts to make.</Empty>;
+  if (!made) return <Empty title="Aún no hay archivos">Los archivos de fabricación aparecen cuando hay piezas para hacer.</Empty>;
   const cad = files?.cad;
   const sound = cad && cad.overlaps.length === 0 && cad.parts.every((p) => p.valid);
   const warnings = cad?.parts.flatMap((p) => p.warnings) ?? [];
@@ -36,28 +36,28 @@ export default function Files() {
     <div className="board h-full overflow-y-auto p-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-[28px] leading-tight font-semibold">Files</h1>
-          <p className="mt-1 text-muted">Real files you can send to a shop, a printer or a CAD program.</p>
+          <h1 className="text-[28px] leading-tight font-semibold">Archivos</h1>
+          <p className="mt-1 text-muted">Archivos reales que puedes mandar a un taller, a una impresora o a un programa CAD.</p>
         </div>
         <div className="flex gap-2">
           {files && (
             <Button variant="secondary" onClick={() => void useStore.getState().run("files.reveal", { id: projectId })}>
-              <FolderOpen size={15} /> Show in Finder
+              <FolderOpen size={15} /> Mostrar en Finder
             </Button>
           )}
           <BookletButton disabled={running} />
           <Button variant="primary" disabled={busy || running} onClick={() => void generate()}>
-            <RefreshCw size={15} className={busy ? "animate-spin" : ""} /> {busy ? "Building…" : files ? "Build again" : "Build files"}
+            <RefreshCw size={15} className={busy ? "animate-spin" : ""} /> {busy ? "Generando…" : files ? "Generar de nuevo" : "Generar archivos"}
           </Button>
         </div>
       </div>
 
-      {files?.outdated && <p className="mt-4 rounded-2xl p-3 ring-2 ring-warn">The design changed after these files were made. Build them again before you cut or print.</p>}
+      {files?.outdated && <p className="mt-4 rounded-2xl p-3 ring-2 ring-warn">El diseño cambió después de generar estos archivos. Vuelve a generarlos antes de cortar o imprimir.</p>}
       {files?.cad_error && <p className="selectable mt-4 rounded-2xl p-3 ring-2 ring-danger">{files.cad_error}</p>}
       {cad && !files?.outdated && (
         <p className="mt-4 text-muted">
-          {sound ? `The CAD engine built ${cad.step_solids} solid parts and found no invalid shapes or overlaps.` : "The CAD engine found invalid shapes or overlapping parts. Ask your team to fix them."}{" "}
-          Strength is not calculated.
+          {sound ? `El motor CAD armó ${cad.step_solids} ${cad.step_solids === 1 ? "pieza sólida" : "piezas sólidas"} y no encontró formas inválidas ni traslapes.` : "El motor CAD encontró formas inválidas o piezas que se traslapan. Pídele a tu equipo que las corrija."}{" "}
+          No se calcula la resistencia.
         </p>
       )}
       {warnings.map((w, i) => (

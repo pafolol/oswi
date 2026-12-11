@@ -56,18 +56,18 @@ function BuildStatus() {
   const state = compiling ? "compiling" : !build ? "never" : build.stale ? "stale" : build.report.ok ? "ok" : "failed";
   const board = build ? (boards[build.report.fqbn] ?? build.report.fqbn) : "";
   const title = {
-    compiling: "Compiling your program…",
-    never: "Not compiled yet",
-    stale: "The code changed since it was last compiled",
-    ok: `Compiles for ${board}`,
-    failed: `Doesn’t compile for ${board} yet`,
+    compiling: "Compilando tu programa…",
+    never: "Aún no se compila",
+    stale: "El código cambió desde la última compilación",
+    ok: `Compila para ${board}`,
+    failed: `Todavía no compila para ${board}`,
   }[state];
   const detail = {
-    compiling: "The first time for a board can take a few minutes.",
-    never: "Compile it to find mistakes before it goes on a board.",
-    stale: "Compile again to check the new version.",
-    ok: "It hasn’t been run on real hardware.",
-    failed: "Ask your team to fix the errors below.",
+    compiling: "La primera vez con una placa puede tardar unos minutos.",
+    never: "Compílalo para encontrar errores antes de cargarlo a la placa.",
+    stale: "Compila de nuevo para revisar la versión nueva.",
+    ok: "Todavía no se ha probado en una placa de verdad.",
+    failed: "Pídele a tu equipo que corrija los errores de abajo.",
   }[state];
   const tone = { compiling: "var(--accent)", never: "var(--faint)", stale: "var(--warn)", ok: "var(--ok)", failed: "var(--danger)" }[state];
   const Icon = { compiling: Hammer, never: CircleDashed, stale: CircleDashed, ok: Check, failed: X }[state];
@@ -91,10 +91,10 @@ function BuildStatus() {
           <h2 className="text-[16px] font-semibold">{title}</h2>
           <p className="text-muted">{detail}</p>
         </div>
-        {!compiling && flash !== null && <Meter label="Program space" value={flash} />}
-        {!compiling && ram !== null && <Meter label="Memory" value={ram} />}
+        {!compiling && flash !== null && <Meter label="Espacio del programa" value={flash} />}
+        {!compiling && ram !== null && <Meter label="Memoria" value={ram} />}
         <Button variant="primary" className="!h-9 !px-4" disabled={compiling || running} onClick={() => void compile()}>
-          <Hammer size={15} /> Compile
+          <Hammer size={15} /> Compilar
         </Button>
       </div>
       {state === "failed" && <pre className="selectable mt-3 max-h-40 overflow-auto rounded-xl bg-active p-3 font-mono text-[11.5px] whitespace-pre-wrap">{build!.report.diagnostics}</pre>}
@@ -111,7 +111,7 @@ export default function Firmware() {
   if (!file)
     return (
       <div className="board relative h-full">
-        <Empty title="No program yet">It appears here when your team writes it.</Empty>
+        <Empty title="Aún no hay programa">Aparece aquí cuando tu equipo lo escriba.</Empty>
         <Presence />
       </div>
     );

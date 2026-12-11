@@ -5,6 +5,7 @@ import { Findings } from "../components/Findings";
 import { PartArt } from "../components/PartArt";
 import { Presence } from "../components/Presence";
 import { Empty } from "../components/ui";
+import { flowLabels } from "../lib/flow";
 import { roles } from "../lib/roles";
 import { partName } from "../lib/story";
 import { useStore, type Effect } from "../lib/store";
@@ -171,7 +172,7 @@ function Board() {
     return () => clearTimeout(timer);
   }, [nodes.length, edges.length, width, flow]);
 
-  if (!nodes.length) return <Empty title="No circuit yet">Boards, sensors and wires appear here as they’re connected.</Empty>;
+  if (!nodes.length) return <Empty title="Aún no hay circuito">Las placas, los sensores y los cables aparecen aquí a medida que se conectan.</Empty>;
 
   return (
     <ReactFlow
@@ -179,6 +180,7 @@ function Board() {
       edges={edges}
       nodeTypes={nodeTypes}
       edgeTypes={edgeTypes}
+      ariaLabelConfig={flowLabels}
       connectionMode={"loose" as never}
       minZoom={0.2}
       onMoveStart={(event) => {

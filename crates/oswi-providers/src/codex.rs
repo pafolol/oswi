@@ -104,7 +104,7 @@ async fn request(session: &mut Session, id: u64, method: &str, params: Value, ev
         }
         if message["id"] == id {
             if let Some(error) = message.get("error") {
-                bail!("Codex {method}: {}", error["message"].as_str().unwrap_or("request failed"));
+                bail!("Codex {method}: {}", error["message"].as_str().unwrap_or("la solicitud falló"));
             }
             return Ok(message["result"].clone());
         }
@@ -165,7 +165,7 @@ pub async fn run(spec: AgentSpec, events: mpsc::Sender<AgentEvent>) -> Result<St
             if message["id"] == 3
                 && let Some(error) = message.get("error")
             {
-                bail!("Codex: {}", error["message"].as_str().unwrap_or("turn failed to start"));
+                bail!("Codex: {}", error["message"].as_str().unwrap_or("el turno no pudo empezar"));
             }
             continue;
         };
@@ -211,7 +211,7 @@ pub async fn detect() -> ProviderStatus {
         installed: false,
         authenticated: false,
         version: None,
-        help: Some("Install the Codex CLI, then run `codex login` in a terminal."),
+        help: Some("Instala el CLI de Codex y luego ejecuta `codex login` en una terminal."),
     };
     let Ok(mut version) = process::command("codex") else { return status };
     let Ok(output) = version.arg("--version").output().await else { return status };
@@ -222,7 +222,7 @@ pub async fn detect() -> ProviderStatus {
     {
         status.authenticated = output.status.success();
     }
-    status.help = (!status.authenticated).then_some("Run `codex login` in a terminal.");
+    status.help = (!status.authenticated).then_some("Ejecuta `codex login` en una terminal.");
     status
 }
 

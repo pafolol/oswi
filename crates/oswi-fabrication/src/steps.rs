@@ -8,6 +8,15 @@ use oswi_core::graph::Part;
 use oswi_core::ProductGraph;
 use serde::Serialize;
 
+/// Material names are written as titles ("Tabla de pino"); mid-sentence they start in lower case, except acronyms ("MDF").
+fn lower_first(name: &str) -> String {
+    let mut chars = name.chars();
+    match (chars.next(), chars.next()) {
+        (Some(a), Some(b)) if !b.is_uppercase() => a.to_lowercase().chain(std::iter::once(b)).chain(chars).collect(),
+        _ => name.to_owned(),
+    }
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct Step {
     pub id: String,
@@ -65,6 +74,10 @@ fn mm(v: f32) -> String {
     if v.fract() == 0.0 { format!("{v:.0}") } else { format!("{v:.1}") }
 }
 
+fn plural(n: usize, one: &str, many: &str) -> String {
+    if n == 1 { format!("1 {one}") } else { format!("{n} {many}") }
+}
+
 fn tools(list: &[&str]) -> Vec<String> {
     list.iter().map(|t| t.to_string()).collect()
 }
@@ -73,12 +86,12 @@ fn drill_tools(diameters: &[f32], countersunk: bool) -> Vec<String> {
     let mut sizes = diameters.to_vec();
     sizes.sort_by(f32::total_cmp);
     sizes.dedup();
-    let mut list = vec!["Drill".to_string()];
-    list.extend(sizes.iter().map(|d| format!("{} mm {}", mm(*d), if *d >= 25.0 { "hole saw" } else { "drill bit" })));
+    let mut list = vec!["Taladro".to_string()];
+    list.extend(sizes.iter().map(|d| format!("{} de {} mm", if *d >= 25.0 { "Sierra de copa" } else { "Broca" }, mm(*d))));
     if countersunk {
-        list.push("Countersink bit".into());
+        list.push("Broca avellanadora".into());
     }
-    list.extend(tools(&["Tape measure", "Pencil"]));
+    list.extend(tools(&["Cinta métrica", "Lápiz"]));
     list
 }
 
@@ -91,26 +104,28 @@ fn hole_lines(part: &Part) -> Vec<String> {
                 .filter(|&k| k != h.axis.index())
                 .map(|k| {
                     let (offset, edge) = match k {
-                        0 => (h.position[0] + r.size[0] / 2.0, "left"),
-                        1 => (h.position[1], "bottom"),
-                        _ => (h.position[2] + r.size[2] / 2.0, "back"),
+                        0 => (h.position[0] + r.size[0] / 2.0, EDGES[0][0]),
+                        1 => (h.position[1], EDGES[1][0]),
+                        _ => (h.position[2] + r.size[2] / 2.0, EDGES[2][0]),
                     };
-                    format!("{} mm from the {edge} edge", mm(offset))
+                    format!("a {} mm del {edge}", mm(offset))
                 })
                 .collect();
-            let depth = h.depth.map_or("all the way through".to_string(), |d| format!("{} mm deep", mm(d)));
+            let depth = h.depth.map_or("de lado a lado".to_string(), |d| format!("{} mm de profundidad", mm(d)));
             let purpose = if h.purpose.is_empty() { String::new() } else { format!(" ({})", h.purpose) };
-            format!("{} mm hole, {depth}, centre {}{purpose}", mm(h.diameter), measured.join(" and "))
+            format!("Agujero de {} mm, {depth}, con el centro {}{purpose}", mm(h.diameter), measured.join(" y "))
         })
         .collect()
 }
 
-const EDGES: [[&str; 2]; 3] = [["left", "right"], ["bottom", "top"], ["back", "front"]];
+const EDGES: [[&str; 2]; 3] = [["borde izquierdo", "borde derecho"], ["borde inferior", "borde superior"], ["borde trasero", "borde frontal"]];
+/// Side names as (masculine, feminine), for "lado ..." and "cara ...".
+const SIDES: [[(&str, &str); 2]; 3] = [[("izquierdo", "izquierda"), ("derecho", "derecha")], [("inferior", "inferior"), ("superior", "superior")], [("trasero", "trasera"), ("frontal", "frontal")]];
 
 fn from_edges(part: &Part, point: [f32; 3], face_axis: usize) -> String {
     measures(part, point, face_axis)
         .iter()
-        .map(|m| format!("{} mm from the {}", mm(m.mm), m.edge))
+        .map(|m| format!("a {} mm del {}", mm(m.mm), m.edge))
         .collect::<Vec<_>>()
         .join(", ")
 }
@@ -119,13 +134,13 @@ fn axis_of(f: &Fastener) -> usize {
     (0..3).find(|&k| f.direction[k] != 0.0).unwrap_or(1)
 }
 
-fn face(f: &Fastener, entry_side: bool) -> &'static str {
+fn face(f: &Fastener, entry_side: bool) -> String {
     let k = axis_of(f);
-    EDGES[k][usize::from((f.direction[k] > 0.0) != entry_side)]
+    format!("cara {}", SIDES[k][usize::from((f.direction[k] > 0.0) != entry_side)].1)
 }
 
 fn dowel_holes(face: &str, bit: f32, depth: f32) -> String {
-    format!("On the {face} face, drill dowel holes {} mm wide and {} mm deep (wrap tape on the bit to mark the depth)", mm(bit), mm((depth + 1.0).round()))
+    format!("En la {face}, haz agujeros para tarugos de {} mm de diámetro y {} mm de profundidad (enrolla cinta en la broca para marcar la profundidad)", mm(bit), mm((depth + 1.0).round()))
 }
 
 fn drill_lines(graph: &ProductGraph, catalog: &Catalog, part: &Part, all: &[Fastener]) -> (Vec<String>, Vec<Fastener>, Vec<Mark>) {
@@ -136,23 +151,23 @@ fn drill_lines(graph: &ProductGraph, catalog: &Catalog, part: &Part, all: &[Fast
         let heading = match f.kind {
             FastenerKind::Bolt if f.through == part.id || f.into == part.id => {
                 let side = face(f, f.through == part.id);
-                format!("On the {side} face, drill straight through with a {} mm bit", mm(drill.hole_mm))
+                format!("En la {side}, taladra de lado a lado con una broca de {} mm", mm(drill.hole_mm))
             }
             FastenerKind::Screw if f.through == part.id => {
                 let bit = drill.clearance_mm.unwrap_or(drill.diameter_mm);
-                let sink = drill.countersink_mm.map_or(String::new(), |c| format!(", then widen the top of each to {} mm so the screw head sits flush", mm(c)));
-                format!("On the {} face, drill straight through with a {} mm bit{sink}", face(f, true), mm(bit))
+                let sink = drill.countersink_mm.map_or(String::new(), |c| format!(", luego ensancha la parte de arriba de cada uno a {} mm para que la cabeza del tornillo quede al ras", mm(c)));
+                format!("En la {}, taladra de lado a lado con una broca de {} mm{sink}", face(f, true), mm(bit))
             }
             FastenerKind::Dowel if f.through == part.id => {
-                dowel_holes(face(f, false), drill.hole_mm, f.depth_through)
+                dowel_holes(&face(f, false), drill.hole_mm, f.depth_through)
             }
             FastenerKind::Dowel if f.into == part.id => {
-                dowel_holes(face(f, true), drill.hole_mm, f.depth_into)
+                dowel_holes(&face(f, true), drill.hole_mm, f.depth_into)
             }
             _ => continue,
         };
         let other = if f.through == part.id { &f.into } else { &f.through };
-        let other = graph.part(other).map_or(String::new(), |p| format!(" (for the {})", p.name));
+        let other = graph.part(other).map_or(String::new(), |p| format!(" (para {})", p.name));
         let at = f.meeting_point();
         let through = f.kind == FastenerKind::Bolt || f.kind == FastenerKind::Screw;
         let at = if through && f.through == part.id { f.start } else { at };
@@ -177,7 +192,7 @@ fn drill_lines(graph: &ProductGraph, catalog: &Catalog, part: &Part, all: &[Fast
         lines.push(format!("{heading}:"));
         for (text, mut mark) in spots {
             mark.number = marks.len() as u32 + 1;
-            lines.push(format!("   Hole {}: {text}", mark.number));
+            lines.push(format!("   Agujero {}: {text}", mark.number));
             marks.push(mark);
         }
     }
@@ -189,11 +204,13 @@ fn seat(base: &Part, added: &Part) -> Option<String> {
     for (case, inner, (low, high), (il, ih)) in [(base, added, (bl, bh), (al, ah)), (added, base, (al, ah), (bl, bh))] {
         if case.resolved.as_ref()?.wall.is_some() && (0..3).all(|k| il[k] > low[k] - 1.0 && ih[k] < high[k] + 1.0) {
             return Some(format!(
-                "Put the {} on the floor inside the {}, {} mm from its left side and {} mm from its back.",
+                "Pon {} en el fondo de {}, a {} mm de su lado {} y a {} mm de su lado {}.",
                 inner.name,
                 case.name,
                 mm((il[0] - low[0]).round()),
-                mm((il[2] - low[2]).round())
+                SIDES[0][0].0,
+                mm((il[2] - low[2]).round()),
+                SIDES[2][0].0
             ));
         }
     }
@@ -203,18 +220,18 @@ fn seat(base: &Part, added: &Part) -> Option<String> {
         .map(|k| {
             let (a, b) = (al[k] - bl[k], bh[k] - ah[k]);
             if (a - b).abs() < 1.0 {
-                format!("centred between its {} and {}", EDGES[k][0], EDGES[k][1])
+                format!("al centro entre sus lados {} y {}", SIDES[k][0].0, SIDES[k][1].0)
             } else {
                 let side = usize::from(b < a);
                 match a.min(b).round() {
-                    gap if gap.abs() < 1.0 => format!("flush with its {} side", EDGES[k][side]),
-                    gap if gap > 0.0 => format!("{} mm in from its {} side", mm(gap), EDGES[k][side]),
-                    gap => format!("sticking out {} mm past its {} side", mm(-gap), EDGES[k][side]),
+                    gap if gap.abs() < 1.0 => format!("al ras con su lado {}", SIDES[k][side].0),
+                    gap if gap > 0.0 => format!("a {} mm hacia adentro desde su lado {}", mm(gap), SIDES[k][side].0),
+                    gap => format!("sobresaliendo {} mm más allá de su lado {}", mm(-gap), SIDES[k][side].0),
                 }
             }
         })
         .collect();
-    (!spots.is_empty()).then(|| format!("Position the {} on the {}: {}.", added.name, base.name, spots.join(", ")))
+    (!spots.is_empty()).then(|| format!("Coloca {} en {}: {}.", added.name, base.name, spots.join(", ")))
 }
 
 fn around(fasteners: &[Fastener]) -> Option<Box3> {
@@ -232,9 +249,9 @@ fn group_name(graph: &ProductGraph, ids: &[String]) -> String {
     match parts.as_slice() {
         [] => String::new(),
         [one] => one.name.clone(),
-        [a, b] => format!("{} and {}", a.name, b.name),
-        [a, b, c] => format!("{}, {} and {}", a.name, b.name, c.name),
-        [a, rest @ ..] => format!("{} section ({} pieces)", a.name, rest.len() + 1),
+        [a, b] => format!("{} y {}", a.name, b.name),
+        [a, b, c] => format!("{}, {} y {}", a.name, b.name, c.name),
+        [a, rest @ ..] => format!("sección de {} ({} piezas)", a.name, rest.len() + 1),
     }
 }
 
@@ -280,95 +297,95 @@ pub fn steps(
     let mut shopping: Vec<String> = cuts
         .iter()
         .filter(|c| !is_printed(&c.parts[0]))
-        .map(|c| format!("{} × piece {}: {} × {} × {} mm, {}", c.quantity, c.label, mm(c.length_mm), mm(c.width_mm), mm(c.thickness_mm), c.material_name))
+        .map(|c| format!("{} × pieza {}: {} × {} × {} mm, {}", c.quantity, c.label, mm(c.length_mm), mm(c.width_mm), mm(c.thickness_mm), lower_first(&c.material_name)))
         .collect();
     shopping.extend(hardware.iter().map(|h| format!("{} × {}", h.quantity, h.name)));
     shopping.extend(supplies.iter().map(|h| h.name.clone()));
     shopping.extend(graph.parts.iter().filter(|p| p.bought.is_some() && !p.is_owned()).map(|p| p.name.clone()));
     if !shopping.is_empty() {
-        push("gather", "Get everything together".into(), shopping, Vec::new(), &all, &[], None, "Everything on the list is on your table.");
+        push("gather", "Junta todo lo que necesitas".into(), shopping, Vec::new(), &all, &[], None, "Todo lo de la lista está sobre tu mesa.");
     }
 
     for cut in cuts.iter().filter(|c| !is_printed(&c.parts[0])) {
-        let count = if cut.quantity > 1 { format!("{} pieces", cut.quantity) } else { "1 piece".into() };
+        let count = plural(cut.quantity, "pieza", "piezas");
         let Some(material) = catalog.material(&cut.material) else { continue };
         let long = material.form == Form::Board;
         let size = if long {
-            format!("{count} {} mm long from {}.", mm(cut.length_mm), cut.material_name)
+            format!("{count} de {} mm de largo, de {}.", mm(cut.length_mm), lower_first(&cut.material_name))
         } else {
-            format!("{count} measuring {} × {} mm from {}.", mm(cut.length_mm), mm(cut.width_mm), cut.material_name)
+            format!("{count} de {} × {} mm, de {}.", mm(cut.length_mm), mm(cut.width_mm), lower_first(&cut.material_name))
         };
         let label = &cut.label;
         let (details, used, safety, done): (Vec<String>, &[&str], &str, &str) = match material.family {
             Family::Wood => (
                 vec![
-                    format!("Cut {count} measuring {} × {} mm from {}.", mm(cut.length_mm), mm(cut.width_mm), cut.material_name),
-                    format!("Write “{label}” on it with pencil, and mark which side is top and which is front. The drilling measurements use those names."),
-                    "No saw? Many hardware stores will cut sheets to your sizes.".into(),
+                    format!("Corta {count} de {} × {} mm, de {}.", mm(cut.length_mm), mm(cut.width_mm), lower_first(&cut.material_name)),
+                    format!("Escribe “{label}” en la pieza con lápiz y marca cuál lado es el de arriba y cuál el del frente. Las medidas de los agujeros usan esos nombres."),
+                    "¿No tienes sierra? Muchas ferreterías cortan los tableros a tu medida.".into(),
                 ],
-                &["Tape measure", "Pencil", "Square", "Saw"],
-                "Clamp the wood down and keep both hands behind the blade. Wear eye protection.",
-                "Each piece measures within 1 mm of the size above.",
+                &["Cinta métrica", "Lápiz", "Escuadra", "Sierra"],
+                "Sujeta la madera con prensas y mantén las dos manos detrás de la hoja. Usa lentes de seguridad.",
+                "Cada pieza mide lo indicado arriba, con 1 mm de diferencia como máximo.",
             ),
             Family::Metal => (
                 vec![
-                    format!("Cut {size}"),
-                    "File the cut edges until nothing catches your finger.".into(),
-                    format!("Write “{label}” on it with a marker, and mark which side is top and which is front."),
-                    "No hacksaw? A metal supplier can cut it to length for you.".into(),
+                    format!("Corta {size}"),
+                    "Lima los bordes cortados hasta que nada te raspe los dedos.".into(),
+                    format!("Escribe “{label}” en la pieza con un marcador y marca cuál lado es el de arriba y cuál el del frente."),
+                    "¿No tienes sierra para metal? Un proveedor de metales puede cortarlo a la medida.".into(),
                 ],
-                &["Tape measure", "Marker", "Square", "Hacksaw", "Metal file"],
-                "Clamp the metal down. Cut edges are sharp, so wear gloves and eye protection.",
-                "Each piece measures within 1 mm of the size above, with smooth edges.",
+                &["Cinta métrica", "Marcador", "Escuadra", "Sierra para metal", "Lima para metal"],
+                "Sujeta el metal con prensas. Los bordes cortados son filosos, así que usa guantes y lentes de seguridad.",
+                "Cada pieza mide lo indicado arriba, con 1 mm de diferencia como máximo, y tiene los bordes lisos.",
             ),
             Family::Textile if long => (
                 vec![
-                    format!("Cut {size}"),
-                    "Wrap tape around the spot before cutting so the end doesn't unravel.".into(),
-                    format!("Tie a tag marked “{label}” to it."),
+                    format!("Corta {size}"),
+                    "Enrolla cinta alrededor del punto de corte antes de cortar para que la punta no se deshilache.".into(),
+                    format!("Amarra una etiqueta con “{label}”."),
                 ],
-                &["Tape measure", "Fabric scissors", "Tape"],
-                "Cut away from your hands.",
-                "Each length matches the size above and the ends aren't fraying.",
+                &["Cinta métrica", "Tijeras para tela", "Cinta adhesiva"],
+                "Corta alejando las tijeras de tus manos.",
+                "Cada tramo tiene la medida de arriba y las puntas no se deshilachan.",
             ),
             Family::Textile => (
                 vec![
-                    format!("Draw {size} This is the finished size."),
-                    "Draw a second line 3 cm outside the first one all around, for the hem, and cut along the outer line.".into(),
-                    format!("Pin a paper label marked “{label}” to it."),
+                    format!("Dibuja {size} Esta es la medida final."),
+                    "Dibuja una segunda línea 3 cm hacia afuera de la primera, por todo el contorno, para el dobladillo, y corta por la línea de afuera.".into(),
+                    format!("Prende con alfileres una etiqueta de papel con “{label}”."),
                 ],
-                &["Tape measure", "Chalk", "Fabric scissors", "Pins"],
-                "Keep your other hand clear of the scissors.",
-                "Each piece is the finished size plus 3 cm on every side.",
+                &["Cinta métrica", "Tiza", "Tijeras para tela", "Alfileres"],
+                "Mantén la otra mano lejos de las tijeras.",
+                "Cada pieza tiene la medida final más 3 cm por todos los lados.",
             ),
             Family::Plastic => (
                 vec![
-                    format!("Cut {size}"),
-                    "Leave the protective film on while you work. Saw slowly with a fine blade so it doesn't crack.".into(),
-                    format!("Write “{label}” on the film."),
+                    format!("Corta {size}"),
+                    "Deja puesta la película protectora mientras trabajas. Corta despacio con una hoja de dientes finos para que no se agriete.".into(),
+                    format!("Escribe “{label}” sobre la película."),
                 ],
-                &["Tape measure", "Marker", "Square", "Saw"],
-                "Clamp it flat on both sides of the cut and wear eye protection.",
-                "Each piece measures within 1 mm of the size above, with no cracks.",
+                &["Cinta métrica", "Marcador", "Escuadra", "Sierra"],
+                "Sujétalo plano con prensas a los dos lados del corte y usa lentes de seguridad.",
+                "Cada pieza mide lo indicado arriba, con 1 mm de diferencia como máximo, y no tiene grietas.",
             ),
         };
-        push("cut", format!("Cut piece {label}: {}", cut.name), details, tools(used), &cut.parts, &cut.parts, Some(safety), done);
+        push("cut", format!("Corta la pieza {label}: {}", cut.name), details, tools(used), &cut.parts, &cut.parts, Some(safety), done);
     }
 
     for (part, material) in &made {
         if material.family == Family::Textile && material.form == Form::Sheet {
             push(
                 "sew",
-                format!("Hem the {}", part.name),
+                format!("Haz el dobladillo de {}", part.name),
                 vec![
-                    "On each edge, fold 1.5 cm to the back, then fold 1.5 cm again so the raw edge is hidden.".into(),
-                    "Pin it, then sew along the inner fold. Go over each corner twice.".into(),
+                    "En cada orilla, dobla 1.5 cm hacia atrás y vuelve a doblar 1.5 cm para esconder el borde sin acabado.".into(),
+                    "Sujétalo con alfileres y cose por el doblez de adentro. Pasa dos veces por cada esquina.".into(),
                 ],
-                tools(&["Sewing machine or needle", "Pins"]),
+                tools(&["Máquina de coser o aguja", "Alfileres"]),
                 std::slice::from_ref(&part.id),
                 std::slice::from_ref(&part.id),
-                Some("Take each pin out before the needle reaches it."),
-                "All edges are folded in and the stitching has no gaps.",
+                Some("Saca cada alfiler antes de que la aguja llegue a él."),
+                "Todas las orillas están dobladas hacia adentro y la costura no tiene huecos.",
             );
         }
     }
@@ -378,17 +395,17 @@ pub fn steps(
             let size = part.resolved.as_ref().map_or([0.0; 3], |r| r.size);
             push(
                 "print",
-                format!("3D print the {}", part.name),
+                format!("Imprime en 3D {}", part.name),
                 vec![
-                    format!("Load {} and open the STL file for this part in your slicer.", material.name),
-                    format!("The part measures {} × {} × {} mm, so your printer's bed has to be at least that big.", mm(size[0]), mm(size[1]), mm(size[2])),
-                    "No printer? Send the STL to a print service or a makerspace.".into(),
+                    format!("Carga {} y abre el archivo STL de esta pieza en tu software de laminado (slicer).", lower_first(&material.name)),
+                    format!("La pieza mide {} × {} × {} mm, así que la cama de tu impresora debe ser al menos de ese tamaño.", mm(size[0]), mm(size[1]), mm(size[2])),
+                    "¿No tienes impresora? Manda el STL a un servicio de impresión o a un taller maker.".into(),
                 ],
-                tools(&["3D printer", "Slicer software"]),
+                tools(&["Impresora 3D", "Software de laminado"]),
                 std::slice::from_ref(&part.id),
                 std::slice::from_ref(&part.id),
-                Some("The nozzle and bed get hot enough to burn."),
-                "The print is complete, with no layers split or lifted.",
+                Some("La boquilla y la cama se calientan lo suficiente para quemarte."),
+                "La impresión está completa, sin capas separadas ni levantadas.",
             );
         }
     }
@@ -406,11 +423,11 @@ pub fn steps(
             f.kind == FastenerKind::Screw && f.through == part.id && catalog.material(&f.hardware).and_then(|m| m.drilling.as_ref()).is_some_and(|d| d.countersink_mm.is_some())
         });
         if !lines.is_empty() {
-            let title = format!("Drill the {}", part.name);
+            let title = format!("Haz los agujeros de {}", part.name);
             drilled.push((title.clone(), used, marks));
             let safety = match material.family {
-                Family::Metal => "Clamp it down, use a drill bit made for metal and wear eye protection. The chips are sharp and hot.",
-                _ => "Put scrap wood underneath and wear eye protection.",
+                Family::Metal => "Sujeta la pieza con prensas, usa una broca para metal y lentes de seguridad. Las virutas son filosas y están calientes.",
+                _ => "Pon un trozo de madera de desecho debajo y usa lentes de seguridad.",
             };
             push(
                 "drill",
@@ -420,7 +437,7 @@ pub fn steps(
                 std::slice::from_ref(&part.id),
                 std::slice::from_ref(&part.id),
                 Some(safety),
-                "Every hole is where the list says.",
+                "Cada agujero está donde dice la lista.",
             );
         }
     }
@@ -428,20 +445,20 @@ pub fn steps(
     if !wood.is_empty() {
         push(
             "sand",
-            "Sand the edges and faces".into(),
-            vec!["Start with the coarser paper, then the finer one, until nothing catches your hand.".into(), "Wipe off the dust.".into()],
-            tools(&["Sandpaper"]),
+            "Lija los bordes y las caras".into(),
+            vec!["Empieza con la lija más gruesa y sigue con la más fina hasta que nada te raspe la mano.".into(), "Quita el polvo con un trapo.".into()],
+            tools(&["Lija"]),
             &wood,
             &wood,
-            Some("Wear a dust mask."),
-            "Edges feel smooth.",
+            Some("Usa mascarilla contra el polvo."),
+            "Los bordes se sienten lisos.",
         );
     }
 
     if graph.joints.len() > 1 && !sewn_only {
-        let mut dry = vec!["Hold all the pieces together in the order of the next steps, with no glue or screws.".to_string()];
+        let mut dry = vec!["Junta todas las piezas en el orden de los pasos siguientes, sin pegamento ni tornillos.".to_string()];
         if !wood.is_empty() {
-            dry.push("Check that you can still reach each screw. If a later part blocks a screw, put that screw in first.".into());
+            dry.push("Revisa que todavía puedas alcanzar cada tornillo. Si una pieza que se pone después tapa un tornillo, pon ese tornillo primero.".into());
         }
         let loose: Vec<&str> = made
             .iter()
@@ -449,18 +466,18 @@ pub fn steps(
             .map(|(p, _)| p.name.as_str())
             .collect();
         if !loose.is_empty() {
-            dry.push(format!("These are not fixed to anything, they slot or hinge into place: {}. Add them as you go.", loose.join(", ")));
+            dry.push(format!("Estas piezas no van fijas a nada, solo encajan o giran en su lugar: {}. Agrégalas sobre la marcha.", loose.join(", ")));
         }
-        dry.push("Take it apart again and keep the pieces in order.".into());
+        dry.push("Desármalo otra vez y guarda las piezas en orden.".into());
         push(
             "dry_run",
-            "Do a dry run without glue".into(),
+            "Haz una prueba sin pegamento".into(),
             dry,
-            if wood.is_empty() { Vec::new() } else { tools(&["Clamps or a helper"]) },
+            if wood.is_empty() { Vec::new() } else { tools(&["Prensas o un ayudante"]) },
             &all,
             &[],
             None,
-            "Every piece fits without forcing it.",
+            "Todas las piezas encajan sin forzarlas.",
         );
     }
 
@@ -477,23 +494,23 @@ pub fn steps(
         let fixed_name = group_name(graph, fixed);
         let plastic = moving.iter().chain(fixed).all(|id| is_printed(id));
         let metal = moving.iter().chain(fixed).any(|id| family(id) == Some(Family::Metal));
-        let glue = if plastic { "superglue" } else if metal { "two-part epoxy glue" } else { "wood glue" };
+        let glue = if plastic { "pegamento instantáneo" } else if metal { "epoxi de dos componentes" } else { "pegamento para madera" };
         let name = |id: &str| graph.part(id).map_or("", |p| p.name.as_str());
         let mut details = Vec::new();
         let mut used: Vec<String> = Vec::new();
         let mut here: Vec<Fastener> = Vec::new();
         if moving.len() > 1 || fixed.len() > 1 {
             let built: Vec<&str> = [(moving, &moving_name), (fixed, &fixed_name)].iter().filter(|g| g.0.len() > 1).map(|g| g.1.as_str()).collect();
-            details.push(format!("Use what you already put together: the {}.", built.join(", and the ")));
+            details.push(format!("Usa lo que ya armaste: {}.", built.join("; ")));
         }
         if let Some(first) = joints.first() {
             let (base, added) = if fixed.contains(&first.a) { (&first.a, &first.b) } else { (&first.b, &first.a) };
             if let (Some(base), Some(added)) = (graph.part(base), graph.part(added)) {
-                details.push(seat(base, added).unwrap_or_else(|| format!("Fit the {} onto the {}.", added.name, base.name)));
+                details.push(seat(base, added).unwrap_or_else(|| format!("Encaja {} en {}.", added.name, base.name)));
             }
         }
         if *awkward {
-            details.push("This one is a tight fit. Try it without glue first and ask a helper to hold the parts.".into());
+            details.push("Esta unión queda muy justa. Pruébala primero sin pegamento y pide a un ayudante que sostenga las piezas.".into());
         }
         let mut dowelled = false;
         let mut screwed: Vec<Fastener> = Vec::new();
@@ -506,11 +523,11 @@ pub fn steps(
                     let other = if holder == &mine[0].into { &mine[0].through } else { &mine[0].into };
                     let sticking = if holder == &mine[0].into { mine[0].depth_through } else { mine[0].depth_into };
                     details.push(format!(
-                        "Put a drop of {glue} in the holes and tap {} into the {}, where the {} goes. {} should stick out about {} mm.",
-                        if mine.len() == 1 { "1 dowel".to_string() } else { format!("{} dowels", mine.len()) },
+                        "Pon una gota de {glue} en los agujeros y mete a golpecitos {} en {}, donde va {}. {} unos {} mm.",
+                        plural(mine.len(), "tarugo", "tarugos"),
                         name(holder),
                         name(other),
-                        if mine.len() == 1 { "It" } else { "They" },
+                        if mine.len() == 1 { "Debe sobresalir" } else { "Deben sobresalir" },
                         mm(sticking.round())
                     ));
                     dowelled = true;
@@ -519,26 +536,26 @@ pub fn steps(
                 None if [&joint.a, &joint.b].iter().any(|id| family(id) == Some(Family::Textile)) => {
                     let soft = |id: &str| family(id) == Some(Family::Textile);
                     if soft(&joint.a) && soft(&joint.b) {
-                        details.push(format!("Pin the {} to the {} where they meet, then sew them together with two rows of stitches.", name(&joint.b), name(&joint.a)));
-                        used.extend(tools(&["Sewing machine or needle", "Pins"]));
+                        details.push(format!("Prende con alfileres {} a {} por donde se juntan y cose las dos piezas con dos filas de puntadas.", name(&joint.b), name(&joint.a)));
+                        used.extend(tools(&["Máquina de coser o aguja", "Alfileres"]));
                     } else {
                         let (cloth, solid) = if soft(&joint.a) { (&joint.a, &joint.b) } else { (&joint.b, &joint.a) };
-                        details.push(format!("Wrap the end of the {} around the {}, then sew or knot it back onto itself so it can't slip off.", name(cloth), name(solid)));
-                        used.extend(tools(&["Sewing machine or needle"]));
+                        details.push(format!("Envuelve la punta de {} alrededor de {}, luego cose o anuda la punta sobre sí misma para que no se salga.", name(cloth), name(solid)));
+                        used.extend(tools(&["Máquina de coser o aguja"]));
                     }
                 }
                 None => {
                     if joint.glue {
                         details.push(if plastic {
-                            format!("Put a small drop of superglue where the {} meets the {}. Keep it away from anything that has to move.", name(&joint.a), name(&joint.b))
+                            format!("Pon una gota pequeña de pegamento instantáneo donde se juntan {} y {}. Mantenlo lejos de todo lo que deba moverse.", name(&joint.a), name(&joint.b))
                         } else {
-                            format!("Spread {glue} where the {} meets the {}.", name(&joint.a), name(&joint.b))
+                            format!("Extiende {glue} donde se juntan {} y {}.", name(&joint.a), name(&joint.b))
                         });
-                        used.extend(tools(&[if plastic { "Superglue" } else { "Clamps or a helper" }]));
+                        used.extend(tools(&[if plastic { "Pegamento instantáneo" } else { "Prensas o un ayudante" }]));
                     }
                     if let Some(hardware) = hardware {
-                        details.push(format!("Fix them with {} × {}, placed where the two parts meet.", joint.count, hardware.name.to_lowercase()));
-                        used.extend(tools(&["Drill", "Screwdriver bit"]));
+                        details.push(format!("Únelas con {} × {} donde se juntan las dos piezas.", joint.count, lower_first(&hardware.name)));
+                        used.extend(tools(&["Taladro", "Punta de destornillador"]));
                     }
                 }
             }
@@ -546,27 +563,27 @@ pub fn steps(
         }
         if dowelled {
             if joints.iter().any(|j| j.glue) {
-                details.push(format!("Spread a thin line of {glue} on the faces that will touch."));
+                details.push(format!("Extiende una línea delgada de {glue} en las caras que se van a tocar."));
             }
             let way = match slide {
-                Some((1, _)) => "Lower",
-                Some((0, s)) if *s > 0.0 => "From the right, slide",
-                Some((0, _)) => "From the left, slide",
-                Some((_, s)) if *s > 0.0 => "From the front, slide",
-                Some(_) => "From the back, slide",
-                None => "Push",
+                Some((1, _)) => "Baja",
+                Some((0, s)) if *s > 0.0 => "Desde la derecha, desliza",
+                Some((0, _)) => "Desde la izquierda, desliza",
+                Some((_, s)) if *s > 0.0 => "Desde el frente, desliza",
+                Some(_) => "Desde atrás, desliza",
+                None => "Empuja",
             };
-            details.push(format!("{way} the {moving_name} straight onto all the dowels at the same time, until there is no gap."));
-            used.extend(tools(&["Mallet", "Clamps or a helper", "Square", "Damp cloth"]));
+            details.push(format!("{way} {moving_name} recto sobre todos los tarugos al mismo tiempo, hasta que no quede espacio."));
+            used.extend(tools(&["Mazo", "Prensas o un ayudante", "Escuadra", "Paño húmedo"]));
         }
         for (i, f) in screwed.iter_mut().enumerate() {
             f.number = i as u32 + 1;
         }
         if let Some(first) = screwed.first().cloned() {
             if !dowelled && joints.iter().any(|j| j.glue) {
-                details.push(format!("Spread a thin line of {glue} where the parts will touch."));
+                details.push(format!("Extiende una línea delgada de {glue} donde se van a tocar las piezas."));
             }
-            details.push("Clamp the parts in position and check the corner with a square.".into());
+            details.push("Sujeta las piezas en su lugar con prensas y revisa la esquina con una escuadra.".into());
             let mut done: Vec<&str> = Vec::new();
             for f in &screwed {
                 if done.contains(&f.joint.as_str()) {
@@ -577,17 +594,16 @@ pub fn steps(
                 let material = catalog.material(&f.hardware);
                 if f.kind == FastenerKind::Bolt {
                     details.push(format!(
-                        "Line up the holes in the {} and the {}. Push {} {} ({}) through from the {} face, put a washer and nut on the other side and tighten.",
+                        "Alinea los agujeros de {} y {}. Pasa {} ({}) desde la {}, pon una arandela y una tuerca del otro lado y aprieta.",
                         name(&f.through),
                         name(&f.into),
-                        group.len(),
-                        if group.len() == 1 { "bolt" } else { "bolts" },
-                        material.map_or_else(String::new, |m| m.name.to_lowercase()),
+                        plural(group.len(), "perno", "pernos"),
+                        material.map_or_else(String::new, |m| lower_first(&m.name)),
                         face(f, true)
                     ));
                     for bolt in group {
                         if let Some(part) = graph.part(&bolt.through) {
-                            details.push(format!("Bolt {}: {}.", bolt.number, from_edges(part, bolt.start, axis_of(bolt))));
+                            details.push(format!("Perno {}: {}.", bolt.number, from_edges(part, bolt.start, axis_of(bolt))));
                         }
                     }
                     continue;
@@ -595,33 +611,33 @@ pub fn steps(
                 let pilot = material.and_then(|m| m.drilling.as_ref()).map_or(3.0, |d| d.hole_mm);
                 let through = name(&f.through);
                 details.push(format!(
-                    "Through the holes in the {through}, drill {} mm pilot holes {} mm into the {}. This stops the wood splitting.",
+                    "Por los agujeros de {through}, taladra agujeros guía de {} mm y {} mm de profundidad en {}. Así la madera no se rompe.",
                     mm(pilot),
                     mm((f.depth_into + 1.0).round()),
                     name(&f.into)
                 ));
                 details.push(format!(
-                    "Drive {} screws ({}) in through the {} face of the {through}. Stop when each head is flush; any tighter strips the hole.",
-                    group.len(),
-                    material.map_or_else(String::new, |m| m.name.to_lowercase()),
+                    "Atornilla {} ({}) por la {} de {through}. Para cuando cada cabeza quede al ras; si aprietas más, se barre el agujero.",
+                    plural(group.len(), "tornillo", "tornillos"),
+                    material.map_or_else(String::new, |m| lower_first(&m.name)),
                     face(f, true)
                 ));
                 for screw in group {
                     if let Some(part) = graph.part(&screw.through) {
-                        details.push(format!("Screw {}: {}.", screw.number, from_edges(part, screw.start, axis_of(screw))));
+                        details.push(format!("Tornillo {}: {}.", screw.number, from_edges(part, screw.start, axis_of(screw))));
                     }
                 }
             }
             if first.direction[1] > 0.5 && first.kind == FastenerKind::Screw {
-                details.push("You drive these from underneath, so rest the work across two chairs or have a helper hold it.".into());
+                details.push("Estos tornillos se meten desde abajo: apoya el trabajo sobre dos sillas o pide a un ayudante que lo sostenga.".into());
             }
             if screwed.iter().any(|f| f.kind == FastenerKind::Screw) {
-                used.extend(tools(&["Screwdriver bit"]));
+                used.extend(tools(&["Punta de destornillador"]));
             }
             if screwed.iter().any(|f| f.kind == FastenerKind::Bolt) {
-                used.extend(tools(&["Spanner"]));
+                used.extend(tools(&["Llave de tuercas"]));
             }
-            used.extend(tools(&["Drill", "Clamps or a helper", "Square"]));
+            used.extend(tools(&["Taladro", "Prensas o un ayudante", "Escuadra"]));
         }
         used.sort();
         used.dedup();
@@ -631,9 +647,9 @@ pub fn steps(
             }
         }
         here.sort_by_key(|f| (f.kind == FastenerKind::Dowel, f.number));
-        let mut title = format!("Attach the {moving_name} to the {fixed_name}");
+        let mut title = format!("Une {moving_name} a {fixed_name}");
         while assembled.iter().any(|a| a.0 == title) {
-            title.push_str(" again");
+            title.push_str(" otra vez");
         }
         let closes = case_top.is_some_and(|top| moving.iter().filter_map(|id| graph.part(id).and_then(bounds)).all(|(_, high)| high[1] >= top - 1.0));
         let away = slide.map(|(axis, sign)| std::array::from_fn(|k| if k == axis { sign } else { 0.0 }));
@@ -648,11 +664,11 @@ pub fn steps(
             moving,
             None,
             if plastic {
-                "The parts are seated and anything meant to move still does."
+                "Las piezas están en su lugar y lo que debe moverse todavía se mueve."
             } else if sewn_only {
-                "The seam holds when you pull on it firmly."
+                "La costura aguanta cuando tiras de ella con fuerza."
             } else {
-                "No gap between the parts, and the corners are square."
+                "No hay espacio entre las piezas y las esquinas están a escuadra."
             },
         );
     }
@@ -660,32 +676,32 @@ pub fn steps(
     if supplies.iter().any(|s| s.material == "finish-poly") {
         push(
             "finish",
-            "Protect the wood".into(),
-            vec!["Brush on a thin coat, let it dry as the tin says, sand lightly and add a second coat.".into()],
-            tools(&["Brush"]),
+            "Protege la madera".into(),
+            vec!["Aplica una capa delgada con la brocha, déjala secar como indica la lata, lija suavemente y da una segunda capa.".into()],
+            tools(&["Brocha"]),
             &all,
             &wood,
-            Some("Open a window while you work."),
-            "The surface is dry and no longer tacky.",
+            Some("Abre una ventana mientras trabajas."),
+            "La superficie está seca y ya no se siente pegajosa.",
         );
     }
     let (checks, passed): (&[&str], &str) = if sewn_only {
-        (&["Pull firmly on every seam and strap.", "Sew again anywhere a stitch has opened.", "Add weight gradually. Its strength has not been calculated."], "No seam opens when you pull it.")
+        (&["Tira con fuerza de cada costura y de cada correa.", "Vuelve a coser donde se haya abierto alguna puntada.", "Agrega peso poco a poco. No se calculó qué tanto aguanta."], "Ninguna costura se abre al tirar de ella.")
     } else {
         (
-            &["Stand it where it will live and push gently from each side.", "Tighten anything that wobbles and should not.", "Add weight gradually. Its strength has not been calculated."],
-            "It stands level and does not rock.",
+            &["Ponlo donde va a estar y empújalo suavemente desde cada lado.", "Aprieta todo lo que se mueva y no debería.", "Agrega peso poco a poco. No se calculó qué tanto aguanta."],
+            "Queda a nivel y no se balancea.",
         )
     };
-    push("check", "Check it before you use it".into(), checks.iter().map(|c| c.to_string()).collect(), Vec::new(), &all, &[], None, passed);
+    push("check", "Revísalo antes de usarlo".into(), checks.iter().map(|c| c.to_string()).collect(), Vec::new(), &all, &[], None, passed);
     for step in &mut out {
         if step.phase == "drill"
             && let Some((_, fasteners, marks)) = drilled.iter().find(|d| d.0 == step.title)
         {
             step.marks = marks.clone();
             if fasteners.iter().any(|f| f.kind == FastenerKind::Dowel) {
-                step.details.push("Tip: drill one side of each dowel joint from these measurements, then put dowel centre points in those holes and press the other part against them to mark it. They line up even if you measured a little off.".into());
-                step.tools.push("Dowel centre points".into());
+                step.details.push("Consejo: haz los agujeros de un lado de cada unión con tarugos con estas medidas, luego pon puntas de centrado para tarugos en esos agujeros y presiona la otra pieza contra ellas para marcarla. Así quedan alineados aunque hayas medido un poco mal.".into());
+                step.tools.push("Puntas de centrado para tarugos".into());
             }
             step.fasteners = fasteners.clone();
         }

@@ -1,9 +1,9 @@
 {
   "id": "resistor-220",
-  "name": "220 Ω resistor",
+  "name": "Resistencia de 220 Ω",
   "manufacturer": "Generic",
   "category": "resistor",
-  "description": "Quarter-watt axial resistor.",
+  "description": "Resistencia axial de un cuarto de watt.",
   "dimensions_mm": [
     10,
     2.5,

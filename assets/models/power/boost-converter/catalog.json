@@ -1,9 +1,9 @@
 {
   "id": "boost-converter",
-  "name": "Adjustable MT3608 boost converter",
+  "name": "Convertidor elevador MT3608 ajustable",
   "manufacturer": "Generic",
   "category": "regulator",
-  "description": "Adjustable step-up module with a multi-turn trimmer and solder connections.",
+  "description": "Módulo elevador de voltaje ajustable, con potenciómetro de varias vueltas y conexiones para soldar.",
   "dimensions_mm": [
     36,
     12,

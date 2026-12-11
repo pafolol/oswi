@@ -1,9 +1,9 @@
 {
   "id": "ds18b20",
-  "name": "DS18B20 digital thermometer",
+  "name": "Termómetro digital DS18B20",
   "manufacturer": "Generic",
   "category": "temperature_sensor",
-  "description": "Three-lead TO-92 digital thermometer with a 1-Wire bus.",
+  "description": "Termómetro digital en encapsulado TO-92 de tres patas, con bus 1-Wire.",
   "dimensions_mm": [
     4.86,
     17.05,

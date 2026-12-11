@@ -3,7 +3,7 @@
   "name": "NodeMCU ESP8266 (ESP-12E)",
   "manufacturer": "NodeMCU / Ai-Thinker",
   "category": "microcontroller",
-  "description": "ESP8266 Wi-Fi development board (ESP-12E module), 3.3 V logic, powered through VIN or micro-USB.",
+  "description": "Placa de desarrollo Wi-Fi ESP8266 (módulo ESP-12E), lógica de 3.3 V. Se alimenta por VIN o por micro-USB.",
   "dimensions_mm": [
     48.0,
     12.9,

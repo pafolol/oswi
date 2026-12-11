@@ -1,9 +1,9 @@
 {
   "id": "n20-gear-motor",
-  "name": "N20 micro metal gearmotor",
+  "name": "Micro motorreductor metálico N20",
   "manufacturer": "Generic",
   "category": "motor",
-  "description": "Brushed micro gearmotor with an open brass spur gearbox and a 3 mm D shaft.",
+  "description": "Micromotorreductor con escobillas, caja de engranajes rectos de latón al descubierto y eje de 3 mm con cara plana.",
   "dimensions_mm": [
     37,
     10,

@@ -7,11 +7,12 @@ use anyhow::{Context, Result, bail};
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD as BASE64;
 use oswi_catalog::Catalog;
-use oswi_core::{Mode, Patch, ProviderKind, Role};
+use oswi_core::{Mode, Patch, ProductGraph, ProviderKind, Role, SharedDesign};
 use oswi_storage::{ManagedPostgres, Origin, Store};
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use uuid::Uuid;
@@ -28,6 +29,15 @@ pub struct App {
 #[serde(rename_all = "camelCase")]
 struct CreateProject {
     prompt: String,
+    mode: Mode,
+    provider: ProviderKind,
+    model: Option<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct ImportProject {
+    design: SharedDesign,
     mode: Mode,
     provider: ProviderKind,
     model: Option<String>,
@@ -90,13 +100,34 @@ struct MovePart {
 }
 
 fn params<T: DeserializeOwned>(value: Value) -> Result<T> {
-    serde_json::from_value(value).context("invalid request")
+    serde_json::from_value(value).context("solicitud inválida")
+}
+
+const MAX_PROMPT: usize = 8_000;
+
+/// Checks a shared design is well-formed, only uses parts this build knows, and obeys the same rules as
+/// graph patches. Returns the graph to store, with its id counter moved past the ids it already has.
+fn check_import(design: &SharedDesign, catalog: &Catalog) -> Result<ProductGraph> {
+    design.check().map_err(anyhow::Error::msg)?;
+    if design.prompt.trim().len() > MAX_PROMPT {
+        bail!("la descripción de este diseño es demasiado larga para importarla");
+    }
+    let graph = &design.graph;
+    let unknown: BTreeSet<&str> =
+        graph.parts.iter().filter_map(|p| p.catalog_id.as_deref()).filter(|id| catalog.get(id).is_none()).collect();
+    if !unknown.is_empty() {
+        bail!("este diseño usa piezas que esta versión no conoce: {}", unknown.into_iter().collect::<Vec<_>>().join(", "));
+    }
+    graph.validate(catalog).map_err(|e| anyhow::anyhow!("no se puede importar este diseño: {e}"))?;
+    let mut graph = graph.clone();
+    graph.normalize_counter();
+    Ok(graph)
 }
 
 fn project_name(prompt: &str) -> String {
     let first = prompt.lines().next().unwrap_or(prompt).trim();
     let mut stripped = first;
-    for prefix in ["design ", "build ", "create ", "make ", "an ", "a "] {
+    for prefix in ["design ", "build ", "create ", "make ", "an ", "a ", "diseña ", "construye ", "crea ", "haz ", "hazme ", "quiero ", "un ", "una "] {
         if stripped.get(..prefix.len()).is_some_and(|s| s.eq_ignore_ascii_case(prefix)) {
             stripped = &stripped[prefix.len()..];
         }
@@ -105,15 +136,16 @@ fn project_name(prompt: &str) -> String {
     let clause = clause.split(" that ").next().unwrap_or(clause);
     let clause = clause.split(" with ").next().unwrap_or(clause);
     let clause = clause.split(" using ").next().unwrap_or(clause);
+    let clause = [" que ", " con ", " usando "].iter().fold(clause, |c, sep| c.split(sep).next().unwrap_or(c));
     let mut words: Vec<&str> = clause.split_whitespace().take(6).collect();
-    while words.last().is_some_and(|w| ["a", "an", "the", "and", "or", "of", "to", "for", "in", "on"].contains(w)) {
+    while words.last().is_some_and(|w| ["a", "an", "the", "and", "or", "of", "to", "for", "in", "on", "un", "una", "el", "la", "y", "o", "de", "para", "en"].contains(w)) {
         words.pop();
     }
     let name: String = words.join(" ").chars().take(60).collect();
     let mut chars = name.chars();
     match chars.next() {
         Some(c) => c.to_uppercase().chain(chars).collect(),
-        None => "Untitled product".into(),
+        None => "Producto sin nombre".into(),
     }
 }
 
@@ -183,19 +215,36 @@ impl App {
             "projects.create" => {
                 let new: CreateProject = params(input)?;
                 let prompt = new.prompt.trim();
-                if prompt.is_empty() || prompt.len() > 8_000 {
-                    bail!("describe the product in 1 to 8000 characters");
+                if prompt.is_empty() || prompt.len() > MAX_PROMPT {
+                    bail!("describe el producto en 1 a 8000 caracteres");
                 }
                 let model = new.model.as_deref().map(str::trim).filter(|m| !m.is_empty());
                 if let Some(m) = model
                     && !m.chars().all(|c| c.is_ascii_alphanumeric() || "-._:/[]".contains(c))
                 {
-                    bail!("that model name has unsupported characters");
+                    bail!("ese nombre de modelo tiene caracteres no admitidos");
                 }
                 let project = store
                     .create_project(&project_name(prompt), prompt, new.mode, new.provider, model)
                     .await?;
                 self.engine.send_message(project.id, prompt.to_owned()).await?;
+                json!(project)
+            }
+            "projects.import" => {
+                let import: ImportProject = params(input)?;
+                let graph = check_import(&import.design, &self.engine.catalog)?;
+                let model = import.model.as_deref().map(str::trim).filter(|m| !m.is_empty());
+                if let Some(m) = model
+                    && !m.chars().all(|c| c.is_ascii_alphanumeric() || "-._:/[]".contains(c))
+                {
+                    bail!("ese nombre de modelo tiene caracteres no admitidos");
+                }
+                let design = import.design;
+                let name = design.name.trim();
+                let prompt = Some(design.prompt.trim()).filter(|p| !p.is_empty()).unwrap_or(name);
+                let project = store
+                    .create_project_with_graph(name, prompt, import.mode, import.provider, model, graph)
+                    .await?;
                 json!(project)
             }
             "projects.snapshot" => {
@@ -234,7 +283,7 @@ impl App {
                 let message: Message = params(input)?;
                 let text = message.text.trim();
                 if text.is_empty() || text.len() > 8_000 {
-                    bail!("write a message of 1 to 8000 characters");
+                    bail!("escribe un mensaje de 1 a 8000 caracteres");
                 }
                 self.engine.send_message(message.id, text.to_owned()).await?;
                 json!(null)
@@ -261,7 +310,7 @@ impl App {
             "firmware.compile" => {
                 let by: ById = params(input)?;
                 if self.engine.is_running(by.id) {
-                    bail!("wait for your team to finish before compiling");
+                    bail!("espera a que tu equipo termine antes de compilar");
                 }
                 let report = oswi_mcp::compile_project(store, &self.engine.catalog, &self.engine.builds, by.id, Origin::default()).await?;
                 json!(report)
@@ -279,12 +328,12 @@ impl App {
             "device.upload" => {
                 let request: Upload = params(input)?;
                 if self.engine.is_running(request.id) {
-                    bail!("wait for your team to finish before uploading");
+                    bail!("espera a que tu equipo termine antes de cargar el programa");
                 }
                 let graph = store.graph(request.id).await?;
                 let fqbn = oswi_mcp::board_of(&graph, &self.engine.catalog)?;
                 if oswi_firmware::program_hash(&graph.firmware, fqbn) != request.hash {
-                    bail!("the program changed since you confirmed. Check it and upload again.");
+                    bail!("el programa cambió desde que lo confirmaste. Revísalo y vuelve a cargarlo.");
                 }
                 self.close_monitor().await;
                 oswi_firmware::upload(&graph.firmware, fqbn, &request.port, &self.engine.builds.join(request.id.to_string())).await?;
@@ -317,7 +366,7 @@ impl App {
                 let message: Message = params(input)?;
                 let text = message.text.trim();
                 if text.is_empty() || text.len() > 2_000 {
-                    bail!("write a question of 1 to 2000 characters");
+                    bail!("escribe una pregunta de 1 a 2000 caracteres");
                 }
                 self.engine.ask_advisor(message.id, text.to_owned()).await?;
                 json!(null)
@@ -336,17 +385,17 @@ impl App {
                     }
                     _ => None,
                 }
-                .context("there is no link for that part")?;
-                std::process::Command::new("/usr/bin/open").arg(&url).spawn().context("could not open your browser")?;
+                .context("no hay enlace para esa pieza")?;
+                std::process::Command::new("/usr/bin/open").arg(&url).spawn().context("no se pudo abrir tu navegador")?;
                 json!(url)
             }
             "parameters.set" => {
                 let set: ParameterValue = params(input)?;
                 if self.engine.is_running(set.id) {
-                    bail!("wait for your team to finish before changing dimensions");
+                    bail!("espera a que tu equipo termine antes de cambiar las medidas");
                 }
                 let graph = store.graph(set.id).await?;
-                let parameter = graph.parameters.iter().find(|p| p.name == set.name).context("there is no such dimension")?;
+                let parameter = graph.parameters.iter().find(|p| p.name == set.name).context("no existe esa medida")?;
                 let patch = Patch::SetParameter {
                     min: parameter.min.map(|m| m.min(set.value)),
                     max: parameter.max.map(|m| m.max(set.value)),
@@ -360,7 +409,7 @@ impl App {
             "files.generate" => {
                 let by: ById = params(input)?;
                 if self.engine.is_running(by.id) {
-                    bail!("wait for your team to finish before building files");
+                    bail!("espera a que tu equipo termine antes de crear los archivos");
                 }
                 json!(oswi_mcp::generate_files(store, &self.engine.catalog, &self.engine.exports, by.id, Origin::default()).await?)
             }
@@ -378,7 +427,7 @@ impl App {
                 let quiet = input.get("quiet").and_then(Value::as_bool).unwrap_or(false);
                 let file = self.booklet(params::<ById>(input)?.id).await?;
                 if !quiet {
-                    std::process::Command::new("/usr/bin/open").arg(&file).spawn().context("could not open the booklet")?;
+                    std::process::Command::new("/usr/bin/open").arg(&file).spawn().context("no se pudo abrir el cuadernillo")?;
                 }
                 json!(file.display().to_string())
             }
@@ -390,23 +439,136 @@ impl App {
                 let by: ById = params(input)?;
                 let folder = self.engine.exports.join(by.id.to_string());
                 if !folder.is_dir() {
-                    bail!("build the files first");
+                    bail!("primero crea los archivos");
                 }
-                std::process::Command::new("/usr/bin/open").arg(&folder).spawn().context("could not open the folder")?;
+                std::process::Command::new("/usr/bin/open").arg(&folder).spawn().context("no se pudo abrir la carpeta")?;
                 json!(null)
             }
             "checks.run" => {
                 self.engine.run_checks(params::<ById>(input)?.id).await?;
                 json!(null)
             }
-            other => bail!("unknown method `{other}`"),
+            other => bail!("método desconocido `{other}`"),
         })
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::project_name;
+    use super::{check_import, project_name};
+    use oswi_catalog::Catalog;
+    use oswi_core::graph::{FirmwareFile, Part, PinRef, Wire};
+    use oswi_core::{ProductGraph, SharedDesign};
+
+    fn part(id: &str, catalog_id: Option<&str>) -> Part {
+        Part {
+            id: id.into(),
+            name: id.into(),
+            catalog_id: catalog_id.map(Into::into),
+            custom: None,
+            position: [0.0; 3],
+            rotation: [0.0; 3],
+            solid: None,
+            resolved: None,
+            bought: None,
+        }
+    }
+
+    fn design(graph: ProductGraph) -> SharedDesign {
+        SharedDesign::new("Rover", "", graph)
+    }
+
+    #[test]
+    fn accepts_a_known_design() {
+        let catalog = Catalog::builtin().unwrap();
+        let graph = ProductGraph { parts: vec![part("p1", Some("led-5mm")), part("p2", None)], ..Default::default() };
+        assert!(check_import(&design(graph), &catalog).is_ok());
+    }
+
+    #[test]
+    fn rejects_unknown_parts_listing_them() {
+        let catalog = Catalog::builtin().unwrap();
+        let parts = vec![part("p1", Some("nope-b")), part("p2", Some("nope-a")), part("p3", Some("nope-a"))];
+        let error = check_import(&design(ProductGraph { parts, ..Default::default() }), &catalog).unwrap_err();
+        assert_eq!(error.to_string(), "este diseño usa piezas que esta versión no conoce: nope-a, nope-b");
+    }
+
+    #[test]
+    fn rejects_oversized_designs_and_bad_headers() {
+        let catalog = Catalog::builtin().unwrap();
+        let parts = (0..501).map(|i| part(&format!("p{i}"), None)).collect();
+        assert!(check_import(&design(ProductGraph { parts, ..Default::default() }), &catalog).is_err());
+
+        let firmware = vec![FirmwareFile { path: "main.ino".into(), content: "x".repeat(512 * 1024 + 1) }];
+        assert!(check_import(&design(ProductGraph { firmware, ..Default::default() }), &catalog).is_err());
+
+        let mut wrong = design(ProductGraph::default());
+        wrong.format = "other".into();
+        assert!(check_import(&wrong, &catalog).is_err());
+    }
+
+    #[test]
+    fn rejects_coordinates_a_patch_would_reject() {
+        let catalog = Catalog::builtin().unwrap();
+        for bad in [f32::INFINITY, f32::NAN, 1e30, -5_001.0] {
+            let mut moved = part("p1", Some("led-5mm"));
+            moved.position[0] = bad;
+            let graph = ProductGraph { parts: vec![moved], ..Default::default() };
+            assert!(check_import(&design(graph), &catalog).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn rejects_duplicate_ids_and_dangling_wires() {
+        let catalog = Catalog::builtin().unwrap();
+        let parts = vec![part("p1", None), part("p1", None)];
+        assert!(check_import(&design(ProductGraph { parts, ..Default::default() }), &catalog).is_err());
+
+        let pin = |part: &str| PinRef { part: part.into(), pin: "GND".into() };
+        let wire = |id: &str, a: &str, b: &str| Wire { id: id.into(), from: pin(a), to: pin(b), color: "#fff".into() };
+        let parts = vec![part("P1", Some("esp32-devkitc")), part("P2", Some("hc-sr04"))];
+        let ok = ProductGraph { parts: parts.clone(), wires: vec![wire("W3", "P1", "P2")], ..Default::default() };
+        assert!(check_import(&design(ok), &catalog).is_ok());
+        let dangling = ProductGraph { parts: parts.clone(), wires: vec![wire("W3", "P1", "P9")], ..Default::default() };
+        assert!(check_import(&design(dangling), &catalog).is_err());
+        let twice = vec![wire("W3", "P1", "P2"), wire("W3", "P2", "P1")];
+        assert!(check_import(&design(ProductGraph { parts, wires: twice, ..Default::default() }), &catalog).is_err());
+    }
+
+    #[test]
+    fn normalizes_a_missing_counter() {
+        let catalog = Catalog::builtin().unwrap();
+        let graph = ProductGraph { parts: vec![part("P1", None), part("M7", None)], ..Default::default() };
+        assert_eq!(graph.counter, 0);
+        let imported = check_import(&design(graph), &catalog).unwrap();
+        assert_eq!(imported.counter, 7);
+    }
+
+    #[test]
+    fn applies_the_graphs_part_and_firmware_limits() {
+        let catalog = Catalog::builtin().unwrap();
+        let parts = |n: usize| (0..n).map(|i| part(&format!("M{i}"), None)).collect();
+        assert!(check_import(&design(ProductGraph { parts: parts(200), ..Default::default() }), &catalog).is_ok());
+        assert!(check_import(&design(ProductGraph { parts: parts(201), ..Default::default() }), &catalog).is_err());
+
+        let file = |path: &str, size: usize| FirmwareFile { path: path.into(), content: "x".repeat(size) };
+        let firmware = |files| ProductGraph { firmware: files, ..Default::default() };
+        assert!(check_import(&design(firmware(vec![file("src/main.cpp", 200_000)])), &catalog).is_ok());
+        assert!(check_import(&design(firmware(vec![file("src/main.cpp", 200_001)])), &catalog).is_err());
+        for path in ["../x", "/etc/passwd", "a\\b", ""] {
+            assert!(check_import(&design(firmware(vec![file(path, 1)])), &catalog).is_err(), "{path}");
+        }
+    }
+
+    #[test]
+    fn caps_the_prompt_like_project_creation() {
+        let catalog = Catalog::builtin().unwrap();
+        let mut long = design(ProductGraph::default());
+        long.prompt = format!("  {}  ", "p".repeat(8_000));
+        assert!(check_import(&long, &catalog).is_ok());
+        long.prompt = "p".repeat(8_001);
+        assert!(check_import(&long, &catalog).is_err());
+    }
 
     #[test]
     fn names_projects_from_prompts() {
@@ -416,6 +578,17 @@ mod tests {
         );
         assert_eq!(project_name("smart plant pot"), "Smart plant pot");
         assert_eq!(project_name("A desk plant monitor with a small screen"), "Desk plant monitor");
-        assert_eq!(project_name("   "), "Untitled product");
+        assert_eq!(project_name("   "), "Producto sin nombre");
+    }
+
+    #[test]
+    fn names_projects_from_spanish_prompts() {
+        assert_eq!(
+            project_name("Diseña un robot autónomo que esquiva obstáculos, cuesta menos de $100"),
+            "Robot autónomo"
+        );
+        assert_eq!(project_name("una maceta inteligente"), "Maceta inteligente");
+        assert_eq!(project_name("Quiero un escritorio con cajones"), "Escritorio");
+        assert_eq!(project_name("Hazme una hamaca con motor para mecerla"), "Hamaca");
     }
 }

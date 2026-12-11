@@ -1,9 +1,9 @@
 {
   "id": "joystick",
-  "name": "Two-axis thumb joystick",
+  "name": "Joystick de pulgar de dos ejes",
   "manufacturer": "Generic",
   "category": "switch",
-  "description": "Dual analog potentiometers and an active-low push switch on a 5-pin breakout.",
+  "description": "Dos potenciómetros analógicos y un pulsador activo en bajo, en un módulo de 5 pines.",
   "dimensions_mm": [
     26,
     20.62,

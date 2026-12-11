@@ -14,7 +14,7 @@ pub fn board_of<'a>(graph: &ProductGraph, catalog: &'a Catalog) -> Result<&'a st
         .collect();
     let mut boards = boards.into_iter();
     let (Some(fqbn), None) = (boards.next(), boards.next()) else {
-        bail!("this needs exactly one kind of microcontroller board in the product");
+        bail!("el producto necesita exactamente un tipo de placa microcontroladora");
     };
     Ok(fqbn)
 }

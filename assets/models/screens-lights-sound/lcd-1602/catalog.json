@@ -1,9 +1,9 @@
 {
   "id": "lcd-1602",
-  "name": "16 \u00d7 2 character LCD",
+  "name": "LCD de 16 × 2 caracteres",
   "manufacturer": "Generic",
   "category": "display",
-  "description": "Parallel HD44780-compatible STN display with LED backlight.",
+  "description": "Pantalla LCD STN en paralelo, compatible con HD44780, con luz de fondo LED.",
   "dimensions_mm": [
     80,
     8.6,

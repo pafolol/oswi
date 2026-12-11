@@ -1,9 +1,9 @@
 {
   "id": "caster-ball",
-  "name": "Ball caster",
+  "name": "Rueda loca de bola",
   "manufacturer": "Generic",
   "category": "caster",
-  "description": "Passive ball caster that supports the front or rear of a two-wheel chassis.",
+  "description": "Rueda loca de bola que sostiene la parte delantera o trasera de un chasis de dos ruedas.",
   "dimensions_mm": [
     32,
     22,

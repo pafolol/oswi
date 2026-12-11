@@ -3,7 +3,7 @@
   "name": "Teensy 4.0",
   "manufacturer": "PJRC",
   "category": "microcontroller",
-  "description": "600 MHz ARM Cortex-M7 (i.MX RT1062) board, 3.3 V logic (not 5 V tolerant), powered through VIN or micro-USB.",
+  "description": "Placa ARM Cortex-M7 (i.MX RT1062) de 600 MHz, lógica de 3.3 V (no tolera 5 V). Se alimenta por VIN o por micro-USB.",
   "dimensions_mm": [
     35.56,
     12.6,

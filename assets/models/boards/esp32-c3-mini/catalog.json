@@ -4,7 +4,7 @@
   "name": "ESP32-C3-DevKitM-1",
   "manufacturer": "Espressif",
   "category": "microcontroller",
-  "description": "Compact ESP32-C3 (RISC-V) development board with Wi-Fi and Bluetooth LE, 3.3 V logic, powered through its 5V pin or USB.",
+  "description": "Placa de desarrollo compacta ESP32-C3 (RISC-V) con Wi-Fi y Bluetooth LE, lógica de 3.3 V. Se alimenta por el pin 5V o por USB.",
   "dimensions_mm": [
     42.0,
     12.6,

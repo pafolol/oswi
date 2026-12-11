@@ -1,9 +1,9 @@
 {
   "id": "buck-5v",
-  "name": "5 V step-down regulator module",
+  "name": "Módulo reductor de 5 V",
   "manufacturer": "Generic",
   "category": "regulator",
-  "description": "Fixed 5 V output buck regulator module for powering logic from a battery pack of 6 to 12 V.",
+  "description": "Módulo reductor de voltaje con salida fija de 5 V, para alimentar la lógica desde un paquete de baterías de 6 a 12 V.",
   "dimensions_mm": [
     22,
     6,

@@ -1,9 +1,9 @@
 {
   "id": "hc-sr04",
-  "name": "HC-SR04 ultrasonic sensor",
+  "name": "Sensor ultrasónico HC-SR04",
   "manufacturer": "Generic",
   "category": "distance_sensor",
-  "description": "Ultrasonic distance sensor, 5 V supply. The ECHO output is 5 V and needs a divider before a 3.3 V input.",
+  "description": "Sensor de distancia por ultrasonido, alimentación de 5 V. La salida ECHO es de 5 V y necesita un divisor de voltaje antes de entrar a un pin de 3.3 V.",
   "dimensions_mm": [
     45,
     20,

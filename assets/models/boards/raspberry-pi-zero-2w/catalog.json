@@ -3,7 +3,7 @@
   "name": "Raspberry Pi Zero 2 W",
   "manufacturer": "Raspberry Pi",
   "category": "microcontroller",
-  "description": "Compact quad-core Linux single-board computer with Wi-Fi and a 40-pin 3.3 V GPIO header, powered through micro-USB (5 V).",
+  "description": "Computadora compacta de una sola placa con Linux, cuatro núcleos, Wi-Fi y conector GPIO de 40 pines a 3.3 V. Se alimenta por micro-USB (5 V).",
   "dimensions_mm": [
     65.0,
     12.4,

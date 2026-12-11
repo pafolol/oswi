@@ -40,7 +40,7 @@ pub fn find_executable(name: &str) -> Option<PathBuf> {
 }
 
 pub fn command(name: &str) -> Result<Command> {
-    let path = find_executable(name).with_context(|| format!("`{name}` is not installed"))?;
+    let path = find_executable(name).with_context(|| format!("`{name}` no está instalado"))?;
     let mut cmd = Command::new(path);
     cmd.env_clear();
     for key in PASSTHROUGH {
@@ -66,7 +66,7 @@ impl Session {
             .stderr(Stdio::piped())
             .process_group(0)
             .kill_on_drop(true);
-        let mut child = cmd.spawn().context("failed to start the agent process")?;
+        let mut child = cmd.spawn().context("no se pudo iniciar el proceso del agente")?;
         let stdin = child.stdin.take().context("no stdin")?;
         let stdout = BufReader::new(child.stdout.take().context("no stdout")?).lines();
         let errors = child.stderr.take().context("no stderr")?;
@@ -102,7 +102,7 @@ impl Session {
                     .lock()
                     .map(|t| t.iter().cloned().collect::<Vec<_>>().join("\n"))
                     .unwrap_or_default();
-                anyhow::bail!("agent process exited unexpectedly. {}", crate::truncate(&tail, 1_500));
+                anyhow::bail!("el proceso del agente se cerró de forma inesperada. {}", crate::truncate(&tail, 1_500));
             };
             match serde_json::from_str(&line) {
                 Ok(value) => return Ok(value),

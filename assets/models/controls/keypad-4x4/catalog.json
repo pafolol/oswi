@@ -1,9 +1,9 @@
 {
   "id": "keypad-4x4",
-  "name": "4 \u00d7 4 membrane keypad",
+  "name": "Teclado de membrana 4 × 4",
   "manufacturer": "Generic",
   "category": "switch",
-  "description": "Passive matrix keypad with sixteen embossed keys and an eight-way flex connector.",
+  "description": "Teclado matricial pasivo con dieciséis teclas en relieve y un conector flexible de ocho vías.",
   "dimensions_mm": [
     68,
     3.988,

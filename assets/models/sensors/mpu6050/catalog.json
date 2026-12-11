@@ -1,9 +1,9 @@
 {
   "id": "mpu6050",
-  "name": "MPU-6050 IMU breakout (GY-521)",
+  "name": "Módulo IMU MPU-6050 (GY-521)",
   "manufacturer": "Generic",
   "category": "imu",
-  "description": "Three-axis accelerometer and gyroscope on the I2C bus.",
+  "description": "Acelerómetro y giroscopio de tres ejes que se conecta por el bus I2C.",
   "dimensions_mm": [
     21,
     4,

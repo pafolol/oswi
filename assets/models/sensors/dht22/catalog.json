@@ -1,9 +1,9 @@
 {
   "id": "dht22",
-  "name": "DHT22 temperature and humidity sensor",
+  "name": "Sensor de temperatura y humedad DHT22",
   "manufacturer": "Generic",
   "category": "environment_sensor",
-  "description": "Four-lead AM2302/DHT22 vented package with a single-wire digital interface.",
+  "description": "Sensor AM2302/DHT22 con cuatro patas y carcasa ventilada, con interfaz digital de un solo cable.",
   "dimensions_mm": [
     15.1,
     7.34,

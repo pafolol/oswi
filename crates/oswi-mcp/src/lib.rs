@@ -59,12 +59,12 @@ pub async fn generate_files(store: &Store, catalog: &Catalog, exports: &Path, pr
         (Some(cad), None) => {
             let invalid = cad.parts.iter().filter(|p| !p.valid).count();
             let message = match (invalid, cad.overlaps.len()) {
-                (0, 0) => format!("CAD built {} solids, all valid.", cad.step_solids),
-                (bad, overlaps) => format!("CAD found {bad} invalid solids and {overlaps} overlaps."),
+                (0, 0) => format!("El CAD creó {} sólidos, todos válidos.", cad.step_solids),
+                (bad, overlaps) => format!("El CAD encontró {bad} sólidos inválidos y {overlaps} solapamientos."),
             };
             (invalid == 0 && cad.overlaps.is_empty(), message)
         }
-        (_, error) => (false, error.clone().unwrap_or_else(|| "CAD files were not built.".into())),
+        (_, error) => (false, error.clone().unwrap_or_else(|| "No se crearon los archivos CAD.".into())),
     };
     store.append(project, origin, EventPayload::FilesGenerated { files: manifest.files.len(), ok, message }).await?;
     Ok(manifest)
@@ -181,9 +181,9 @@ async fn handle(State(shared): State<Shared>, headers: HeaderMap, body: String) 
             let outcome = if name != "compile_firmware" {
                 tools::call(&shared.store, &shared.catalog, &context, name, input).await
             } else if !context.role.tools().contains(&name) {
-                Err(anyhow::anyhow!("the {} role is not allowed to use `{name}`", context.role.title()))
+                Err(anyhow::anyhow!("el rol {} no puede usar `{name}`", context.role.title()))
             } else if !shared.allow_compile(context.session_id) {
-                Err(anyhow::anyhow!("compile limit reached for this task. Finish and report the remaining errors."))
+                Err(anyhow::anyhow!("se alcanzó el límite de compilaciones de esta tarea. Termina e informa los errores que queden."))
             } else {
                 let origin = Origin { session_id: Some(context.session_id), task_key: context.task_key.as_deref() };
                 compile_project(&shared.store, &shared.catalog, &shared.builds, context.project_id, origin).await.map(|r| json!(r))

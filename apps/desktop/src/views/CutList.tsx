@@ -37,7 +37,7 @@ function Sheet({ stock, index }: { stock: Stock; index: number }) {
         ))}
       </svg>
       <figcaption className="mt-2 text-muted">
-        {board ? "Board" : "Sheet"} {index + 1} of {stock.pieces.length}, {mm(L)} × {mm(W)} mm
+        {board ? "Tabla" : "Plancha"} {index + 1} de {stock.pieces.length}, {mm(L)} × {mm(W)} mm
       </figcaption>
     </figure>
   );
@@ -46,21 +46,21 @@ function Sheet({ stock, index }: { stock: Stock; index: number }) {
 export default function CutList() {
   const plan = useStore((s) => s.snapshot!.fabrication);
   const selected = useStore((s) => s.selectedPart);
-  if (!plan?.cuts.length) return <Empty title="No pieces to cut yet">They appear as your team designs the parts.</Empty>;
+  if (!plan?.cuts.length) return <Empty title="Aún no hay piezas para cortar">Aparecen a medida que tu equipo diseña las piezas.</Empty>;
   return (
     <div className="board h-full overflow-y-auto p-6">
-      <h1 className="text-[28px] leading-tight font-semibold">{plan.stock.every((s) => s.form === "filament") ? "Parts to print" : "Cut list"}</h1>
+      <h1 className="text-[28px] leading-tight font-semibold">{plan.stock.every((s) => s.form === "filament") ? "Piezas para imprimir" : "Lista de cortes"}</h1>
       <p className="mt-1 max-w-xl text-muted">
         {plan.stock.every((s) => s.form === "filament")
-          ? "Every part to print, with finished sizes. The STL files are already laid flat."
-          : "Every piece to cut or print, with finished sizes. A hardware store can cut sheets to this list for you."}
+          ? "Todas las piezas para imprimir, con sus medidas finales. Los archivos STL ya vienen acostados."
+          : "Todas las piezas para cortar o imprimir, con sus medidas finales. En una ferretería pueden cortar las planchas con esta lista."}
       </p>
 
       <div className="mt-5 overflow-x-auto rounded-3xl bg-raised p-2 shadow-float">
         <table className="selectable w-full text-left tabular-nums">
           <thead className="text-muted">
             <tr>
-              {["Piece", "How many", "What it is", "Length", "Width", "Thickness", "Material"].map((h) => (
+              {["Pieza", "Cantidad", "Qué es", "Largo", "Ancho", "Grosor", "Material"].map((h) => (
                 <th key={h} className="px-3 py-2 font-medium">
                   {h}
                 </th>
@@ -89,7 +89,7 @@ export default function CutList() {
           <section key={stock.material} className="mt-7">
             <h2 className="text-[17px] font-semibold">{stock.name}</h2>
             <p className="text-muted">
-              Buy {stock.pieces.length}. Your pieces use {stock.used_percent}% of it. This is one workable layout, not necessarily the least wasteful.
+              Compra {stock.pieces.length}. Tus piezas usan el {stock.used_percent}%. Es una distribución que funciona, no necesariamente la que menos desperdicia.
             </p>
             <div className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(360px,1fr))] gap-4">
               {stock.pieces.map((_, i) => (
@@ -98,7 +98,7 @@ export default function CutList() {
             </div>
           </section>
         ))}
-      {plan.stock.some((s) => s.too_big.length) && <p className="mt-4 text-danger">Some pieces are bigger than the material they are cut from.</p>}
+      {plan.stock.some((s) => s.too_big.length) && <p className="mt-4 text-danger">Algunas piezas son más grandes que el material del que se cortan.</p>}
     </div>
   );
 }

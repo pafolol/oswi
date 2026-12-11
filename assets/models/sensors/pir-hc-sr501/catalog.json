@@ -1,9 +1,9 @@
 {
   "id": "pir-hc-sr501",
-  "name": "HC-SR501 PIR motion detector",
+  "name": "Detector de movimiento PIR HC-SR501",
   "manufacturer": "Generic",
   "category": "motion_sensor",
-  "description": "Passive infrared motion module with a segmented polyethylene lens and adjustable timing and sensitivity.",
+  "description": "Módulo de movimiento por infrarrojo pasivo, con lente de polietileno segmentada y tiempo y sensibilidad ajustables.",
   "dimensions_mm": [
     32.0,
     23.85,

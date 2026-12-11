@@ -1,9 +1,9 @@
 {
   "id": "buzzer",
-  "name": "5 V active buzzer",
+  "name": "Buzzer activo de 5 V",
   "manufacturer": "Generic",
   "category": "actuator",
-  "description": "Polarized two-lead magnetic sounder with an internal oscillator.",
+  "description": "Buzzer magnético de dos patas con polaridad y oscilador interno.",
   "dimensions_mm": [
     12,
     12.008,

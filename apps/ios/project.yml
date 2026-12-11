@@ -1,6 +1,7 @@
 name: OSWIViewer
 options:
   bundleIdPrefix: dev.oswi
+  developmentLanguage: es
   deploymentTarget:
     iOS: "18.0"
 settings:
@@ -22,6 +23,7 @@ targets:
     info:
       path: OSWIViewer/Info.plist
       properties:
+        CFBundleDevelopmentRegion: es
         CFBundleDisplayName: OSWI
         UILaunchScreen: {}
         UIRequiredDeviceCapabilities: [arkit]
@@ -34,3 +36,14 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: dev.oswi.viewer
             CFBundleURLSchemes: [oswi]
+  OSWIViewerTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - OSWIViewerTests
+    dependencies:
+      - target: OSWIViewer
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: dev.oswi.viewer.tests

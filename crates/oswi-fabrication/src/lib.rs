@@ -57,7 +57,10 @@ pub fn plan(graph: &ProductGraph, catalog: &Catalog) -> Plan {
     let grommets = made_parts(graph, catalog)
         .filter_map(|(p, _)| p.resolved.as_ref())
         .flat_map(|r| &r.holes)
-        .filter(|h| h.depth.is_none() && (55.0..=65.0).contains(&h.diameter) && h.purpose.to_ascii_lowercase().contains("grommet"))
+        .filter(|h| {
+            let purpose = h.purpose.to_lowercase();
+            h.depth.is_none() && (55.0..=65.0).contains(&h.diameter) && (purpose.contains("grommet") || purpose.contains("pasacables"))
+        })
         .count() as u32;
     if grommets > 0 {
         *hardware.entry("grommet-60").or_default() += grommets;

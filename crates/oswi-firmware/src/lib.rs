@@ -32,11 +32,11 @@ pub fn sketch(files: &[FirmwareFile]) -> Result<Sketch<'_>> {
         let matches_folder = p.parent().is_some_and(|dir| stem(dir) == stem(p));
         (!matches_folder, p.components().count(), p.to_path_buf())
     });
-    let Some(main) = mains.first() else { bail!("there is no .ino file to compile yet") };
+    let Some(main) = mains.first() else { bail!("todavía no hay ningún archivo .ino para compilar") };
     let folder = main.parent().unwrap_or(Path::new(""));
     let name: String = stem(main).chars().map(|c| if c.is_ascii_alphanumeric() || c == '-' { c } else { '_' }).collect();
     if name.is_empty() {
-        bail!("the .ino file needs a name");
+        bail!("el archivo .ino necesita un nombre");
     }
     let selected = files
         .iter()
@@ -68,7 +68,7 @@ async fn write_sketch(sketch: &Sketch<'_>, work: &Path) -> Result<(PathBuf, Path
 }
 
 fn home() -> Result<PathBuf> {
-    std::env::var_os("HOME").map(PathBuf::from).context("HOME is not set")
+    std::env::var_os("HOME").map(PathBuf::from).context("la variable HOME no está definida")
 }
 
 pub fn find_compiler() -> Option<PathBuf> {
@@ -135,7 +135,7 @@ fn report(fqbn: &str, result: &Value, tidy: impl Fn(&str) -> String) -> CompileR
 
 pub async fn compile(files: &[FirmwareFile], fqbn: &str, work: &Path) -> Result<CompileReport> {
     let sketch = sketch(files)?;
-    let compiler = find_compiler().context("arduino-cli is not installed. Install it with `brew install arduino-cli`.")?;
+    let compiler = find_compiler().context("arduino-cli no está instalado. Instálalo con `brew install arduino-cli`.")?;
     let _turn = ONE_AT_A_TIME.acquire().await?;
 
     let (work, sketch_dir) = write_sketch(&sketch, work).await?;
@@ -160,15 +160,15 @@ pub async fn compile(files: &[FirmwareFile], fqbn: &str, work: &Path) -> Result<
         .process_group(0)
         .kill_on_drop(true)
         .spawn()
-        .context("could not start the compiler")?;
+        .context("no se pudo iniciar el compilador")?;
     let mut group = KillGroup(child.id());
     let output = tokio::time::timeout(COMPILE_LIMIT, child.wait_with_output())
         .await
-        .context("compiling took longer than 8 minutes")??;
+        .context("compilar tardó más de 8 minutos")??;
     group.0 = None;
 
     let result: Value = serde_json::from_slice(&output.stdout).with_context(|| {
-        format!("the compiler did not return a result: {}", clean(&String::from_utf8_lossy(&output.stderr), &sketch_dir, &work, &home))
+        format!("el compilador no devolvió un resultado: {}", clean(&String::from_utf8_lossy(&output.stderr), &sketch_dir, &work, &home))
     })?;
     Ok(report(fqbn, &result, |text| clean(text, &sketch_dir, &work, &home)))
 }

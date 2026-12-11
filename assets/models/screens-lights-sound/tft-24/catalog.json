@@ -1,9 +1,9 @@
 {
   "id": "tft-24",
-  "name": "2.4 inch SPI TFT",
+  "name": "TFT SPI de 2.4 pulgadas",
   "manufacturer": "Generic",
   "category": "display",
-  "description": "ILI9341-compatible 320 \u00d7 240 display with a four-wire SPI interface and separate backlight supply.",
+  "description": "Pantalla de 320 \u00d7 240 compatible con ILI9341, con interfaz SPI de cuatro hilos y alimentaci\u00f3n separada para la luz de fondo.",
   "dimensions_mm": [
     68,
     6.6,

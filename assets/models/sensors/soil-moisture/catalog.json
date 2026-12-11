@@ -1,9 +1,9 @@
 {
   "id": "soil-moisture",
-  "name": "Capacitive soil moisture sensor v1.2",
+  "name": "Sensor capacitivo de humedad del suelo v1.2",
   "manufacturer": "Generic",
   "category": "moisture_sensor",
-  "description": "Coated capacitive probe with a three-contact analog output connector.",
+  "description": "Sonda capacitiva con recubrimiento y conector de tres contactos con salida analógica.",
   "dimensions_mm": [
     98.8,
     7.02,

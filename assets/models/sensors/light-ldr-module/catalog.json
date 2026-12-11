@@ -1,9 +1,9 @@
 {
   "id": "light-ldr-module",
-  "name": "Photoresistor comparator module",
+  "name": "Módulo fotorresistencia con comparador",
   "manufacturer": "Generic",
   "category": "light_sensor",
-  "description": "CdS light sensor with analog output and an adjustable LM393 digital threshold.",
+  "description": "Sensor de luz CdS con salida analógica y un umbral digital ajustable con LM393.",
   "dimensions_mm": [
     32.0,
     9.6,

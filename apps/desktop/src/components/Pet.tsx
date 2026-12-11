@@ -22,6 +22,8 @@ const bodies: Record<RoleId, { src: string; face: number }> = {
 
 const ink = "#14142b";
 
+const moodLabel: Record<Mood, string> = { idle: "tranquila", working: "trabajando", waiting: "esperando", happy: "contenta", sleeping: "durmiendo", stuck: "trabada" };
+
 function Eyes({ mood, y }: { mood: Mood; y: number }) {
   const sides = [38, 60];
   if (mood === "sleeping" || mood === "happy") {
@@ -62,7 +64,7 @@ export function Pet({ role, mood = "idle", size }: { role: RoleId; mood?: Mood; 
   const delay = `${-Object.keys(bodies).indexOf(role) * 0.7}s`;
   return (
     <span className={`pet pet-${mood} relative inline-block shrink-0`} style={{ width: size, height: size, ["--pet-delay" as string]: delay }}>
-      <svg viewBox="0 0 100 100" width={size} height={size} role="img" aria-label={`${roles[role].short} pet, ${mood}`} overflow="visible">
+      <svg viewBox="0 0 100 100" width={size} height={size} role="img" aria-label={`Mascota de ${roles[role].short}, ${moodLabel[mood]}`} overflow="visible">
         <ellipse className="pet-shadow" cx="50" cy="95" rx="34" ry="3.6" fill="#232647" opacity="0.16" />
         <g className="pet-body">
           <image href={src} width="100" height="100" />

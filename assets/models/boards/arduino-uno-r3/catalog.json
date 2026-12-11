@@ -4,7 +4,7 @@
   "name": "Arduino Uno R3",
   "manufacturer": "Arduino",
   "category": "microcontroller",
-  "description": "ATmega328P development board with 5 V logic, powered through VIN or USB.",
+  "description": "Placa de desarrollo con ATmega328P y lógica de 5 V. Se alimenta por VIN o por USB.",
   "dimensions_mm": [
     68.6,
     15,

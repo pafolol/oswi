@@ -88,7 +88,8 @@ enum LensAPI {
         request.timeoutInterval = 60
         let (data, response) = try await URLSession.shared.data(for: request)
         guard (response as? HTTPURLResponse)?.statusCode == 200 else {
-            throw NSError(domain: "Lens", code: 1, userInfo: [NSLocalizedDescriptionKey: String(decoding: data, as: UTF8.self)])
+            // The server answers with short English text; show a friendly message instead.
+            throw NSError(domain: "Lens", code: 1, userInfo: [NSLocalizedDescriptionKey: "La lupa no pudo analizar la foto. Inténtalo de nuevo en un momento."])
         }
         return try JSONDecoder().decode(Response.self, from: data).components
     }
@@ -96,7 +97,11 @@ enum LensAPI {
 
 struct LensView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @StateObject private var model = LensModel()
+    @State private var selected: Int?
+
+    private static let glass = Color.white.opacity(0.9)
 
     var body: some View {
         ZStack {
@@ -111,45 +116,109 @@ struct LensView: View {
                         TipsOverlay(tips: model.found.enumerated().map { i, tip in
                             ScreenTip(id: i, point: CGPoint(x: rect.minX + tip.x * rect.width,
                                                             y: rect.minY + tip.y * rect.height), tip: tip)
-                        })
+                        }, selected: $selected)
                     }
                 }
                 .ignoresSafeArea()
             } else {
-                TipsOverlay(tips: model.live).ignoresSafeArea()
+                TipsOverlay(tips: model.live, selected: $selected).ignoresSafeArea()
             }
 
-            VStack {
-                HStack {
-                    Text(model.live.isEmpty ? "Lupa" : "Placa reconocida").font(.headline)
-                    Spacer()
-                    Button { dismiss() } label: { Image(systemName: "xmark") }
-                        .buttonStyle(.bordered)
-                        .accessibilityLabel("Cerrar")
-                }
-                .padding(12)
-                .background(.ultraThinMaterial, in: .rect(cornerRadius: 16))
+            VStack(spacing: 0) {
+                topBar.padding(.horizontal, 16).padding(.top, 8)
                 Spacer()
-                if model.busy {
-                    ProgressView("Analizando…")
-                        .padding().background(.ultraThinMaterial, in: .rect(cornerRadius: 16))
-                }
-                Button {
-                    model.snapshot == nil ? model.analyze() : model.reset()
-                } label: {
-                    Label(model.snapshot == nil ? "Analizar" : "Volver a la cámara",
-                          systemImage: model.snapshot == nil ? "sparkle.magnifyingglass" : "camera")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                .disabled(model.busy)
+                bottomPanel
             }
-            .padding()
         }
         .alert("La lupa falló", isPresented: .constant(model.error != nil)) {
             Button("OK") { model.error = nil }
         } message: { Text(model.error ?? "") }
+    }
+
+    private var topBar: some View {
+        HStack(spacing: 10) {
+            CircleButton(systemImage: "xmark", label: "Cerrar", background: Self.glass) { dismiss() }
+            HStack(spacing: 8) {
+                if !model.live.isEmpty { Circle().fill(Color(hex: 0x0B8A64)).frame(width: 10, height: 10) }
+                Text(model.live.isEmpty ? "Lupa" : "¡Placa reconocida!")
+                    .font(Theme.rounded(15)).foregroundStyle(Theme.ink)
+            }
+            .padding(.horizontal, 16)
+            .frame(minHeight: 46)
+            .background(Self.glass, in: .capsule)
+            .accessibilityElement(children: .combine)
+            Spacer()
+        }
+    }
+
+    private var selectedTip: Tip? {
+        guard let selected else { return nil }
+        if model.snapshot != nil { return model.found.indices.contains(selected) ? model.found[selected] : nil }
+        return model.live.first { $0.id == selected }?.tip
+    }
+
+    private var bottomPanel: some View {
+        let tip = selectedTip
+        return VStack(spacing: 14) {
+            if model.busy {
+                HStack(alignment: .bottom, spacing: 4) {
+                    PetView(kind: .electronics, size: 84)
+                    Bubble(text: "Déjame ver…").padding(.bottom, 14)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Analizando la foto")
+                .accessibilityAddTraits(.updatesFrequently)
+            } else if model.snapshot != nil, model.found.isEmpty {
+                Bubble(text: "No encontré nada que explicar. Prueba con otra foto.", tail: .bottomLeading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            } else if let tip {
+                TipCard(tip: tip)
+            } else if model.snapshot != nil {
+                Text("Toca un punto para ver qué es")
+                    .font(Theme.rounded(14, .bold)).foregroundStyle(Theme.ink)
+                    .padding(.horizontal, 14).padding(.vertical, 8)
+                    .background(Self.glass, in: .capsule)
+            }
+            buttons
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, tip == nil || model.busy ? 0 : 22)
+        .padding(.bottom, 8)
+        .background {
+            if tip != nil, !model.busy {
+                UnevenRoundedRectangle(topLeadingRadius: 34, topTrailingRadius: 34)
+                    .fill(.white)
+                    .shadow(color: .black.opacity(0.27), radius: 20, y: -10)
+                    .ignoresSafeArea(edges: .bottom)
+            }
+        }
+        .animation(reduceMotion ? nil : .snappy, value: tip)
+        .animation(reduceMotion ? nil : .snappy, value: model.busy)
+    }
+
+    @ViewBuilder private var buttons: some View {
+        if model.snapshot == nil {
+            Button {
+                selected = nil
+                model.analyze()
+            } label: { Label("Analizar", systemImage: "sparkle.magnifyingglass") }
+                .buttonStyle(ToyButtonStyle(Theme.coral, ink: .white, height: 56))
+        } else {
+            HStack(spacing: 10) {
+                Button {
+                    selected = ((selected ?? -1) + 1) % max(model.found.count, 1)
+                } label: { Text("Siguiente") }
+                    .buttonStyle(ToyButtonStyle(Theme.lilac, height: 56))
+                    .disabled(model.busy || model.found.isEmpty)
+                Button {
+                    selected = nil
+                    model.reset()
+                } label: { Text("Otra foto") }
+                    .buttonStyle(ToyButtonStyle(Theme.coral, ink: .white, height: 56))
+                    .disabled(model.busy)
+            }
+        }
     }
 
     private func aspectFillRect(_ image: CGSize, in container: CGSize) -> CGRect {
@@ -160,42 +229,70 @@ struct LensView: View {
     }
 }
 
-/// Dots with labels; tapping one opens its explanation.
+/// Selected tip: the electronics pet, the name, the explanation in a bubble and the practical tip.
+private struct TipCard: View {
+    let tip: Tip
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(tip.name)
+                .font(Theme.rounded(28))
+                .foregroundStyle(Theme.ink)
+                .lineLimit(2).minimumScaleFactor(0.7)
+                .padding(.leading, 116)
+                .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+                .accessibilityAddTraits(.isHeader)
+            Bubble(text: tip.what, tail: .topLeading)
+            if let hint = tip.tip {
+                HStack(alignment: .top, spacing: 10) {
+                    Image(systemName: "lightbulb").font(.system(size: 18, weight: .semibold)).foregroundStyle(Color(hex: 0x7A5200))
+                        .accessibilityHidden(true)
+                    Text(hint).font(Theme.rounded(15, .bold)).foregroundStyle(Color(hex: 0x5C3D00))
+                }
+                .padding(.horizontal, 14).padding(.vertical, 12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Theme.butter, in: .rect(cornerRadius: 18))
+            }
+        }
+        .overlay(alignment: .topLeading) {
+            PetView(kind: .electronics, happy: true, size: 108, tilt: -6).offset(x: -4, y: -52)
+        }
+    }
+}
+
+/// Dots with labels; tapping one selects it (its explanation is shown by the parent).
 struct TipsOverlay: View {
     let tips: [ScreenTip]
-    @State private var selected: Int?
+    @Binding var selected: Int?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack(alignment: .topLeading) {
             Color.clear
             ForEach(tips) { item in
-                Button { selected = selected == item.id ? nil : item.id } label: {
+                let isSelected = selected == item.id
+                Button { selected = isSelected ? nil : item.id } label: {
                     HStack(spacing: 6) {
-                        Circle().fill(.tint).frame(width: 12, height: 12)
+                        Circle().fill(isSelected ? Color(hex: 0xFFD84D) : Theme.purple).frame(width: 14, height: 14)
                             .overlay(Circle().stroke(.white, lineWidth: 2))
-                        if selected == item.id {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(item.tip.name).font(.subheadline.bold())
-                                Text(item.tip.what).font(.caption)
-                                if let tip = item.tip.tip {
-                                    Label(tip, systemImage: "lightbulb").font(.caption).foregroundStyle(.secondary)
-                                }
-                            }
-                            .frame(maxWidth: 220, alignment: .leading)
-                        } else {
-                            Text(item.tip.name).font(.caption.bold())
-                        }
+                        Text(item.tip.name).font(Theme.rounded(14)).lineLimit(1)
+                            .foregroundStyle(isSelected ? .white : Theme.ink)
                     }
-                    .padding(.horizontal, 8).padding(.vertical, 6)
-                    .background(.ultraThinMaterial, in: .rect(cornerRadius: 12))
+                    .padding(.leading, 6).padding(.trailing, 12).padding(.vertical, 6)
+                    .background(isSelected ? Theme.purple : Color.white.opacity(0.92), in: .rect(cornerRadius: 16))
+                    .background(isSelected ? Theme.purpleShadow : .clear, in: RoundedRectangle(cornerRadius: 16).offset(y: 5))
+                    .frame(minHeight: 44)
+                    .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
                 .fixedSize()
-                .animation(.snappy, value: selected)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+                .animation(reduceMotion ? nil : .snappy, value: selected)
                 // Zero-size anchor so labels near the edge never resize the overlay; the dot sits on the point.
-                .offset(x: -14)
+                .offset(x: -13)
                 .frame(width: 0, height: 0, alignment: .leading)
                 .position(item.point)
+                .zIndex(isSelected ? 1 : 0)
             }
         }
     }
@@ -269,5 +366,14 @@ private extension UIImage {
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1 // pixels, not points: the default 3x would enlarge the upload
         return UIGraphicsImageRenderer(size: target, format: format).image { _ in draw(in: CGRect(origin: .zero, size: target)) }
+    }
+}
+
+#Preview("Tip card") {
+    ZStack(alignment: .bottom) {
+        Color.gray
+        TipCard(tip: Tip(name: "ATmega328P", what: "Es el chip que corre tu programa: 8 bits a 16 MHz.",
+                         tip: "Si se calienta mucho, algo está en corto.", x: 0.5, y: 0.5))
+            .padding(16).padding(.top, 60).background(.white)
     }
 }

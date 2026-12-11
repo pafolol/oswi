@@ -1,9 +1,9 @@
 {
   "id": "push-button",
-  "name": "6 mm push button",
+  "name": "Pulsador de 6 mm",
   "manufacturer": "Generic",
   "category": "switch",
-  "description": "Momentary normally-open push button.",
+  "description": "Pulsador momentáneo normalmente abierto.",
   "dimensions_mm": [
     6,
     5,

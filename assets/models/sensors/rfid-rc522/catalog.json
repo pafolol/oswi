@@ -1,9 +1,9 @@
 {
   "id": "rfid-rc522",
-  "name": "MFRC522 RFID reader module",
+  "name": "Módulo lector RFID MFRC522",
   "manufacturer": "Generic",
   "category": "rfid_reader",
-  "description": "13.56 MHz reader board with a printed loop antenna and an eight-contact host header configured for SPI.",
+  "description": "Lector de 13.56 MHz con antena de lazo impresa y un conector de ocho contactos configurado para SPI.",
   "dimensions_mm": [
     60.0,
     9.7,
