@@ -2,8 +2,10 @@ pub mod event;
 pub mod graph;
 pub mod project;
 pub mod role;
+pub mod share;
 
 pub use event::{CompileReport, Event, EventPayload};
 pub use graph::{Patch, PatchError, ProductGraph};
 pub use project::{Finding, Mode, Project, ProjectStatus, ProviderKind, Severity, Task, TaskStatus};
 pub use role::Role;
+pub use share::SharedDesign;

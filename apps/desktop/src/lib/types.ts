@@ -198,3 +198,12 @@ export interface ShoppingList {
   parts_without_price: number;
   lines: ShopLine[];
 }
+
+/** What a share link serves; mirrors `SharedDesign` in crates/oswi-core/src/share.rs. */
+export interface SharedDesign {
+  format: "oswi.design";
+  version: number;
+  name: string;
+  prompt: string;
+  graph: Graph;
+}
