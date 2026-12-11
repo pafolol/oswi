@@ -1,11 +1,12 @@
-import { ContactShadows, Grid, Html, Line, OrbitControls } from "@react-three/drei";
+import { ContactShadows, Html, Line, OrbitControls } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Cable, Expand, Focus, ScanEye } from "lucide-react";
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { roles } from "../lib/roles";
 import { useStore, type Effect } from "../lib/store";
 import type { Component, Part, Primitive, Vec3, Wire } from "../lib/types";
+import { Floor, Model, models, paint, SoftBox, Studio, useGrain } from "./scene";
 import { Button, Empty } from "./ui";
 
 const SCALE = 0.01;
@@ -60,6 +61,36 @@ function pinPosition(part: Part, component: Component, name: string, explode: nu
     .multiplyScalar(SCALE);
 }
 
+interface SurfaceProps {
+  shape: Primitive;
+  glow: string;
+  intensity: number;
+  transparent: boolean;
+  textured: boolean;
+}
+
+function Surface({ shape, glow, intensity, transparent, textured }: SurfaceProps) {
+  const size = shape.size.map((v) => v * SCALE) as Vec3;
+  const grain = useGrain(shape.size);
+  return (
+    <mesh position={shape.position.map((v) => v * SCALE) as Vec3} rotation={radians(shape.rotation)} castShadow>
+      {shape.shape === "box" ? <SoftBox size={size} /> : <cylinderGeometry args={[size[0] / 2, size[0] / 2, size[1], 48]} />}
+      <meshStandardMaterial
+        color={shape.color}
+        metalness={shape.metal ? 0.8 : 0.02}
+        roughness={shape.metal ? 0.3 : 0.52}
+        normalMap={textured && !shape.metal ? grain : null}
+        normalScale={[0.35, 0.35]}
+        emissive={glow}
+        emissiveIntensity={intensity}
+        transparent={transparent}
+        opacity={transparent ? 0.22 : 1}
+        depthWrite={!transparent}
+      />
+    </mesh>
+  );
+}
+
 interface PartProps {
   part: Part;
   component: Component | undefined;
@@ -68,11 +99,15 @@ interface PartProps {
   xray: boolean;
   explode: number;
   effect: Effect | undefined;
+  onReady: () => void;
 }
 
-const PartMesh = memo(function PartMesh({ part, component, selected, faulty, xray, explode, effect }: PartProps) {
+const PartMesh = memo(function PartMesh({ part, component, selected, faulty, xray, explode, effect, onReady }: PartProps) {
   const group = useRef<THREE.Group>(null);
   const [hovered, setHovered] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const lit = useRef(false);
+  const model = component ? models[component.id] : undefined;
   const invalidate = useThree((s) => s.invalidate);
   const target = useMemo(() => new THREE.Vector3(...displayPosition(part, explode)).multiplyScalar(SCALE), [part, explode]);
   const arriving = useMemo(() => effect?.kind === "add" && progressOf(effect) < 0.3, []);
@@ -86,22 +121,13 @@ const PartMesh = memo(function PartMesh({ part, component, selected, faulty, xra
     const t = progressOf(effect);
     const pop = arriving && t < 0.35 ? 0.4 + 0.6 * Math.min(1, t / 0.25) + Math.sin(Math.min(1, t / 0.35) * Math.PI) * 0.12 : 1;
     g.scale.setScalar(pop);
-    if (t < 1 && effect) {
-      const fade = (1 - t) ** 2 * 0.35;
-      g.traverse((child) => {
-        const material = (child as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
-        if (!material?.emissive || selected) return;
-        material.emissive.set(roles[effect.role].hex);
-        material.emissiveIntensity = fade;
-      });
+    if (t < 1 && effect && !selected) {
+      paint(g, roles[effect.role].hex, (1 - t) ** 2 * 0.35);
+      lit.current = true;
       invalidate();
-    } else if (effect && !selected) {
-      g.traverse((child) => {
-        const material = (child as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
-        if (!material?.emissive) return;
-        material.emissive.set(glow);
-        material.emissiveIntensity = intensity;
-      });
+    } else if (lit.current) {
+      paint(g, intensity ? glow : null, intensity);
+      lit.current = false;
     }
     if (g.position.distanceToSquared(target) > 1e-7) {
       if (reducedMotion()) g.position.copy(target);
@@ -113,6 +139,11 @@ const PartMesh = memo(function PartMesh({ part, component, selected, faulty, xra
   const glow = selected ? "#4b47e5" : faulty ? "#dc3b4b" : hovered ? "#8c89ff" : "#000000";
   const intensity = selected ? 0.55 : faulty ? 0.5 : hovered ? 0.35 : 0;
   const transparent = xray && part.custom !== null;
+
+  useEffect(() => {
+    if (group.current) paint(group.current, intensity ? glow : null, intensity);
+    invalidate();
+  }, [glow, intensity, loaded, invalidate]);
 
   return (
     <group
@@ -129,25 +160,20 @@ const PartMesh = memo(function PartMesh({ part, component, selected, faulty, xra
       }}
       onPointerOut={() => setHovered(false)}
     >
-      {primitivesOf(part, component).map((p, i) => (
-        <mesh key={i} position={p.position.map((v) => v * SCALE) as Vec3} rotation={radians(p.rotation)} castShadow>
-          {p.shape === "box" ? (
-            <boxGeometry args={p.size.map((v) => v * SCALE) as Vec3} />
-          ) : (
-            <cylinderGeometry args={[(p.size[0] / 2) * SCALE, (p.size[0] / 2) * SCALE, p.size[1] * SCALE, 36]} />
-          )}
-          <meshStandardMaterial
-            color={p.color}
-            metalness={p.metal ? 0.65 : 0.05}
-            roughness={p.metal ? 0.35 : 0.6}
-            emissive={glow}
-            emissiveIntensity={intensity}
-            transparent={transparent}
-            opacity={transparent ? 0.22 : 1}
-            depthWrite={!transparent}
+      <Suspense fallback={null}>
+        {model ? (
+          <Model
+            url={model}
+            scale={SCALE}
+            onReady={() => {
+              setLoaded(true);
+              onReady();
+            }}
           />
-        </mesh>
-      ))}
+        ) : (
+          primitivesOf(part, component).map((p, i) => <Surface key={i} shape={p} glow={glow} intensity={intensity} transparent={transparent} textured={part.custom !== null} />)
+        )}
+      </Suspense>
       {selected &&
         component?.pins.map((pin) => (
           <mesh key={pin.name} position={pin.position.map((v) => v * SCALE) as Vec3}>
@@ -258,26 +284,26 @@ export default function Viewport() {
   const [showWires, setShowWires] = useState(true);
   const [fit, setFit] = useState(0);
   const held = useRef(false);
+  const [modelsReady, setModelsReady] = useState(0);
+  const onReady = useMemo(() => () => setModelsReady((n) => n + 1), []);
   const running = useStore((s) => s.snapshot?.running ?? false);
   const faulty = useMemo(() => new Set(running ? [] : findings?.filter((f) => f.severity === "error").flatMap((f) => f.parts)), [findings, running]);
   const explode = exploded ? 1 : 0;
-  const colors = useMemo(() => {
-    const style = getComputedStyle(document.documentElement);
-    return { floor: style.getPropertyValue("--floor").trim() };
-  }, [theme]);
-
   if (!parts || !wires) return null;
 
   const tool = (on: boolean) => `w-8 !px-0 ${on ? "!bg-accent-soft !text-accent" : ""}`;
 
   return (
     <div className="studio relative h-full min-h-0 w-full min-w-0 overflow-hidden">
-      <Canvas style={{ position: "absolute", inset: 0 }} frameloop="demand" dpr={[1, 2]} camera={{ fov: 32, near: 0.05, far: 200, position: [3, 2.5, 3] }} onPointerMissed={() => useStore.getState().select(null)}>
-        <hemisphereLight args={["#ffffff", "#767b84", 1.5]} />
-        <directionalLight position={[3, 6, 2]} intensity={1.9} />
-        <directionalLight position={[-4, 2, -3]} intensity={0.6} />
-        <Grid position={[0, -0.002, 0]} infiniteGrid cellSize={0.25} sectionSize={0.25} cellColor={colors.floor} sectionColor={colors.floor} cellThickness={0.7} sectionThickness={0.7} fadeDistance={11} fadeStrength={2.5} />
-        <ContactShadows key={`${parts.length}-${exploded}`} position={[0, -0.001, 0]} scale={8} blur={2.6} opacity={0.38} far={2} frames={1} color="#232647" />
+      <Canvas style={{ position: "absolute", inset: 0 }} frameloop="demand" dpr={[1, 2]} camera={{ fov: 32, near: 0.05, far: 200, position: [3, 2.5, 3] }} gl={{ toneMapping: THREE.NeutralToneMapping }} onPointerMissed={() => useStore.getState().select(null)}>
+        <Studio />
+        <hemisphereLight args={["#ffffff", "#9aa0b4", 0.55]} />
+        <directionalLight position={[3, 6, 2]} intensity={1.5} />
+        <directionalLight position={[-4, 2, -3]} intensity={0.35} />
+        <Suspense fallback={null}>
+          <Floor dark={theme === "dark"} />
+        </Suspense>
+        <ContactShadows key={`${parts.length}-${exploded}-${modelsReady}`} position={[0, -0.001, 0]} scale={8} blur={2.2} opacity={0.36} far={2} frames={2} resolution={1024} color="#232647" />
         {parts.map((part) => (
           <PartMesh
             key={part.id}
@@ -288,6 +314,7 @@ export default function Viewport() {
             xray={xray}
             explode={explode}
             effect={effects[part.id]}
+            onReady={onReady}
           />
         ))}
         {showWires && <Wires wires={wires} parts={parts} explode={explode} />}

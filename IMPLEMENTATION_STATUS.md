@@ -54,7 +54,7 @@ macOS pauses rendering while the window is fully hidden, so the conversation and
 ## Known limitations
 
 - All 17 catalog components are unverified. Dimensions and pinouts have not been checked against datasheets.
-- 3D geometry is built from boxes and cylinders. It is not manufacturing geometry.
+- The ESP32-DevKitC has a detailed model (`assets/models/`); every other component is still boxes and cylinders. None of it is manufacturing geometry. The model shows the catalog's 15 pins per side, while the real DevKitC V4 has 19.
 - Electrical checks do not cover current limits, pull-ups or reset wiring. Passing them does not mean a circuit is safe.
 - A program that compiles has not been run, in simulation or on hardware.
 - The compiler runs under `sandbox-exec` with network access blocked and the home folder unreadable except the Arduino folders. `sandbox-exec` is deprecated by Apple.

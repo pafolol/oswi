@@ -7,3 +7,4 @@ dist/
 .oswi-dev/
 apps/desktop/src-tauri/gen/
 .playwright-mcp/
+*.blend1
