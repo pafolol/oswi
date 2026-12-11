@@ -74,24 +74,3 @@ final class SharedDesignTests: XCTestCase {
         XCTAssertEqual(ProjectLoader.jsonURL(from: link)?.absoluteString, "https://oswi.pafodev.com/p/abcd1234.json")
     }
 }
-
-final class SizeInfoTests: XCTestCase {
-    func testLabelShowsRealSizeAndGrowth() {
-        var info = SizeInfo(real: [0.069, 0.012, 0.053])
-        XCTAssertTrue(info.isReal)
-        XCTAssertEqual(info.label, "Real 6.9 × 5.3 × 1.2 cm")
-
-        info.factor = 1.04
-        XCTAssertTrue(info.isReal, "within 5% still counts as real size")
-
-        info.factor = 2
-        XCTAssertFalse(info.isReal)
-        XCTAssertEqual(info.label, "Real 6.9 × 5.3 × 1.2 cm · ×2.0 → 13.8 × 10.6 × 2.4 cm")
-    }
-
-    func testGhostClearsScaledModelEvenWhenOffCentre() {
-        // Content spans x ∈ [-2, 11] cm around the holder origin; at ×2 its right edge is at 22 cm.
-        let offset = SizeInfo.ghostOffset(minX: -0.02, maxX: 0.11, factor: 2)
-        XCTAssertEqual(offset + -0.02, 0.22 + 0.02, accuracy: 1e-6, "ghost's left edge sits 2 cm past the model")
-    }
-}

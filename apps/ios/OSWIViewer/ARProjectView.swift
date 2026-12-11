@@ -54,6 +54,23 @@ enum PlacementMath {
 
     static func bigScale(for extents: SIMD3<Float>) -> Float { bigSide / extents.max() }
 
+    /// Smallest footprint the gestures can grab: a 1 cm resistor is otherwise nearly impossible to pinch or drag.
+    static let minTouchSide: Float = 0.08
+
+    /// Collision box for the gestures, in model space: the real bounds, padded so that on screen (after `scale`)
+    /// it's at least `minTouchSide` wide and 2 cm tall. Padding in real metres keeps an enlarged part from
+    /// swallowing every tap on the table.
+    static func touchSize(for extents: SIMD3<Float>, scale: Float = 1) -> SIMD3<Float> {
+        let side = minTouchSide / scale
+        return SIMD3(max(extents.x, side), max(extents.y, 0.02 / scale), max(extents.z, side))
+    }
+
+    /// Where the 1:1 ghost goes along the model's x so its left edge sits 2 cm past the scaled model's right edge.
+    /// The pinch scales around the holder origin, which for shared designs isn't the content's centre.
+    static func ghostOffset(minX: Float, maxX: Float, factor: Float) -> Float {
+        factor * maxX - minX + 0.02
+    }
+
     /// Start height of the drop: 6-8 cm, closer to 8 for bigger models.
     static func dropHeight(for extents: SIMD3<Float>) -> Float { min(max(extents.max() * 0.4, 0.06), 0.08) }
 
@@ -106,8 +123,18 @@ final class ARHud: ObservableObject {
     func toggleSize(reduceMotion: Bool) {
         guard let model, !locked else { return }
         enlarged = model.scale.x < 1.02
-        let target = Transform(scale: SIMD3(repeating: enlarged ? PlacementMath.bigScale(for: extents) : 1),
-                               rotation: model.orientation, translation: model.position)
+        scale(to: enlarged ? PlacementMath.bigScale(for: extents) : 1, reduceMotion: reduceMotion)
+    }
+
+    /// Back to 1:1 after any pinch.
+    func resetSize(reduceMotion: Bool) {
+        enlarged = false
+        scale(to: 1, reduceMotion: reduceMotion)
+    }
+
+    private func scale(to factor: Float, reduceMotion: Bool) {
+        guard let model, !locked else { return }
+        let target = Transform(scale: SIMD3(repeating: factor), rotation: model.orientation, translation: model.position)
         if reduceMotion {
             model.transform = target
         } else {
@@ -163,22 +190,27 @@ struct ARProjectView: View {
             }
             VStack(spacing: 10) {
                 topRow
-                if hud.placed, PlacementMath.isTiny(hud.extents) {
-                    Button { hud.toggleSize(reduceMotion: reduceMotion) } label: {
-                        Label(hud.enlarged ? "Tamaño real" : "Ver grande",
-                              systemImage: hud.enlarged ? "minus.magnifyingglass" : "plus.magnifyingglass")
+                let scaled = hud.scalePercent != nil
+                if hud.placed, scaled || PlacementMath.isTiny(hud.extents) {
+                    Button {
+                        scaled ? hud.resetSize(reduceMotion: reduceMotion) : hud.toggleSize(reduceMotion: reduceMotion)
+                    } label: {
+                        Label(scaled ? "Tamaño real" : "Ver grande",
+                              systemImage: scaled ? "minus.magnifyingglass" : "plus.magnifyingglass")
                             .font(Theme.rounded(15)).padding(.horizontal, 18).frame(height: 44)
                     }
                     .buttonStyle(ARControlStyle())
-                    .accessibilityHint(hud.enlarged ? "Vuelve al tamaño real" : "Agranda la pieza a unos 15 centímetros")
+                    .accessibilityHint(scaled ? "Vuelve al tamaño real" : "Agranda la pieza a unos 15 centímetros")
                 }
                 if hud.showDims, let percent = hud.scalePercent {
-                    Label("Escala \(percent) %", systemImage: "arrow.up.left.and.arrow.down.right")
+                    let now = scaledSize(percent)
+                    Label("Escala \(percent) % · ahora \(now)", systemImage: "arrow.up.left.and.arrow.down.right")
                         .font(Theme.rounded(14))
+                        .monospacedDigit()
                         .foregroundStyle(Theme.ink)
                         .padding(.horizontal, 12).padding(.vertical, 7)
                         .background(Theme.butter, in: .capsule)
-                        .accessibilityLabel("Escala al \(percent) por ciento. Las medidas son del tamaño real.")
+                        .accessibilityLabel("Escala al \(percent) por ciento, ahora mide \(now). Las cotas y la copia transparente son del tamaño real.")
                 }
                 Spacer()
                 Text(status)
@@ -194,6 +226,12 @@ struct ARProjectView: View {
             .animation(reduceMotion ? nil : .snappy, value: hud.scalePercent)
         }
         .sheet(item: $shot) { ActivitySheet(image: $0.image).presentationDetents([.medium, .large]) }
+    }
+
+    /// Width × depth × height of the model as currently scaled, e.g. "16.6 × 12.7 × 2.9 cm".
+    private func scaledSize(_ percent: Int) -> String {
+        let mm = hud.extents * 1000 * Float(percent) / 100
+        return [mm.x, mm.z, mm.y].map { unit.value(Double($0)) }.joined(separator: " × ") + " " + unit.rawValue
     }
 
     private var topRow: some View {
@@ -388,6 +426,12 @@ private struct ARProjectContainer: UIViewRepresentable {
         /// Dimension lines (children of the model, so they follow every gesture) and their midpoints in model space.
         private var dims: Entity?
         private var dimMidpoints: [(axis: DimAxis, point: SIMD3<Float>)] = []
+        /// Translucent 1:1 copy that stands beside the model while it's scaled, so real and scaled size read side by side.
+        private var sizeGhost: Entity?
+        /// The model's x extent in holder space at 1:1, for placing `sizeGhost`.
+        private var spanX: (min: Float, max: Float) = (0, 0)
+        /// 1:1 bounds in holder space, to resize the touch box when the scale changes.
+        private var realBounds: BoundingBox?
         var updates: Cancellable?
 
         init(project: Project, hud: ARHud, status: Binding<String>, skipped: Binding<Int>) {
@@ -415,6 +459,9 @@ private struct ARProjectContainer: UIViewRepresentable {
                     // Real size: measured in the holder's own space, so pinch scaling never leaks in.
                     let bounds = holder.visualBounds(relativeTo: holder)
                     makePreview(of: holder, footprint: bounds.isEmpty ? [0.1, 0, 0.1] : bounds.extents)
+                    sizeGhost = Self.makeSizeGhost(of: holder)
+                    spanX = (bounds.min.x, bounds.max.x)
+                    realBounds = bounds
                     Self.forEachEntity(holder) { if $0.components.has(ModelComponent.self) { $0.components.set(GroundingShadowComponent(castsShadow: true)) } }
                     if !bounds.isEmpty {
                         if let blob = Self.makeContactShadow(bounds) { holder.addChild(blob) }
@@ -478,10 +525,24 @@ private struct ARProjectContainer: UIViewRepresentable {
             let bounds = entity.visualBounds(relativeTo: holder)
             // Sit the model on the surface instead of sinking half into it.
             entity.position.y -= bounds.min.y
-            holder.collision = CollisionComponent(shapes: [
-                ShapeResource.generateBox(size: bounds.extents).offsetBy(translation: [bounds.center.x, bounds.extents.y / 2, bounds.center.z])
-            ])
+            setTouchBox(holder, bounds: entity.visualBounds(relativeTo: holder), scale: 1)
             return holder
+        }
+
+        private static func setTouchBox(_ holder: ModelEntity, bounds: BoundingBox, scale: Float) {
+            let touch = PlacementMath.touchSize(for: bounds.extents, scale: scale)
+            holder.collision = CollisionComponent(shapes: [
+                ShapeResource.generateBox(size: touch).offsetBy(translation: [bounds.center.x, bounds.min.y + touch.y / 2, bounds.center.z])
+            ])
+        }
+
+        /// Cloned before the dims and contact shadow are added, so it's just the model: translucent, collision-free.
+        private static func makeSizeGhost(of holder: ModelEntity) -> Entity {
+            let ghost = holder.clone(recursive: true)
+            forEachEntity(ghost) { $0.components.remove(CollisionComponent.self) }
+            ghost.components.set(OpacityComponent(opacity: 0.35))
+            ghost.isEnabled = false
+            return ghost
         }
 
         private static func forEachEntity(_ entity: Entity, _ body: (Entity) -> Void) {
@@ -611,10 +672,22 @@ private struct ARProjectContainer: UIViewRepresentable {
             if !hud.locked {
                 let scale = model.scale.x
                 let percent = abs(scale - 1) > 0.02 ? Int((scale * 100).rounded()) : nil
-                if hud.scalePercent != percent { hud.scalePercent = percent }
+                if hud.scalePercent != percent {
+                    hud.scalePercent = percent
+                    if let realBounds { Self.setTouchBox(model, bounds: realBounds, scale: scale) }
+                }
                 if hud.enlarged != (scale > 1.02) { hud.enlarged = scale > 1.02 }
             }
             dims?.isEnabled = hud.showDims
+            if let sizeGhost {
+                let scale = model.scale.x
+                sizeGhost.isEnabled = !hud.locked && pending == nil && abs(scale - 1) > 0.02 // same threshold as the scale chip
+                if sizeGhost.isEnabled {
+                    sizeGhost.orientation = model.orientation
+                    let offset = PlacementMath.ghostOffset(minX: spanX.min, maxX: spanX.max, factor: scale)
+                    sizeGhost.position = model.position + model.orientation.act([offset, 0, 0])
+                }
+            }
 
             var labels: [DimLabel] = []
             if hud.showDims, pending == nil {
@@ -698,6 +771,7 @@ private struct ARProjectContainer: UIViewRepresentable {
             view.session.add(anchor: newARAnchor)
             let newAnchor = AnchorEntity(anchor: newARAnchor)
             newAnchor.addChild(model)
+            if let sizeGhost { newAnchor.addChild(sizeGhost) }
             view.scene.addAnchor(newAnchor)
             anchor = newAnchor
             arAnchor = newARAnchor
@@ -724,7 +798,10 @@ private struct ARProjectContainer: UIViewRepresentable {
         @MainActor private func reveal(_ model: ModelEntity, _ pending: (rest: Transform, firstTime: Bool, deadline: Date)) {
             self.pending = nil
             model.isEnabled = true
-            if pending.firstTime { playAnimations(model) }
+            if pending.firstTime {
+                playAnimations(model)
+                if let sizeGhost { playAnimations(sizeGhost) }
+            }
             let haptic = UIImpactFeedbackGenerator(style: .medium)
             haptic.prepare()
             guard !UIAccessibility.isReduceMotionEnabled else {
