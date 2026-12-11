@@ -147,6 +147,18 @@ pub fn check(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
     }
 
     for stock in plan_stock(graph, catalog).1 {
+        if stock.length_mm <= 0.0 || stock.width_mm <= 0.0 {
+            if !stock.too_big.is_empty() {
+                out.push(finding(
+                    "stock_size_unknown",
+                    Severity::Info,
+                    format!("{} no tiene una medida comercial en el catálogo, así que no se pudo comprobar que las piezas quepan ni calcular el corte.", stock.name),
+                    "Compra el material a la medida que necesites y confirma el tamaño con el proveedor.",
+                    stock.too_big.clone(),
+                ));
+            }
+            continue;
+        }
         for id in &stock.too_big {
             let name = graph.part(id).map_or(id.as_str(), |p| p.name.as_str());
             out.push(finding(
