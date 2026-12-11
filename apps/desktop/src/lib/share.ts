@@ -1,13 +1,13 @@
-import type { Graph, Project, SharedDesign } from "./types";
+import type { Graph, Project, SharedDesign, SharedStep } from "./types";
 
 const FORMAT = "oswi.design";
 const VERSION = 1;
 const shareUrl = ((import.meta.env.VITE_SHARE_URL as string | undefined) || "https://oswi.pafodev.com").replace(/\/+$/, "");
 const shareKey = import.meta.env.VITE_SHARE_KEY as string | undefined;
 
-/** Uploads a snapshot of the design and returns the public link. Throws a message fit for the UI. */
-export async function shareDesign(project: Pick<Project, "name" | "prompt">, graph: Graph): Promise<string> {
-  const design: SharedDesign = { format: FORMAT, version: VERSION, name: project.name, prompt: project.prompt, graph };
+/** Uploads a snapshot of the design (and its assembly steps, if any) and returns the public link. Throws a message fit for the UI. */
+export async function shareDesign(project: Pick<Project, "name" | "prompt">, graph: Graph, guide: SharedStep[] = []): Promise<string> {
+  const design: SharedDesign = { format: FORMAT, version: VERSION, name: project.name, prompt: project.prompt, graph, ...(guide.length && { guide }) };
   const headers: Record<string, string> = { "content-type": "application/json" };
   if (shareKey) headers["x-oswi-key"] = shareKey;
   const response = await fetch(`${shareUrl}/api/share.php`, { method: "POST", headers, body: JSON.stringify(design) }).catch(() => {

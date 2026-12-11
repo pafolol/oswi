@@ -1,4 +1,4 @@
-import type { FabStep, GuideStep, Graph, Part, Wire } from "./types";
+import type { FabStep, GuideStep, Graph, Part, SharedStep, Wire } from "./types";
 
 export type Step =
   | { kind: "gather"; id: string }
@@ -34,6 +34,37 @@ export function steps(order: GuideStep[], graph: Graph, made: FabStep[]): Step[]
       }
       default:
         return [{ kind: s.kind, id: s.id }];
+    }
+  });
+}
+
+export const placeTitle = (part: Part) => `Coloca ${friendly(part.name)} en su lugar`;
+export const placeDetails = "Va donde brilla en la imagen. Con cinta o pegamento queda bien sujeta para un primer armado.";
+export const installTitle = (part: Part) => `Agrega ${friendly(part.name)}`;
+
+/**
+ * The steps of the guide that put parts together, for the phone's "Armar" mode: joining (`assemble` fabrication
+ * steps), placing a part and installing a bought one. Gathering, cutting, drilling, printing, wiring, programming
+ * and testing are left out. A step's `lit` parts are the ones it adds (`parts` also holds what they attach to),
+ * and a part is only listed in the first step that adds it.
+ */
+export function assemblySteps(all: Step[]): SharedStep[] {
+  const seen = new Set<string>();
+  return all.flatMap((s): SharedStep[] => {
+    const step = (title: string, details: string, ids: string[]) => {
+      const parts = ids.filter((id) => !seen.has(id));
+      parts.forEach((id) => seen.add(id));
+      return parts.length ? [{ title, details, parts }] : [];
+    };
+    switch (s.kind) {
+      case "fab":
+        return s.step.phase === "assemble" ? step(s.step.title, s.step.details.join("\n"), s.step.lit) : [];
+      case "place":
+        return step(placeTitle(s.part), placeDetails, [s.part.id]);
+      case "install":
+        return step(installTitle(s.part), s.part.bought?.install ?? "", [s.part.id]);
+      default:
+        return [];
     }
   });
 }

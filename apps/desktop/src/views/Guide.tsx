@@ -6,7 +6,7 @@ import { Board } from "../components/Board";
 import { PartPicture } from "../components/PartPicture";
 import { Button, Empty } from "../components/ui";
 import Viewport, { type BuildStep } from "../components/Viewport";
-import { colorName, friendly, steps, type Step } from "../lib/guide";
+import { colorName, friendly, installTitle, placeDetails, placeTitle, steps, type Step } from "../lib/guide";
 import { useStore } from "../lib/store";
 import { plainFinding } from "../lib/story";
 import type { FabStep } from "../lib/types";
@@ -166,9 +166,9 @@ function Instructions({ step, hole, onHole }: { step: Step; hole: number; onHole
       const component = step.part.catalog_id ? catalog[step.part.catalog_id] : undefined;
       return (
         <>
-          {title(`Coloca ${friendly(step.part.name)} en su lugar`)}
+          {title(placeTitle(step.part))}
           {component && <PartPicture catalogId={component.id} className="w-full" />}
-          <p>Va donde brilla en la imagen. Con cinta o pegamento queda bien sujeta para un primer armado.</p>
+          <p>{placeDetails}</p>
           {component && <p className="text-muted">{component.description}</p>}
         </>
       );
@@ -176,7 +176,7 @@ function Instructions({ step, hole, onHole }: { step: Step; hole: number; onHole
     case "install":
       return (
         <>
-          {title(`Agrega ${friendly(step.part.name)}`)}
+          {title(installTitle(step.part))}
           <p>{step.part.bought?.install}</p>
           <p className="rounded-2xl bg-active p-3">
             <span className="block text-[12px] text-muted">Esta pieza se compra. Brilla en la imagen.</span>

@@ -1,6 +1,7 @@
 import { Check, Copy, Loader2, Share2, X } from "lucide-react";
 import QRCode from "qrcode";
 import { useRef, useState } from "react";
+import { assemblySteps, steps } from "../lib/guide";
 import { shareDesign } from "../lib/share";
 import { useStore } from "../lib/store";
 import { Button } from "./ui";
@@ -23,7 +24,8 @@ export function ShareDialog() {
     setShared({ status: "loading" });
     setCopied(false);
     try {
-      const url = await shareDesign(snapshot.project, snapshot.graph);
+      const guide = assemblySteps(steps(snapshot.guide, snapshot.graph, snapshot.fabrication?.steps ?? []));
+      const url = await shareDesign(snapshot.project, snapshot.graph, guide);
       const svg = await QRCode.toString(url, { type: "svg", margin: 1 });
       if (id === attempt.current) setShared({ status: "ready", url, qr: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}` });
     } catch (error) {

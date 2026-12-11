@@ -353,6 +353,15 @@ export interface SharedDesign {
   name: string;
   prompt: string;
   graph: Graph;
+  /** Assembly steps in build order; absent in older links. Mirrors `SharedStep` in share.rs. */
+  guide?: SharedStep[];
+}
+
+/** One assembly step of a shared design: `parts` are graph part ids put in place or joined in it. */
+export interface SharedStep {
+  title: string;
+  details: string;
+  parts: string[];
 }
 
 export type GuideStep =

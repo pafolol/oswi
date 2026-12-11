@@ -15,6 +15,19 @@ pub struct SharedDesign {
     #[serde(default)]
     pub prompt: String,
     pub graph: ProductGraph,
+    /// Assembly steps in build order, so a phone can walk through the build. Absent in older links.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub guide: Vec<SharedStep>,
+}
+
+/// One assembly step: the parts (graph part ids) that get put in place or joined in it.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SharedStep {
+    pub title: String,
+    #[serde(default)]
+    pub details: String,
+    #[serde(default)]
+    pub parts: Vec<String>,
 }
 
 impl SharedDesign {
@@ -25,6 +38,7 @@ impl SharedDesign {
             name: name.into(),
             prompt: prompt.into(),
             graph,
+            guide: Vec::new(),
         }
     }
 
@@ -67,5 +81,29 @@ mod tests {
         let mut blank = back;
         blank.name = "  ".into();
         assert!(blank.check().is_err());
+    }
+
+    #[test]
+    fn guide_is_optional_and_round_trips() {
+        let graph = serde_json::to_string(&ProductGraph::default()).unwrap();
+        let old = format!(r#"{{"format":"oswi.design","version":1,"name":"Rover","graph":{graph}}}"#);
+        let design: SharedDesign = serde_json::from_str(&old).unwrap();
+        assert!(design.guide.is_empty());
+        let bare = format!(r#"{{"format":"oswi.design","version":1,"name":"Rover","graph":{graph},"guide":[{{"title":"Revisa"}}]}}"#);
+        let step = &serde_json::from_str::<SharedDesign>(&bare).unwrap().guide[0];
+        assert!(step.details.is_empty() && step.parts.is_empty());
+        assert!(!serde_json::to_string(&design).unwrap().contains("guide"));
+
+        let mut with = design;
+        with.guide.push(SharedStep {
+            title: "Une la tapa".into(),
+            details: "Atornilla.".into(),
+            parts: vec!["lid".into()],
+        });
+        let back: SharedDesign =
+            serde_json::from_str(&serde_json::to_string(&with).unwrap()).unwrap();
+        assert_eq!(back.guide.len(), 1);
+        assert_eq!(back.guide[0].title, "Une la tapa");
+        assert_eq!(back.guide[0].parts, ["lid"]);
     }
 }
