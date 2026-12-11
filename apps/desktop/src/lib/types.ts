@@ -329,6 +329,7 @@ export interface ShopLine {
   price_low: number | null;
   price_high: number | null;
   price_seen_in_a_store: boolean;
+  optional: boolean;
   pinout_unverified: boolean;
   stores: { store: string; price: number | null }[];
   material: boolean;
@@ -337,6 +338,8 @@ export interface ShopLine {
 export interface ShoppingList {
   prices_checked_on: string;
   total_low: number;
+  optional_low: number;
+  optional_high: number;
   total_high: number;
   budget_usd: number | null;
   parts_without_price: number;

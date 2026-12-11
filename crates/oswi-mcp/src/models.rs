@@ -53,7 +53,8 @@ const BY_NAME: &[(&str, &str)] = &[
     ("silla de oficina", "cat-silla-oficina"),
     ("silla", "cat-silla-madera"),
     ("lámpara de escritorio", "cat-lampara-escritorio"),
-    ("monitor", "cat-monitor"),
+    ("monitor de computadora", "cat-monitor"),
+    ("monitor (", "cat-monitor"),
     ("libros", "cat-libros-pila"),
     ("suculenta", "cat-suculenta"),
     ("monstera", "cat-planta-monstera"),
@@ -66,6 +67,9 @@ const BY_NAME: &[(&str, &str)] = &[
 pub fn for_name(name: &str) -> Option<&'static str> {
     let name = name.to_lowercase();
     let name = name.strip_prefix("tu ").or_else(|| name.strip_prefix("tus ")).unwrap_or(&name);
+    if name == "monitor" {
+        return Some("cat-monitor");
+    }
     let (_, key) = BY_NAME.iter().find(|(start, _)| name.starts_with(start))?;
     BUILTIN.iter().any(|(k, _)| k == key).then_some(*key)
 }
@@ -127,5 +131,7 @@ mod tests {
         assert_eq!(for_name("Mosquetón de carga"), Some("cat-mosqueton-acero"));
         assert_eq!(for_name("Silla de oficina que ya tienes"), Some("cat-silla-oficina"));
         assert_eq!(for_name("Tornillos de la bisagra"), None);
+        assert_eq!(for_name("Tu monitor"), Some("cat-monitor"));
+        assert_eq!(for_name("Monitor de humedad"), None);
     }
 }

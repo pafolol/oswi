@@ -676,7 +676,7 @@ pub fn steps(
     if supplies.iter().any(|s| s.material == "finish-poly") {
         push(
             "finish",
-            "Protege la madera".into(),
+            "Protege la madera (opcional)".into(),
             vec!["Aplica una capa delgada con la brocha, déjala secar como indica la lata, lija suavemente y da una segunda capa.".into()],
             tools(&["Brocha"]),
             &all,
