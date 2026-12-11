@@ -119,7 +119,7 @@ footer .wrap{display:flex;gap:12px 24px;flex-wrap:wrap;justify-content:space-bet
       </div>
     </div>
     <div class="window">
-      <img src="img/esp32-en-la-app.jpg" width="1600" height="1000" alt="La app OSWI mostrando el ensamblaje 3D de un rover autónomo con un ESP32, ruedas y sensor ultrasónico, con las tarjetas de los agentes a la derecha.">
+      <img src="img/producto.jpg" width="1600" height="1000" alt="La app OSWI mostrando el ensamblaje 3D de un rover autónomo con un Arduino Nano, batería de 9 V, ruedas y tres sensores ultrasónicos, con el aviso “No wiring problems found” y las tarjetas de los agentes a la derecha.">
     </div>
   </div>
 </header>
@@ -127,7 +127,7 @@ footer .wrap{display:flex;gap:12px 24px;flex-wrap:wrap;justify-content:space-bet
 <section class="team band" id="equipo">
   <div class="wrap">
     <h2>Cada parte del producto tiene su especialista</h2>
-    <p class="intro">Escribes lo que quieres construir, como “un comedero que suelte una porción de croquetas con un servo cuando presiono un botón”. El agente jefe lo convierte en requisitos y tareas, y el equipo trabaja en paralelo sobre un mismo modelo del producto.</p>
+    <p class="intro">Escribes lo que quieres construir, como “un rover que esquive obstáculos, cueste menos de 100 dólares y se arme con piezas fáciles de conseguir”. El agente jefe lo convierte en requisitos y tareas, y el equipo trabaja en paralelo sobre un mismo modelo del producto.</p>
     <div class="roles">
       <div class="role"><i style="background:#7c3aed">C</i><h3>Chief</h3><p>Planea, reparte tareas con dependencias y espera tu aprobación en modo colaborativo.</p></div>
       <div class="role"><i style="background:#e11d48">E</i><h3>Electronics</h3><p>Elige componentes del catálogo, los cablea y pasa las reglas eléctricas.</p></div>
@@ -135,7 +135,7 @@ footer .wrap{display:flex;gap:12px 24px;flex-wrap:wrap;justify-content:space-bet
       <div class="role"><i style="background:#2563eb">F</i><h3>Firmware</h3><p>Escribe el programa para Arduino o ESP32 y lo compila.</p></div>
       <div class="role"><i style="background:#16a34a">Q</i><h3>Quality</h3><p>Revisa el diseño completo y abre una tarea de corrección si algo falla.</p></div>
     </div>
-    <div class="shot team-shot"><img src="img/equipo-mascotas.jpg" width="1600" height="1000" loading="lazy" alt="Pestaña Equipo: las mascotas de Chief, Electronics, Mechanical, Firmware y Quality arriba, y debajo el flujo de tareas conectadas que va completando el equipo."></div>
+    <div class="shot team-shot"><img src="img/equipo.jpg" width="1600" height="1000" loading="lazy" alt="Pestaña Equipo: las mascotas de Chief, Electronics, Mechanical, Firmware y Quality arriba, y debajo el flujo de tareas del rover, del plan a la revisión final, todas completadas."></div>
   </div>
 </section>
 
@@ -146,40 +146,49 @@ footer .wrap{display:flex;gap:12px 24px;flex-wrap:wrap;justify-content:space-bet
 
     <div class="stage">
       <div>
-        <div class="n">1 · Circuito</div>
+        <div class="n">1 · Describir</div>
+        <h3>Empiezas con una frase</h3>
+        <p>Escribe qué quieres hacer, elige Claude Code o Codex y decide si revisas el plan antes de que el equipo empiece o lo dejas en piloto automático.</p>
+      </div>
+      <div class="shot"><img src="img/inicio.jpg" width="1600" height="1000" loading="lazy" alt="Pantalla de inicio de OSWI con las cinco mascotas, la pregunta “What do you want to make?”, un cuadro para describir el producto y ejemplos como Obstacle-avoiding rover."></div>
+    </div>
+
+    <div class="stage">
+      <div>
+        <div class="n">2 · Circuito</div>
         <h3>Conexiones que puedes leer y que se revisan solas</h3>
         <p>El circuito se dibuja como un diagrama con pines reales. Al terminar corren las reglas eléctricas; si encuentran un error, crean una tarea para corregirlo.</p>
       </div>
-      <div class="shot"><img src="img/diseno-nuevo-circuito.jpg" width="1600" height="1000" loading="lazy" alt="Vista de circuito: botón conectado a D2 de un Arduino Uno y un servo conectado a D9, 5V y GND, con el aviso “Circuit looks good”."></div>
+      <div class="shot"><img src="img/circuito.jpg" width="1600" height="1000" loading="lazy" alt="Vista de circuito del rover: Arduino Nano, driver de motores, dos motores, tres sensores ultrasónicos, baterías e interruptores, con todos los cables por pin y el aviso “No wiring problems found”."></div>
     </div>
 
     <div class="stage">
       <div>
-        <div class="n">2 · Firmware</div>
-        <h3>Código que compila para tu placa</h3>
-        <p>El agente de firmware escribe el programa y OSWI lo compila con arduino-cli. Ves el uso de memoria y espacio antes de tocar hardware.</p>
-        <ul><li>Arduino Uno y ESP32</li><li>Pines comentados según el cableado</li></ul>
+        <div class="n">3 · Firmware</div>
+        <h3>Código organizado y listo para compilar</h3>
+        <p>El agente de firmware escribe el programa en varios archivos, con la configuración aparte y comentarios por pin. Con un botón lo compilas con arduino-cli y encuentras errores antes de cargarlo a la placa.</p>
+        <ul><li>Arduino Uno, Nano y ESP32</li><li>Ves el uso de memoria al compilar</li></ul>
       </div>
-      <div class="shot"><img src="img/codigo-compilado.jpg" width="1600" height="1000" loading="lazy" alt="Vista de código con un programa para Arduino Uno y el aviso “Compiles for Arduino Uno”, 4% de espacio de programa."></div>
+      <div class="shot"><img src="img/codigo.jpg" width="1600" height="1000" loading="lazy" alt="Vista de código del rover: pestañas config.h, sonar.h, sonar.cpp, rover.ino y README, con la máquina de estados del rover y el botón Compile."></div>
     </div>
 
     <div class="stage">
       <div>
-        <div class="n">3 · Armado</div>
+        <div class="n">4 · Armado</div>
         <h3>Una guía paso a paso, cable por cable</h3>
-        <p>La guía de armado te dice qué cable tomar y en qué pin va cada extremo, con el modelo 3D al lado. Si el diseño aún tiene problemas, te lo advierte antes de encenderlo.</p>
+        <p>Primero juntas las piezas con una lista para palomear. Después, la guía te dice qué cable tomar y en qué pin va cada extremo, con el modelo 3D al lado. Si el diseño aún tiene problemas, te lo advierte antes de encenderlo.</p>
       </div>
-      <div class="shot"><img src="img/guia-de-armado.jpg" width="1600" height="1000" loading="lazy" alt="Guía de armado de un rover autónomo en el paso 35 de 65, indicando conectar un cable rojo del regulador de 5V al ESP32."></div>
+      <div class="shot"><img src="img/guia.jpg" width="1600" height="1000" loading="lazy" alt="Guía de armado del rover en el paso 1 de 58: lista de piezas para palomear (Arduino Nano, driver, motores, sensores, baterías) junto al modelo 3D."></div>
     </div>
 
     <div class="stage">
       <div>
-        <div class="n">4 · Tienda</div>
+        <div class="n">5 · Tienda</div>
         <h3>Qué comprar y cuánto cuesta</h3>
         <p>La tienda lista cada pieza con un rango de precio y enlaces a varias tiendas. El asesor de compras responde preguntas como cuál es el total o qué pieza es la más cara.</p>
         <p>Los precios son aproximados y se consultan en el momento; revisa la tienda antes de comprar.</p>
       </div>
-      <div class="shot"><img src="img/tienda.jpg" width="1600" height="1000" loading="lazy" alt="Tienda de un rover autónomo con un total de 28 a 65 dólares: ESP32, driver de motores, motores, ruedas, sensor ultrasónico y servo, con el asesor de compras a la derecha."></div>
+      <div class="shot"><img src="img/tienda.jpg" width="1600" height="1000" loading="lazy" alt="Tienda del rover con un total de 43 a 78 dólares: Arduino Nano, driver de motores, motores, sensores ultrasónicos, baterías e interruptores con precios por tienda, y el asesor de compras a la derecha."></div>
     </div>
   </div>
 </section>
@@ -205,7 +214,7 @@ footer .wrap{display:flex;gap:12px 24px;flex-wrap:wrap;justify-content:space-bet
       <h3>Los agentes no tocan tu máquina</h3>
       <p>Claude Code corre sin herramientas integradas y Codex con un sandbox de solo lectura. Solo pueden cambiar el proyecto a través de las herramientas de OSWI, y cada rol tiene las suyas, revisadas en el servidor.</p>
       <p>El servidor de herramientas escucha solo en tu equipo, exige un token por sesión que se revoca al terminar y rechaza peticiones que vienen de un navegador.</p>
-      <div class="prompt"><span class="dot"></span><div><b>Ejemplo de pedido</b>Un rover que esquive obstáculos y parpadee un LED cuando detecte uno, sin pasarse del presupuesto.</div></div>
+      <div class="prompt"><span class="dot"></span><div><b>Ejemplo de pedido</b>Un rover autónomo que esquive obstáculos, cueste menos de 100 dólares y se arme con piezas fáciles de conseguir.</div></div>
     </div>
   </div>
 </section>
