@@ -110,6 +110,10 @@ final class ARHud: ObservableObject {
     @Published var scaleLabel: String?
     /// Tiny part currently shown at ~15 cm.
     @Published var enlarged = false
+    /// "Armar": the guide, the step shown (nil = mode off; `guide.count` = finished) and the see-through comparison.
+    @Published var guide: [GuideStep] = []
+    @Published var guideStep: Int?
+    @Published var compare = false
     /// True from tap until the drop has settled: move/turn/scale animations would fight it.
     var locked = false
     weak var view: ARView?
@@ -139,9 +143,35 @@ final class ARHud: ObservableObject {
     }
 
     /// Back to 1:1 after any pinch.
+    var realSizePending = false
+
     func resetSize(reduceMotion: Bool) {
         enlarged = false
         scale(to: 1, reduceMotion: reduceMotion)
+    }
+
+    /// Armar starts at real size, because the point is to hold the model against a physical build.
+    func enterGuide(_ steps: [GuideStep], reduceMotion: Bool) {
+        guard !steps.isEmpty else { return }
+        guide = steps
+        compare = false
+        // While the model is still dropping into place, scale(to:) is ignored: apply it once it lands.
+        if locked { realSizePending = true } else if placed { resetSize(reduceMotion: reduceMotion) }
+        goToStep(0)
+    }
+
+    func exitGuide() {
+        guideStep = nil
+        compare = false
+    }
+
+    func goToStep(_ step: Int) {
+        let clamped = min(max(step, 0), guide.count)
+        guideStep = clamped
+        let text = guide.indices.contains(clamped)
+            ? "\(GuideProgress.heading(step: clamped, count: guide.count)): \(guide[clamped].title)"
+            : "¡Listo! Tu proyecto quedó armado."
+        AccessibilityNotification.Announcement(text).post()
     }
 
     private var zoomTarget: Float = 1
@@ -215,7 +245,15 @@ struct ARProjectView: View {
             VStack(spacing: 10) {
                 topRow
                 let scaled = hud.scaleLabel != nil
-                if hud.placed, scaled || PlacementMath.isTiny(hud.extents) {
+                if hud.guideStep == nil, hud.placed, let steps = project.guide, !steps.isEmpty {
+                    Button { hud.enterGuide(steps, reduceMotion: reduceMotion) } label: {
+                        Label("Armar", systemImage: "list.number")
+                            .font(Theme.rounded(15)).padding(.horizontal, 18).frame(height: 44)
+                    }
+                    .buttonStyle(ARControlStyle())
+                    .accessibilityHint("Te lleva paso a paso para armarlo a tamaño real")
+                }
+                if hud.guideStep == nil, hud.placed, scaled || PlacementMath.isTiny(hud.extents) {
                     Button {
                         scaled ? hud.resetSize(reduceMotion: reduceMotion) : hud.toggleSize(reduceMotion: reduceMotion)
                     } label: {
@@ -245,13 +283,22 @@ struct ARProjectView: View {
                         .background(Self.glass, in: .capsule)
                         .transition(.opacity)
                 }
-                bottomRow
+                if let step = hud.guideStep {
+                    GuidePanel(guide: hud.guide, step: step, compare: hud.compare,
+                               previous: { hud.goToStep(step - 1) },
+                               next: { hud.goToStep(step + 1) },
+                               toggleCompare: { hud.compare.toggle() },
+                               rotate: { hud.rotate(reduceMotion: reduceMotion) },
+                               exit: { hud.exitGuide() })
+                } else {
+                    bottomRow
+                }
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
             .animation(reduceMotion ? nil : .snappy, value: hud.scaleLabel)
             .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: status.isEmpty)
-            if hud.placed { zoomButtons }
+            if hud.placed, hud.guideStep == nil { zoomButtons }
         }
         .sheet(item: $shot) { ActivitySheet(image: $0.image).presentationDetents([.medium, .large]) }
     }
@@ -479,6 +526,14 @@ private struct ARProjectContainer: UIViewRepresentable {
         private var spanX: (min: Float, max: Float) = (0, 0)
         /// 1:1 bounds in holder space, to resize the touch box when the scale changes.
         private var realBounds: BoundingBox?
+        /// Part entities by graph part id, so "Armar" can show, hide and highlight them one by one.
+        private var partEntities: [String: Entity] = [:]
+        private struct GuideKey: Equatable { var step: Int?; var compare: Bool }
+        private var appliedGuide = GuideKey(step: nil, compare: false)
+        /// Highlighted parts of the current step with their peak opacity; they pulse every frame.
+        private var pulsing: [(entity: Entity, peak: Float)] = []
+        /// Materials swapped out for the highlight tint, to put back.
+        private var originalMaterials: [ObjectIdentifier: [any RealityKit.Material]] = [:]
         var updates: Cancellable?
 
         init(project: Project, hud: ARHud, status: Binding<String>, skipped: Binding<Int>) {
@@ -540,6 +595,7 @@ private struct ARProjectContainer: UIViewRepresentable {
                 entity.position = placement.position
                 entity.orientation = placement.orientation
                 root.addChild(entity)
+                if let id = part.id { partEntities[id] = entity }
             }
             skipped.wrappedValue = missing
             if root.children.isEmpty {
@@ -720,10 +776,15 @@ private struct ARProjectContainer: UIViewRepresentable {
         /// Every frame: project each line's midpoint to the screen for the SwiftUI labels, and track the pinch scale.
         @MainActor private func tick() {
             guard let view, let model else { return }
+            syncGuide()
             guard anchor != nil else { updatePreview(in: view); return }
             guard model.scene != nil else { return }
             for gesture in gestures where gesture.isEnabled == hud.locked { gesture.isEnabled = !hud.locked }
             if let pending, anchor?.isAnchored == true || Date() > pending.deadline { reveal(model, pending) }
+            if !hud.locked, hud.realSizePending {
+                hud.realSizePending = false
+                if hud.guideStep != nil { hud.resetSize(reduceMotion: UIAccessibility.isReduceMotionEnabled) }
+            }
             if !hud.locked {
                 let scale = model.scale.x
                 let label = PlacementMath.scaleLabel(scale)
@@ -736,7 +797,8 @@ private struct ARProjectContainer: UIViewRepresentable {
             dims?.isEnabled = hud.showDims
             if let sizeGhost {
                 let scale = model.scale.x
-                sizeGhost.isEnabled = !hud.locked && pending == nil && hud.scaleLabel != nil // shown with the scale chip
+                // Shown with the scale chip; Armar is always 1:1 and the ghost has every part, so it stays away.
+                sizeGhost.isEnabled = !hud.locked && pending == nil && hud.scaleLabel != nil && hud.guideStep == nil
                 if sizeGhost.isEnabled {
                     sizeGhost.orientation = model.orientation
                     let offset = PlacementMath.ghostOffset(minX: spanX.min, maxX: spanX.max, factor: scale)
@@ -763,6 +825,59 @@ private struct ARProjectContainer: UIViewRepresentable {
                 }
             }
             if hud.dimLabels.labels != labels { hud.dimLabels.labels = labels }
+        }
+
+        // MARK: Armar glue (the rules live in GuideProgress)
+
+        private static let highlight = SimpleMaterial(color: UIColor(hex: "FFD84D"), roughness: 0.45, isMetallic: false)
+
+        /// Re-applies the look only when the step or "Comparar" changed; the pulse of highlighted parts runs every frame.
+        @MainActor private func syncGuide() {
+            let key = GuideKey(step: hud.guideStep, compare: hud.compare)
+            if key != appliedGuide {
+                appliedGuide = key
+                applyGuide(key)
+            }
+            guard !pulsing.isEmpty else { return }
+            let pulse = UIAccessibility.isReduceMotionEnabled ? 1 : GuideProgress.pulse(at: CACurrentMediaTime())
+            for (entity, peak) in pulsing { entity.components.set(OpacityComponent(opacity: peak * pulse)) }
+        }
+
+        @MainActor private func applyGuide(_ key: GuideKey) {
+            pulsing = []
+            for (id, entity) in partEntities {
+                guard let step = key.step else {
+                    entity.isEnabled = true
+                    setMaterials(of: entity, tinted: false)
+                    entity.components.remove(OpacityComponent.self)
+                    continue
+                }
+                let look = GuideProgress.look(GuideProgress.state(of: id, at: step, in: hud.guide), compare: key.compare)
+                entity.isEnabled = look.visible
+                setMaterials(of: entity, tinted: look.highlighted)
+                if look.opacity < 1 {
+                    entity.components.set(OpacityComponent(opacity: look.opacity))
+                } else {
+                    entity.components.remove(OpacityComponent.self)
+                }
+                if look.highlighted { pulsing.append((entity, look.opacity)) }
+            }
+        }
+
+        private func setMaterials(of part: Entity, tinted: Bool) {
+            Self.forEachEntity(part) { entity in
+                guard var model = entity.components[ModelComponent.self] else { return }
+                let key = ObjectIdentifier(entity)
+                if tinted {
+                    if originalMaterials[key] == nil { originalMaterials[key] = model.materials }
+                    model.materials = model.materials.map { _ in Self.highlight }
+                } else if let original = originalMaterials.removeValue(forKey: key) {
+                    model.materials = original
+                } else {
+                    return
+                }
+                entity.components.set(model)
+            }
         }
 
         @objc private func userGestured(_ gesture: UIGestureRecognizer) {
@@ -812,7 +927,8 @@ private struct ARProjectContainer: UIViewRepresentable {
                 pinchStart = model.scale.x
                 userGestured(gesture)
             }
-            guard gesture.state == .changed, !hud.locked else { return }
+            // Armar compares against a real build: it stays at real size.
+            guard gesture.state == .changed, !hud.locked, hud.guideStep == nil else { return }
             model.scale = SIMD3(repeating: PlacementMath.clampScale(pinchStart * Float(gesture.scale)))
         }
 

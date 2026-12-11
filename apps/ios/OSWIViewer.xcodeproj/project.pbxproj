@@ -83,6 +83,7 @@
 		79F943F7B06324E70F6396EF /* capacitor.usdz in Resources */ = {isa = PBXBuildFile; fileRef = EB7C95C1B83BD2717B3EF397 /* capacitor.usdz */; };
 		7C41A328795B47A88572ACFC /* battery-9v.jpg in Resources */ = {isa = PBXBuildFile; fileRef = C1AB2DC35EDB4170EEF274C7 /* battery-9v.jpg */; };
 		7DBB6E8BA725CA109B9D6DB2 /* mq2-gas.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 59557FA847A77CDEA27BB632 /* mq2-gas.usdz */; };
+		7F354F66511CB8AFA9787C7B /* GuideProgressTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 007105F7ED467336B5FBCBD1 /* GuideProgressTests.swift */; };
 		802C946E18E87B3E763F3ABC /* speaker.jpg in Resources */ = {isa = PBXBuildFile; fileRef = A4A724F9BDB7C8498123ECFA /* speaker.jpg */; };
 		813862ED713F9B5D0EF207BB /* woodworking.webp in Resources */ = {isa = PBXBuildFile; fileRef = F157B781C9E4ED0E90A5FFB4 /* woodworking.webp */; };
 		85B7F7F1A953172F8B06EDBC /* boost-converter.usdz in Resources */ = {isa = PBXBuildFile; fileRef = DA957C45249B2B76D59B034E /* boost-converter.usdz */; };
@@ -131,6 +132,7 @@
 		BC056636E0BA834D34C125ED /* transistor.usdz in Resources */ = {isa = PBXBuildFile; fileRef = E499A73373DF05AA59D6FA77 /* transistor.usdz */; };
 		BD0B96EA91B80D2CFF72F1F8 /* water-pump-mini.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 2F85066342579A9DC89FE819 /* water-pump-mini.jpg */; };
 		BD0EFFCD8C79CEF2CE1DD8FC /* arduino-uno-r3.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 7A85B4E86F575BFC854555FE /* arduino-uno-r3.usdz */; };
+		BD7DAB7762D1B7F69BF47712 /* AssemblyGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9812040A664B58663235CD7 /* AssemblyGuide.swift */; };
 		BD99CD1E5CF6066448202FEE /* dht22.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 0C59052D909F3E9FBFAFDAA8 /* dht22.jpg */; };
 		BEF56BE5081A49D0640AD29A /* ComponentDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B1910F1C5580BCB27DF355 /* ComponentDetailView.swift */; };
 		BF0D104D9AD2E654505CF7D8 /* esp32-c3-mini.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 2F19A316F0099FBB572F5928 /* esp32-c3-mini.usdz */; };
@@ -198,6 +200,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		007105F7ED467336B5FBCBD1 /* GuideProgressTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideProgressTests.swift; sourceTree = "<group>"; };
 		029C406ADB751559337BE4DF /* resistor-1k.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "resistor-1k.jpg"; sourceTree = "<group>"; };
 		057F3CEB1A35F517DFE703E6 /* quality.webp */ = {isa = PBXFileReference; path = quality.webp; sourceTree = "<group>"; };
 		0894FBDC477615811B90B2A6 /* chief.webp */ = {isa = PBXFileReference; path = chief.webp; sourceTree = "<group>"; };
@@ -350,6 +353,7 @@
 		D4FA8667E62EDB5437213992 /* electronics.webp */ = {isa = PBXFileReference; path = electronics.webp; sourceTree = "<group>"; };
 		D5C75B96CD4B9E50D0322AFE /* teensy-4-0.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "teensy-4-0.jpg"; sourceTree = "<group>"; };
 		D7DAE91E412E393908469E9A /* led-5mm.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "led-5mm.usdz"; sourceTree = "<group>"; };
+		D9812040A664B58663235CD7 /* AssemblyGuide.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssemblyGuide.swift; sourceTree = "<group>"; };
 		D9847DC67CAA682AF968CAA3 /* fan-30mm.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "fan-30mm.jpg"; sourceTree = "<group>"; };
 		D9C48DA2B2E66483BB167AF2 /* stepper-28byj48.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "stepper-28byj48.jpg"; sourceTree = "<group>"; };
 		DA2389035F893DD9BC452F9B /* microphone-max4466.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "microphone-max4466.jpg"; sourceTree = "<group>"; };
@@ -395,6 +399,7 @@
 			isa = PBXGroup;
 			children = (
 				619156C68F39152CEF3257D6 /* ARProjectView.swift */,
+				D9812040A664B58663235CD7 /* AssemblyGuide.swift */,
 				B871AD56546D2D92215F9E8F /* Board.json */,
 				A1B1910F1C5580BCB27DF355 /* ComponentDetailView.swift */,
 				74F920A8CC44401118F40926 /* ComponentsView.swift */,
@@ -582,6 +587,7 @@
 			isa = PBXGroup;
 			children = (
 				9A744D720467C02ED35414BF /* DimLabelTests.swift */,
+				007105F7ED467336B5FBCBD1 /* GuideProgressTests.swift */,
 				C000D72DB1355095C11A0EB4 /* LabelLayoutTests.swift */,
 				92010AD801C4264405BB08B8 /* ModelCacheTests.swift */,
 				8CE1CD3F7618D5AB69D14CED /* PartLoadingTests.swift */,
@@ -864,6 +870,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				1D027E87638B34E455EC8171 /* ARProjectView.swift in Sources */,
+				BD7DAB7762D1B7F69BF47712 /* AssemblyGuide.swift in Sources */,
 				BEF56BE5081A49D0640AD29A /* ComponentDetailView.swift in Sources */,
 				4C070B9CC42BEA8D0A761B02 /* ComponentsView.swift in Sources */,
 				88A84A41B3687C02D24A5FC1 /* HomeView.swift in Sources */,
@@ -880,6 +887,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				ADB0B84B60DD9C64AC372DBE /* DimLabelTests.swift in Sources */,
+				7F354F66511CB8AFA9787C7B /* GuideProgressTests.swift in Sources */,
 				71774EA68FD422BAB73E6DF7 /* LabelLayoutTests.swift in Sources */,
 				8B3406E5DA6593F2BD60C5A2 /* ModelCacheTests.swift in Sources */,
 				CE1C9022DA5CD430CA2C58F9 /* PartLoadingTests.swift in Sources */,

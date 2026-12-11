@@ -73,4 +73,42 @@ final class SharedDesignTests: XCTestCase {
         let link = URL(string: "https://oswi.pafodev.com/p/abcd1234")!
         XCTAssertEqual(ProjectLoader.jsonURL(from: link)?.absoluteString, "https://oswi.pafodev.com/p/abcd1234.json")
     }
+
+    // MARK: Armar guide
+
+    private func design(guide: String?) -> Data {
+        Data("""
+        {"format":"oswi.design","version":1,"name":"Rover",
+         "graph":{"parts":[
+           {"id":"p1","name":"Board","catalog_id":"esp32-s3-devkitc","custom":null,"position":[0,0,0],"rotation":[0,0,0]},
+           {"id":"p2","name":"Plate","catalog_id":null,"custom":{"shape":"box","size":[40,10,40],"color":"#ff8800"},"position":[0,0,0],"rotation":[0,0,0]}
+         ]}\(guide.map { ",\"guide\":" + $0 } ?? "")}
+        """.utf8)
+    }
+
+    func testDecodesGuideAndPartIDs() throws {
+        let project = try ProjectLoader.decode(design(guide: #"""
+        [{"title":"Base","details":"Pon la placa","parts":["p2"]},{"title":"Cerebro","details":"","parts":["p1"]}]
+        """#), from: url)
+        XCTAssertEqual(project.guide?.count, 2)
+        XCTAssertEqual(project.guide?[0], GuideStep(title: "Base", details: "Pon la placa", parts: ["p2"]))
+        XCTAssertEqual(project.guide?[1].parts, ["p1"])
+        XCTAssertEqual(project.parts?.map(\.id), ["p1", "p2"])
+    }
+
+    func testOldDesignHasNoGuide() throws {
+        XCTAssertNil(try ProjectLoader.decode(design(guide: nil), from: url).guide)
+        XCTAssertNil(try ProjectLoader.decode(design(), from: url).guide)
+    }
+
+    func testBrokenGuideKeepsTheDesign() throws {
+        let project = try ProjectLoader.decode(design(guide: #"[{"details":"sin título"}]"#), from: url)
+        XCTAssertNil(project.guide)
+        XCTAssertEqual(project.parts?.count, 2)
+    }
+
+    func testStepWithoutDetailsOrPartsStillDecodes() throws {
+        let project = try ProjectLoader.decode(design(guide: #"[{"title":"Revisa"}]"#), from: url)
+        XCTAssertEqual(project.guide, [GuideStep(title: "Revisa")])
+    }
 }

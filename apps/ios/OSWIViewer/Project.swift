@@ -15,6 +15,9 @@ struct Project: Codable, Identifiable, Hashable {
     /// A shared design (`format: "oswi.design"`): the whole assembly instead of a single `model`.
     var parts: [Part]?
 
+    /// Optional assembly steps of a shared design, in order. Nil or empty: no "Armar" mode.
+    var guide: [GuideStep]?
+
     /// One part of a shared design, in the desktop's units: millimetres, degrees, Y up, origin at the base.
     struct Part: Codable, Hashable {
         struct Custom: Codable, Hashable {
@@ -27,9 +30,11 @@ struct Project: Codable, Identifiable, Hashable {
         let custom: Custom?
         let position: SIMD3<Float>
         let rotation: SIMD3<Float>
+        /// The graph id that `GuideStep.parts` refers to.
+        var id: String? = nil
 
         enum CodingKeys: String, CodingKey {
-            case name, custom, position, rotation
+            case id, name, custom, position, rotation
             case catalogID = "catalog_id"
         }
 
@@ -89,6 +94,16 @@ enum ProjectLoader {
             struct Graph: Decodable { let parts: [Project.Part] }
             let name: String?
             let graph: Graph?
+            let guide: [GuideStep]?
+
+            enum CodingKeys: String, CodingKey { case name, graph, guide }
+            init(from decoder: Decoder) throws {
+                let c = try decoder.container(keyedBy: CodingKeys.self)
+                name = try c.decodeIfPresent(String.self, forKey: .name)
+                graph = try c.decodeIfPresent(Graph.self, forKey: .graph)
+                // A broken `guide` must not cost the user the whole design: it just means no Armar mode.
+                guide = try? c.decodeIfPresent([GuideStep].self, forKey: .guide)
+            }
         }
         let decoder = JSONDecoder()
         let header = try? decoder.decode(Header.self, from: data)
@@ -101,7 +116,7 @@ enum ProjectLoader {
         guard (header?.version ?? 1) <= 1 else { throw failure("Este diseño es de una versión más nueva de OSWI. Actualiza la app.") }
         guard let shared = try? decoder.decode(Shared.self, from: data) else { throw failure("El diseño está incompleto o dañado.") }
         guard let name = shared.name, let graph = shared.graph else { throw failure("El diseño está incompleto o dañado.") }
-        return Project(id: url.deletingPathExtension().lastPathComponent, name: name, parts: graph.parts, sourceURL: url)
+        return Project(id: url.deletingPathExtension().lastPathComponent, name: name, parts: graph.parts, guide: shared.guide, sourceURL: url)
     }
 
     private static func failure(_ message: String) -> Error {
