@@ -11,7 +11,7 @@ export async function shareDesign(project: Pick<Project, "name" | "prompt">, gra
   const headers: Record<string, string> = { "content-type": "application/json" };
   if (shareKey) headers["x-oswi-key"] = shareKey;
   const response = await fetch(`${shareUrl}/api/share.php`, { method: "POST", headers, body: JSON.stringify(design) }).catch(() => {
-    throw new Error("No se pudo conectar para compartir. Revisa tu conexión a internet.");
+    throw new Error("No se pudo llegar al servidor de compartir. Revisa tu internet o inténtalo más tarde.");
   });
   if (response.status === 403) throw new Error("La clave de compartir no es válida.");
   if (response.status === 413) throw new Error("El diseño es demasiado grande para compartirlo.");
