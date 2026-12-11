@@ -547,7 +547,7 @@ export default function Viewport({ step, hole = 1, onHole }: { step?: BuildStep;
 
       {playing && !step && motions.length > 0 && (
         <p className="pointer-events-none absolute bottom-16 left-1/2 -translate-x-1/2 rounded-full bg-glass px-3 py-1 text-[12px] whitespace-nowrap shadow-float backdrop-blur-xl">
-          {motions.map((m) => m.name).join(". ")}. Movimiento ilustrativo, no probado.
+          {motions.length === 1 ? `${motions[0].name}. ` : ""}Movimiento ilustrativo, no probado.
         </p>
       )}
 
