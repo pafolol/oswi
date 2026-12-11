@@ -36,8 +36,8 @@ def make():
     b.header("female_up", run([P("A%d" % n, "analog_in") for n in range(8, 16)], 2900, 100), lab=lab_b, inward=(0, 1), stub=5.2)
     inner = [P("5V", "power_out", "5V", v=5.0)] + [D(n) for n in range(22, 54, 2)] + [gnd()]
     outer = [P("5V", "power_out", "", v=5.0)] + [D(n) for n in range(23, 54, 2)] + [P("GND", "ground", "")]
-    b.header("female_up", [(s, mm(3700, 0)[0], mm(0, 1950 - 100 * i)[1]) for i, s in enumerate(inner)], lab=(-1, 0, 1.75, 0, 0.9), inward=(-1, 0), stub=5.0)
-    b.header("female_up", [(s, mm(3800, 0)[0], mm(0, 1950 - 100 * i)[1]) for i, s in enumerate(outer)], lab=(1, 0, 1.7, 0, 0.9))
+    b.header("female_up", [(s, mm(3700, 0)[0], mm(0, 2000 - 100 * i)[1]) for i, s in enumerate(inner)], lab=(-1, 0, 1.75, 0, 0.9), inward=(-1, 0), stub=5.0)
+    b.header("female_up", [(s, mm(3800, 0)[0], mm(0, 2000 - 100 * i)[1]) for i, s in enumerate(outer)], lab=(1, 0, 1.7, 0, 0.9))
     b.header("male_up", [(NC(), 12.83 + 2.54 * i, -1.27 + 2.54 * j) for j in range(3) for i in range(2)], catalog=False, pad=1.7)
     b.header("male_up", [(NC(), -38.06 + 2.54 * i, 17.6 + 2.54 * j) for j in range(2) for i in range(3)], catalog=False, pad=1.7)
     for (x, y) in ((550, 100), (600, 2000), (2600, 300), (2600, 1400), (3550, 2000), (3800, 100)):

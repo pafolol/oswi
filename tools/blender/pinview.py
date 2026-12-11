@@ -16,7 +16,16 @@ PIXELS = 1000
 MARGIN = 0.06
 
 # Boards are shown the way their makers draw them: the USB end up for an Arduino, down for an ESP32.
-TURNS = {"arduino-uno-r3": "cw", "arduino-nano": "cw", "esp32-devkitc": "ccw"}
+TURNS = {
+    "arduino-uno-r3": "cw",
+    "arduino-nano": "cw",
+    "arduino-mega-2560": "cw",
+    "raspberry-pi-pico-w": "cw",
+    "esp32-devkitc": "ccw",
+    "esp32-s3-devkitc": "ccw",
+    "esp32-c3-mini": "ccw",
+    "esp8266-nodemcu": "ccw",
+}
 
 
 def reset():

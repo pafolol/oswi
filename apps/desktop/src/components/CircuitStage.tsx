@@ -15,7 +15,18 @@ const PLUG = new THREE.Vector3(2.7, 8, 2.7);
 
 type Placed = { part: Part; component: Component; x: number; z: number };
 
-const UPRIGHT: Record<string, number> = { "arduino-uno-r3": -Math.PI / 2, "arduino-nano": -Math.PI / 2, "esp32-devkitc": Math.PI / 2 };
+const CW = -Math.PI / 2;
+const CCW = Math.PI / 2;
+const UPRIGHT: Record<string, number> = {
+  "arduino-uno-r3": CW,
+  "arduino-nano": CW,
+  "arduino-mega-2560": CW,
+  "raspberry-pi-pico-w": CW,
+  "esp32-devkitc": CCW,
+  "esp32-s3-devkitc": CCW,
+  "esp32-c3-mini": CCW,
+  "esp8266-nodemcu": CCW,
+};
 const turnOf = (c: Component) => UPRIGHT[c.id] ?? 0;
 const footprint = (c: Component): [number, number] => (turnOf(c) ? [c.dimensions_mm[2], c.dimensions_mm[0]] : [c.dimensions_mm[0], c.dimensions_mm[2]]);
 

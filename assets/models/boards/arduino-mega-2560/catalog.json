@@ -4,7 +4,8 @@
   "name": "Arduino Mega 2560 Rev3",
   "manufacturer": "Arduino",
   "category": "microcontroller",
-  "description": "Placa de desarrollo con ATmega2560, 54 pines digitales y 16 entradas analógicas, lógica de 5 V. Se alimenta por VIN o por USB.",
+  "description": "Placa de desarrollo con ATmega2560, 54 pines digitales y 16 entradas anal\u00f3gicas, l\u00f3gica de 5 V. Se alimenta por VIN o por USB.",
+  "keywords": "Arduino Mega 2560 Rev3. ATmega2560 development board with 54 digital pins and 16 analog inputs, 5 V logic, powered through VIN or USB.",
   "dimensions_mm": [
     101.52,
     15.0,
@@ -477,7 +478,7 @@
       "position": [
         43.18,
         10.1,
-        -22.86
+        -24.13
       ],
       "voltage": 5.0
     },
@@ -487,7 +488,7 @@
       "position": [
         43.18,
         10.1,
-        -20.32
+        -21.59
       ],
       "max_voltage": 5.5
     },
@@ -497,7 +498,7 @@
       "position": [
         43.18,
         10.1,
-        -17.78
+        -19.05
       ],
       "max_voltage": 5.5
     },
@@ -507,7 +508,7 @@
       "position": [
         43.18,
         10.1,
-        -15.24
+        -16.51
       ],
       "max_voltage": 5.5
     },
@@ -517,7 +518,7 @@
       "position": [
         43.18,
         10.1,
-        -12.7
+        -13.97
       ],
       "max_voltage": 5.5
     },
@@ -527,7 +528,7 @@
       "position": [
         43.18,
         10.1,
-        -10.16
+        -11.43
       ],
       "max_voltage": 5.5
     },
@@ -537,7 +538,7 @@
       "position": [
         43.18,
         10.1,
-        -7.62
+        -8.89
       ],
       "max_voltage": 5.5
     },
@@ -547,7 +548,7 @@
       "position": [
         43.18,
         10.1,
-        -5.08
+        -6.35
       ],
       "max_voltage": 5.5
     },
@@ -557,7 +558,7 @@
       "position": [
         43.18,
         10.1,
-        -2.54
+        -3.81
       ],
       "max_voltage": 5.5
     },
@@ -567,7 +568,7 @@
       "position": [
         43.18,
         10.1,
-        0.0
+        -1.27
       ],
       "max_voltage": 5.5
     },
@@ -577,7 +578,7 @@
       "position": [
         43.18,
         10.1,
-        2.54
+        1.27
       ],
       "max_voltage": 5.5
     },
@@ -587,7 +588,7 @@
       "position": [
         43.18,
         10.1,
-        5.08
+        3.81
       ],
       "max_voltage": 5.5
     },
@@ -597,7 +598,7 @@
       "position": [
         43.18,
         10.1,
-        7.62
+        6.35
       ],
       "max_voltage": 5.5
     },
@@ -607,7 +608,7 @@
       "position": [
         43.18,
         10.1,
-        10.16
+        8.89
       ],
       "max_voltage": 5.5
     },
@@ -617,7 +618,7 @@
       "position": [
         43.18,
         10.1,
-        12.7
+        11.43
       ],
       "max_voltage": 5.5
     },
@@ -627,7 +628,7 @@
       "position": [
         43.18,
         10.1,
-        15.24
+        13.97
       ],
       "max_voltage": 5.5
     },
@@ -637,7 +638,7 @@
       "position": [
         43.18,
         10.1,
-        17.78
+        16.51
       ],
       "max_voltage": 5.5
     },
@@ -647,7 +648,7 @@
       "position": [
         43.18,
         10.1,
-        20.32
+        19.05
       ]
     },
     {
@@ -656,7 +657,7 @@
       "position": [
         45.72,
         10.1,
-        -22.86
+        -24.13
       ],
       "voltage": 5.0
     },
@@ -666,7 +667,7 @@
       "position": [
         45.72,
         10.1,
-        -20.32
+        -21.59
       ],
       "max_voltage": 5.5
     },
@@ -676,7 +677,7 @@
       "position": [
         45.72,
         10.1,
-        -17.78
+        -19.05
       ],
       "max_voltage": 5.5
     },
@@ -686,7 +687,7 @@
       "position": [
         45.72,
         10.1,
-        -15.24
+        -16.51
       ],
       "max_voltage": 5.5
     },
@@ -696,7 +697,7 @@
       "position": [
         45.72,
         10.1,
-        -12.7
+        -13.97
       ],
       "max_voltage": 5.5
     },
@@ -706,7 +707,7 @@
       "position": [
         45.72,
         10.1,
-        -10.16
+        -11.43
       ],
       "max_voltage": 5.5
     },
@@ -716,7 +717,7 @@
       "position": [
         45.72,
         10.1,
-        -7.62
+        -8.89
       ],
       "max_voltage": 5.5
     },
@@ -726,7 +727,7 @@
       "position": [
         45.72,
         10.1,
-        -5.08
+        -6.35
       ],
       "max_voltage": 5.5
     },
@@ -736,7 +737,7 @@
       "position": [
         45.72,
         10.1,
-        -2.54
+        -3.81
       ],
       "max_voltage": 5.5
     },
@@ -746,7 +747,7 @@
       "position": [
         45.72,
         10.1,
-        0.0
+        -1.27
       ],
       "max_voltage": 5.5
     },
@@ -756,7 +757,7 @@
       "position": [
         45.72,
         10.1,
-        2.54
+        1.27
       ],
       "max_voltage": 5.5
     },
@@ -766,7 +767,7 @@
       "position": [
         45.72,
         10.1,
-        5.08
+        3.81
       ],
       "max_voltage": 5.5
     },
@@ -776,7 +777,7 @@
       "position": [
         45.72,
         10.1,
-        7.62
+        6.35
       ],
       "max_voltage": 5.5
     },
@@ -786,7 +787,7 @@
       "position": [
         45.72,
         10.1,
-        10.16
+        8.89
       ],
       "max_voltage": 5.5
     },
@@ -796,7 +797,7 @@
       "position": [
         45.72,
         10.1,
-        12.7
+        11.43
       ],
       "max_voltage": 5.5
     },
@@ -806,7 +807,7 @@
       "position": [
         45.72,
         10.1,
-        15.24
+        13.97
       ],
       "max_voltage": 5.5
     },
@@ -816,7 +817,7 @@
       "position": [
         45.72,
         10.1,
-        17.78
+        16.51
       ],
       "max_voltage": 5.5
     },
@@ -826,7 +827,7 @@
       "position": [
         45.72,
         10.1,
-        20.32
+        19.05
       ]
     }
   ],
