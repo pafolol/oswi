@@ -35,6 +35,7 @@ function PositionEditor({ part }: { part: Part }) {
 export function PartCard({ part }: { part: Part }) {
   const component = useStore((s) => (part.catalog_id ? s.catalog[part.catalog_id] : undefined));
   const graph = useStore((s) => s.snapshot!.graph);
+  const material = useStore((s) => (part.solid ? s.materials[part.solid.material] : undefined));
   const size = component?.dimensions_mm ?? part.custom!.size;
   const links = graph.wires.flatMap((w) =>
     w.from.part === part.id ? [{ id: w.id, color: w.color, mine: w.from.pin, other: w.to }] : w.to.part === part.id ? [{ id: w.id, color: w.color, mine: w.to.pin, other: w.from }] : [],
@@ -51,7 +52,13 @@ export function PartCard({ part }: { part: Part }) {
           <X size={15} />
         </Button>
       </div>
-      <p className="text-muted">{size.join(" × ")} mm</p>
+      <p className="text-muted">{size.map((v) => Math.round(v * 10) / 10).join(" × ")} mm</p>
+      {material && <p className="mt-1">{material.name}</p>}
+      {part.resolved && part.resolved.holes.length > 0 && (
+        <p className="text-muted">
+          {part.resolved.holes.length} {part.resolved.holes.length === 1 ? "hole" : "holes"}
+        </p>
+      )}
       {component && <p className="selectable mt-2">{component.description}</p>}
       {component?.verification === "unverified" && <p className="mt-2 text-warn">Check size and pins against the real part before building.</p>}
       {links.length > 0 && (
@@ -66,12 +73,14 @@ export function PartCard({ part }: { part: Part }) {
           ))}
         </ul>
       )}
-      <details className="mt-3">
-        <summary className="cursor-pointer text-muted">Move this part</summary>
-        <div className="mt-2">
-          <PositionEditor part={part} />
-        </div>
-      </details>
+      {!part.solid && (
+        <details className="mt-3">
+          <summary className="cursor-pointer text-muted">Move this part</summary>
+          <div className="mt-2">
+            <PositionEditor part={part} />
+          </div>
+        </details>
+      )}
     </motion.div>
   );
 }

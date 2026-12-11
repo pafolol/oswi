@@ -2794,12 +2794,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "oswi-fabrication"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "libc",
+ "oswi-catalog",
+ "oswi-core",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "oswi-firmware"
 version = "0.1.0"
 dependencies = [
  "anyhow",
  "libc",
  "oswi-core",
+ "serde",
  "serde_json",
  "tokio",
 ]
@@ -2813,6 +2827,7 @@ dependencies = [
  "oswi-catalog",
  "oswi-core",
  "oswi-electronics",
+ "oswi-fabrication",
  "oswi-firmware",
  "oswi-storage",
  "serde",
@@ -2841,10 +2856,14 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "axum",
+ "base64 0.22.1",
+ "chrono",
  "futures",
  "oswi-catalog",
  "oswi-core",
  "oswi-electronics",
+ "oswi-fabrication",
+ "oswi-firmware",
  "oswi-mcp",
  "oswi-providers",
  "oswi-storage",

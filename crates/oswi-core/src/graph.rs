@@ -1,4 +1,5 @@
 use crate::event::EventPayload;
+use crate::fabrication::{self, Joint, Parameter, Resolved, Solid, SolidShape};
 use oswi_catalog::{Catalog, Shape};
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
@@ -16,6 +17,13 @@ pub struct Geometry {
     pub color: String,
 }
 
+/// Something the user buys ready-made and fits into the product.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct Bought {
+    pub search: String,
+    pub install: String,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Part {
     pub id: String,
@@ -24,6 +32,12 @@ pub struct Part {
     pub custom: Option<Geometry>,
     pub position: [f32; 3],
     pub rotation: [f32; 3],
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub solid: Option<Solid>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resolved: Option<Resolved>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bought: Option<Bought>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]
@@ -55,6 +69,12 @@ pub struct ProductGraph {
     pub firmware: Vec<FirmwareFile>,
     #[serde(default)]
     pub counter: u32,
+    #[serde(default)]
+    pub parameters: Vec<Parameter>,
+    #[serde(default)]
+    pub joints: Vec<Joint>,
+    #[serde(default)]
+    pub budget_usd: Option<f64>,
 }
 
 #[derive(Debug, Clone)]
@@ -63,11 +83,18 @@ pub enum Patch {
     AddAssumption { text: String },
     AddComponent { catalog_id: String, name: Option<String>, position: Option<[f32; 3]> },
     AddMechanicalPart { name: String, geometry: Geometry, position: [f32; 3], rotation: [f32; 3] },
+    AddBoughtPart { name: String, geometry: Geometry, position: [f32; 3], rotation: [f32; 3], bought: Bought },
     MovePart { part_id: String, position: [f32; 3], rotation: Option<[f32; 3]> },
     RemovePart { part_id: String },
     Connect { from: PinRef, to: PinRef, color: Option<String> },
     Disconnect { wire_id: String },
     WriteFirmware { path: String, content: String },
+    SetParameter { name: String, label: Option<String>, value: f32, min: Option<f32>, max: Option<f32> },
+    AddSolid { name: String, solid: Solid },
+    UpdateSolid { part_id: String, name: Option<String>, solid: Solid },
+    AddJoint { a: String, b: String, hardware: Option<String>, count: u32, glue: bool },
+    RemoveJoint { joint_id: String },
+    SetBudget { usd: f64 },
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -84,6 +111,8 @@ pub enum PatchError {
     DuplicateWire,
     #[error("a pin cannot be wired to itself")]
     SelfWire,
+    #[error("no material `{0}`; use search_materials to find valid ids")]
+    UnknownMaterial(String),
     #[error("{0}")]
     Invalid(String),
 }
@@ -276,6 +305,9 @@ impl ProductGraph {
                     custom: None,
                     position,
                     rotation: [0.0; 3],
+                    solid: None,
+                    resolved: None,
+                    bought: None,
                 };
                 self.parts.push(part.clone());
                 Ok(vec![EventPayload::ComponentAdded { part }])
@@ -293,6 +325,36 @@ impl ProductGraph {
                     custom: Some(geometry),
                     position: check_vector(position)?,
                     rotation: check_vector(rotation)?,
+                    solid: None,
+                    resolved: None,
+                    bought: None,
+                };
+                self.parts.push(part.clone());
+                Ok(vec![EventPayload::ComponentAdded { part }])
+            }
+            Patch::AddBoughtPart { name, geometry, position, rotation, bought } => {
+                let name = check_text("name", &name)?;
+                let bought = Bought { search: check_text("search", &bought.search)?, install: check_text("install", &bought.install)? };
+                if geometry.size.iter().any(|s| !s.is_finite() || *s <= 0.0 || *s > 6_000.0) {
+                    return Err(PatchError::Invalid("each size must be between 0 and 6000 mm".into()));
+                }
+                let hex = geometry.color.strip_prefix('#').unwrap_or("");
+                if hex.len() != 6 || !hex.chars().all(|c| c.is_ascii_hexdigit()) {
+                    return Err(PatchError::Invalid("color must look like #aabbcc".into()));
+                }
+                if self.parts.len() >= MAX_PARTS {
+                    return Err(PatchError::Invalid(format!("a project is limited to {MAX_PARTS} parts")));
+                }
+                let part = Part {
+                    id: self.next_id("B"),
+                    name,
+                    catalog_id: None,
+                    custom: Some(geometry),
+                    position: check_vector(position)?,
+                    rotation: check_vector(rotation)?,
+                    solid: None,
+                    resolved: None,
+                    bought: Some(bought),
                 };
                 self.parts.push(part.clone());
                 Ok(vec![EventPayload::ComponentAdded { part }])
@@ -309,6 +371,13 @@ impl ProductGraph {
                 if let Some(r) = rotation {
                     part.rotation = r;
                 }
+                if let Some(solid) = &mut part.solid {
+                    solid.position = position.map(Into::into);
+                    solid.rotation = part.rotation;
+                }
+                if let Some(resolved) = &mut part.resolved {
+                    resolved.position = position;
+                }
                 Ok(vec![EventPayload::ComponentMoved { part_id, position, rotation: part.rotation }])
             }
             Patch::RemovePart { part_id } => {
@@ -323,6 +392,13 @@ impl ProductGraph {
                     .collect();
                 self.wires.retain(|w| w.from.part != part_id && w.to.part != part_id);
                 self.parts.retain(|p| p.id != part_id);
+                events.extend(
+                    self.joints
+                        .iter()
+                        .filter(|j| j.a == part_id || j.b == part_id)
+                        .map(|j| EventPayload::JointRemoved { joint_id: j.id.clone() }),
+                );
+                self.joints.retain(|j| j.a != part_id && j.b != part_id);
                 events.push(EventPayload::ComponentRemoved { part_id });
                 Ok(events)
             }
@@ -362,7 +438,144 @@ impl ProductGraph {
                 }
                 Ok(vec![EventPayload::FirmwareUpdated { file }])
             }
+            Patch::SetParameter { name, label, value, min, max } => {
+                if !fabrication::is_parameter_name(&name) {
+                    return Err(PatchError::Invalid("a parameter name uses lowercase letters, digits and `_`".into()));
+                }
+                let existing = self.parameters.iter().find(|p| p.name == name);
+                let min = min.or_else(|| existing.and_then(|p| p.min));
+                let max = max.or_else(|| existing.and_then(|p| p.max));
+                if !value.is_finite() || min.is_some_and(|m| value < m) || max.is_some_and(|m| value > m) {
+                    let range = |v: Option<f32>| v.map_or("any".into(), |v| v.to_string());
+                    return Err(PatchError::Invalid(format!("`{name}` must be between {} and {}", range(min), range(max))));
+                }
+                let label = label
+                    .or_else(|| existing.map(|p| p.label.clone()))
+                    .unwrap_or_else(|| name.replace('_', " "));
+                let parameter = Parameter { name: name.clone(), label, value, min, max };
+                let mut parameters = self.parameters.clone();
+                match parameters.iter().position(|p| p.name == name) {
+                    Some(at) => parameters[at] = parameter.clone(),
+                    None if parameters.len() < 60 => parameters.push(parameter.clone()),
+                    None => return Err(PatchError::Invalid("a project is limited to 60 parameters".into())),
+                }
+                let mut events = vec![EventPayload::ParameterChanged { parameter }];
+                let mut parts = self.parts.clone();
+                for part in &mut parts {
+                    let Some(solid) = part.solid.clone() else { continue };
+                    let before = part.resolved.clone();
+                    Self::regenerate(catalog, part, solid, &parameters)
+                        .map_err(|e| PatchError::Invalid(format!("that value breaks `{}`: {e}", part.name)))?;
+                    if part.resolved != before {
+                        events.push(EventPayload::PartUpdated { part: part.clone() });
+                    }
+                }
+                self.parameters = parameters;
+                self.parts = parts;
+                Ok(events)
+            }
+            Patch::AddSolid { name, solid } => {
+                if self.parts.len() >= MAX_PARTS {
+                    return Err(PatchError::Invalid(format!("a project is limited to {MAX_PARTS} parts")));
+                }
+                let mut part = Part {
+                    id: String::new(),
+                    name: check_text("name", &name)?,
+                    catalog_id: None,
+                    custom: None,
+                    position: [0.0; 3],
+                    rotation: [0.0; 3],
+                    solid: None,
+                    resolved: None,
+                    bought: None,
+                };
+                Self::regenerate(catalog, &mut part, solid, &self.parameters)?;
+                part.id = self.next_id("M");
+                self.parts.push(part.clone());
+                Ok(vec![EventPayload::ComponentAdded { part }])
+            }
+            Patch::UpdateSolid { part_id, name, solid } => {
+                let parameters = self.parameters.clone();
+                let part = self
+                    .parts
+                    .iter_mut()
+                    .find(|p| p.id == part_id)
+                    .ok_or_else(|| PatchError::UnknownPart(part_id.clone()))?;
+                let mut updated = part.clone();
+                if let Some(name) = name {
+                    updated.name = check_text("name", &name)?;
+                }
+                Self::regenerate(catalog, &mut updated, solid, &parameters)?;
+                *part = updated.clone();
+                Ok(vec![EventPayload::PartUpdated { part: updated }])
+            }
+            Patch::AddJoint { a, b, hardware, count, glue } => {
+                for id in [&a, &b] {
+                    if self.part(id).is_none() {
+                        return Err(PatchError::UnknownPart(id.clone()));
+                    }
+                }
+                if a == b {
+                    return Err(PatchError::Invalid("a joint needs two different parts".into()));
+                }
+                if let Some(id) = &hardware
+                    && !catalog.material(id).is_some_and(|m| m.form == oswi_catalog::Form::Hardware)
+                {
+                    return Err(PatchError::UnknownMaterial(id.clone()));
+                }
+                let soft = [&a, &b].iter().any(|id| {
+                    self.part(id)
+                        .and_then(|p| p.solid.as_ref())
+                        .and_then(|s| catalog.material(&s.material))
+                        .is_some_and(|m| m.family == oswi_catalog::Family::Textile)
+                });
+                if hardware.is_none() && !glue && !soft {
+                    return Err(PatchError::Invalid("say what holds the joint: hardware, glue, or both. Only fabric and rope can be sewn or tied without either".into()));
+                }
+                if self.joints.iter().any(|j| (j.a == a && j.b == b) || (j.a == b && j.b == a)) {
+                    return Err(PatchError::Invalid("those parts are already joined".into()));
+                }
+                let count = if hardware.is_some() { count.clamp(1, 40) } else { 0 };
+                let joint = Joint { id: self.next_id("J"), a, b, hardware, count, glue };
+                self.joints.push(joint.clone());
+                Ok(vec![EventPayload::JointAdded { joint }])
+            }
+            Patch::SetBudget { usd } => {
+                if !usd.is_finite() || usd <= 0.0 || usd > 1_000_000.0 {
+                    return Err(PatchError::Invalid("the budget must be a positive amount in US dollars".into()));
+                }
+                self.budget_usd = Some(usd);
+                Ok(vec![EventPayload::BudgetSet { usd }])
+            }
+            Patch::RemoveJoint { joint_id } => {
+                let before = self.joints.len();
+                self.joints.retain(|j| j.id != joint_id);
+                if self.joints.len() == before {
+                    return Err(PatchError::Invalid(format!("no joint `{joint_id}`")));
+                }
+                Ok(vec![EventPayload::JointRemoved { joint_id }])
+            }
         }
+    }
+
+    fn regenerate(catalog: &Catalog, part: &mut Part, solid: Solid, parameters: &[Parameter]) -> Result<(), PatchError> {
+        let material = catalog.material(&solid.material).filter(|m| m.form.is_stock()).ok_or_else(|| PatchError::UnknownMaterial(solid.material.clone()))?;
+        let resolved = fabrication::resolve(&solid, parameters).map_err(PatchError::Invalid)?;
+        part.position = resolved.position;
+        part.rotation = check_vector(solid.rotation)?;
+        part.custom = Some(Geometry {
+            shape: match solid.shape {
+                SolidShape::Cylinder => Shape::Cylinder,
+                SolidShape::Sling => Shape::Sling,
+                _ => Shape::Box,
+            },
+            size: resolved.size,
+            color: material.color.clone(),
+        });
+        part.catalog_id = None;
+        part.solid = Some(solid);
+        part.resolved = Some(resolved);
+        Ok(())
     }
 
     fn default_wire_color(&self, catalog: &Catalog, a: &PinRef, b: &PinRef) -> String {

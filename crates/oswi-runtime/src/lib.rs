@@ -4,6 +4,8 @@ pub use engine::{Engine, MAX_CONCURRENT_AGENTS};
 pub use oswi_storage::Update;
 
 use anyhow::{Context, Result, bail};
+use base64::Engine as _;
+use base64::engine::general_purpose::STANDARD as BASE64;
 use oswi_catalog::Catalog;
 use oswi_core::{Mode, Patch, ProductGraph, ProviderKind, Role, SharedDesign};
 use oswi_storage::{ManagedPostgres, Origin, Store};
@@ -20,6 +22,7 @@ pub struct App {
     pub engine: Engine,
     postgres: Option<Arc<ManagedPostgres>>,
     data_dir: PathBuf,
+    monitor: Arc<tokio::sync::Mutex<Option<oswi_firmware::Monitor>>>,
 }
 
 #[derive(Deserialize)]
@@ -41,9 +44,34 @@ struct ImportProject {
 }
 
 #[derive(Deserialize)]
+struct ParameterValue {
+    id: Uuid,
+    name: String,
+    value: f32,
+}
+
+#[derive(Deserialize)]
 struct ShopLink {
-    component: String,
+    #[serde(default)]
+    component: Option<String>,
+    #[serde(default)]
+    id: Option<Uuid>,
+    #[serde(default)]
+    part: Option<String>,
     store: String,
+}
+
+#[derive(Deserialize)]
+struct Upload {
+    id: Uuid,
+    port: String,
+    hash: String,
+}
+
+#[derive(Deserialize)]
+struct SerialStart {
+    id: Uuid,
+    port: String,
 }
 
 #[derive(Deserialize)]
@@ -107,6 +135,7 @@ fn project_name(prompt: &str) -> String {
     let clause = stripped.split([',', '.', ';']).next().unwrap_or(stripped);
     let clause = clause.split(" that ").next().unwrap_or(clause);
     let clause = clause.split(" with ").next().unwrap_or(clause);
+    let clause = clause.split(" using ").next().unwrap_or(clause);
     let mut words: Vec<&str> = clause.split_whitespace().take(6).collect();
     while words.last().is_some_and(|w| ["a", "an", "the", "and", "or", "of", "to", "for", "in", "on"].contains(w)) {
         words.pop();
@@ -132,11 +161,12 @@ impl App {
         };
         let catalog = Arc::new(Catalog::builtin()?);
         let engine = Engine::new(store, catalog, data_dir.join("workspaces")).await?;
-        Ok(Self { engine, postgres, data_dir: data_dir.to_owned() })
+        Ok(Self { engine, postgres, data_dir: data_dir.to_owned(), monitor: Arc::default() })
     }
 
     pub async fn shutdown(&self) {
         self.engine.cancel_all();
+        self.close_monitor().await;
         tokio::time::sleep(std::time::Duration::from_millis(300)).await;
         self.engine.store.close().await;
         if let Some(postgres) = &self.postgres
@@ -144,6 +174,28 @@ impl App {
         {
             tracing::warn!(%error, "could not stop PostgreSQL");
         }
+    }
+
+    async fn close_monitor(&self) {
+        if let Some(monitor) = self.monitor.lock().await.take() {
+            monitor.stop().await;
+        }
+    }
+
+    /// The build booklet for a project, redrawn only when something in it changed.
+    async fn booklet(&self, id: Uuid) -> Result<PathBuf> {
+        let (project, graph, _, _) = self.engine.store.snapshot(id).await?;
+        let workshop = oswi_fabrication::Workshop::load(&oswi_mcp::workshop_file(&self.engine.exports));
+        let job = |date: &str| oswi_mcp::booklet_job(project.name.trim_end_matches(" using"), &graph, &self.engine.catalog, &workshop, date);
+        let key = oswi_fabrication::booklet_key(&job(""));
+        let folder = self.engine.exports.join(format!("{id}-booklet"));
+        let file = folder.join("booklet.pdf");
+        if file.is_file() && tokio::fs::read_to_string(folder.join("key")).await.is_ok_and(|saved| saved == key) {
+            return Ok(file);
+        }
+        let file = oswi_fabrication::booklet(job(&chrono::Local::now().format("%Y-%m-%d").to_string()), &folder).await?;
+        tokio::fs::write(folder.join("key"), key).await?;
+        Ok(file)
     }
 
     pub async fn dispatch(&self, method: &str, input: Value) -> Result<Value> {
@@ -157,6 +209,7 @@ impl App {
                 "roles": Role::ALL.map(|r| json!({ "id": r, "title": r.title() })),
             }),
             "catalog.list" => json!(self.engine.catalog.all()),
+            "catalog.materials" => json!(self.engine.catalog.materials()),
             "projects.list" => json!(store.projects().await?),
             "projects.create" => {
                 let new: CreateProject = params(input)?;
@@ -196,8 +249,26 @@ impl App {
             "projects.snapshot" => {
                 let by: ById = params(input)?;
                 let (project, graph, tasks, events) = store.snapshot(by.id).await?;
-                let findings = oswi_electronics::check(&graph, &self.engine.catalog);
+                let mut findings = oswi_mcp::check_project(&graph, &self.engine.catalog);
+                let fabrication = oswi_fabrication::uses_fabrication(&graph)
+                    .then(|| oswi_fabrication::plan(&graph, &self.engine.catalog));
+                let folder = self.engine.exports.join(by.id.to_string());
+                let files = oswi_fabrication::read_manifest(&folder, &graph, &self.engine.catalog).await;
+                if let Some(manifest) = &files {
+                    findings.extend(manifest.findings(&graph));
+                    findings.sort_by_key(|f| f.severity);
+                }
+                let steps = fabrication.as_ref().map(|p| p.steps.as_slice()).unwrap_or_default();
+                let workshop = oswi_fabrication::Workshop::load(&oswi_mcp::workshop_file(&self.engine.exports));
+                findings.extend(workshop.check(&graph, &self.engine.catalog));
+                findings.sort_by_key(|f| f.severity);
+                let missing_tools = workshop.missing(steps);
+                let guide = oswi_mcp::guide_order(&graph, &self.engine.catalog, steps);
                 json!({
+                    "guide": guide,
+                    "missingTools": missing_tools,
+                    "fabrication": fabrication,
+                    "files": files,
                     "project": project,
                     "graph": graph,
                     "tasks": tasks,
@@ -243,6 +314,49 @@ impl App {
                 let report = oswi_mcp::compile_project(store, &self.engine.catalog, &self.engine.builds, by.id, Origin::default()).await?;
                 json!(report)
             }
+            "device.status" => {
+                let by: ById = params(input)?;
+                let graph = store.graph(by.id).await?;
+                let fqbn = oswi_mcp::board_of(&graph, &self.engine.catalog)?;
+                json!({
+                    "fqbn": fqbn,
+                    "hash": oswi_firmware::program_hash(&graph.firmware, fqbn),
+                    "ports": oswi_firmware::list_ports().await?,
+                })
+            }
+            "device.upload" => {
+                let request: Upload = params(input)?;
+                if self.engine.is_running(request.id) {
+                    bail!("wait for your team to finish before uploading");
+                }
+                let graph = store.graph(request.id).await?;
+                let fqbn = oswi_mcp::board_of(&graph, &self.engine.catalog)?;
+                if oswi_firmware::program_hash(&graph.firmware, fqbn) != request.hash {
+                    bail!("the program changed since you confirmed. Check it and upload again.");
+                }
+                self.close_monitor().await;
+                oswi_firmware::upload(&graph.firmware, fqbn, &request.port, &self.engine.builds.join(request.id.to_string())).await?;
+                json!(null)
+            }
+            "serial.start" => {
+                let request: SerialStart = params(input)?;
+                let graph = store.graph(request.id).await?;
+                self.close_monitor().await;
+                let monitor = oswi_firmware::Monitor::start(&request.port, oswi_firmware::baud_rate(&graph.firmware)).await?;
+                *self.monitor.lock().await = Some(monitor);
+                json!(null)
+            }
+            "serial.read" => {
+                let after = input.get("after").and_then(Value::as_u64).unwrap_or(0);
+                match self.monitor.lock().await.as_mut() {
+                    Some(monitor) => json!({ "open": monitor.alive(), "lines": monitor.since(after) }),
+                    None => json!({ "open": false, "lines": [] }),
+                }
+            }
+            "serial.stop" => {
+                self.close_monitor().await;
+                json!(null)
+            }
             "shop.list" => {
                 let graph = store.graph(params::<ById>(input)?.id).await?;
                 json!(oswi_mcp::shopping_list(&graph, &self.engine.catalog))
@@ -262,9 +376,72 @@ impl App {
             }
             "shop.open" => {
                 let link: ShopLink = params(input)?;
-                let url = oswi_mcp::store_url(&self.engine.catalog, &link.component, &link.store).context("there is no link for that part")?;
+                let url = match (&link.component, link.id, &link.part) {
+                    (Some(component), _, _) => oswi_mcp::store_url(&self.engine.catalog, component, &link.store),
+                    (None, Some(id), Some(part)) => {
+                        let graph = store.graph(id).await?;
+                        graph.part(part).and_then(|p| p.bought.as_ref()).and_then(|b| oswi_mcp::search_url(&b.search, &link.store))
+                    }
+                    _ => None,
+                }
+                .context("there is no link for that part")?;
                 std::process::Command::new("/usr/bin/open").arg(&url).spawn().context("could not open your browser")?;
                 json!(url)
+            }
+            "parameters.set" => {
+                let set: ParameterValue = params(input)?;
+                if self.engine.is_running(set.id) {
+                    bail!("wait for your team to finish before changing dimensions");
+                }
+                let graph = store.graph(set.id).await?;
+                let parameter = graph.parameters.iter().find(|p| p.name == set.name).context("there is no such dimension")?;
+                let patch = Patch::SetParameter {
+                    min: parameter.min.map(|m| m.min(set.value)),
+                    max: parameter.max.map(|m| m.max(set.value)),
+                    name: set.name,
+                    label: None,
+                    value: set.value,
+                };
+                store.apply_patch(&self.engine.catalog, set.id, Origin::default(), patch).await?;
+                json!(null)
+            }
+            "files.generate" => {
+                let by: ById = params(input)?;
+                if self.engine.is_running(by.id) {
+                    bail!("wait for your team to finish before building files");
+                }
+                json!(oswi_mcp::generate_files(store, &self.engine.catalog, &self.engine.exports, by.id, Origin::default()).await?)
+            }
+            "workshop.get" => json!(oswi_fabrication::Workshop::load(&oswi_mcp::workshop_file(&self.engine.exports))),
+            "workshop.set" => {
+                let workshop: oswi_fabrication::Workshop = params(input)?;
+                let file = oswi_mcp::workshop_file(&self.engine.exports);
+                if let Some(folder) = file.parent() {
+                    std::fs::create_dir_all(folder)?;
+                }
+                workshop.save(&file)?;
+                json!(null)
+            }
+            "booklet.open" => {
+                let quiet = input.get("quiet").and_then(Value::as_bool).unwrap_or(false);
+                let file = self.booklet(params::<ById>(input)?.id).await?;
+                if !quiet {
+                    std::process::Command::new("/usr/bin/open").arg(&file).spawn().context("could not open the booklet")?;
+                }
+                json!(file.display().to_string())
+            }
+            "booklet.data" => {
+                let file = self.booklet(params::<ById>(input)?.id).await?;
+                json!(BASE64.encode(tokio::fs::read(&file).await?))
+            }
+            "files.reveal" => {
+                let by: ById = params(input)?;
+                let folder = self.engine.exports.join(by.id.to_string());
+                if !folder.is_dir() {
+                    bail!("build the files first");
+                }
+                std::process::Command::new("/usr/bin/open").arg(&folder).spawn().context("could not open the folder")?;
+                json!(null)
             }
             "checks.run" => {
                 self.engine.run_checks(params::<ById>(input)?.id).await?;
@@ -290,6 +467,9 @@ mod tests {
             custom: None,
             position: [0.0; 3],
             rotation: [0.0; 3],
+            solid: None,
+            resolved: None,
+            bought: None,
         }
     }
 

@@ -85,6 +85,9 @@ async fn creates_a_project_with_a_given_graph() {
         custom: None,
         position: [0.0; 3],
         rotation: [0.0; 3],
+        solid: None,
+        resolved: None,
+        bought: None,
     });
     let project = store
         .create_project_with_graph("Rover", "Build a rover", Mode::Autopilot, ProviderKind::ClaudeCode, None, graph)

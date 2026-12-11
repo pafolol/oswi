@@ -149,11 +149,34 @@ function Plan({ tasks }: { tasks: Task[] }) {
   );
 }
 
+function Question({ question, options, open }: { question: string; options: string[]; open: boolean }) {
+  const projectId = useStore((s) => s.snapshot!.project.id);
+  const running = useStore((s) => s.snapshot!.running);
+  return (
+    <div className={`rounded-2xl bg-raised p-4 shadow-float ${open ? "ring-2 ring-accent" : ""}`}>
+      <h2 className="text-[15px] leading-snug font-semibold">{question}</h2>
+      {open && (
+        <>
+          <div className="mt-3 flex flex-col gap-2">
+            {options.map((option) => (
+              <Button key={option} variant="secondary" className="!h-auto min-h-9 !justify-start py-1.5 text-left" disabled={running} onClick={() => void useStore.getState().run("projects.send", { id: projectId, text: option })}>
+                {option}
+              </Button>
+            ))}
+          </div>
+          <p className="mt-2 text-[12.5px] text-muted">Or type your own answer below.</p>
+        </>
+      )}
+    </div>
+  );
+}
+
 type Item =
   | { kind: "user"; seq: number; text: string }
   | { kind: "turn"; seq: number; turn: Turn }
   | { kind: "approval"; seq: number; id: string; role: RoleId; tool: string; input: unknown; resolved: boolean | null }
-  | { kind: "checks"; seq: number; errors: number };
+  | { kind: "checks"; seq: number; errors: number }
+  | { kind: "question"; seq: number; question: string; options: string[]; open: boolean };
 
 function build(events: OswiEvent[], turns: Turn[]): Item[] {
   const items: Item[] = turns.map((turn) => ({ kind: "turn", seq: turn.startSeq, turn }));
@@ -162,6 +185,8 @@ function build(events: OswiEvent[], turns: Turn[]): Item[] {
   for (const e of events) {
     const p = e.payload;
     if (p.type === "UserMessage") items.push({ kind: "user", seq: e.seq, text: p.text });
+    if (p.type === "QuestionAsked")
+      items.push({ kind: "question", seq: e.seq, question: p.question, options: p.options, open: !events.some((o) => o.seq > e.seq && o.payload.type === "UserMessage") });
     if (p.type === "ApprovalRequested")
       items.push({ kind: "approval", seq: e.seq, id: p.approval_id, role: p.role, tool: p.tool, input: p.input, resolved: resolved.get(p.approval_id) ?? null });
     if (p.type === "ValidationCompleted") items.push({ kind: "checks", seq: e.seq, errors: p.findings.filter((f) => f.severity === "error").length });
@@ -175,6 +200,7 @@ function build(events: OswiEvent[], turns: Turn[]): Item[] {
 function Composer() {
   const projectId = useStore((s) => s.snapshot!.project.id);
   const running = useStore((s) => s.snapshot!.running);
+  const asked = useStore((s) => s.snapshot!.events.findLast((e) => e.payload.type === "UserMessage" || e.payload.type === "QuestionAsked")?.payload.type === "QuestionAsked");
   const [text, setText] = useState("");
   const send = async () => {
     if (!text.trim() || running) return;
@@ -193,7 +219,7 @@ function Composer() {
         }}
         rows={1}
         aria-label="Describe a change"
-        placeholder={running ? "Your team is working…" : "What should change?"}
+        placeholder={running ? "Your team is working…" : asked ? "Type your answer" : "What should change?"}
         data-bare
         className="selectable field-sizing-content max-h-40 flex-1 resize-none bg-transparent py-1 outline-none placeholder:text-faint"
       />
@@ -244,10 +270,12 @@ export function Activity() {
               title={tasks.find((t) => t.key === item.turn.task)?.title ?? (item.turn.role === "chief" ? "Planning" : null)}
               defaultOpen={item.turn.session === lastChief && status !== "executing" && tasks.every((t) => t.status === "proposed" || t.status === "cancelled")}
             />
+          ) : item.kind === "question" ? (
+            <Question key={item.seq} question={item.question} options={item.options} open={item.open} />
           ) : item.kind === "checks" ? (
             <button key={item.seq} type="button" onClick={() => useStore.getState().setView("circuit")} className="flex w-full items-center justify-center gap-2 py-1 text-muted hover:text-ink">
               {item.errors ? <AlertTriangle size={15} className="text-danger" /> : <Check size={15} className="text-ok" />}
-              {item.errors ? `Wiring rules found ${plural(item.errors, "problem")}` : "Wiring rules: no problems found"}
+              {item.errors ? `Checks found ${plural(item.errors, "problem")}` : "Automatic checks passed. They don’t test strength or real hardware"}
             </button>
           ) : (
             <div key={item.seq} className="rounded-2xl bg-raised p-3 shadow-float ring-2 ring-warn">

@@ -1,11 +1,11 @@
 import { create } from "zustand";
 import { rpc, subscribe } from "./transport";
-import type { Component, OswiEvent, Project, RoleId, Snapshot, SystemStatus, Update } from "./types";
+import type { Component, Material, OswiEvent, Project, RoleId, Snapshot, SystemStatus, Update } from "./types";
 
-export type View = "product" | "guide" | "shop" | "circuit" | "team" | "code" | "components" | "history";
+export type View = "product" | "guide" | "shop" | "circuit" | "team" | "code" | "components" | "history" | "cuts" | "files" | "booklet";
 export type Mode = "simple" | "advanced";
 
-const simpleViews: View[] = ["product", "guide", "shop"];
+const simpleViews: View[] = ["product", "guide", "booklet", "cuts", "shop"];
 export type Theme = "light" | "dark";
 
 export interface Effect {
@@ -19,6 +19,7 @@ interface State {
   error: string | null;
   system: SystemStatus | null;
   catalog: Record<string, Component>;
+  materials: Record<string, Material>;
   projects: Project[];
   activeId: string | null;
   snapshot: Snapshot | null;
@@ -29,6 +30,7 @@ interface State {
   checked: { at: number; errors: number } | null;
   activityOpen: boolean;
   paletteOpen: boolean;
+  workshopOpen: boolean;
   theme: Theme;
   mode: Mode;
   boot: () => Promise<() => void>;
@@ -38,13 +40,25 @@ interface State {
   run: (method: string, params: Record<string, unknown>) => Promise<boolean>;
   setView: (view: View) => void;
   select: (part: string | null) => void;
-  toggle: (key: "activityOpen" | "paletteOpen") => void;
+  toggle: (key: "activityOpen" | "paletteOpen" | "workshopOpen") => void;
   setTheme: (theme: Theme) => void;
   setMode: (mode: Mode) => void;
   dismissError: () => void;
 }
 
-const graphEvents = new Set(["ComponentAdded", "ComponentRemoved", "ComponentMoved", "WireConnected", "WireDisconnected"]);
+const graphEvents = new Set([
+  "ComponentAdded",
+  "ComponentRemoved",
+  "ComponentMoved",
+  "WireConnected",
+  "WireDisconnected",
+  "ParameterChanged",
+  "PartUpdated",
+  "JointAdded",
+  "JointRemoved",
+  "FilesGenerated",
+  "BudgetSet",
+]);
 
 function reduce(snapshot: Snapshot, event: OswiEvent): Snapshot {
   const next: Snapshot = { ...snapshot, events: [...snapshot.events, event] };
@@ -88,6 +102,21 @@ function reduce(snapshot: Snapshot, event: OswiEvent): Snapshot {
     case "FirmwareUpdated":
       next.graph = { ...graph, firmware: [...graph.firmware.filter((f) => f.path !== p.file.path), p.file] };
       break;
+    case "PartUpdated":
+      next.graph = { ...graph, parts: graph.parts.map((x) => (x.id === p.part.id ? p.part : x)) };
+      break;
+    case "ParameterChanged": {
+      const list = graph.parameters ?? [];
+      const known = list.some((x) => x.name === p.parameter.name);
+      next.graph = { ...graph, parameters: known ? list.map((x) => (x.name === p.parameter.name ? p.parameter : x)) : [...list, p.parameter] };
+      break;
+    }
+    case "JointAdded":
+      next.graph = { ...graph, joints: [...(graph.joints ?? []).filter((j) => j.id !== p.joint.id), p.joint] };
+      break;
+    case "JointRemoved":
+      next.graph = { ...graph, joints: (graph.joints ?? []).filter((j) => j.id !== p.joint_id) };
+      break;
     case "ValidationCompleted":
       next.findings = p.findings;
       break;
@@ -111,6 +140,7 @@ function effectsOf(event: OswiEvent, effects: Record<string, Effect>): Record<st
   const at = performance.now();
   if (p.type === "ComponentAdded") return { ...effects, [p.part.id]: { at, role, kind: "add" } };
   if (p.type === "WireConnected") return { ...effects, [p.wire.id]: { at, role, kind: "wire" } };
+  if (p.type === "PartUpdated") return { ...effects, [p.part.id]: { at, role, kind: "touch" } };
   if (p.type === "ComponentMoved") return { ...effects, [p.part_id]: { at, role, kind: "touch" } };
   if (p.type === "ToolCalled") {
     const ids = [p.input?.part_id, p.input?.from_part, p.input?.to_part].filter((x): x is string => typeof x === "string");
@@ -176,6 +206,7 @@ export const useStore = create<State>((set, get) => {
     error: null,
     system: null,
     catalog: {},
+    materials: {},
     projects: [],
     activeId: null,
     snapshot: null,
@@ -186,18 +217,21 @@ export const useStore = create<State>((set, get) => {
     checked: null,
     activityOpen: true,
     paletteOpen: false,
+    workshopOpen: false,
     theme: initialTheme(),
     mode: (localStorage.getItem("oswi.mode") as Mode | null) ?? "simple",
 
     boot: async () => {
       const stop = subscribe(apply);
       try {
-        const [system, components, projects] = await Promise.all([
+        const [system, components, materials, projects] = await Promise.all([
           rpc<SystemStatus>("system.status"),
           rpc<Component[]>("catalog.list"),
+          rpc<Material[]>("catalog.materials"),
           rpc<Project[]>("projects.list"),
         ]);
-        set({ system, projects, catalog: Object.fromEntries(components.map((c) => [c.id, c])), ready: true, error: null });
+        const byId = <T extends { id: string }>(list: T[]) => Object.fromEntries(list.map((x) => [x.id, x]));
+        set({ system, projects, catalog: byId(components), materials: byId(materials), ready: true, error: null });
       } catch (error) {
         set({ ready: true, error: String(error instanceof Error ? error.message : error) });
       }
@@ -245,7 +279,7 @@ export const useStore = create<State>((set, get) => {
     },
 
     setView: (view) => {
-      if (get().mode === "simple" && ["circuit", "team", "code"].includes(view)) get().setMode("advanced");
+      if (get().mode === "simple" && ["circuit", "team", "code", "files"].includes(view)) get().setMode("advanced");
       set({ view });
     },
     select: (selectedPart) => set({ selectedPart }),

@@ -2,6 +2,74 @@ use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 
 const BUILTIN: &str = include_str!("../../../assets/catalog/components.json");
+const MATERIALS: &str = include_str!("../../../assets/catalog/materials.json");
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum Form {
+    Sheet,
+    Board,
+    Filament,
+    Hardware,
+    Supply,
+}
+
+impl Form {
+    pub fn is_stock(self) -> bool {
+        matches!(self, Form::Sheet | Form::Board | Form::Filament)
+    }
+}
+
+/// What a material behaves like, which decides how it is cut and joined.
+#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum Family {
+    #[default]
+    Wood,
+    Metal,
+    Plastic,
+    Textile,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Material {
+    pub id: String,
+    pub name: String,
+    pub form: Form,
+    #[serde(default)]
+    pub family: Family,
+    pub description: String,
+    pub color: String,
+    #[serde(default)]
+    pub thickness_mm: Option<f32>,
+    #[serde(default)]
+    pub width_mm: Option<f32>,
+    #[serde(default)]
+    pub length_mm: Option<f32>,
+    #[serde(default)]
+    pub drilling: Option<Drilling>,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum FastenerKind {
+    Screw,
+    Dowel,
+    Bolt,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Drilling {
+    pub kind: FastenerKind,
+    pub diameter_mm: f32,
+    pub hole_mm: f32,
+    #[serde(default)]
+    pub clearance_mm: Option<f32>,
+    #[serde(default)]
+    pub countersink_mm: Option<f32>,
+    #[serde(default)]
+    pub sources: Vec<String>,
+}
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
@@ -38,6 +106,8 @@ pub struct Pin {
 pub enum Shape {
     Box,
     Cylinder,
+    /// A hanging cloth: size is [length, depth of the curve, width].
+    Sling,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -107,6 +177,7 @@ pub enum CatalogError {
 #[derive(Debug, Clone)]
 pub struct Catalog {
     components: Vec<Component>,
+    materials: Vec<Material>,
     index: HashMap<String, usize>,
 }
 
@@ -135,7 +206,15 @@ impl Catalog {
                 return Err(CatalogError::DuplicateComponent(c.id.clone()));
             }
         }
-        Ok(Self { components, index })
+        Ok(Self { materials: serde_json::from_str(MATERIALS)?, components, index })
+    }
+
+    pub fn material(&self, id: &str) -> Option<&Material> {
+        self.materials.iter().find(|m| m.id == id)
+    }
+
+    pub fn materials(&self) -> &[Material] {
+        &self.materials
     }
 
     pub fn get(&self, id: &str) -> Option<&Component> {

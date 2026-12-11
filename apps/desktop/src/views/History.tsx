@@ -31,6 +31,18 @@ function summary(p: Payload): string {
       return `Updated ${p.file.path}`;
     case "ValidationCompleted":
       return `Checks finished with ${p.findings.length} findings`;
+    case "ParameterChanged":
+      return `${p.parameter.label} set to ${p.parameter.value} mm`;
+    case "PartUpdated":
+      return `Reshaped ${p.part.name} (${p.part.id})`;
+    case "JointAdded":
+      return `Joined ${p.joint.a} to ${p.joint.b}`;
+    case "JointRemoved":
+      return `Removed joint ${p.joint_id}`;
+    case "BudgetSet":
+      return `Budget set to $${p.usd}`;
+    case "FilesGenerated":
+      return p.message;
     case "ShopMessage":
       return `You asked about shopping: ${p.text}`;
     case "FirmwareCompiled":
@@ -39,6 +51,8 @@ function summary(p: Payload): string {
       return `Requirement ${p.requirement.id}: ${p.requirement.text}`;
     case "AssumptionAdded":
       return `Assumption: ${p.text}`;
+    case "QuestionAsked":
+      return `Your team asked: ${p.question}`;
     case "AgentMessage":
       return `${p.role}: ${p.text}`;
     case "ToolCalled":

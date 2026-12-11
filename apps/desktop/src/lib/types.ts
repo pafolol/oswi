@@ -1,4 +1,4 @@
-export type RoleId = "chief" | "electronics" | "mechanical" | "firmware" | "quality" | "economist";
+export type RoleId = "chief" | "electronics" | "mechanical" | "firmware" | "quality" | "economist" | "woodworking";
 export type ProviderKind = "claude_code" | "codex";
 export type Mode = "autopilot" | "collaborative";
 export type ProjectStatus = "idle" | "planning" | "awaiting_approval" | "executing" | "failed";
@@ -31,7 +31,7 @@ export interface Task {
 }
 
 export interface Primitive {
-  shape: "box" | "cylinder";
+  shape: "box" | "cylinder" | "sling";
   size: Vec3;
   position: Vec3;
   rotation: Vec3;
@@ -67,9 +67,121 @@ export interface Part {
   id: string;
   name: string;
   catalog_id: string | null;
-  custom: { shape: "box" | "cylinder"; size: Vec3; color: string } | null;
+  custom: { shape: "box" | "cylinder" | "sling"; size: Vec3; color: string } | null;
+  bought?: { search: string; install: string };
   position: Vec3;
   rotation: Vec3;
+  solid?: { shape: "box" | "cylinder" | "extrusion" | "shell"; material: string };
+  resolved?: {
+    size: Vec3;
+    position: Vec3;
+    holes: { axis: "x" | "y" | "z"; position: Vec3; diameter: number; depth: number | null; purpose: string }[];
+    fillet: number | null;
+    profile: [number, number][];
+    wall?: number | null;
+  };
+}
+
+export interface Parameter {
+  name: string;
+  label: string;
+  value: number;
+  min: number | null;
+  max: number | null;
+}
+
+export interface Joint {
+  id: string;
+  a: string;
+  b: string;
+  hardware: string | null;
+  count: number;
+  glue: boolean;
+}
+
+export interface Material {
+  id: string;
+  name: string;
+  form: "sheet" | "board" | "filament" | "hardware" | "supply";
+  description: string;
+  color: string;
+}
+
+export interface CutItem {
+  label: string;
+  material: string;
+  material_name: string;
+  quantity: number;
+  length_mm: number;
+  width_mm: number;
+  thickness_mm: number;
+  holes: number;
+  name: string;
+  parts: string[];
+}
+
+export interface Stock {
+  material: string;
+  name: string;
+  form: Material["form"];
+  length_mm: number;
+  width_mm: number;
+  pieces: { placements: { part: string; label: string; x: number; y: number; length: number; width: number }[] }[];
+  used_percent: number;
+  too_big: string[];
+  grams: number | null;
+}
+
+export interface FabStep {
+  id: string;
+  phase: string;
+  title: string;
+  details: string[];
+  tools: string[];
+  parts: string[];
+  lit: string[];
+  safety: string | null;
+  done_when: string;
+  fasteners: Fastener[];
+  focus: [Vec3, Vec3] | null;
+  closes: boolean;
+  marks: Mark[];
+}
+
+export interface Mark {
+  number: number;
+  part: string;
+  at: Vec3;
+  bit_mm: number;
+  depth_mm: number | null;
+  measures: { from: Vec3; mm: number; edge: string }[];
+}
+
+export interface Fastener {
+  joint: string;
+  hardware: string;
+  kind: "screw" | "dowel" | "bolt";
+  number: number;
+  through: string;
+  into: string;
+  start: Vec3;
+  direction: Vec3;
+  length: number;
+  diameter: number;
+  depth_through: number;
+}
+
+export interface Fabrication {
+  cuts: CutItem[];
+  stock: Stock[];
+  steps: FabStep[];
+}
+
+export interface Files {
+  files: { path: string; kind: string; part: string | null }[];
+  cad: { parts: { id: string; valid: boolean; warnings: string[] }[]; overlaps: unknown[]; step_solids: number } | null;
+  cad_error: string | null;
+  outdated: boolean;
 }
 
 export interface PinRef {
@@ -90,6 +202,8 @@ export interface Graph {
   parts: Part[];
   wires: Wire[];
   firmware: { path: string; content: string }[];
+  parameters?: Parameter[];
+  joints?: Joint[];
 }
 
 export interface Finding {
@@ -119,6 +233,7 @@ export type Payload =
   | { type: "TaskStatusChanged"; key: string; status: TaskStatus; summary: string | null }
   | { type: "AgentStarted"; role: RoleId; provider: ProviderKind }
   | { type: "AgentMessage"; role: RoleId; text: string }
+  | { type: "QuestionAsked"; question: string; options: string[] }
   | { type: "AgentFinished"; role: RoleId; ok: boolean; error: string | null }
   | { type: "ToolCalled"; role: RoleId; call_id: string; tool: string; input: Record<string, unknown> }
   | { type: "ToolCompleted"; role: RoleId; call_id: string; ok: boolean; output: string }
@@ -134,7 +249,13 @@ export type Payload =
   | { type: "FirmwareUpdated"; file: { path: string; content: string } }
   | { type: "ValidationCompleted"; findings: Finding[] }
   | { type: "FirmwareCompiled"; report: CompileReport }
-  | { type: "ShopMessage"; text: string };
+  | { type: "ShopMessage"; text: string }
+  | { type: "ParameterChanged"; parameter: Parameter }
+  | { type: "PartUpdated"; part: Part }
+  | { type: "JointAdded"; joint: Joint }
+  | { type: "JointRemoved"; joint_id: string }
+  | { type: "BudgetSet"; usd: number }
+  | { type: "FilesGenerated"; files: number; ok: boolean; message: string };
 
 export interface OswiEvent {
   seq: number;
@@ -159,6 +280,10 @@ export interface Snapshot {
   findings: Finding[];
   running: boolean;
   advisorBusy: boolean;
+  guide: GuideStep[];
+  missingTools: { name: string; instead: string }[];
+  fabrication: Fabrication | null;
+  files: Files | null;
 }
 
 export interface ProviderStatus {
@@ -179,6 +304,7 @@ export interface SystemStatus {
 
 export interface ShopLine {
   catalog_id: string | null;
+  search: string | null;
   name: string;
   description: string;
   quantity: number;
@@ -189,12 +315,14 @@ export interface ShopLine {
   price_seen_in_a_store: boolean;
   pinout_unverified: boolean;
   stores: { store: string; price: number | null }[];
+  material: boolean;
 }
 
 export interface ShoppingList {
   prices_checked_on: string;
   total_low: number;
   total_high: number;
+  budget_usd: number | null;
   parts_without_price: number;
   lines: ShopLine[];
 }
@@ -206,4 +334,17 @@ export interface SharedDesign {
   name: string;
   prompt: string;
   graph: Graph;
+}
+
+export type GuideStep =
+  | { kind: "gather" | "check" | "program" | "test" | "fab"; id: string }
+  | { kind: "make"; id: string; parts: string[] }
+  | { kind: "place" | "install"; id: string; part: string }
+  | { kind: "wire"; id: string; wire: string; power: boolean };
+
+export interface Workshop {
+  configured: boolean;
+  tools: string[];
+  printer_bed_mm: [number, number, number] | null;
+  store_cuts: boolean;
 }

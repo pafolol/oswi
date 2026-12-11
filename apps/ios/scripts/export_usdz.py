@@ -44,9 +44,6 @@ def jobs():
     for catalog in sorted(MODELS.glob("*/*/catalog.json")):
         folder = catalog.parent
         yield folder.name, folder / f"{folder.name}.glb", json.loads(catalog.read_text()), folder / "preview.png", folder.parent.name
-    # The default board predates the per-folder layout: GLB at the models root, metadata in the shared catalog.
-    shared = {c["id"]: c for c in json.loads((ROOT / "assets" / "catalog" / "components.json").read_text())}
-    yield "esp32-devkitc", MODELS / "esp32-devkitc.glb", shared["esp32-devkitc"], MODELS / "previews" / "esp32-hero.png", "boards"
 
 
 def price(part_id: str) -> dict | None:

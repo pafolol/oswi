@@ -6,15 +6,13 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import floorUrl from "../../../../assets/models/textures/floor-grid.png";
 import grainUrl from "../../../../assets/models/textures/plastic-grain.png";
-import esp32Url from "../../../../assets/models/esp32-devkitc.glb?url";
 import type { Vec3 } from "../lib/types";
 
 const batches = import.meta.glob<string>("../../../../assets/models/*/*/*.glb", { query: "?url", import: "default", eager: true });
 
-export const models: Record<string, string> = {
-  "esp32-devkitc": esp32Url,
-  ...Object.fromEntries(Object.entries(batches).map(([path, url]) => [path.split("/").at(-2)!, url])),
-};
+export const models: Record<string, string> = Object.fromEntries(
+  Object.entries(batches).map(([path, url]) => [path.split("/").at(-2)!, url]),
+);
 
 export function paint(object: THREE.Object3D, color: string | null, intensity: number) {
   object.traverse((child) => {
@@ -113,6 +111,24 @@ export function useGrain(size: Vec3) {
     texture.needsUpdate = true;
     return texture;
   }, [source, repeat]);
+}
+
+export function Sling({ size }: { size: Vec3 }) {
+  const [length, sag, width] = size;
+  const geometry = useMemo(() => {
+    const across = 40;
+    const cloth = new THREE.PlaneGeometry(length, width, across, 1);
+    const at = cloth.attributes.position;
+    for (let i = 0; i < at.count; i++) {
+      const x = at.getX(i);
+      const z = at.getY(i);
+      at.setXYZ(i, x, sag * ((2 * x) / length) ** 2 - sag / 2, z);
+    }
+    cloth.computeVertexNormals();
+    return cloth;
+  }, [length, sag, width]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  return <primitive object={geometry} attach="geometry" />;
 }
 
 export function SoftBox({ size }: { size: Vec3 }) {

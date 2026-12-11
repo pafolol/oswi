@@ -1,3 +1,4 @@
+import { Dimensions } from "../components/Dimensions";
 import { Findings } from "../components/Findings";
 import { PartCard } from "../components/PartCard";
 import { Presence } from "../components/Presence";
@@ -13,6 +14,7 @@ export default function Product() {
       <Presence />
       <Findings />
       <ShareDialog />
+      <Dimensions />
       {part && <PartCard key={part.id} part={part} />}
     </div>
   );

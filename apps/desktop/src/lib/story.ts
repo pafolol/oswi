@@ -28,6 +28,26 @@ export function sentence(tool: string, input: Record<string, unknown>, graph: Gr
       return `Planning: ${text("title")}`;
     case "add_component":
       return `Adding the ${clean(text("name") || catalog[text("catalog_id")]?.name || "new part")}`;
+    case "set_budget":
+      return "Noting your budget";
+    case "search_materials":
+      return "Looking at materials";
+    case "set_parameter":
+      return `Setting the ${text("label") || text("name").replaceAll("_", " ")} to ${text("value")} mm`;
+    case "add_part":
+      return `Making the ${clean(text("name"))}`;
+    case "update_part":
+      return `Reshaping the ${clean(text("name")) || partName(graph, input.part_id)}`;
+    case "add_joint":
+      return `Joining ${partName(graph, input.part_a)} to ${partName(graph, input.part_b)}`;
+    case "remove_joint":
+      return "Changing a joint";
+    case "run_design_checks":
+      return "Checking that the pieces fit";
+    case "get_manufacturing_plan":
+      return "Working out the cut list";
+    case "generate_files":
+      return "Building the CAD files";
     case "add_mechanical_part":
       return `Shaping the ${clean(text("name"))}`;
     case "move_component":
@@ -101,12 +121,15 @@ export function turns(events: OswiEvent[], graph: Graph, catalog: Catalog, runni
     switch (p.type) {
       case "ToolCalled": {
         turn.doing = sentence(p.tool, p.input, graph, catalog);
-        const target = p.input?.part_id ?? p.input?.to_part;
+        const target = p.input?.part_id ?? p.input?.to_part ?? p.input?.part_b;
         if (typeof target === "string") turn.focus = target;
         break;
       }
       case "ComponentAdded":
         turn.parts.push({ id: p.part.id, name: clean(p.part.name) });
+        turn.focus = p.part.id;
+        break;
+      case "PartUpdated":
         turn.focus = p.part.id;
         break;
       case "ComponentMoved":

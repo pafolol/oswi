@@ -72,3 +72,11 @@ The storage test creates and removes a temporary PostgreSQL cluster. No test cal
 ```sh
 for lib in "Servo" "ESP32Servo" "Stepper" "AccelStepper" "Adafruit GFX Library" "Adafruit SSD1306" "Adafruit ILI9341" "Adafruit NeoPixel" "LiquidCrystal" "Adafruit MPU6050" "Adafruit BME280 Library" "Adafruit_VL53L0X" "DHT sensor library" "OneWire" "DallasTemperature" "HX711 Arduino Library" "MFRC522" "TinyGPSPlus" "Keypad" "Encoder"; do arduino-cli lib install "$lib"; done
 ```
+
+## CAD engine
+
+Needed to build STEP, STL and DXF files for furniture and printed parts. Requires [uv](https://docs.astral.sh/uv/).
+
+```sh
+tools/cad/setup.sh
+```

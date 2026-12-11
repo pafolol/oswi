@@ -1,4 +1,5 @@
 pub mod event;
+pub mod fabrication;
 pub mod graph;
 pub mod project;
 pub mod role;

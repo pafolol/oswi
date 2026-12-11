@@ -9,7 +9,9 @@ import { useStore } from "../lib/store";
 import type { ShopLine } from "../lib/types";
 
 function Item({ line }: { line: ShopLine }) {
-  const open = (store: string) => void useStore.getState().run("shop.open", { component: line.catalog_id, store });
+  const projectId = useStore((s) => s.snapshot!.project.id);
+  const open = (store: string) =>
+    void useStore.getState().run("shop.open", line.catalog_id ? { component: line.catalog_id, store } : { id: projectId, part: line.part_ids[0], store });
   return (
     <li className="flex flex-col rounded-3xl bg-raised p-3 shadow-float">
       <div className="relative">
@@ -25,7 +27,7 @@ function Item({ line }: { line: ShopLine }) {
         </p>
       ) : (
         <p className="mt-1 text-muted">
-          {line.catalog_id ? "No price yet" : `Make or find this one${line.size_mm ? `, about ${line.size_mm.map((v) => Math.round(v)).join(" × ")} mm` : ""}`}
+          {line.catalog_id || line.search ? "No price yet" : `Make or find this one${line.size_mm ? `, about ${line.size_mm.map((v) => Math.round(v)).join(" × ")} mm` : ""}`}
         </p>
       )}
       {line.description && <p className="mt-1 line-clamp-2 text-[12.5px] text-muted">{line.description}</p>}
@@ -141,8 +143,8 @@ function Advisor() {
 
 export default function Shop() {
   const list = useShoppingList();
-  const buy = list?.lines.filter((l) => l.catalog_id) ?? [];
-  const make = list?.lines.filter((l) => !l.catalog_id) ?? [];
+  const buy = list?.lines.filter((l) => l.catalog_id || l.search) ?? [];
+  const make = list?.lines.filter((l) => !l.catalog_id && !l.search) ?? [];
   return (
     <div className="flex h-full">
       <div className="board min-w-0 flex-1 overflow-y-auto p-5">
@@ -155,8 +157,17 @@ export default function Shop() {
             {list.total_high > 0 && (
               <header className="mb-4">
                 <h1 className="text-[28px] leading-tight font-semibold">{priceRange(list.total_low, list.total_high)}</h1>
+                {list.budget_usd !== null && (
+                  <p className={`mt-0.5 font-semibold ${list.total_low > list.budget_usd ? "text-danger" : list.total_high > list.budget_usd ? "text-warn" : "text-ok"}`}>
+                    {list.total_low > list.budget_usd
+                      ? `Over your $${list.budget_usd} budget`
+                      : list.total_high > list.budget_usd
+                        ? `Might go over your $${list.budget_usd} budget, depending on where you buy`
+                        : `Within your $${list.budget_usd} budget`}
+                  </p>
+                )}
                 <p className="max-w-xl text-muted">
-                  For the parts below, without shipping, tax, wires or tools.
+                  For everything below, without shipping, tax or tools.
                   {list.prices_checked_on && ` Prices were looked up on ${list.prices_checked_on} and change often, so check the store.`}
                   {list.parts_without_price > 0 && ` ${list.parts_without_price} of them have no price yet.`}
                 </p>
@@ -164,7 +175,7 @@ export default function Shop() {
             )}
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-4">
               {buy.map((line) => (
-                <Item key={line.part_ids[0]} line={line} />
+                <Item key={line.catalog_id ?? line.part_ids[0]} line={line} />
               ))}
             </ul>
             {make.length > 0 && (
@@ -172,7 +183,7 @@ export default function Shop() {
                 <h2 className="mt-6 mb-3 text-[17px] font-semibold">Pieces to make or find</h2>
                 <ul className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-4">
                   {make.map((line) => (
-                    <Item key={line.part_ids[0]} line={line} />
+                    <Item key={line.catalog_id ?? line.part_ids[0]} line={line} />
                   ))}
                 </ul>
               </>

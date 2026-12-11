@@ -5,6 +5,7 @@ use std::collections::HashMap;
 use std::sync::LazyLock;
 
 const PRICES: &str = include_str!("../../../assets/catalog/prices.json");
+const MATERIAL_PRICES: &str = include_str!("../../../assets/catalog/material-prices.json");
 const SEARCH: [(&str, &str); 3] = [
     ("Amazon", "https://www.amazon.com/s?k="),
     ("AliExpress", "https://www.aliexpress.com/wholesale?SearchText="),
@@ -23,6 +24,8 @@ struct Price {
     high: f64,
     search: String,
     #[serde(default)]
+    pack: Option<u32>,
+    #[serde(default)]
     sources: Vec<Source>,
 }
 
@@ -33,7 +36,12 @@ struct Source {
     url: String,
 }
 
-static BOOK: LazyLock<Prices> = LazyLock::new(|| serde_json::from_str(PRICES).unwrap_or_default());
+static BOOK: LazyLock<Prices> = LazyLock::new(|| {
+    let mut book: Prices = serde_json::from_str(PRICES).unwrap_or_default();
+    let materials: Prices = serde_json::from_str(MATERIAL_PRICES).unwrap_or_default();
+    book.parts.extend(materials.parts);
+    book
+});
 
 #[derive(Debug, Serialize)]
 pub struct Store {
@@ -44,6 +52,8 @@ pub struct Store {
 #[derive(Debug, Serialize)]
 pub struct Line {
     pub catalog_id: Option<String>,
+    /// Store search words for a bought part that is not in the catalog.
+    pub search: Option<String>,
     pub name: String,
     pub description: String,
     pub quantity: usize,
@@ -54,6 +64,7 @@ pub struct Line {
     pub price_seen_in_a_store: bool,
     pub pinout_unverified: bool,
     pub stores: Vec<Store>,
+    pub material: bool,
 }
 
 #[derive(Debug, Serialize)]
@@ -62,13 +73,14 @@ pub struct ShoppingList {
     pub currency: &'static str,
     pub total_low: f64,
     pub total_high: f64,
+    pub budget_usd: Option<f64>,
     pub parts_without_price: usize,
     pub lines: Vec<Line>,
 }
 
 pub fn shopping_list(graph: &ProductGraph, catalog: &Catalog) -> ShoppingList {
     let mut lines: Vec<Line> = Vec::new();
-    for part in &graph.parts {
+    for part in graph.parts.iter().filter(|p| p.solid.is_none()) {
         let component = part.catalog_id.as_deref().and_then(|id| catalog.get(id));
         if let Some(component) = component
             && let Some(line) = lines.iter_mut().find(|l| l.catalog_id.as_deref() == Some(component.id.as_str()))
@@ -86,8 +98,9 @@ pub fn shopping_list(graph: &ProductGraph, catalog: &Catalog) -> ShoppingList {
                 }
             }
         }
-        if component.is_some() {
-            for (name, _) in SEARCH {
+        if component.is_some() || part.bought.is_some() {
+            for (name, _) in SEARCH.iter().take(if component.is_some() { 3 } else { 2 }) {
+                let name = *name;
                 if !stores.iter().any(|s| s.store == name) {
                     stores.push(Store { store: name.into(), price: None });
                 }
@@ -96,7 +109,8 @@ pub fn shopping_list(graph: &ProductGraph, catalog: &Catalog) -> ShoppingList {
         lines.push(Line {
             catalog_id: component.map(|c| c.id.clone()),
             name: component.map_or_else(|| part.name.clone(), |c| c.name.clone()),
-            description: component.map(|c| c.description.clone()).unwrap_or_default(),
+            description: component.map(|c| c.description.clone()).or_else(|| part.bought.as_ref().map(|b| b.install.clone())).unwrap_or_default(),
+            search: part.bought.as_ref().map(|b| b.search.clone()),
             quantity: 1,
             part_ids: vec![part.id.clone()],
             size_mm: part.custom.as_ref().map(|g| g.size),
@@ -105,27 +119,111 @@ pub fn shopping_list(graph: &ProductGraph, catalog: &Catalog) -> ShoppingList {
             price_seen_in_a_store: price.is_some_and(|p| !p.sources.is_empty()),
             pinout_unverified: component.is_some_and(|c| c.verification == Verification::Unverified && !c.pins.is_empty()),
             stores,
+            material: false,
         });
     }
+    lines.extend(material_lines(graph, catalog));
     let total = |pick: fn(&Line) -> Option<f64>| lines.iter().filter_map(|l| pick(l).map(|p| p * l.quantity as f64)).sum();
     ShoppingList {
         prices_checked_on: BOOK.checked.clone(),
         currency: "USD",
         total_low: total(|l| l.price_low),
         total_high: total(|l| l.price_high),
-        parts_without_price: lines.iter().filter(|l| l.catalog_id.is_some() && l.price_low.is_none()).count(),
+        budget_usd: graph.budget_usd,
+        parts_without_price: lines.iter().filter(|l| (l.catalog_id.is_some() || l.search.is_some()) && l.price_low.is_none()).count(),
         lines,
     }
 }
 
+fn material_lines(graph: &ProductGraph, catalog: &Catalog) -> Vec<Line> {
+    if !oswi_fabrication::uses_fabrication(graph) {
+        return Vec::new();
+    }
+    let plan = oswi_fabrication::plan(graph, catalog);
+    let pack = |id: &str| BOOK.parts.get(id).and_then(|p| p.pack).unwrap_or(1).max(1);
+    let mut wanted: Vec<(String, u32, String)> = Vec::new();
+    for stock in &plan.stock {
+        let units = stock.units();
+        if units == 0 {
+            continue;
+        }
+        let detail = match stock.grams {
+            Some(g) => format!("About {g:.0} g if printed solid; one spool is 1 kg."),
+            None => format!("{units} × {:.0} × {:.0} mm, {:.0}% used by your pieces.", stock.length_mm, stock.width_mm, stock.used_percent),
+        };
+        wanted.push((stock.material.clone(), units, detail));
+    }
+    for need in &plan.hardware {
+        let size = pack(&need.material);
+        let detail = if size > 1 { format!("You need {}; sold in packs of {size}.", need.quantity) } else { format!("You need {}.", need.quantity) };
+        wanted.push((need.material.clone(), need.quantity.div_ceil(size), detail));
+    }
+    wanted.extend(plan.supplies.iter().map(|s| (s.material.clone(), 1, "One is enough for this project.".to_string())));
+
+    wanted
+        .into_iter()
+        .filter_map(|(id, quantity, detail)| {
+            let material = catalog.material(&id)?;
+            let price = BOOK.parts.get(&id);
+            let mut stores: Vec<Store> = Vec::new();
+            for source in price.map(|p| p.sources.as_slice()).unwrap_or_default() {
+                if !stores.iter().any(|s| s.store == source.store) {
+                    stores.push(Store { store: source.store.clone(), price: Some(source.price) });
+                }
+            }
+            if !stores.iter().any(|s| s.store == "Amazon") {
+                stores.push(Store { store: "Amazon".into(), price: None });
+            }
+            Some(Line {
+                catalog_id: Some(id.clone()),
+                search: None,
+                name: material.name.clone(),
+                description: detail,
+                quantity: quantity as usize,
+                part_ids: plan.cuts.iter().filter(|c| c.material == id).flat_map(|c| c.parts.clone()).collect(),
+                size_mm: None,
+                price_low: price.map(|p| p.low),
+                price_high: price.map(|p| p.high),
+                price_seen_in_a_store: price.is_some_and(|p| !p.sources.is_empty()),
+                pinout_unverified: false,
+                stores,
+                material: true,
+            })
+        })
+        .collect()
+}
+
+impl ShoppingList {
+    pub fn to_csv(&self) -> String {
+        use oswi_fabrication::csv_field;
+        let mut out = String::from("Quantity,Item,Price low USD (each),Price high USD (each),Notes\n");
+        for line in &self.lines {
+            let price = |p: Option<f64>| p.map(|v| format!("{v:.2}")).unwrap_or_default();
+            out.push_str(&format!(
+                "{},{},{},{},{}\n",
+                line.quantity,
+                csv_field(&line.name),
+                price(line.price_low),
+                price(line.price_high),
+                csv_field(&line.description)
+            ));
+        }
+        out.push_str(&format!(",Total,{:.2},{:.2},{}\n", self.total_low, self.total_high, csv_field(&format!("Prices checked {}. No tax or shipping.", self.prices_checked_on))));
+        out
+    }
+}
+
 pub fn store_url(catalog: &Catalog, catalog_id: &str, store: &str) -> Option<String> {
-    let component = catalog.get(catalog_id)?;
+    let name = catalog.get(catalog_id).map(|c| c.name.as_str()).or_else(|| catalog.material(catalog_id).map(|m| m.name.as_str()))?;
     let price = BOOK.parts.get(catalog_id);
     if let Some(source) = price.and_then(|p| p.sources.iter().find(|s| s.store == store)) {
         return source.url.starts_with("https://").then(|| source.url.clone());
     }
+    search_url(price.map_or(name, |p| p.search.as_str()), store)
+}
+
+pub fn search_url(query: &str, store: &str) -> Option<String> {
     let (_, base) = SEARCH.iter().find(|(name, _)| *name == store)?;
-    let query = price.map_or(component.name.as_str(), |p| p.search.as_str());
     let encoded: String = query
         .bytes()
         .map(|b| match b {

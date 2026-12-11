@@ -20,6 +20,18 @@ Last updated: 2026-12-10
 | Product, Circuit and Team tabs, activity panel, live animations driven by agent events | Visual review in a browser during real agent runs |
 | Native macOS app | A full project run from inside OSWI.app: create, approve, live conversation, 3D updates, code editor under the production security policy |
 | Quit during a run | No app, agent or PostgreSQL processes left behind |
+| A product with no electronics | Real Claude Code run of the 140 cm desk prompt: architect, woodworking and quality agents only; 15 parts; no design errors |
+| Parametric dimensions | Desk at spec dimensions, then only the width changed from 1400 to 1600 mm: five pieces grew by 200 mm, one board added, 7 build steps rewritten, CAD rebuilt with no overlaps |
+| Build guide with hardware positions | Desk: every screw and dowel is computed from the part geometry, listed with measurements and drawn in 3D. The order is planned by taking the product apart, and a test replays it on the real desk. Drill bit sizes are sourced (`assets/catalog/materials.json`). Nobody has built the desk from it |
+| Electronics and a printed case together, with real agents | ESP32 plant waterer: wiring, firmware that compiles, a hollow PETG case with lid and cradles. Not flashed to a board or tested with water. The reviewer agent still lists the USB opening and header pin clearance as open |
+| Changing a finished design | Asked for a better power supply on the waterer: four new tasks, 4×AA replaced by two 18650 holders, case resized, pump power capped in firmware, no check findings afterwards |
+| A 3D printed product with real agents | Adjustable phone stand: 11 PLA parts, all solids valid, STL files laid flat for printing. Not printed physically |
+| CAD files (CadQuery, sandboxed, no network) | STEP re-imported with the right number of solids; all valid; unit test checks a drilled panel's volume |
+| Cut list, sheet layout, build guide, material shopping list | Unit tests and visual review |
+| PDF build booklet | Desk (49 pages), plant waterer and phone stand generated and inspected page by page. Hidden-line drawings, drilling views with dimensions, hardware at 1:1, wiring table. Never printed on paper, so the 1:1 page is unmeasured |
+| User tool profile | Unit tests; a real run of a side table with only a drill and a saw: the agents used screws only, no dowels or large holes. Their written notes gave their own screw positions and said no countersink bit was needed, contradicting the build guide; the instructions were tightened afterwards and that has not been re-run. The profile only warns on older designs, it does not redesign them |
+| Photorealistic screws and dowels | Four Blender models checked for exact size and orientation. The wood screws were seen in the app driving into countersunk holes; the dowel and confirmat models have not been looked at closely in the app |
+| Old electronics projects still open | Rover project reviewed after the change; unit test loads a graph saved in the old format |
 
 The parts library and history still use their earlier layouts.
 
@@ -37,16 +49,17 @@ macOS pauses rendering while the window is fully hidden, so the conversation and
 
 - PlatformIO, flashing a physical board and the serial console
 - Emulation, simulation (Rapier, ngspice), virtual instruments, Failure Lab
-- Blender worker and parametric CAD
-- Procurement and sourced prices. Any cost an agent mentions is its own unsourced estimate.
-- Bill of materials, Product Studio, Build Manual, exports, `.oswi` packages
+- Blender worker and product renders
+- Product Studio, PDF manual, GLB and USDZ export, `.oswi` packages
+- User tool and workshop profile
+- Saving physical build progress, or reporting a problem from a build step
 - Cloud sharing service and web viewer
 - API providers (OpenAI, Anthropic, OpenRouter, compatible endpoints, Ollama) and Keychain storage
 - Per-role provider and model settings (the choice is per project)
 - Professional mode
-- Research, Simulation, Procurement, Manufacturing, Product Design and Documentation roles
+- Research, Software, Simulation, Procurement, Manufacturing, CAD, Product Design and Documentation roles
 - Reference images and file attachments
-- Dependency-based invalidation
+- Fine-grained invalidation: generated files are marked out of date as a whole
 - Database backup, restore and major-version upgrades
 - Bundled PostgreSQL binaries
 - Component import and editing
@@ -64,6 +77,18 @@ macOS pauses rendering while the window is fully hidden, so the conversation and
 - Codex runs with a read-only sandbox and with shell, browser, computer-use, plugins, hooks and your other MCP servers disabled. This depends on Codex feature flag names and should be rechecked after Codex upgrades.
 - The orchestrator's scheduling loop has no automated tests.
 
+## Made parts (furniture and 3D printed)
+
+- Parts are boxes, cylinders or extruded profiles with holes and fillets. Dimensions can be expressions of named parameters. No revolutions, chamfers, slots or patterns yet.
+- The CAD engine needs a one-time setup: `tools/cad/setup.sh` (about 1.3 GB).
+- Strength, sag and tipping are not calculated. The app says so on every furniture project.
+- Sheet layout tries a few orderings and keeps the one with the fewest sheets. It is not guaranteed to be optimal.
+- Screw and dowel positions are described in words, not dimensioned.
+- Textures are generated by `tools/textures/make.py`. No third-party texture library is used.
+- Material prices (`assets/catalog/material-prices.json`) are US estimates looked up on 2026-12-10; several come from search results only.
+- Quick overlap checks only cover plain boxes; round or shaped parts are checked when the CAD files are built.
+- The budget is recorded for new projects and compared with the price range in the Shop.
+
 ## Simple mode, build guide and shop
 
 - Simple mode (the default) shows Product, Build guide and Shop. Advanced adds Circuit, Team and Code.
@@ -71,3 +96,7 @@ macOS pauses rendering while the window is fully hidden, so the conversation and
 - Shop prices are per-unit ranges in `assets/catalog/prices.json`, looked up on 2026-12-10 and not live. Three sensors are estimates only. Store buttons without a price open that store's search.
 - The Money Advisor is a read-only agent. It cannot change the design or buy anything.
 - The Arduino Uno pin positions in the catalog do not match a real Uno's layout. Pin names are right.
+
+## Written but not yet tested on hardware
+
+Upload to a board over USB and a serial monitor. Port filtering, the refusal paths and error messages are tested; nothing has been flashed to a real board yet, and the serial monitor has never received data (Arduino's tool rejects a simulated port). Only the user can start an upload, after a confirmation; agents have no tool for it.

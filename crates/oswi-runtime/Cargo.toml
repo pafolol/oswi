@@ -5,13 +5,17 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
+chrono.workspace = true
 oswi-core.workspace = true
 oswi-catalog.workspace = true
 oswi-electronics.workspace = true
+oswi-firmware.workspace = true
+oswi-fabrication.workspace = true
 oswi-storage.workspace = true
 oswi-providers.workspace = true
 oswi-mcp.workspace = true
 anyhow.workspace = true
+base64 = "0.22"
 axum.workspace = true
 futures.workspace = true
 serde.workspace = true

@@ -4,6 +4,7 @@ import { lazy, Suspense, useEffect } from "react";
 import { Activity } from "./components/Activity";
 import { CommandPalette } from "./components/CommandPalette";
 import { tabsFor, TopBar } from "./components/TopBar";
+import { WorkshopDialog } from "./components/Workshop";
 import { Button, Empty } from "./components/ui";
 import { useStore } from "./lib/store";
 import { Components } from "./views/Components";
@@ -15,7 +16,10 @@ const Circuit = lazy(() => import("./views/Circuit"));
 const Team = lazy(() => import("./views/Team"));
 const Firmware = lazy(() => import("./views/Firmware"));
 const Guide = lazy(() => import("./views/Guide"));
+const Booklet = lazy(() => import("./views/Booklet"));
 const Shop = lazy(() => import("./views/Shop"));
+const CutList = lazy(() => import("./views/CutList"));
+const Files = lazy(() => import("./views/Files"));
 
 function CentralView() {
   const view = useStore((s) => s.view);
@@ -24,6 +28,8 @@ function CentralView() {
       return <Product />;
     case "guide":
       return <Guide />;
+    case "booklet":
+      return <Booklet />;
     case "shop":
       return <Shop />;
     case "circuit":
@@ -36,6 +42,10 @@ function CentralView() {
       return <Components />;
     case "history":
       return <HistoryView />;
+    case "cuts":
+      return <CutList />;
+    case "files":
+      return <Files />;
   }
 }
 
@@ -66,7 +76,7 @@ export default function App() {
       if (e.key === "k") s.toggle("paletteOpen");
       else if (e.key === "j") s.toggle("activityOpen");
       else if (e.key === "n") void s.open(null);
-      else if (s.activeId && tabsFor[s.mode][index]) s.setView(tabsFor[s.mode][index].id);
+      else if (s.activeId && tabsFor(s.mode, s.snapshot?.graph)[index]) s.setView(tabsFor(s.mode, s.snapshot?.graph)[index].id);
       else return;
       e.preventDefault();
     };
@@ -107,6 +117,7 @@ export default function App() {
           </div>
         )}
         <CommandPalette />
+        <WorkshopDialog />
         {error && (
           <div role="alert" className="fixed bottom-5 left-1/2 z-50 flex max-w-xl -translate-x-1/2 items-center gap-3 rounded-full bg-raised py-2 pr-2 pl-4 shadow-float">
             <span className="size-2 shrink-0 rounded-full bg-danger" />

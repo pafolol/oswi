@@ -9,7 +9,12 @@ export interface Member {
   focus: string | null;
 }
 
-export const team: RoleId[] = ["chief", "electronics", "mechanical", "firmware", "quality"];
+const order: RoleId[] = ["chief", "electronics", "mechanical", "woodworking", "firmware", "quality"];
+
+export function teamFor(tasks: Task[]): RoleId[] {
+  const needed = new Set<RoleId>(["chief", ...tasks.filter((t) => !(t.status === "cancelled" && t.attempts === 0)).map((t) => t.role)]);
+  return order.filter((role) => needed.has(role));
+}
 
 export function member(role: RoleId, turns: Turn[], tasks: Task[], status: ProjectStatus, running: boolean, since: number): Member {
   const mine = turns.filter((t) => t.role === role);
