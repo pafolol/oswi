@@ -3,8 +3,10 @@ import { useThree } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { finishOfMaterial, looks } from "../lib/finishes";
 import { surfaces, textureSet } from "../lib/textures";
 import type { Fastener, Part, Vec3 } from "../lib/types";
+import { FinishMaterial } from "./Finish";
 import { Bore, sinkRadius } from "./Hardware";
 
 const AXES = { x: 0, y: 1, z: 2 } as const;
@@ -141,7 +143,8 @@ function useMaps(name: string) {
 const NONE: Drilled[] = [];
 
 export function Solid({ part, scale, glow, intensity, transparent, drilled = NONE }: { part: Part; scale: number; glow: string; intensity: number; transparent: boolean; drilled?: Drilled[] }) {
-  const surface = surfaces[part.solid!.material] ?? { face: "plastic-dark", edge: "plastic-dark", mm: 200 };
+  const finish = finishOfMaterial(part.solid!.material);
+  const surface = surfaces[part.solid!.material] ?? { face: "plastic-dark", edge: "plastic-dark", mm: finish ? looks[finish].tile : 200 };
   const face = useMaps(surface.face);
   const edge = useMaps(surface.edge);
   const invalidate = useThree((s) => s.invalidate);
@@ -156,8 +159,9 @@ export function Solid({ part, scale, glow, intensity, transparent, drilled = NON
 
   return (
     <>
-      <mesh geometry={geometry} castShadow>
-        {[face, edge].map(([map, roughnessMap, normalMap], i) => (
+      <mesh geometry={geometry} castShadow receiveShadow>
+        {finish && [0, 1].map((i) => <FinishMaterial key={i} attach={`material-${i}`} finish={finish} color={part.custom?.color ?? "#b8bcc2"} glow={glow} intensity={intensity} transparent={transparent} />)}
+        {!finish && [face, edge].map(([map, roughnessMap, normalMap], i) => (
           <meshStandardMaterial
             key={`${i}-${transparent}`}
             attach={`material-${i}`}

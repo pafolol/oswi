@@ -8,7 +8,10 @@ import { useStore, type Effect } from "../lib/store";
 import type { Component, Fastener, Mark, Part, Primitive, Vec3, Wire } from "../lib/types";
 import { Measures } from "./Measures";
 import { Hardware } from "./Hardware";
-import { Floor, Model, models, paint, Sling, SoftBox, Studio, useGrain } from "./scene";
+import { Floor, Model, models, paint, Sling, SoftBox, Studio } from "./scene";
+import { finishOfName, looks, type Finish } from "../lib/finishes";
+import { FinishMaterial } from "./Finish";
+import { Tree } from "./Tree";
 import { Solid, type Drilled } from "./Solid";
 import { Button, Empty } from "./ui";
 
@@ -48,6 +51,11 @@ function primitivesOf(part: Part, component: Component | undefined): Primitive[]
   return [{ shape, size, color, position: [0, size[1] / 2, 0], rotation: [0, 0, 0] }];
 }
 
+function isTree(part: Part) {
+  const c = part.custom;
+  return c !== null && c.shape === "cylinder" && c.size[0] >= 100 && c.size[1] >= 1000 && finishOfName(part.name, c.shape) === "bark" && part.rotation.every((r) => r === 0);
+}
+
 function displayPosition(part: Part, explode: number, centre?: Vec3): Vec3 {
   const [x, y, z] = part.position;
   if (part.solid && centre) {
@@ -71,17 +79,22 @@ function pinPosition(part: Part, component: Component, name: string, explode: nu
 
 interface SurfaceProps {
   shape: Primitive;
+  finish: Finish;
   glow: string;
   intensity: number;
   transparent: boolean;
-  textured: boolean;
 }
 
-function Surface({ shape, glow, intensity, transparent, textured }: SurfaceProps) {
+function Surface({ shape, finish, glow, intensity, transparent }: SurfaceProps) {
   const size = shape.size.map((v) => v * SCALE) as Vec3;
-  const grain = useGrain(shape.size);
+  const [w, h, d] = shape.size;
+  const [long, short] = [w, h, d].sort((a, b) => b - a);
+  const tile = looks[finish].tile;
+  const round = shape.shape === "cylinder";
+  const repeat: [number, number] =
+    shape.shape === "sling" ? [w / tile, d / tile] : round ? [Math.max(1, Math.round((Math.PI * w) / tile)), Math.max(1, h / tile)] : [Math.max(1, long / tile), Math.max(1, short / tile)];
   return (
-    <mesh position={shape.position.map((v) => v * SCALE) as Vec3} rotation={radians(shape.rotation)} castShadow>
+    <mesh position={shape.position.map((v) => v * SCALE) as Vec3} rotation={radians(shape.rotation)} castShadow receiveShadow>
       {shape.shape === "box" ? (
         <SoftBox size={size} />
       ) : shape.shape === "sling" ? (
@@ -89,18 +102,14 @@ function Surface({ shape, glow, intensity, transparent, textured }: SurfaceProps
       ) : (
         <cylinderGeometry args={[size[0] / 2, size[0] / 2, size[1], 48]} />
       )}
-      <meshStandardMaterial
+      <FinishMaterial
+        finish={finish}
         color={shape.color}
-        metalness={shape.metal ? 0.8 : 0.02}
-        roughness={shape.metal ? 0.3 : 0.52}
-        normalMap={textured && !shape.metal ? grain : null}
-        normalScale={[0.35, 0.35]}
-        emissive={glow}
-        emissiveIntensity={intensity}
+        repeat={repeat}
+        glow={glow}
+        intensity={intensity}
         transparent={transparent}
-        opacity={transparent ? 0.22 : 1}
-        depthWrite={!transparent}
-        side={shape.shape === "sling" ? THREE.DoubleSide : THREE.FrontSide}
+        doubleSided={shape.shape === "sling"}
         vertexColors={shape.shape === "sling"}
       />
     </mesh>
@@ -191,8 +200,12 @@ const PartMesh = memo(function PartMesh({ part, component, selected, faulty, xra
               onReady();
             }}
           />
+        ) : isTree(part) ? (
+          <Tree size={part.custom!.size} scale={SCALE} color={part.custom!.color} seed={Math.abs(Math.round(part.position[0] + part.position[2] * 3)) + 1} glow={glow} intensity={intensity} transparent={transparent} />
         ) : (
-          primitivesOf(part, component).map((p, i) => <Surface key={i} shape={p} glow={glow} intensity={intensity} transparent={transparent} textured={part.custom !== null} />)
+          primitivesOf(part, component).map((p, i) => (
+            <Surface key={i} shape={p} finish={part.custom ? finishOfName(part.name, p.shape) : p.metal ? "metal" : "plastic"} glow={glow} intensity={intensity} transparent={transparent} />
+          ))
         )}
       </Suspense>
       {selected &&
@@ -415,20 +428,37 @@ export default function Viewport({ step, hole = 1, onHole }: { step?: BuildStep;
     return { centre, reach: Math.max(1, extent / 4.5), height: Math.max(2, high[1] * SCALE * 1.2) };
   }, [parts, catalog]);
   if (!parts || !wires) return null;
+  const outdoors = !step && parts.some(isTree);
+  const sky = theme === "dark" ? "linear-gradient(#0f1830, #2a3550 55%, #1d2418)" : "linear-gradient(#9cc4ee, #e4eef5 52%, #c3cfae)";
 
   const tool = (on: boolean) => `w-8 !px-0 ${on ? "!bg-accent-soft !text-accent" : ""}`;
 
   return (
-    <div className="studio relative h-full min-h-0 w-full min-w-0 overflow-hidden">
-      <Canvas style={{ position: "absolute", inset: 0 }} frameloop="demand" dpr={[1, 2]} camera={{ fov: 32, near: 0.02, far: 200, position: [3, 2.5, 3] }} gl={{ toneMapping: THREE.NeutralToneMapping }} onPointerMissed={() => useStore.getState().select(null)}>
+    <div className="studio relative h-full min-h-0 w-full min-w-0 overflow-hidden" style={outdoors ? { background: sky } : undefined}>
+      <Canvas shadows="percentage" style={{ position: "absolute", inset: 0 }} frameloop="demand" dpr={[1, 2]} camera={{ fov: 32, near: 0.02, far: 200, position: [3, 2.5, 3] }} gl={{ toneMapping: THREE.NeutralToneMapping }} onPointerMissed={() => useStore.getState().select(null)}>
         <Studio />
-        <hemisphereLight args={["#ffffff", "#9aa0b4", 0.55]} />
-        <directionalLight position={[3, 6, 2]} intensity={1.5} />
-        <directionalLight position={[-4, 2, -3]} intensity={0.35} />
+        <hemisphereLight args={["#eaf2ff", "#8a7a66", 0.35]} />
+        <directionalLight
+          key={bounds.reach.toFixed(2)}
+          position={[3 * bounds.reach, 6 * bounds.reach, 2 * bounds.reach]}
+          color="#fff1dc"
+          intensity={2.3}
+          castShadow
+          shadow-mapSize={[2048, 2048]}
+          shadow-radius={4}
+          shadow-bias={-0.0003}
+          shadow-normalBias={0.015}
+          shadow-camera-left={-4 * bounds.reach}
+          shadow-camera-right={4 * bounds.reach}
+          shadow-camera-top={4 * bounds.reach}
+          shadow-camera-bottom={-4 * bounds.reach}
+          shadow-camera-far={20 * bounds.reach}
+        />
+        <directionalLight position={[-4, 2, -3]} color="#cfe0ff" intensity={0.45} />
         <directionalLight position={[1, -4, 2]} intensity={fromBelow(step) || step?.hardware?.drilling ? 1.4 : 0.7} />
         <Suspense fallback={null}>
           <group scale={[bounds.reach, 1, bounds.reach]}>
-            {!step?.hardware?.drilling && !fromBelow(step) && <Floor dark={theme === "dark"} />}
+            {!step?.hardware?.drilling && !fromBelow(step) && <Floor dark={theme === "dark"} outdoors={outdoors} />}
           </group>
         </Suspense>
         <ContactShadows
@@ -437,7 +467,7 @@ export default function Viewport({ step, hole = 1, onHole }: { step?: BuildStep;
           position={[0, -0.001, 0]}
           scale={8 * bounds.reach}
           blur={2.2}
-          opacity={0.36}
+          opacity={0.26}
           far={bounds.height}
           frames={2}
           resolution={1024}
