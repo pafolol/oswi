@@ -107,15 +107,15 @@ struct ScanView: View {
             Button(action: submit) { Text("Abrir").font(Theme.rounded(17)) }
                 .buttonStyle(ToyButtonStyle((Theme.purple, Theme.purpleShadow), ink: .white, height: 54, radius: 18))
                 .frame(width: 96)
-                .disabled(link.trimmingCharacters(in: .whitespaces).isEmpty)
+                .disabled(link.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         }
     }
 
     private func submit() {
         let text = link.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
-        // Same schemes ProjectLoader.jsonURL understands; it does the real validation.
-        guard let url = URL(string: text), ["http", "https", "oswi"].contains(url.scheme?.lowercased()) else {
+        // Same rules Home applies later, so a link that passes here can't fail there.
+        guard let url = URL(string: text), ProjectLoader.jsonURL(from: url) != nil else {
             problem = "Ese link no parece de un proyecto OSWI. Debe empezar con https://"
             return
         }

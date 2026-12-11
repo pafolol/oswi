@@ -206,11 +206,14 @@ struct UnitToggle: View {
                         .foregroundStyle(unit == option ? .white : Theme.ink)
                         .frame(minWidth: 54, minHeight: 36)
                         .background(unit == option ? Theme.purple : .clear, in: .capsule)
+                        .padding(.vertical, 4)
+                        .contentShape(.rect)
                 }
+                .accessibilityLabel(option.name)
                 .accessibilityAddTraits(unit == option ? .isSelected : [])
             }
         }
-        .padding(4)
+        .padding(.horizontal, 4)
         .background(background, in: .capsule)
         .animation(.snappy(duration: 0.2), value: unit)
         .accessibilityElement(children: .contain)

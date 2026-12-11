@@ -7,8 +7,11 @@ import SwiftUI
 
 enum DimAxis: String {
     case width, depth, height
+    /// One pill with all three sizes, used when the part is too small on screen for separate pills.
+    case size
     var name: String {
         switch self {
+        case .size: "Medidas"
         case .width: "Ancho"
         case .depth: "Profundidad"
         case .height: "Alto"
@@ -21,6 +24,26 @@ struct DimLabel: Identifiable, Equatable {
     let axis: DimAxis
     let point: CGPoint
     var id: DimAxis { axis }
+
+    /// Below this distance (pt) two ~70 pt pills overlap.
+    static let crowdedDistance: CGFloat = 60
+
+    /// Centroid of the labels when any two sit closer than `crowdedDistance`, else nil.
+    static func crowdedCentre(_ labels: [DimLabel]) -> CGPoint? {
+        for (i, a) in labels.enumerated() {
+            for b in labels[(i + 1)...] where hypot(a.point.x - b.point.x, a.point.y - b.point.y) < crowdedDistance {
+                let n = CGFloat(labels.count)
+                return CGPoint(x: labels.map(\.point.x).reduce(0, +) / n, y: labels.map(\.point.y).reduce(0, +) / n)
+            }
+        }
+        return nil
+    }
+}
+
+/// Own object so the per-frame label updates only re-render the overlay, not the whole screen.
+@MainActor
+final class DimLabelStore: ObservableObject {
+    @Published var labels: [DimLabel] = []
 }
 
 /// Shared between the SwiftUI chrome and the AR coordinator.
@@ -30,7 +53,7 @@ final class ARHud: ObservableObject {
     @Published var showDims = true
     /// Real size of the model in metres (bounds at scale 1).
     @Published var extents: SIMD3<Float> = .zero
-    @Published var labels: [DimLabel] = []
+    let dimLabels = DimLabelStore()
     /// Set only when the user has pinched the model away from its real size.
     @Published var scalePercent: Int?
     weak var view: ARView?
@@ -62,7 +85,7 @@ final class ARHud: ObservableObject {
         let size = view.bounds.size
         let renderer = ImageRenderer(content: ZStack(alignment: .topLeading) {
             Image(uiImage: snap).resizable().scaledToFill().frame(width: size.width, height: size.height).clipped()
-            DimLabels(labels: labels, extents: extents, unit: unit)
+            LiveDimLabels(store: dimLabels, extents: extents, unit: unit)
         }.frame(width: size.width, height: size.height))
         renderer.scale = snap.scale
         return renderer.uiImage
@@ -95,7 +118,7 @@ struct ARProjectView: View {
         ZStack {
             ARProjectContainer(project: project, hud: hud, status: $status, skipped: $skipped).ignoresSafeArea()
             if hud.showDims {
-                DimLabels(labels: hud.labels, extents: hud.extents, unit: unit)
+                LiveDimLabels(store: hud.dimLabels, extents: hud.extents, unit: unit)
                     .ignoresSafeArea().allowsHitTesting(false)
             }
             VStack(spacing: 10) {
@@ -200,6 +223,15 @@ private struct ARControlStyle: ButtonStyle {
     }
 }
 
+/// Observes the label store so only this overlay updates every frame.
+struct LiveDimLabels: View {
+    @ObservedObject var store: DimLabelStore
+    let extents: SIMD3<Float>
+    let unit: LengthUnit
+
+    var body: some View { DimLabels(labels: store.labels, extents: extents, unit: unit) }
+}
+
 /// White pills with the real size of each edge, centred on the projected midpoint.
 struct DimLabels: View {
     let labels: [DimLabel]
@@ -210,7 +242,9 @@ struct DimLabels: View {
         ZStack(alignment: .topLeading) {
             Color.clear
             ForEach(labels) { label in
-                let text = unit.label(Double(mm(label.axis)))
+                let text = label.axis == .size
+                    ? [DimAxis.width, .depth, .height].map { unit.value(Double(mm($0))) }.joined(separator: " × ") + " " + unit.rawValue
+                    : unit.label(Double(mm(label.axis)))
                 Text(text)
                     .font(Theme.rounded(15))
                     .monospacedDigit()
@@ -231,6 +265,7 @@ struct DimLabels: View {
         case .width: extents.x * 1000
         case .depth: extents.z * 1000
         case .height: extents.y * 1000
+        case .size: 0
         }
     }
 }
@@ -433,10 +468,15 @@ private struct ARProjectContainer: UIViewRepresentable {
                     let world = model.convert(position: local, to: nil)
                     guard dot(world - eye, forward) > 0.05,
                           let point = view.project(world), screen.contains(point) else { continue }
-                    labels.append(DimLabel(axis: axis, point: point))
+                    // Whole points: sub-point jitter must not republish every frame.
+                    labels.append(DimLabel(axis: axis, point: CGPoint(x: point.x.rounded(), y: point.y.rounded())))
+                }
+                // Tiny part: the pills would pile up, so show one with all three sizes.
+                if let centre = DimLabel.crowdedCentre(labels) {
+                    labels = [DimLabel(axis: .size, point: CGPoint(x: centre.x.rounded(), y: centre.y.rounded()))]
                 }
             }
-            if hud.labels != labels { hud.labels = labels }
+            if hud.dimLabels.labels != labels { hud.dimLabels.labels = labels }
         }
 
         @MainActor @objc func tap(_ gesture: UITapGestureRecognizer) {

@@ -109,6 +109,7 @@
 		A52B84827109FF906820FFBF /* l298n-driver.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 8D604A776D9448A9AB2EFD2F /* l298n-driver.jpg */; };
 		A5AEEBDF2B3B13CBBD411954 /* ScanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3E851BF7D72D21FE4417F1 /* ScanView.swift */; };
 		ACA8661D3F9213FD2A12EFE5 /* keypad-4x4.usdz in Resources */ = {isa = PBXBuildFile; fileRef = E10EAE9D0E303D51E431B8E8 /* keypad-4x4.usdz */; };
+		ADB0B84B60DD9C64AC372DBE /* DimLabelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A744D720467C02ED35414BF /* DimLabelTests.swift */; };
 		AE5559ADF4A8327F2A2ABA14 /* raspberry-pi-pico-w.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 2C3A8A9CBBCC9F1B5ED45BBB /* raspberry-pi-pico-w.usdz */; };
 		B08A3AF32696319B704FDA56 /* OSWIViewerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4315435CE994710347937725 /* OSWIViewerApp.swift */; };
 		B0FD99F4DD16E18B56D533C8 /* gears.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 33FBC454C3BF5571EEC8F4D7 /* gears.jpg */; };
@@ -283,6 +284,7 @@
 		92BB773ED4E81D29458A3C75 /* raspberry-pi-zero-2w.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "raspberry-pi-zero-2w.usdz"; sourceTree = "<group>"; };
 		94EA002BC923B5E8C09EA327 /* neopixel-ring.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "neopixel-ring.jpg"; sourceTree = "<group>"; };
 		96DB648269288D49096BC028 /* relay-module.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "relay-module.usdz"; sourceTree = "<group>"; };
+		9A744D720467C02ED35414BF /* DimLabelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DimLabelTests.swift; sourceTree = "<group>"; };
 		9B3E851BF7D72D21FE4417F1 /* ScanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanView.swift; sourceTree = "<group>"; };
 		9B3F46502F761D7A943341FB /* tb6612fng.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = tb6612fng.jpg; sourceTree = "<group>"; };
 		9BA2BE24695DB402BA218E75 /* speaker.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = speaker.usdz; sourceTree = "<group>"; };
@@ -555,6 +557,7 @@
 		C99D93C80CECC297DFAF84A0 /* OSWIViewerTests */ = {
 			isa = PBXGroup;
 			children = (
+				9A744D720467C02ED35414BF /* DimLabelTests.swift */,
 				BBDABC6B860F9D64D1127EA7 /* SharedDesignTests.swift */,
 			);
 			path = OSWIViewerTests;
@@ -837,6 +840,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				ADB0B84B60DD9C64AC372DBE /* DimLabelTests.swift in Sources */,
 				2B10DD7DD64801413940B45B /* SharedDesignTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
