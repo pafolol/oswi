@@ -204,16 +204,117 @@ button:not(:disabled) {
   background: var(--accent-soft);
 }
 
-.working-ring {
-  animation: working-spin 1.4s linear infinite;
+.pet-body,
+.pet-shadow,
+.pet-blink,
+.pet-look {
+  animation-delay: var(--pet-delay);
 }
-@keyframes working-spin {
-  to {
-    transform: rotate(360deg);
+.pet-body {
+  transform-origin: 50px 95px;
+  animation: pet-breathe 3.6s ease-in-out infinite;
+}
+.pet-shadow {
+  transform-origin: 50px 95px;
+}
+.pet-blink {
+  animation: pet-blink 4.2s infinite;
+}
+.pet-waiting .pet-look {
+  animation: pet-look 5s ease-in-out infinite;
+}
+.pet-working .pet-body {
+  animation: pet-hop 0.9s ease-in-out infinite;
+}
+.pet-working .pet-shadow {
+  animation: pet-hop-shadow 0.9s ease-in-out infinite;
+}
+.pet-working .pet-look {
+  animation: pet-look 1.8s ease-in-out infinite;
+}
+.pet-sleeping .pet-body {
+  animation: pet-snooze 4.8s ease-in-out infinite;
+}
+.pet-sleeping image {
+  filter: saturate(0.75);
+}
+.pet-z {
+  opacity: 0;
+  animation: pet-z 2.4s ease-out infinite;
+}
+@keyframes pet-breathe {
+  50% {
+    transform: scale(1.015, 0.975);
+  }
+}
+@keyframes pet-snooze {
+  50% {
+    transform: scale(1.045, 0.925);
+  }
+}
+@keyframes pet-hop {
+  0%,
+  100% {
+    transform: translateY(0) scale(1.06, 0.93);
+  }
+  25% {
+    transform: translateY(-3px) scale(0.97, 1.04);
+  }
+  55% {
+    transform: translateY(-9px) rotate(-3deg);
+  }
+  80% {
+    transform: translateY(-2px) scale(0.98, 1.03);
+  }
+}
+@keyframes pet-hop-shadow {
+  55% {
+    transform: scale(0.76);
+  }
+}
+@keyframes pet-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes pet-look {
+  0%,
+  15%,
+  100% {
+    transform: translateX(0);
+  }
+  30%,
+  50% {
+    transform: translateX(-4px);
+  }
+  65%,
+  85% {
+    transform: translateX(4px);
+  }
+}
+@keyframes pet-z {
+  0% {
+    opacity: 0;
+    transform: translate(-4px, 6px);
+  }
+  35% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(5px, -9px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .pet-z {
+    opacity: 0.8;
+  }
   *,
   *::before,
   *::after {

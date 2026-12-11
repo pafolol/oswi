@@ -1,6 +1,6 @@
+import { Pet } from "./Pet";
 import { motion } from "motion/react";
 import { useId, type ButtonHTMLAttributes, type ReactNode } from "react";
-import { roles } from "../lib/roles";
 import type { ProjectStatus, RoleId, TaskStatus } from "../lib/types";
 
 export function Button({
@@ -44,17 +44,7 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
 }
 
 export function RoleMark({ role, size = 28, busy = false }: { role: RoleId; size?: number; busy?: boolean }) {
-  const { icon: Icon, color } = roles[role];
-  return (
-    <span className="relative inline-grid shrink-0 place-items-center rounded-full text-white" style={{ width: size, height: size, background: color }}>
-      <Icon size={size * 0.52} strokeWidth={2.2} />
-      {busy && (
-        <svg className="working-ring absolute -inset-[4px]" viewBox="0 0 36 36" fill="none" aria-hidden>
-          <circle cx="18" cy="18" r="16.5" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeDasharray="34 70" />
-        </svg>
-      )}
-    </span>
-  );
+  return <Pet role={role} size={Math.round(size * 1.3)} mood={busy ? "working" : "idle"} />;
 }
 
 const statusColor: Record<TaskStatus | ProjectStatus, string> = {

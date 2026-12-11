@@ -1,0 +1,26 @@
+import type { Mood } from "../components/Pet";
+import type { Turn } from "./story";
+import type { ProjectStatus, RoleId, Task } from "./types";
+
+export interface Member {
+  role: RoleId;
+  mood: Mood;
+  line: string;
+  focus: string | null;
+}
+
+export const team: RoleId[] = ["chief", "electronics", "mechanical", "firmware", "quality"];
+
+export function member(role: RoleId, turns: Turn[], tasks: Task[], status: ProjectStatus, running: boolean, since: number): Member {
+  const mine = turns.filter((t) => t.role === role);
+  const live = mine.find((t) => !t.done);
+  if (live) return { role, mood: "working", line: live.doing, focus: live.focus };
+  const own = tasks.filter((t) => t.role === role);
+  const is = (mood: Mood, line: string): Member => ({ role, mood, line, focus: null });
+  if (role === "chief" && status === "awaiting_approval") return is("waiting", "Waiting for your OK");
+  if (running && own.some((t) => t.status === "pending")) return is("waiting", "Up next");
+  const last = own.filter((t) => t.attempts > 0).at(-1);
+  if (last?.status === "failed") return is("stuck", "Got stuck");
+  if (running && mine.some((t) => t.startSeq > since)) return is("happy", "Done for now");
+  return is("sleeping", "Sleeping");
+}
