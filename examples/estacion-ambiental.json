@@ -1,0 +1,292 @@
+{
+  "format": "oswi.design",
+  "version": 1,
+  "name": "Estación ambiental con pantalla",
+  "prompt": "Mide temperatura, humedad y presión en interiores y muestra las tres lecturas en una pantalla OLED.",
+  "graph": {
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "La pantalla muestra temperatura en °C, humedad relativa en % y presión local en hPa."
+      },
+      {
+        "id": "R2",
+        "text": "Las lecturas se actualizan cada dos segundos. La humedad sube si acercas la mano húmeda al sensor sin tocarlo."
+      }
+    ],
+    "assumptions": [
+      "Usa un BME280 de seis pines compatible con alimentación y lógica de 3,3 V. CSB alto selecciona I²C y SDO bajo elige 0x76.",
+      "Usa una pantalla SSD1306 I²C de 128 × 64 a 3,3 V. Alimenta el ESP32 por USB y deja el sensor al aire, separado de fuentes de calor."
+    ],
+    "parts": [
+      {
+        "id": "base",
+        "name": "Base ventilada de plástico rígido",
+        "catalog_id": null,
+        "custom": {
+          "shape": "box",
+          "size": [
+            116,
+            3,
+            76
+          ],
+          "color": "#c2ccd2"
+        },
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "esp",
+        "name": "ESP32 DevKitC",
+        "catalog_id": "esp32-devkitc",
+        "custom": null,
+        "position": [
+          -22,
+          3,
+          13
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "oled",
+        "name": "Pantalla OLED I²C",
+        "catalog_id": "ssd1306-oled",
+        "custom": null,
+        "position": [
+          24,
+          3,
+          11
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "bme",
+        "name": "Sensor ambiental BME280",
+        "catalog_id": "bme280",
+        "custom": null,
+        "position": [
+          34,
+          3,
+          -22
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "breadboard",
+        "name": "Miniprotoboard de conexiones",
+        "catalog_id": "breadboard",
+        "custom": null,
+        "position": [
+          -25,
+          3,
+          -20
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "wires": [
+      {
+        "id": "W1",
+        "from": {
+          "part": "esp",
+          "pin": "3V3"
+        },
+        "to": {
+          "part": "breadboard",
+          "pin": "A2"
+        },
+        "color": "#dc2d37"
+      },
+      {
+        "id": "W2",
+        "from": {
+          "part": "esp",
+          "pin": "GND"
+        },
+        "to": {
+          "part": "breadboard",
+          "pin": "A5"
+        },
+        "color": "#141414"
+      },
+      {
+        "id": "W3",
+        "from": {
+          "part": "esp",
+          "pin": "GPIO21"
+        },
+        "to": {
+          "part": "breadboard",
+          "pin": "A8"
+        },
+        "color": "#286ee6"
+      },
+      {
+        "id": "W4",
+        "from": {
+          "part": "esp",
+          "pin": "GPIO22"
+        },
+        "to": {
+          "part": "breadboard",
+          "pin": "A11"
+        },
+        "color": "#ebc81e"
+      },
+      {
+        "id": "W5",
+        "from": {
+          "part": "breadboard",
+          "pin": "C2"
+        },
+        "to": {
+          "part": "bme",
+          "pin": "VIN"
+        },
+        "color": "#dc2d37"
+      },
+      {
+        "id": "W6",
+        "from": {
+          "part": "breadboard",
+          "pin": "C5"
+        },
+        "to": {
+          "part": "bme",
+          "pin": "GND"
+        },
+        "color": "#141414"
+      },
+      {
+        "id": "W7",
+        "from": {
+          "part": "breadboard",
+          "pin": "C8"
+        },
+        "to": {
+          "part": "bme",
+          "pin": "SDA"
+        },
+        "color": "#286ee6"
+      },
+      {
+        "id": "W8",
+        "from": {
+          "part": "breadboard",
+          "pin": "C11"
+        },
+        "to": {
+          "part": "bme",
+          "pin": "SCL"
+        },
+        "color": "#ebc81e"
+      },
+      {
+        "id": "W9",
+        "from": {
+          "part": "breadboard",
+          "pin": "D2"
+        },
+        "to": {
+          "part": "bme",
+          "pin": "CSB"
+        },
+        "color": "#dc2d37"
+      },
+      {
+        "id": "W10",
+        "from": {
+          "part": "breadboard",
+          "pin": "D5"
+        },
+        "to": {
+          "part": "bme",
+          "pin": "SDO"
+        },
+        "color": "#141414"
+      },
+      {
+        "id": "W11",
+        "from": {
+          "part": "breadboard",
+          "pin": "B2"
+        },
+        "to": {
+          "part": "oled",
+          "pin": "VCC"
+        },
+        "color": "#dc2d37"
+      },
+      {
+        "id": "W12",
+        "from": {
+          "part": "breadboard",
+          "pin": "B5"
+        },
+        "to": {
+          "part": "oled",
+          "pin": "GND"
+        },
+        "color": "#141414"
+      },
+      {
+        "id": "W13",
+        "from": {
+          "part": "breadboard",
+          "pin": "B8"
+        },
+        "to": {
+          "part": "oled",
+          "pin": "SDA"
+        },
+        "color": "#286ee6"
+      },
+      {
+        "id": "W14",
+        "from": {
+          "part": "breadboard",
+          "pin": "B11"
+        },
+        "to": {
+          "part": "oled",
+          "pin": "SCL"
+        },
+        "color": "#ebc81e"
+      }
+    ],
+    "firmware": [
+      {
+        "path": "estacion_ambiental.ino",
+        "content": "#include <Wire.h>\n#include <Adafruit_BME280.h>\n#include <Adafruit_SSD1306.h>\n\nAdafruit_BME280 sensor;\nAdafruit_SSD1306 display(128, 64, &Wire, -1);\n\nvoid setup() {\n  Serial.begin(115200);\n  Wire.begin(21, 22);\n  if (!display.begin(SSD1306_SWITCHCAPVCC, 0x3C, true, false)) {\n    Serial.println(F(\"OLED initialization failed\"));\n    while (true) delay(1000);\n  }\n  display.setTextColor(SSD1306_WHITE);\n  if (!sensor.begin(0x76, &Wire)) {\n    Serial.println(F(\"BME280 not found at 0x76\"));\n    display.clearDisplay();\n    display.setCursor(0, 0);\n    display.println(F(\"BME280: revisa I2C\"));\n    display.display();\n    while (true) delay(1000);\n  }\n}\n\nvoid loop() {\n  display.clearDisplay();\n  display.setTextSize(2);\n  display.setCursor(0, 0);\n  display.print(sensor.readTemperature(), 1);\n  display.println(F(\" C\"));\n  display.setCursor(0, 23);\n  display.print(sensor.readHumidity(), 0);\n  display.println(F(\" %\"));\n  display.setTextSize(1);\n  display.setCursor(0, 51);\n  display.print(sensor.readPressure() / 100.0F, 1);\n  display.print(F(\" hPa\"));\n  display.display();\n  delay(2000);\n}\n"
+      },
+      {
+        "path": "README.md",
+        "content": "1. Monta la pantalla hacia arriba. Deja el BME280 al aire y separado del ESP32 para evitar que el calor de la placa sesgue la temperatura.\n2. Distribuye 3V3 en la hilera A2–E2, GND en A5–E5, SDA en A8–E8 y SCL en A11–E11. Usa un contacto distinto por cable. Une CSB a la hilera de 3V3 y SDO a la de GND para seleccionar la dirección 0x76. Verifica las etiquetas de los módulos, porque el orden de los pines varía entre fabricantes.\n3. Instala el soporte ESP32 de Espressif y las bibliotecas Adafruit BME280 Library y Adafruit SSD1306 con sus dependencias. Selecciona ESP32 Dev Module. La pantalla espera 0x3C y el sensor 0x76. Si tu pantalla está configurada en 0x3D, actualiza su dirección en el programa.\n4. Alimenta el ESP32 por USB y espera la primera lectura. El valor en hPa es la presión del lugar. Puede diferir de los reportes meteorológicos ajustados al nivel del mar.\n"
+      }
+    ]
+  }
+}

@@ -123,12 +123,16 @@ pub fn find(exports: &Path, key: &str) -> Result<(Entry, PathBuf)> {
 
 pub async fn create(exports: &Path, name: &str, size: [f32; 3], pieces: &Value) -> Result<Entry> {
     let mut hasher = std::collections::hash_map::DefaultHasher::new();
-    pieces.to_string().hash(&mut hasher);
+    (oswi_fabrication::MODEL_SCRIPT, pieces.to_string()).hash(&mut hasher);
     let words: String = name.to_lowercase().chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '-' }).collect();
     let slug: String = words.split('-').filter(|w| !w.is_empty()).collect::<Vec<_>>().join("-").chars().take(50).collect();
     let key = format!("{}-{:08x}", if slug.is_empty() { "model" } else { &slug }, hasher.finish() as u32);
     let folder = library(exports);
-    oswi_fabrication::sculpt(pieces, &folder.join(format!("{key}.glb"))).await?;
+    let glb = folder.join(format!("{key}.glb"));
+    // The key hashes the pieces, so an existing file is the same model: skip Blender (~2 s).
+    if !tokio::fs::try_exists(&glb).await.unwrap_or(false) {
+        oswi_fabrication::sculpt(pieces, &glb).await?;
+    }
     let entry = Entry { key: key.clone(), name: name.to_owned(), size };
     tokio::fs::write(folder.join(format!("{key}.json")), serde_json::to_vec_pretty(&entry)?).await?;
     Ok(entry)

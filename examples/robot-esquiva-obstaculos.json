@@ -1,0 +1,601 @@
+{
+  "format": "oswi.design",
+  "version": 1,
+  "name": "Robot que esquiva obstáculos",
+  "prompt": "Un robot de dos ruedas que se detiene ante un obstáculo, retrocede y gira para seguir avanzando.",
+  "graph": {
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "Con el chasis levantado y el paso libre, comprueba que las dos ruedas giran para avanzar."
+      },
+      {
+        "id": "R2",
+        "text": "Acerca un cartón a menos de 25 cm del sensor. El robot se detiene, retrocede y cambia de dirección."
+      },
+      {
+        "id": "R3",
+        "text": "Si desconectas ECHO con el equipo apagado, al encenderlo de nuevo el robot se queda quieto."
+      }
+    ],
+    "assumptions": [
+      "La batería USB de 5 V debe mantener su salida activa con poca carga para alimentar el Arduino. Las cuatro AA alcalinas alimentan los motores por VM y comparten GND con el Arduino.",
+      "Usa dos motores TT de 3–6 V de bajo consumo. Comprueba la corriente de bloqueo con la especificación del puente H.",
+      "Apunta el sensor hacia el frente y comprueba el montaje con las ruedas en el aire antes de rodar."
+    ],
+    "parts": [
+      {
+        "id": "chassis",
+        "name": "Chasis de contrachapado de 4 mm",
+        "catalog_id": null,
+        "custom": {
+          "shape": "box",
+          "size": [
+            93,
+            4,
+            254
+          ],
+          "color": "#bb936a"
+        },
+        "position": [
+          0,
+          43.75,
+          54
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "spacer",
+        "name": "Separador de la rueda loca",
+        "catalog_id": null,
+        "custom": {
+          "shape": "box",
+          "size": [
+            34,
+            21.75,
+            34
+          ],
+          "color": "#bb936a"
+        },
+        "position": [
+          0,
+          22,
+          135
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "uno",
+        "name": "Arduino Uno",
+        "catalog_id": "arduino-uno-r3",
+        "custom": null,
+        "position": [
+          -19,
+          47.75,
+          36
+        ],
+        "rotation": [
+          0,
+          90,
+          0
+        ]
+      },
+      {
+        "id": "distance",
+        "name": "Sensor ultrasónico frontal",
+        "catalog_id": "hc-sr04",
+        "custom": null,
+        "position": [
+          0,
+          47.75,
+          -65
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "driver",
+        "name": "Puente H TB6612FNG",
+        "catalog_id": "tb6612fng",
+        "custom": null,
+        "position": [
+          34,
+          47.75,
+          9
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "leftMotor",
+        "name": "Motor izquierdo",
+        "catalog_id": "tt-gear-motor",
+        "custom": null,
+        "position": [
+          -38,
+          21.25,
+          6
+        ],
+        "rotation": [
+          0,
+          90,
+          0
+        ]
+      },
+      {
+        "id": "rightMotor",
+        "name": "Motor derecho",
+        "catalog_id": "tt-gear-motor",
+        "custom": null,
+        "position": [
+          38,
+          21.25,
+          6
+        ],
+        "rotation": [
+          0,
+          90,
+          0
+        ]
+      },
+      {
+        "id": "leftWheel",
+        "name": "Rueda izquierda",
+        "catalog_id": "wheel-65mm",
+        "custom": null,
+        "position": [
+          -60.5,
+          0,
+          -11
+        ],
+        "rotation": [
+          0,
+          -90,
+          0
+        ]
+      },
+      {
+        "id": "rightWheel",
+        "name": "Rueda derecha",
+        "catalog_id": "wheel-65mm",
+        "custom": null,
+        "position": [
+          60.5,
+          0,
+          -11
+        ],
+        "rotation": [
+          0,
+          90,
+          0
+        ]
+      },
+      {
+        "id": "caster",
+        "name": "Rueda loca trasera",
+        "catalog_id": "caster-ball",
+        "custom": null,
+        "position": [
+          0,
+          0,
+          135
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "cells",
+        "name": "Portapilas para los motores",
+        "catalog_id": "battery-4aa",
+        "custom": null,
+        "position": [
+          0,
+          47.75,
+          -28.25
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "cap",
+        "name": "Capacitor de 100 µF y 16 V",
+        "catalog_id": "capacitor",
+        "custom": null,
+        "position": [
+          33.35,
+          54.253,
+          46.27
+        ],
+        "rotation": [
+          0,
+          90,
+          0
+        ]
+      },
+      {
+        "id": "breadboard",
+        "name": "Miniprotoboard de conexiones",
+        "catalog_id": "breadboard",
+        "custom": null,
+        "position": [
+          27,
+          47.75,
+          45
+        ],
+        "rotation": [
+          0,
+          90,
+          0
+        ]
+      },
+      {
+        "id": "powerBank",
+        "name": "Batería USB de 5 V Voltaic V25 Always On",
+        "catalog_id": null,
+        "custom": {
+          "shape": "box",
+          "size": [
+            80,
+            24,
+            82
+          ],
+          "color": "#32383e"
+        },
+        "position": [
+          0,
+          47.75,
+          137
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "bought": {
+          "search": "Voltaic Systems V25 6700 mAh USB-A Always On power bank",
+          "install": "Fija la batería con una correa removible sobre la parte trasera del chasis. Orienta los puertos USB-A hacia el Arduino y deja espacio para conectar el cable."
+        }
+      },
+      {
+        "id": "usbCable",
+        "name": "Cable USB-A a USB-B de 30 cm",
+        "catalog_id": null,
+        "custom": null,
+        "position": [
+          -21,
+          47.75,
+          84
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "bought": {
+          "search": "USB-A to USB-B 2.0 printer cable 30 cm",
+          "install": "Tras cargar el programa, conecta la salida USB-A Always On de la batería al puerto USB-B del Arduino. Sujeta el sobrante al chasis, lejos de las ruedas."
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "W1",
+        "from": {
+          "part": "uno",
+          "pin": "5V"
+        },
+        "to": {
+          "part": "breadboard",
+          "pin": "A2"
+        },
+        "color": "#dc2d37"
+      },
+      {
+        "id": "W2",
+        "from": {
+          "part": "uno",
+          "pin": "GND"
+        },
+        "to": {
+          "part": "distance",
+          "pin": "GND"
+        },
+        "color": "#141414"
+      },
+      {
+        "id": "W3",
+        "from": {
+          "part": "uno",
+          "pin": "D2"
+        },
+        "to": {
+          "part": "distance",
+          "pin": "TRIG"
+        },
+        "color": "#ebc81e"
+      },
+      {
+        "id": "W4",
+        "from": {
+          "part": "distance",
+          "pin": "ECHO"
+        },
+        "to": {
+          "part": "uno",
+          "pin": "D3"
+        },
+        "color": "#1ea05a"
+      },
+      {
+        "id": "W5",
+        "from": {
+          "part": "breadboard",
+          "pin": "B2"
+        },
+        "to": {
+          "part": "driver",
+          "pin": "VCC"
+        },
+        "color": "#dc2d37"
+      },
+      {
+        "id": "W6",
+        "from": {
+          "part": "uno",
+          "pin": "GND2"
+        },
+        "to": {
+          "part": "driver",
+          "pin": "GND"
+        },
+        "color": "#141414"
+      },
+      {
+        "id": "W7",
+        "from": {
+          "part": "uno",
+          "pin": "D4"
+        },
+        "to": {
+          "part": "driver",
+          "pin": "STBY"
+        },
+        "color": "#8750dc"
+      },
+      {
+        "id": "W8",
+        "from": {
+          "part": "uno",
+          "pin": "D9"
+        },
+        "to": {
+          "part": "driver",
+          "pin": "PWMA"
+        },
+        "color": "#286ee6"
+      },
+      {
+        "id": "W9",
+        "from": {
+          "part": "uno",
+          "pin": "D5"
+        },
+        "to": {
+          "part": "driver",
+          "pin": "AIN1"
+        },
+        "color": "#1ea05a"
+      },
+      {
+        "id": "W10",
+        "from": {
+          "part": "uno",
+          "pin": "D6"
+        },
+        "to": {
+          "part": "driver",
+          "pin": "AIN2"
+        },
+        "color": "#ebc81e"
+      },
+      {
+        "id": "W11",
+        "from": {
+          "part": "uno",
+          "pin": "D10"
+        },
+        "to": {
+          "part": "driver",
+          "pin": "PWMB"
+        },
+        "color": "#286ee6"
+      },
+      {
+        "id": "W12",
+        "from": {
+          "part": "uno",
+          "pin": "D7"
+        },
+        "to": {
+          "part": "driver",
+          "pin": "BIN1"
+        },
+        "color": "#1ea05a"
+      },
+      {
+        "id": "W13",
+        "from": {
+          "part": "uno",
+          "pin": "D8"
+        },
+        "to": {
+          "part": "driver",
+          "pin": "BIN2"
+        },
+        "color": "#ebc81e"
+      },
+      {
+        "id": "W14",
+        "from": {
+          "part": "driver",
+          "pin": "AO1"
+        },
+        "to": {
+          "part": "leftMotor",
+          "pin": "M+"
+        },
+        "color": "#dc2d37"
+      },
+      {
+        "id": "W15",
+        "from": {
+          "part": "driver",
+          "pin": "AO2"
+        },
+        "to": {
+          "part": "leftMotor",
+          "pin": "M-"
+        },
+        "color": "#141414"
+      },
+      {
+        "id": "W16",
+        "from": {
+          "part": "driver",
+          "pin": "BO1"
+        },
+        "to": {
+          "part": "rightMotor",
+          "pin": "M-"
+        },
+        "color": "#141414"
+      },
+      {
+        "id": "W17",
+        "from": {
+          "part": "driver",
+          "pin": "BO2"
+        },
+        "to": {
+          "part": "rightMotor",
+          "pin": "M+"
+        },
+        "color": "#dc2d37"
+      },
+      {
+        "id": "W18",
+        "from": {
+          "part": "breadboard",
+          "pin": "A8"
+        },
+        "to": {
+          "part": "driver",
+          "pin": "VM"
+        },
+        "color": "#dc2d37"
+      },
+      {
+        "id": "W19",
+        "from": {
+          "part": "driver",
+          "pin": "GND2"
+        },
+        "to": {
+          "part": "breadboard",
+          "pin": "A9"
+        },
+        "color": "#141414"
+      },
+      {
+        "id": "W20",
+        "from": {
+          "part": "cells",
+          "pin": "V+"
+        },
+        "to": {
+          "part": "breadboard",
+          "pin": "B8"
+        },
+        "color": "#dc2d37"
+      },
+      {
+        "id": "W21",
+        "from": {
+          "part": "cells",
+          "pin": "GND"
+        },
+        "to": {
+          "part": "driver",
+          "pin": "GND3"
+        },
+        "color": "#141414"
+      },
+      {
+        "id": "W22",
+        "from": {
+          "part": "breadboard",
+          "pin": "C2"
+        },
+        "to": {
+          "part": "distance",
+          "pin": "VCC"
+        },
+        "color": "#dc2d37"
+      },
+      {
+        "id": "W23",
+        "from": {
+          "part": "breadboard",
+          "pin": "D8"
+        },
+        "to": {
+          "part": "cap",
+          "pin": "+"
+        },
+        "color": "#dc2d37"
+      },
+      {
+        "id": "W24",
+        "from": {
+          "part": "breadboard",
+          "pin": "D9"
+        },
+        "to": {
+          "part": "cap",
+          "pin": "-"
+        },
+        "color": "#141414"
+      }
+    ],
+    "firmware": [
+      {
+        "path": "robot_esquiva_obstaculos.ino",
+        "content": "const uint8_t TRIG = 2, ECHO = 3, STBY = 4;\nconst uint8_t A1_PIN = 5, A2_PIN = 6, B1_PIN = 7, B2_PIN = 8;\nconst uint8_t PWM_A = 9, PWM_B = 10;\nconst int CLEARANCE_CM = 25;\n\nvoid setMotor(uint8_t pwm, uint8_t in1, uint8_t in2, int speed) {\n  digitalWrite(in1, speed > 0);\n  digitalWrite(in2, speed < 0);\n  analogWrite(pwm, abs(speed));\n}\n\nvoid drive(int left, int right) {\n  setMotor(PWM_A, A1_PIN, A2_PIN, left);\n  setMotor(PWM_B, B1_PIN, B2_PIN, right);\n}\n\nunsigned long distanceCm() {\n  digitalWrite(TRIG, LOW);\n  delayMicroseconds(2);\n  digitalWrite(TRIG, HIGH);\n  delayMicroseconds(10);\n  digitalWrite(TRIG, LOW);\n  return pulseIn(ECHO, HIGH, 26000UL) / 58UL;\n}\n\nvoid setup() {\n  const uint8_t outputs[] = {TRIG, STBY, A1_PIN, A2_PIN, B1_PIN, B2_PIN, PWM_A, PWM_B};\n  for (uint8_t pin : outputs) pinMode(pin, OUTPUT);\n  pinMode(ECHO, INPUT);\n  drive(0, 0);\n  delay(1500);\n  digitalWrite(STBY, HIGH);\n}\n\nvoid loop() {\n  static bool turnLeft = true;\n  const unsigned long distance = distanceCm();\n  if (distance == 0) {\n    drive(0, 0);\n  } else if (distance < CLEARANCE_CM) {\n    drive(0, 0);\n    delay(100);\n    drive(-135, -135);\n    delay(240);\n    drive(0, 0);\n    delay(100);\n    drive(turnLeft ? -145 : 145, turnLeft ? 145 : -145);\n    delay(370);\n    drive(0, 0);\n    turnLeft = !turnLeft;\n  } else {\n    drive(145, 145);\n  }\n  delay(60);\n}\n"
+      },
+      {
+        "path": "README.md",
+        "content": "1. Corta el chasis y su separador siguiendo las medidas de la guía. Fija los motores debajo con abrazaderas y deja libres sus ejes exteriores. Atornilla la rueda loca por debajo del separador, bajo la batería USB, y comprueba que las tres ruedas apoyen en el piso.\n2. Coloca el sensor de frente. Fija la electrónica y el portapilas arriba y sujeta la batería USB con una correa sobre la parte trasera del chasis. Mantén los cables lejos de las ruedas.\n\n   Reparte los 5 V del Arduino a VCC del sensor y a VCC del driver en la hilera A2–E2. Usa un GND del Arduino para el sensor y GND2 para el driver. Lleva el positivo del portapilas a VM por la hilera A8–E8 y el negativo a GND3 del driver. Lleva GND2 del driver a A9 e inserta directamente las patas del capacitor en D8 (+) y D9 (−).\n\n3. Carga el programa desde la computadora con las AA retiradas. Desconecta la computadora y conecta una salida USB-A Always On de la batería al puerto USB-B del Arduino. Con las ruedas levantadas, coloca las pilas y pon un cartón a unos 40 cm frente al sensor para que tenga eco. Si una rueda gira al revés, retira las AA, desconecta la batería USB e invierte los dos cables de ese motor.\n4. Prueba el robot en piso plano, lejos de escaleras. Un eco ausente detiene el robot. Usa una superficie dura y plana para probar la maniobra. Las superficies blandas, delgadas o inclinadas son difíciles de detectar.\n"
+      }
+    ]
+  }
+}

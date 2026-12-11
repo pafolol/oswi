@@ -533,8 +533,9 @@ private struct ARProjectContainer: UIViewRepresentable {
         @MainActor private func assemble(_ parts: [Project.Part]) async throws -> Entity {
             let root = Entity()
             var missing = 0
+            let models = await PartModels.load(Set(parts.compactMap(\.catalogID)))
             for part in parts {
-                guard let entity = await Self.entity(for: part) else { missing += 1; continue }
+                guard let entity = Self.entity(for: part, models: models) else { missing += 1; continue }
                 let placement = part.placement
                 entity.position = placement.position
                 entity.orientation = placement.orientation
@@ -547,10 +548,9 @@ private struct ARProjectContainer: UIViewRepresentable {
             return root
         }
 
-        @MainActor private static func entity(for part: Project.Part) async -> Entity? {
+        @MainActor private static func entity(for part: Project.Part, models: [String: Entity]) -> Entity? {
             if let id = part.catalogID {
-                guard let url = Bundle.main.url(forResource: id, withExtension: "usdz") else { return nil }
-                return try? await Entity(contentsOf: url)
+                return models[id]?.clone(recursive: true)
             }
             guard let custom = part.custom else { return nil }
             let size = custom.size * 0.001
@@ -931,5 +931,25 @@ private extension UIColor {
                            DimLabel(axis: .depth, point: CGPoint(x: 320, y: 380)),
                            DimLabel(axis: .height, point: CGPoint(x: 60, y: 420))],
                   extents: [0.0686, 0.015, 0.0534], unit: .cm)
+    }
+}
+
+/// The bundled models of a design's catalog parts.
+enum PartModels {
+    /// Loads each distinct model once, all at the same time; parts that repeat clone it.
+    @MainActor static func load(_ ids: Set<String>) async -> [String: Entity] {
+        await withTaskGroup(of: (String, Entity?).self) { group in
+            for id in ids {
+                group.addTask { @MainActor in
+                    guard let url = Bundle.main.url(forResource: id, withExtension: "usdz") else { return (id, nil) }
+                    return (id, try? await Entity(contentsOf: url))
+                }
+            }
+            var models: [String: Entity] = [:]
+            for await (id, entity) in group {
+                models[id] = entity
+            }
+            return models
+        }
     }
 }

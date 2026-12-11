@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import simd
 
@@ -107,17 +108,35 @@ enum ProjectLoader {
         URLError(.cannotDecodeContentData, userInfo: [NSLocalizedDescriptionKey: message])
     }
 
-    /// RealityKit loads only local files, so remote USDZ goes to Caches first.
-    static func localModelFile(_ url: URL) async throws -> URL {
+    /// RealityKit loads only local files, so remote USDZ goes to Caches first. A model already there is
+    /// revalidated with its ETag, so reopening a project does not download an unchanged model again.
+    static func localModelFile(_ url: URL, session: URLSession = .shared) async throws -> URL {
         if url.isFileURL { return url }
-        let (temp, response) = try await URLSession.shared.download(from: url)
+        let folder = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("models")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let name = SHA256.hash(data: Data(url.absoluteString.utf8)).map { String(format: "%02x", $0) }.joined()
+        let file = folder.appendingPathComponent(name).appendingPathExtension(url.pathExtension.isEmpty ? "usdz" : url.pathExtension)
+        let tag = file.appendingPathExtension("etag")
+        var request = URLRequest(url: url)
+        if FileManager.default.fileExists(atPath: file.path), let etag = try? String(contentsOf: tag, encoding: .utf8) {
+            request.setValue(etag, forHTTPHeaderField: "If-None-Match")
+        }
+        let (temp, response) = try await session.download(for: request)
+        defer { try? FileManager.default.removeItem(at: temp) }
+        if (response as? HTTPURLResponse)?.statusCode == 304 { return file }
         try checked(response)
-        // ponytail: no cache reuse; re-downloads each open. Key by URL + ETag if models get big.
-        let dest = FileManager.default.temporaryDirectory
-            .appendingPathComponent(UUID().uuidString)
-            .appendingPathExtension(url.pathExtension.isEmpty ? "usdz" : url.pathExtension)
-        try FileManager.default.moveItem(at: temp, to: dest)
-        return dest
+        _ = try? FileManager.default.removeItem(at: file)
+        do {
+            try FileManager.default.moveItem(at: temp, to: file)
+        } catch CocoaError.fileWriteFileExists {
+            // Another open of the same model finished first; its copy is just as good.
+        }
+        if let etag = (response as? HTTPURLResponse)?.value(forHTTPHeaderField: "ETag") {
+            try? etag.write(to: tag, atomically: true, encoding: .utf8)
+        } else {
+            try? FileManager.default.removeItem(at: tag)
+        }
+        return file
     }
 
     static let demo = Project(id: "demo", name: "Demo", summary: "Proyecto local para probar sin internet.", model: nil, scale: 1)

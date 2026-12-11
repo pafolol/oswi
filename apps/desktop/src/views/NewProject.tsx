@@ -1,4 +1,4 @@
-import { ArrowUp, Link2, Loader2 } from "lucide-react";
+import { ArrowRight, ArrowUp, Link2, Loader2 } from "lucide-react";
 import { useId, useState } from "react";
 import { Button, RoleMark, Segmented } from "../components/ui";
 import { fetchDesign } from "../lib/share";
@@ -6,14 +6,17 @@ import { rpc } from "../lib/transport";
 import { useStore } from "../lib/store";
 import type { Mode, Project, ProviderKind, SharedDesign } from "../lib/types";
 
-const examples = [
-  {
-    label: "Robot que esquiva obstáculos",
-    prompt: "Diseña un robot autónomo que esquive obstáculos, cueste menos de $100 y se pueda armar con componentes fáciles de conseguir.",
-  },
-  { label: "Monitor de ambiente para escritorio", prompt: "Un dispositivo pequeño para el escritorio que muestre la temperatura y el movimiento en una pantalla OLED, alimentado por USB." },
-  { label: "Comedero con servo para mascotas", prompt: "Un comedero para mascotas que suelte una porción de croquetas con un servo cuando yo presione un botón." },
-];
+const examples = Object.entries(import.meta.glob<SharedDesign>("../../../../examples/*.json", { eager: true, import: "default" }))
+  .sort(([a], [b]) => a.localeCompare(b));
+
+type ProjectOptions = { mode: Mode; provider: ProviderKind; model: string };
+
+async function importProject(design: SharedDesign, { mode, provider, model }: ProjectOptions) {
+  const project = await rpc<Project>("projects.import", { design, mode, provider, model: model || null });
+  const store = useStore.getState();
+  await store.refreshProjects();
+  await store.open(project.id);
+}
 
 const models: Record<ProviderKind, { id: string; label: string }[]> = {
   claude_code: [
@@ -25,7 +28,54 @@ const models: Record<ProviderKind, { id: string; label: string }[]> = {
   codex: [{ id: "", label: "Modelo predeterminado" }],
 };
 
-function OpenSharedLink({ mode, provider, model }: { mode: Mode; provider: ProviderKind; model: string }) {
+function OpenExamples(options: ProjectOptions) {
+  const heading = useId();
+  const [opening, setOpening] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const open = async (path: string, design: SharedDesign) => {
+    if (opening) return;
+    setOpening(path);
+    setError(null);
+    try {
+      await importProject(design, options);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setOpening(null);
+    }
+  };
+
+  return (
+    <section aria-labelledby={heading} className="mt-8 text-left">
+      <h2 id={heading} className="mb-3 text-[17px] font-semibold">Ejemplos</h2>
+      <ul className="grid gap-3 sm:grid-cols-2">
+        {examples.map(([path, design]) => (
+          <li key={path}>
+            <Button
+              variant="secondary"
+              className="!h-full min-h-20 w-full !justify-between !gap-3 !rounded-2xl !bg-raised !px-4 !py-3 text-left !whitespace-normal shadow-float"
+              disabled={opening !== null}
+              aria-busy={opening === path}
+              onClick={() => void open(path, design)}
+            >
+              <span className="min-w-0">
+                <span className="block font-semibold">{design.name}</span>
+                <span className="mt-0.5 block text-[13px] font-normal text-muted">{design.prompt}</span>
+              </span>
+              {opening === path
+                ? <Loader2 size={16} aria-hidden="true" className="shrink-0 text-muted animate-spin motion-reduce:animate-none" />
+                : <ArrowRight size={16} aria-hidden="true" className="shrink-0 text-muted" />}
+            </Button>
+          </li>
+        ))}
+      </ul>
+      {error && <p role="alert" className="selectable mt-2 text-[13px] text-danger">{error}</p>}
+    </section>
+  );
+}
+
+function OpenSharedLink(options: ProjectOptions) {
   const fieldId = useId();
   const errorId = useId();
   const [link, setLink] = useState("");
@@ -60,9 +110,7 @@ function OpenSharedLink({ mode, provider, model }: { mode: Mode; provider: Provi
     setBusy("importing");
     setError(null);
     try {
-      const project = await rpc<Project>("projects.import", { design, mode, provider, model: model || null });
-      await useStore.getState().refreshProjects();
-      await useStore.getState().open(project.id);
+      await importProject(design, options);
     } catch (e) {
       fail(e);
       setBusy(null);
@@ -218,14 +266,7 @@ export function NewProject() {
               : "Tú apruebas el plan antes de que alguien empiece."}
           </p>
 
-          <div className="mt-8 flex flex-wrap justify-center gap-2">
-            {examples.map((e) => (
-              <Button key={e.label} variant="secondary" className="!h-10 !px-5 !bg-raised shadow-float" onClick={() => setPrompt(e.prompt)}>
-                {e.label}
-              </Button>
-            ))}
-          </div>
-
+          <OpenExamples mode={mode} provider={provider} model={model} />
           <OpenSharedLink mode={mode} provider={provider} model={model} />
         </div>
       </div>

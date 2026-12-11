@@ -1,6 +1,7 @@
 import { AlertTriangle, ArrowLeft, ArrowRight, BookOpen, Check } from "lucide-react";
 import { motion } from "motion/react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { Prose } from "../components/Activity";
 import { Board } from "../components/Board";
 import { PartPicture } from "../components/PartPicture";
 import { Button, Empty } from "../components/ui";
@@ -117,10 +118,17 @@ function Instructions({ step, hole, onHole }: { step: Step; hole: number; onHole
   switch (step.kind) {
     case "fab":
       return <Fabricate step={step.step} hole={hole} onHole={onHole} />;
-    case "gather":
+    case "gather": {
+      const notes = graph.firmware.find((file) => file.path === "README.md");
       return (
         <>
           {title("Reúne tus piezas")}
+          {notes && (
+            <details className="rounded-2xl bg-active p-3">
+              <summary className="cursor-pointer font-semibold">Notas de montaje y puesta en marcha</summary>
+              <div className="mt-2"><Prose text={notes.content} /></div>
+            </details>
+          )}
           <p>Aquí está todo lo que necesitas. Márcalas a medida que las consigas o las compres.</p>
           <ul className="space-y-2">
             {graph.parts.filter((p) => !p.bought?.owned).map((p) => (
@@ -138,6 +146,7 @@ function Instructions({ step, hole, onHole }: { step: Step; hole: number; onHole
           </Button>
         </>
       );
+    }
     case "make":
       return (
         <>
@@ -230,11 +239,12 @@ function Instructions({ step, hole, onHole }: { step: Step; hole: number; onHole
       );
     }
     case "program": {
-      const ok = compiled?.type === "FirmwareCompiled" && compiled.report.ok;
       return (
         <>
           {title("Cárgale su programa")}
-          <p>{ok ? "Tu equipo escribió el programa y compila." : "Tu equipo escribió el programa, pero todavía no compila correctamente."}</p>
+          <p>{compiled?.type === "FirmwareCompiled"
+            ? (compiled.report.ok ? "El programa se compiló correctamente." : "La última compilación falló.")
+            : "Abre el programa para compilarlo y cargarlo en la placa."}</p>
           <Board />
           <Button variant="secondary" onClick={() => useStore.getState().setView("code")}>
             Ver el programa
