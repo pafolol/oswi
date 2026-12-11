@@ -577,11 +577,19 @@ private struct ARProjectContainer: UIViewRepresentable {
             ])
         }
 
-        /// Cloned before the dims and contact shadow are added, so it's just the model: translucent, collision-free.
+        /// Cloned before the dims and contact shadow are added, so it's just the model: tinted, collision-free.
         private static func makeSizeGhost(of holder: ModelEntity) -> Entity {
             let ghost = holder.clone(recursive: true)
-            forEachEntity(ghost) { $0.components.remove(CollisionComponent.self) }
-            ghost.components.set(OpacityComponent(opacity: 0.35))
+            // Flat brand-purple silhouette: a see-through copy of the real textures got lost against tables and floors.
+            var tint = UnlitMaterial(color: UIColor(hex: "7A5AF8"))
+            tint.blending = .transparent(opacity: 0.6)
+            forEachEntity(ghost) { entity in
+                entity.components.remove(CollisionComponent.self)
+                if var model = entity.components[ModelComponent.self] {
+                    model.materials = model.materials.map { _ in tint }
+                    entity.components.set(model)
+                }
+            }
             ghost.isEnabled = false
             return ghost
         }
