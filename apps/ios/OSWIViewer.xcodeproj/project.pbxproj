@@ -68,6 +68,7 @@
 		63F4A3EA6FC90FFFB42DB0D9 /* resistor-220.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 5E35D93EC0C3C1E67E6CEDC8 /* resistor-220.jpg */; };
 		6567B80A19A9A473E160B355 /* ds18b20.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 927F98CB1653D19373D8FB5D /* ds18b20.usdz */; };
 		67778DA71AEC14B2C735231E /* sg90-servo.jpg in Resources */ = {isa = PBXBuildFile; fileRef = B8DC40D6AA112C691C392E5D /* sg90-servo.jpg */; };
+		6C4829406D66571547934195 /* esp32-devkitc.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 0C602941F5906AA0F4ED170A /* esp32-devkitc.usdz */; };
 		6EC50EFCE1C03C3609E89E8F /* transistor.jpg in Resources */ = {isa = PBXBuildFile; fileRef = ED01452623EC5C20D755A345 /* transistor.jpg */; };
 		71310AE108E67F753914751B /* battery-9v.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 347EA1EFDFD33EBD86CFCCD3 /* battery-9v.usdz */; };
 		74054F689803A1EB5AADA945 /* arduino-mega-2560.usdz in Resources */ = {isa = PBXBuildFile; fileRef = B85BAB1209DFE727DA0C209C /* arduino-mega-2560.usdz */; };
@@ -132,6 +133,7 @@
 		CFA375E62BE99BDCC2513C4A /* servo-bracket.jpg in Resources */ = {isa = PBXBuildFile; fileRef = F1FF8F697172682795F8A213 /* servo-bracket.jpg */; };
 		CFE8339875F1D9AEFCC80BB2 /* lcd-1602.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 5177A942280149A0C13425EB /* lcd-1602.jpg */; };
 		D122B0FC2E188E1D21EC0FCB /* tb6612fng.usdz in Resources */ = {isa = PBXBuildFile; fileRef = D2AB16B286E52FB2665723A1 /* tb6612fng.usdz */; };
+		D262160F66762D474821A58A /* esp32-devkitc.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 76C92056A8A87C45B6D29FBB /* esp32-devkitc.jpg */; };
 		D68B0B2041C7D7E4A5744EA3 /* n20-gear-motor.jpg in Resources */ = {isa = PBXBuildFile; fileRef = FFF233C4D73367FCCC663C6E /* n20-gear-motor.jpg */; };
 		D68C941FBC6BAD36C8CEDA24 /* esp8266-nodemcu.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 139227E4581F3D658C1905C5 /* esp8266-nodemcu.jpg */; };
 		D6FDBD3796650CB78E57ECBA /* screws-standoffs.jpg in Resources */ = {isa = PBXBuildFile; fileRef = DBF283A82302012D6401D382 /* screws-standoffs.jpg */; };
@@ -180,6 +182,7 @@
 		029C406ADB751559337BE4DF /* resistor-1k.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "resistor-1k.jpg"; sourceTree = "<group>"; };
 		0903AA98DD28D3D6639B9B68 /* rfid-rc522.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "rfid-rc522.jpg"; sourceTree = "<group>"; };
 		0C59052D909F3E9FBFAFDAA8 /* dht22.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = dht22.jpg; sourceTree = "<group>"; };
+		0C602941F5906AA0F4ED170A /* esp32-devkitc.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "esp32-devkitc.usdz"; sourceTree = "<group>"; };
 		0C95A92695860F79912D7AE4 /* bme280.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = bme280.usdz; sourceTree = "<group>"; };
 		0CDCAF3E394A464EAB1C937F /* caster-ball.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "caster-ball.jpg"; sourceTree = "<group>"; };
 		0E6EEB679F8B4C1BD775D9B4 /* holder-18650.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "holder-18650.usdz"; sourceTree = "<group>"; };
@@ -248,6 +251,7 @@
 		730C5954D0C514E5673B5A81 /* resistor-2k.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "resistor-2k.jpg"; sourceTree = "<group>"; };
 		73D167DE6C185E5E3EBF5011 /* nema17-stepper.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "nema17-stepper.usdz"; sourceTree = "<group>"; };
 		74F920A8CC44401118F40926 /* ComponentsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComponentsView.swift; sourceTree = "<group>"; };
+		76C92056A8A87C45B6D29FBB /* esp32-devkitc.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "esp32-devkitc.jpg"; sourceTree = "<group>"; };
 		7A85B4E86F575BFC854555FE /* arduino-uno-r3.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "arduino-uno-r3.usdz"; sourceTree = "<group>"; };
 		7AF565AE1DB7EB3090A8654C /* raspberry-pi-zero-2w.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "raspberry-pi-zero-2w.jpg"; sourceTree = "<group>"; };
 		7DAEFAA61B34CF75666CDC77 /* toggle-switch.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "toggle-switch.jpg"; sourceTree = "<group>"; };
@@ -405,6 +409,8 @@
 				927F98CB1653D19373D8FB5D /* ds18b20.usdz */,
 				CFB215B252C9104F20EBA3D4 /* esp32-c3-mini.jpg */,
 				2F19A316F0099FBB572F5928 /* esp32-c3-mini.usdz */,
+				76C92056A8A87C45B6D29FBB /* esp32-devkitc.jpg */,
+				0C602941F5906AA0F4ED170A /* esp32-devkitc.usdz */,
 				F6EDE309F4E2A643F0A4C445 /* esp32-s3-devkitc.jpg */,
 				11F7DF3523A5F5AB88010A2F /* esp32-s3-devkitc.usdz */,
 				139227E4581F3D658C1905C5 /* esp8266-nodemcu.jpg */,
@@ -658,6 +664,8 @@
 				6567B80A19A9A473E160B355 /* ds18b20.usdz in Resources */,
 				769718B201A78F48C9F59F89 /* esp32-c3-mini.jpg in Resources */,
 				BF0D104D9AD2E654505CF7D8 /* esp32-c3-mini.usdz in Resources */,
+				D262160F66762D474821A58A /* esp32-devkitc.jpg in Resources */,
+				6C4829406D66571547934195 /* esp32-devkitc.usdz in Resources */,
 				47BDA2133935676D481BB58D /* esp32-s3-devkitc.jpg in Resources */,
 				99510C3907D6E0E4132C41EE /* esp32-s3-devkitc.usdz in Resources */,
 				D68C941FBC6BAD36C8CEDA24 /* esp8266-nodemcu.jpg in Resources */,

@@ -165,7 +165,8 @@ impl ProductGraph {
         if self.parts.len() > MAX_PARTS {
             return Err(PatchError::Invalid(format!("a project is limited to {MAX_PARTS} parts")));
         }
-        if self.counter.max(self.max_id_number()) == u32::MAX {
+        // Real projects stay far below this; a tampered link near u32::MAX would overflow `next_id` a few edits later.
+        if self.counter.max(self.max_id_number()) > 1_000_000 {
             return Err(PatchError::Invalid("the ids in this project are out of range".into()));
         }
         let mut ids = HashSet::new();
@@ -581,6 +582,10 @@ mod tests {
         let (catalog, mut graph) = wired();
         graph.counter = u32::MAX;
         assert!(graph.validate(&catalog).is_err());
+        graph.counter = u32::MAX - 1;
+        assert!(graph.validate(&catalog).is_err());
+        graph.counter = 1_000_000;
+        assert!(graph.validate(&catalog).is_ok());
         graph.counter = 0;
         graph.parts[0].id = format!("P{}", u32::MAX);
         assert!(graph.validate(&catalog).is_err());
