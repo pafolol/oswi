@@ -17,6 +17,9 @@ const MAX_ATTEMPTS: i32 = 2;
 const MAX_CORRECTION_ROUNDS: u32 = 1;
 /// How many times the finished product is compared with what the user asked for.
 const MAX_GOAL_CHECKS: u32 = 3;
+
+/// What the architect must do with the picture before judging whether the product is what was asked for.
+const RECOGNISABLE: &str = "Before judging: (a) list the 3 to 5 features that make this object recognisable as what the user asked for (for a backpack: shoulder straps attached at the back, a top opening or flap, a rounded body, a front pocket; for a hook: a curve that holds the object); (b) state which of them are visibly present in the picture and which are not; (c) a result whose main form reads as a plain block, or whose parts float or intersect wrongly, is NOT met, however many requirements are ticked. Put what the picture literally shows in `seen` when you call report_goal.";
 const AGENT_TIMEOUT: Duration = Duration::from_secs(15 * 60);
 pub const MAX_CONCURRENT_AGENTS: usize = 3;
 
@@ -331,11 +334,12 @@ impl Engine {
         let prompt = format!(
             "The engineers have finished. This is goal check {round} of {MAX_GOAL_CHECKS}. Do not ask the user anything.\n\
              The user asked for: {}\n\
-             1. Call look_at_product and study the picture as the user would. Would they immediately recognise it as what they asked for? The picture draws every bought part as a plain shape: the user sees realistic 3D models for every part that has a `model` in get_project, so never report that as missing or unverified. \
+             1. Call look_at_product (a picture from six sides) and study it as the user would. {recognise} The picture draws every bought part as a plain shape: the user sees realistic 3D models for every part that has a `model` in get_project, so never report that as missing or unverified. \
              Look for the main object not being visible, things the user already has not being drawn, parts floating in the air, in the wrong place, the wrong size or the wrong way round.\n\
              2. Call get_project and check every requirement and every answer the user gave is covered. Call get_shopping_list to check the cost against their budget (total_low is what counts; optional supplies like varnish are not part of it and need no fix), and run_design_checks for parts that collide or are not held.\n\
              {looks}3. Call report_goal. Only say it is met if it truly is. {next}",
-            project.prompt
+            project.prompt,
+            recognise = RECOGNISABLE
         );
         let resume = self.store.last_provider_session(project.id, Role::Chief, project.provider).await?;
         if let Err(error) = self.run_agent(project, Role::Chief, None, prompt, resume, cancel).await {
@@ -551,6 +555,13 @@ fn task_prompt(project: &Project, task: &Task) -> String {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_goal_check_demands_a_recognisability_checklist() {
+        assert!(super::RECOGNISABLE.contains("3 to 5 features"));
+        assert!(super::RECOGNISABLE.contains("NOT met"));
+        assert!(super::RECOGNISABLE.contains("`seen`"));
+    }
+
     use super::*;
 
     #[test]

@@ -69,6 +69,12 @@ pub fn dimensions(part: &Part, material: &Material) -> [f32; 3] {
         let along = (length + 8.0 * sag * sag / (3.0 * length.max(1.0))).round();
         return [along, width, material.thickness_mm.unwrap_or(1.0)];
     }
+    if part.solid.as_ref().is_some_and(|s| s.shape == SolidShape::Sweep) {
+        // A swept strap is cut as a strip: centre-line length x the width that wraps the profile.
+        if let Some((resolved, section)) = part.resolved.as_ref().and_then(|r| Some((r, r.section.as_ref()?))) {
+            return [oswi_core::fabrication::path_length(&resolved.path, resolved.smooth), section.perimeter(), material.thickness_mm.unwrap_or(section.thickness)];
+        }
+    }
     match (material.form, material.thickness_mm) {
         (Form::Sheet, Some(t)) => {
             let mut rest = size.to_vec();

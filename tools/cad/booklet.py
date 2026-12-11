@@ -615,7 +615,7 @@ def split(triangle, longest, depth=0):
 
 
 def picture(job):
-    """A coloured picture of the whole product from three sides, for the team to look at."""
+    """A coloured picture of the whole product from six sides, with a ground shadow, for the team to look at."""
     out = Path(job["out_dir"]) / "picture.pdf"
     book = Book(out, job)
     meshes = []
@@ -631,18 +631,57 @@ def picture(job):
         raise SystemExit("there is nothing to draw yet")
     longest = max(60.0, max(max(p[k] for p in every) - min(p[k] for p in every) for k in range(3)) / 25)
     meshes = [(part, [s for t in triangles for s in split(t, longest)]) for part, triangles in meshes]
-    page_w, page_h = 1200, 800
+    page_w, page_h = 1600, 1040
+    cell_w, cell_h = page_w // 3, page_h // 2
     c = pdf.Canvas(str(out), pagesize=(page_w, page_h))
-    panels = [("Seen from a corner", View(ISO), (10, 10, 780, 760)), ("From the front", View((0, 0.001, 1)), (800, 400, 390, 370)), ("From above", View((0, 1, 0)), (800, 10, 390, 360))]
-    light = unit((0.4, 0.8, 0.5))
-    for title, view, box in panels:
-        frame = Frame([view.flat(p) for p in every], box, pad=24)
+    c.setFillColor(white)
+    c.rect(0, 0, page_w, page_h, fill=1, stroke=0)
+    # (title, toward the viewer, labels, ground shadow)
+    panels = [
+        ("From a corner", ISO, True, True),
+        ("From the front", (0, 0.001, 1), False, False),
+        ("From behind", (0, 0.001, -1), False, False),
+        ("From the other corner", (-0.72, 0.62, -0.75), True, True),
+        ("From the side", (1, 0.001, 0), False, False),
+        ("From above", (0, 1, 0), False, False),
+    ]
+    sun = unit((0.3, 1.0, 0.35))
+    floor = min(p[1] for p in every)
+
+    def shadow(p):
+        # Slide the point along the light until it reaches the ground under the product.
+        k = (p[1] - floor) / sun[1]
+        return (p[0] - sun[0] * k, floor, p[2] - sun[2] * k)
+
+    for number_, (title, toward, labelled, grounded) in enumerate(panels):
+        col, row = number_ % 3, number_ // 3
+        box = (col * cell_w + 4, (1 - row) * cell_h + 4, cell_w - 8, cell_h - 8)
+        c.setFillColor(PANEL)
+        c.rect(*box, fill=1, stroke=0)
+        view = View(toward)
+        # The light sits above and to one side of the camera, so each face of a box reads differently.
+        light = unit(tuple(0.45 * a + 0.75 * b + 0.4 * d for a, b, d in zip(view.toward, view.y, view.x)))
+        reach = [shadow(p) for p in every] if grounded else []
+        frame = Frame([view.flat(p) for p in every + reach], box, pad=26)
+        if grounded:
+            c.setFillColor(HexColor("#d3d6e0"))
+            c.setStrokeColor(HexColor("#d3d6e0"))
+            c.setLineWidth(0.4)
+            for _, triangles in meshes:
+                for t in triangles:
+                    path = c.beginPath()
+                    for k, p in enumerate(map(shadow, t)):
+                        (path.moveTo if k == 0 else path.lineTo)(*frame.at(view.flat(p)))
+                    path.close()
+                    c.drawPath(path, fill=1, stroke=1)
         drawn = []
         for part, triangles in meshes:
             base = HexColor(part.get("color") or "#8a9199")
             for t in triangles:
                 normal = unit(cross(tuple(b - a for a, b in zip(t[0], t[1])), tuple(b - a for a, b in zip(t[0], t[2]))))
-                shade = 0.55 + 0.45 * abs(dot(normal, light))
+                if dot(normal, view.toward) < 0:
+                    normal = tuple(-a for a in normal)
+                shade = 0.5 + 0.5 * max(0.0, dot(normal, light))
                 drawn.append((sum(dot(p, view.toward) for p in t) / 3, t, (base.red * shade, base.green * shade, base.blue * shade)))
         for _, t, colour in sorted(drawn, key=lambda d: d[0]):
             c.setFillColorRGB(*colour)
@@ -655,21 +694,23 @@ def picture(job):
             path.close()
             c.drawPath(path, fill=1, stroke=1)
         c.setFillColor(INK)
-        c.setFont("Helvetica-Bold", 14)
-        c.drawString(box[0] + 6, box[1] + box[3] - 6, title)
-        if title.startswith("Seen"):
+        c.setFont("Helvetica-Bold", 13)
+        c.drawString(box[0] + 8, box[1] + box[3] - 18, title)
+        if labelled:
+            # Small tags beside the middle of each part, nudged off-centre so they do not hide its shape.
             taken = []
             for part, triangles in meshes:
-                points = [p for t in triangles for p in t]
-                middle = tuple(sum(p[k] for p in points) / len(points) for k in range(3))
-                x, y = frame.at(view.flat(middle))
-                if all(math.dist((x, y), other) > 24 for other in taken):
+                flat = [frame.at(view.flat(p)) for t in triangles for p in t]
+                x = (min(p[0] for p in flat) + max(p[0] for p in flat)) / 2 + 5
+                y = (min(p[1] for p in flat) + max(p[1] for p in flat)) / 2 + 5
+                if all(math.dist((x, y), other) > 14 for other in taken):
                     taken.append((x, y))
+                    c.setFont("Helvetica", 7.5)
                     c.setFillColor(white)
-                    c.rect(x - 13, y - 6, 26, 12, fill=1, stroke=0)
+                    for dx, dy in ((-0.7, 0), (0.7, 0), (0, -0.7), (0, 0.7)):
+                        c.drawString(x + dx, y + dy, part["id"])
                     c.setFillColor(INK)
-                    c.setFont("Helvetica", 9)
-                    c.drawCentredString(x, y - 3, part["id"])
+                    c.drawString(x, y, part["id"])
     c.showPage()
     c.save()
     print(json.dumps({"pages": 1}))

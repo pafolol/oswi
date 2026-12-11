@@ -68,7 +68,7 @@ function summary(p: Payload): string {
     case "AssumptionAdded":
       return `Suposición: ${p.text}`;
     case "GoalChecked":
-      return p.met ? `Revisado contra tu idea: ${p.summary}` : `Todavía falta: ${p.summary}`;
+      return (p.met ? `Revisado contra tu idea: ${p.summary}` : `Todavía falta: ${p.summary}`) + ((p as { seen?: string }).seen ? ` En la imagen se ve: ${(p as { seen?: string }).seen}` : "");
     case "DesignExplained":
       return `Tu equipo explicó el diseño: ${p.summary}`;
     case "QuestionAsked":

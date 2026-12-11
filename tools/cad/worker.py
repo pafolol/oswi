@@ -5,6 +5,71 @@ from pathlib import Path
 
 import cadquery as cq
 
+try:
+    import ezdxf
+    import numpy as np
+    import trimesh
+    from shapely.geometry import Polygon, box as sbox
+except ImportError:  # the geometry still builds; GLB and patterns are reported as missing
+    trimesh = None
+
+SAMPLES = 8  # outline points per quarter of a loft section, so every section has the same topology
+
+
+def outline(section):
+    """A closed outline of 4 x SAMPLES points in the (x, z) plane, starting at the right-most point and
+    going round counter-clockwise. A rect and an ellipse have the same count, so they loft into each other."""
+    a, b = section["width"] / 2, section["thickness"] / 2
+    points = []
+    if section["kind"] == "rect":
+        r = min(max(float(section.get("corner_radius") or 0), 0.3), 0.98 * min(a, b))
+        centres = [(a - r, b - r), (-(a - r), b - r), (-(a - r), -(b - r)), (a - r, -(b - r))]
+        for quarter, (cx, cz) in enumerate(centres):
+            for j in range(SAMPLES):
+                angle = math.radians(quarter * 90 + j * 90 / (SAMPLES - 1))
+                points.append((cx + r * math.cos(angle), cz + r * math.sin(angle)))
+    else:
+        for k in range(4 * SAMPLES):
+            angle = math.radians(k * 90 / SAMPLES)
+            points.append((a * math.cos(angle), b * math.sin(angle)))
+    return points
+
+
+def sweep_body(part):
+    path = [tuple(float(v) for v in p) for p in part["path"]]
+    section = part["section"]
+    if part.get("smooth"):
+        route = cq.Workplane("XY").spline(path, includeCurrent=False)
+    else:
+        route = cq.Workplane("XY").polyline(path)
+    start = route.val().startPoint()
+    tangent = route.val().tangentAt(0)
+    side = tangent.cross(cq.Vector(0, 1, 0))
+    if side.Length < 1e-6:
+        side = cq.Vector(1, 0, 0)
+    plane = cq.Plane(origin=start, xDir=side.normalized(), normal=tangent)
+    profile = cq.Workplane(plane)
+    if section["kind"] == "ellipse":
+        if abs(section["width"] - section["thickness"]) < 1e-6:
+            profile = profile.circle(section["width"] / 2)
+        else:
+            profile = profile.ellipse(section["width"] / 2, section["thickness"] / 2)
+    elif float(section.get("corner_radius") or 0) > 0:
+        profile = profile.polyline(outline(section)).close()
+    else:
+        profile = profile.rect(section["width"], section["thickness"])
+    body = profile.sweep(route, isFrenet=bool(part.get("smooth")), transition="round")
+    return body, route.val().Length()
+
+
+def loft_body(part):
+    wires = []
+    for section in part["sections"]:
+        ox, oz = section.get("offset") or (0.0, 0.0)
+        y = float(section["height"])
+        wires.append(cq.Wire.makePolygon([cq.Vector(ox + x, y, oz + z) for x, z in outline(section)], close=True))
+    return cq.Workplane("XY").add(cq.Solid.makeLoft(wires, False))
+
 
 def solid_of(part):
     sx, sy, sz = part["size"]
@@ -20,6 +85,10 @@ def solid_of(part):
     elif shape == "sling":
         curve = cq.Workplane("XY").moveTo(-sx / 2, sy).threePointArc((0, 0), (sx / 2, sy))
         body = curve.lineTo(sx / 2, sy + 2).threePointArc((0, 2), (-sx / 2, sy + 2)).close().extrude(sz).translate((0, 0, -sz / 2))
+    elif shape == "sweep":
+        body = sweep_body(part)[0]
+    elif shape == "loft":
+        body = loft_body(part)
     else:
         body = cq.Workplane("XY").box(sx, sy, sz, centered=(True, False, True))
 
@@ -160,6 +229,188 @@ def flat(body, part):
     return cq.Workplane("XY").add(shape).section(0)
 
 
+def hex_rgba(color):
+    text = (color or "#b0b0b0").lstrip("#")
+    try:
+        return [int(text[i:i + 2], 16) for i in (0, 2, 4)] + [255]
+    except ValueError:
+        return [176, 176, 176, 255]
+
+
+def write_glb(shape, path, part):
+    """A tessellated mesh in the part's own frame (millimetres, y up, x and z centred, base at y = 0 for
+    simple shapes), with the part colour as a named PBR material. Position and rotation are NOT applied."""
+    vertices, triangles = shape.tessellate(0.05, 0.2)
+    mesh = trimesh.Trimesh(
+        vertices=np.array([[v.x, v.y, v.z] for v in vertices]),
+        faces=np.array(triangles),
+        process=False,
+    )
+    material = trimesh.visual.material.PBRMaterial(
+        name=part.get("material_name") or "material",
+        baseColorFactor=hex_rgba(part.get("color")),
+        metallicFactor=0.0,
+        roughnessFactor=0.8,
+    )
+    mesh.visual = trimesh.visual.TextureVisuals(material=material)
+    trimesh.Scene({part["id"]: mesh}).export(str(path), file_type="glb")
+
+
+# ---- Textile flat patterns -------------------------------------------------------------------
+
+def developed_width(section):
+    a, b = section["width"] / 2, section["thickness"] / 2
+    if section["kind"] == "rect":
+        return 2 * (section["width"] + section["thickness"]) - (8 - 2 * math.pi) * float(section.get("corner_radius") or 0)
+    h = ((a - b) / (a + b)) ** 2
+    return math.pi * (a + b) * (1 + 3 * h / (10 + math.sqrt(4 - 3 * h)))
+
+
+def pattern_pieces(part):
+    """Flat pieces (shapely polygons at the origin, no seam allowance) for a textile part, and notes on
+    what could not be flattened exactly."""
+    shape, size = part["shape"], part["size"]
+    name = part["name"]
+    if shape in ("box", "sling"):
+        if shape == "sling":
+            length, sag, width = size
+            along = length + 8 * sag * sag / (3 * max(length, 1))
+            dims = [along, width]
+            notes = [f"{name}: la tela colgante se corta como un rectángulo del largo del arco ({along:.0f} mm); la caída real depende de cómo se tense."]
+        else:
+            dims = sorted(size, reverse=True)[:2]
+            notes = []
+        return [(name, sbox(0, 0, dims[0], dims[1]), False)], notes
+    if shape == "extrusion":
+        poly = Polygon([(float(x), float(y)) for x, y in part["profile"]])
+        return [(name, poly, False)], []
+    if shape == "sweep":
+        _, length = sweep_body(part)
+        width = developed_width(part["section"])
+        note = (f"{name}: se desarrolla como una tira de {length:.0f} × {width:.0f} mm (largo de la trayectoria × perímetro del perfil), "
+                "como un tubo de tela con una costura a lo largo. En una curva cerrada el borde interior se frunce y el exterior se estira: es una aproximación.")
+        return [(name, sbox(0, 0, length, width), True)], [note]
+    if shape == "loft":
+        sections = part["sections"]
+        slant = 0.0
+        for lower, upper in zip(sections, sections[1:]):
+            dy = upper["height"] - lower["height"]
+            dr = (developed_width(upper) - developed_width(lower)) / (2 * math.pi)
+            dx = math.hypot(upper["offset"][0] - lower["offset"][0], upper["offset"][1] - lower["offset"][1])
+            slant += math.hypot(dy, dr, dx)
+        mean = sum(developed_width(s) for s in sections) / len(sections)
+        base = Polygon(outline(sections[0]))
+        notes = [f"{name}: una superficie loft es curva en dos direcciones y no se puede aplanar sin deformarla. Se aproxima con una banda de {mean:.0f} × {slant:.0f} mm (perímetro medio × altura inclinada) más un fondo; las esquinas redondeadas necesitan pinzas o fruncido."]
+        return [(f"{name} (banda)", sbox(0, 0, mean, slant), True), (f"{name} (fondo)", base, True)], notes
+    return [], [f"{name}: la forma {shape} no se puede aplanar como patrón de tela; no se generó patrón."]
+
+
+def seam_outline(poly, seam):
+    return poly.buffer(seam, join_style=2, mitre_limit=5.0) if seam > 0 else poly
+
+
+def draw(msp, poly, layer):
+    msp.add_lwpolyline(list(poly.exterior.coords)[:-1], close=True, dxfattribs={"layer": layer})
+
+
+def new_doc():
+    doc = ezdxf.new("R2010", setup=True)
+    doc.units = ezdxf.units.MM
+    doc.layers.add("CUT", color=1)
+    doc.layers.add("SEW", color=5, linetype="DASHED")
+    doc.layers.add("FABRIC", color=8)
+    doc.layers.add("LABEL", color=7)
+    return doc, doc.modelspace()
+
+
+def svg_path(poly):
+    return "M" + " L".join(f"{x:.2f},{y:.2f}" for x, y in list(poly.exterior.coords)[:-1]) + " Z"
+
+
+def rotate_pair(cut, sewn):
+    """Turn a piece a quarter turn, keeping the sewing line inside the cutting line."""
+    from shapely import affinity
+    cut = affinity.rotate(cut, 90, origin=(0, 0))
+    sewn = affinity.rotate(sewn, 90, origin=(0, 0))
+    minx, miny = cut.bounds[:2]
+    return affinity.translate(cut, -minx, -miny), affinity.translate(sewn, -minx, -miny)
+
+
+def build_patterns(job, out, files):
+    from shapely import affinity
+    seam = float(next((p.get("seam_allowance_mm") for p in job["parts"] if p.get("textile")), None) or 10)
+    notes = [f"Margen de costura: {seam:g} mm por cada orilla (parámetro seam_allowance, por defecto 10 mm). La línea de corte (capa CUT) ya lo incluye; la línea de costura (SEW) es el contorno terminado."]
+    groups = {}
+    for part in job["parts"]:
+        if not part.get("textile"):
+            continue
+        pieces, piece_notes = pattern_pieces(part)
+        notes.extend(piece_notes)
+        for index, (label, poly, approx) in enumerate(pieces):
+            cut = seam_outline(poly, seam)
+            minx, miny = cut.bounds[:2]
+            cut = affinity.translate(cut, -minx, -miny)
+            sewn = affinity.translate(poly, -minx, -miny)
+            key = (part.get("fabric") or "tela", float(part.get("fabric_width") or 1500.0))
+            groups.setdefault(key, []).append({"part": part["id"], "label": label, "sew": sewn, "cut": cut, "approximate": approx})
+            doc, msp = new_doc()
+            draw(msp, cut, "CUT")
+            draw(msp, sewn, "SEW")
+            dxf = out / f"{part['file']}-pattern{'' if len(pieces) == 1 else '-' + str(index + 1)}.dxf"
+            doc.saveas(str(dxf))
+            files.append({"path": dxf.name, "kind": "pattern_dxf", "part": part["id"]})
+    sheets = []
+    for (fabric, width), items in groups.items():
+        items.sort(key=lambda i: -i["cut"].bounds[3])
+        gap, x, y, row = 10.0, 0.0, 0.0, 0.0
+        placements = []
+        for item in items:
+            w, h = item["cut"].bounds[2], item["cut"].bounds[3]
+            if w > width and h <= width:
+                item["cut"], item["sew"] = rotate_pair(item["cut"], item["sew"])
+                w, h = h, w
+            if w > width:
+                notes.append(f"{item['label']}: mide {w:.0f} mm de ancho con margen y la tela solo {width:.0f} mm; hay que cortarla en dos y unirla.")
+            if x > 0 and x + w > width:
+                x, y, row = 0.0, y + row + gap, 0.0
+            placements.append((item, x, y))
+            x += w + gap
+            row = max(row, h)
+        used = y + row
+        doc, msp = new_doc()
+        msp.add_lwpolyline([(0, 0), (width, 0), (width, used), (0, used)], close=True, dxfattribs={"layer": "FABRIC"})
+        shapes, listed = [], []
+        for item, px, py in placements:
+            cut, sewn = affinity.translate(item["cut"], px, py), affinity.translate(item["sew"], px, py)
+            draw(msp, cut, "CUT")
+            draw(msp, sewn, "SEW")
+            cx, cy = cut.centroid.x, cut.centroid.y
+            text_height = max(6.0, min(20.0, (cut.bounds[2] - cut.bounds[0]) / 12))
+            msp.add_text(item["label"], dxfattribs={"layer": "LABEL", "height": text_height, "insert": (cx, cy)})
+            label = item["label"].replace("&", "&amp;").replace("<", "&lt;")
+            shapes.append(
+                f'<path d="{svg_path(cut)}" fill="#fff" stroke="#c00" stroke-width="1.5"/>'
+                f'<path d="{svg_path(sewn)}" fill="none" stroke="#06c" stroke-width="1" stroke-dasharray="6 4"/>'
+                f'<text x="{cx:.1f}" y="{cy:.1f}" font-size="{text_height * 1.4:.0f}" text-anchor="middle" font-family="sans-serif">{label}</text>'
+            )
+            listed.append({"part": item["part"], "label": item["label"], "width_mm": round(cut.bounds[2] - cut.bounds[0], 1), "height_mm": round(cut.bounds[3] - cut.bounds[1], 1), "approximate": item["approximate"]})
+        slug = "".join(c if c.isalnum() else "-" for c in fabric.lower()).strip("-") or "tela"
+        dxf, svg = out / f"pattern-{slug}.dxf", out / f"pattern-{slug}.svg"
+        doc.saveas(str(dxf))
+        svg.write_text(
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="{width:g}mm" height="{used:g}mm" viewBox="0 0 {width:g} {used:g}">'
+            f'<rect x="0" y="0" width="{width:g}" height="{used:g}" fill="#f4ead8" stroke="#000" stroke-width="2"/>' + "".join(shapes) + "</svg>\n"
+        )
+        files.append({"path": dxf.name, "kind": "pattern_nest_dxf", "part": None})
+        files.append({"path": svg.name, "kind": "pattern_nest_svg", "part": None})
+        sheets.append({"fabric": fabric, "fabric_width_mm": width, "length_used_mm": round(used, 1), "pieces": listed})
+    if not sheets:
+        return {"seam_allowance_mm": seam, "sheets": [], "notes": notes} if notes[1:] else None
+    if any(p["approximate"] for sheet in sheets for p in sheet["pieces"]):
+        notes.append("Las piezas aproximadas vienen de superficies curvas que no se pueden aplanar exactamente; haz un molde de papel y ajústalo antes de cortar la tela.")
+    return {"seam_allowance_mm": seam, "sheets": sheets, "notes": notes}
+
+
 def main(job_path):
     job = json.loads(Path(job_path).read_text())
     out = Path(job["out_dir"])
@@ -173,17 +424,29 @@ def main(job_path):
         shape = body.val()
         box = shape.BoundingBox()
         valid = bool(shape.isValid()) and len(body.solids().vals()) == 1
-        parts.append({
+        report = {
             "id": part["id"],
             "valid": valid,
             "volume_mm3": round(shape.Volume(), 1),
             "size_mm": [round(box.xlen, 2), round(box.ylen, 2), round(box.zlen, 2)],
             "warnings": warnings,
-        })
+        }
+        if part["shape"] == "sweep":
+            report["path_length_mm"] = round(sweep_body(part)[1], 2)
+        parts.append(report)
         stl = out / f"{name}.stl"
         printable = for_printing(shape) if part.get("print") else z_up(shape)
         cq.exporters.export(printable, str(stl), tolerance=0.05, angularTolerance=0.2)
         files.append({"path": stl.name, "kind": "stl", "part": part["id"]})
+        if trimesh is None:
+            warnings.append("No se pudo crear el archivo GLB porque falta la librería trimesh en el motor CAD.")
+        else:
+            try:
+                glb = out / f"{name}.glb"
+                write_glb(shape, glb, part)
+                files.append({"path": glb.name, "kind": "glb", "part": part["id"]})
+            except Exception as error:
+                warnings.append(f"No se pudo crear el archivo GLB: {error}")
         if part.get("print"):
             three = out / f"{name}.3mf"
             cq.exporters.export(printable, str(three), exportType="3MF", tolerance=0.05, angularTolerance=0.2)
@@ -215,7 +478,18 @@ def main(job_path):
     else:
         solids = 0
 
-    print(json.dumps({"files": files, "parts": parts, "overlaps": overlaps, "step_solids": solids}))
+    patterns = None
+    if any(p.get("textile") for p in job["parts"]):
+        if trimesh is None:
+            for report in parts:
+                report["warnings"].append("No se generó el patrón de tela porque faltan shapely o ezdxf en el motor CAD.")
+        else:
+            try:
+                patterns = build_patterns(job, out, files)
+            except Exception as error:
+                patterns = {"seam_allowance_mm": 10.0, "sheets": [], "notes": [f"No se pudo generar el patrón de tela: {error}"]}
+
+    print(json.dumps({"files": files, "parts": parts, "overlaps": overlaps, "step_solids": solids, "patterns": patterns}))
 
 
 if __name__ == "__main__":

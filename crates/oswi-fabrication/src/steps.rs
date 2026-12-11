@@ -398,7 +398,10 @@ pub fn steps(
         details.extend(match family {
             Family::Wood => Some("¿No tienes sierra? Muchas ferreterías cortan la madera a tu medida.".into()),
             Family::Metal => Some("Lima los bordes cortados hasta que nada te raspe los dedos.".into()),
-            Family::Textile => Some("En las telas deja 3 cm más por cada orilla para el dobladillo; en cintas y cuerdas, pon cinta en el corte para que no se deshilachen.".into()),
+            Family::Textile => Some(format!(
+                "Los patrones de tela (archivos pattern-*.svg y .dxf) ya incluyen {} mm de margen de costura por cada orilla (parámetro seam_allowance); si el dobladillo pide más, agrégalo al cortar. Las partes curvas que no se aplanan exactamente (cuerpos redondeados, tirantes en curva) salen aproximadas: haz un molde de papel y pruébalo antes de cortar la tela. En cintas y cuerdas, pon cinta en el corte para que no se deshilachen.",
+                crate::cad::seam_allowance(graph)
+            )),
             Family::Plastic => Some("Deja puesta la película protectora y corta despacio para que no se agriete.".into()),
         });
         let parts: Vec<String> = group.iter().flat_map(|s| s.cut.parts.clone()).collect();

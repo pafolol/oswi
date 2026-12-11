@@ -1,7 +1,7 @@
 use crate::layout::plan_stock;
 use crate::{export, made_parts};
 use anyhow::{Context, Result, bail};
-use oswi_catalog::{Catalog, Form};
+use oswi_catalog::{Catalog, Family, Form};
 use oswi_core::{Finding, ProductGraph, Severity};
 use oswi_core::fabrication::SolidShape;
 use serde::{Deserialize, Serialize};
@@ -34,6 +34,36 @@ pub struct PartReport {
     pub volume_mm3: f64,
     pub size_mm: [f64; 3],
     pub warnings: Vec<String>,
+    /// Sweeps only: length of the centre line as the CAD built it.
+    #[serde(default)]
+    pub path_length_mm: Option<f64>,
+}
+
+/// One piece laid out on a fabric sheet, sizes include the seam allowance.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PatternPiece {
+    pub part: String,
+    pub label: String,
+    pub width_mm: f64,
+    pub height_mm: f64,
+    /// True when the piece comes from a surface that cannot be flattened exactly.
+    pub approximate: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PatternSheet {
+    pub fabric: String,
+    pub fabric_width_mm: f64,
+    pub length_used_mm: f64,
+    pub pieces: Vec<PatternPiece>,
+}
+
+/// Textile flat patterns: seam allowance, the nests on the fabric width and honest notes.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PatternReport {
+    pub seam_allowance_mm: f64,
+    pub sheets: Vec<PatternSheet>,
+    pub notes: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -49,6 +79,8 @@ pub struct CadReport {
     pub parts: Vec<PartReport>,
     pub overlaps: Vec<Overlap>,
     pub step_solids: usize,
+    #[serde(default)]
+    pub patterns: Option<PatternReport>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -89,13 +121,33 @@ pub fn is_flat(form: Form, shape: SolidShape, size: [f32; 3]) -> bool {
     }
 }
 
+/// Seam allowance for textile patterns: the parameter `seam_allowance` (mm), else 10 mm.
+pub const DEFAULT_SEAM_MM: f32 = 10.0;
+
+pub fn seam_allowance(graph: &ProductGraph) -> f32 {
+    graph.parameters.iter().find(|p| p.name == "seam_allowance").map_or(DEFAULT_SEAM_MM, |p| p.value.clamp(0.0, 50.0))
+}
+
 pub fn job_parts(graph: &ProductGraph, catalog: &Catalog) -> Vec<Value> {
+    let seam = seam_allowance(graph);
     made_parts(graph, catalog)
         .filter_map(|(part, material)| {
             let solid = part.solid.as_ref()?;
             let r = part.resolved.as_ref()?;
+            let textile = material.family == Family::Textile;
             Some(json!({
                 "id": part.id,
+                "name": part.name,
+                "color": material.color,
+                "material_name": material.name,
+                "textile": textile,
+                "fabric": textile.then(|| material.id.clone()),
+                "fabric_width": material.width_mm.filter(|_| textile),
+                "seam_allowance_mm": textile.then_some(seam),
+                "path": r.path,
+                "smooth": r.smooth,
+                "section": r.section,
+                "sections": r.sections,
                 "file": format!("{}-{}", part.id, slug(&part.name)),
                 "shape": solid.shape,
                 "size": r.size,
@@ -107,7 +159,7 @@ pub fn job_parts(graph: &ProductGraph, catalog: &Catalog) -> Vec<Value> {
                 "edges": r.edges,
                 "profile": r.profile,
                 "wall": r.wall,
-                "flat": is_flat(material.form, solid.shape, r.size),
+                "flat": !textile && is_flat(material.form, solid.shape, r.size),
                 "print": material.form == Form::Filament,
             }))
         })

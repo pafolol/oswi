@@ -20,7 +20,11 @@ pub fn definitions(role: Role) -> Vec<Value> {
     let engineers: Vec<&str> = Role::ALL.iter().filter(|r| r.is_engineer()).map(|r| r.id()).collect();
     let solid = json!({
         "name": text,
-        "shape": { "type": "string", "enum": ["box", "cylinder", "extrusion", "shell", "revolve", "sling"], "description": "revolve is a turned part (leg, knob, bobbin, pulley): profile is [radius, height] points revolved around the vertical axis. shell is a hollow box open at the top, for cases and trays. sling is hanging fabric such as a hammock bed: size is [length, how far the middle hangs below the ends, width] and position is its lowest point." },
+        "shape": { "type": "string", "enum": ["box", "cylinder", "extrusion", "shell", "revolve", "sling", "sweep", "loft"], "description": "Pick the shape that matches the real object; never fake a curved or tapered object with boxes. box/cylinder/extrusion: straight parts, plates, profiled plates. shell: hollow box open at the top, for cases and trays. revolve: a turned part (leg, knob, bobbin, pulley, bottle neck): profile is [radius, height] points revolved around the vertical axis. sweep: a `section` swept along a 3D `path` of 3-32 points, for straps, handles, hooks, pipes, cables. loft: 2-8 `sections` at different heights blended smoothly, for tapered or rounded bodies (bag bodies, bottles, ergonomic grips). sling is hanging fabric such as a hammock bed: size is [length, how far the middle hangs below the ends, width] and position is its lowest point. For sweep and loft the size is computed from the path or sections: send [1, 1, 1]." },
+        "path": { "type": "array", "items": { "type": "array", "items": { "type": ["number", "string"] }, "minItems": 3, "maxItems": 3 }, "minItems": 3, "maxItems": 32, "description": "Sweep only: [x, y, z] points of the centre line in mm, y up, numbers or expressions. The whole path is re-centred on x and z and put on y=0 with the profile's thickness around it, and `position` is then the centre of its bottom. No two neighbouring points closer than 0.5 mm and no turn sharper than 120 degrees at one point (add points to make a tight curve). Example hook: [[0,0,0],[0,60,0],[15,85,0],[40,90,0],[60,75,0]] with smooth true." },
+        "smooth": { "type": "boolean", "description": "Sweep only: true runs a smooth spline through the path points (straps over a shoulder, hooks); false (default) makes straight segments with rounded corners." },
+        "section": { "description": "Sweep only: the profile that travels along the path. Mass and volume are profile area x path length. Example webbing strap: {\"kind\":\"rect\",\"width\":38,\"thickness\":3}; a pipe or rope: {\"kind\":\"circle\",\"radius\":6}. width is measured sideways to the path (horizontal where the path allows), thickness across it.", "type": "object", "properties": { "kind": { "type": "string", "enum": ["rect", "ellipse", "circle"] }, "width": { "type": ["number", "string"] }, "thickness": { "type": ["number", "string"] }, "radius": { "type": ["number", "string"], "description": "For circle." }, "corner_radius": { "type": ["number", "string"], "description": "Rounds a rect's corners; at most half its shorter side." } }, "additionalProperties": false },
+        "sections": { "type": "array", "minItems": 2, "maxItems": 8, "items": { "type": "object", "properties": { "kind": { "type": "string", "enum": ["rect", "ellipse", "circle"] }, "width": { "type": ["number", "string"], "description": "Along x." }, "thickness": { "type": ["number", "string"], "description": "Along z." }, "radius": { "type": ["number", "string"] }, "corner_radius": { "type": ["number", "string"] }, "height": { "type": ["number", "string"], "description": "Where this section sits, in y. Strictly increasing from one section to the next." }, "offset": { "type": "array", "items": { "type": ["number", "string"] }, "minItems": 2, "maxItems": 2, "description": "[x, z] of the section centre, default [0, 0]; use it to lean or bulge a body." } }, "required": ["height"], "additionalProperties": false }, "description": "Loft only. Example backpack body 300 x 120 mm at the bottom, 280 x 100 mm at the top, 400 mm tall: [{\"kind\":\"rect\",\"width\":300,\"thickness\":120,\"corner_radius\":25,\"height\":0},{\"kind\":\"rect\",\"width\":280,\"thickness\":100,\"corner_radius\":25,\"height\":400}]. A smooth loft through 3 or more different sections can bulge about 2% past the largest one." },
         "wall": { "type": ["number", "string"], "description": "For shell: wall and floor thickness in mm. Default 2.4." },
         "material": { "type": "string", "description": "A sheet, board or filament id from search_materials." },
         "size": { "type": "array", "items": { "type": ["number", "string"] }, "minItems": 3, "maxItems": 3, "description": "[x, y, z] in mm, each a number or an expression of parameters such as \"width - 2*t\". Cylinder: [diameter, height, diameter]. Extrusion: only z (its length) is used." },
@@ -64,7 +68,7 @@ pub fn definitions(role: Role) -> Vec<Value> {
         ("set_parameter", "Create or change a named dimension in mm that parts refer to. Changing it regenerates every part that uses it.", object(json!({
             "name": { "type": "string", "description": "lowercase, for example width" }, "label": text, "value": { "type": "number" }, "min": { "type": "number" }, "max": { "type": "number" }
         }), &["name", "value"])),
-        ("add_part", "Create one part that will be manufactured, with exact geometry. Returns its part id. To create several, use add_parts.", part.clone()),
+        ("add_part", "Create one part that will be manufactured, with exact geometry. Returns its part id. To create several, use add_parts. Choose the shape that matches the object instead of stacking boxes: Textile: a strap that curves over the shoulder or a handle is a sweep (webbing material, rect section 38 x 3, smooth path); a rounded bag or pouch body is a loft (rect sections with corner_radius). Textile parts also get a flat pattern with seam allowance (10 mm, set the parameter seam_allowance to change it): flat rectangles are exact, sweeps unfold to a strip, lofts only approximately (the plan says so). Mechanical: a hook, pipe, cable guide or bent handle is a sweep with a smooth path; a bottle, knob or ergonomic grip is a loft or a revolve; a hollow housing is a shell. Mechanism: pulleys, cams, shafts and bobbins are revolve profiles; a curved link or cable is a sweep; use extrusion for flat linkages, crank arms and plates. Examples: revolve profile [[0,0],[20,0],[20,3],[8,3],[8,37],[20,37],[20,40],[0,40]]; shell wall 2.4; sweep and loft as described on shape. Boxes are only for things that really are flat or square.", part.clone()),
         ("add_parts", "Create many manufactured parts in one call: much faster than one at a time. Returns one result per part, in order, with its part id or what was wrong with it.", object(json!({ "parts": { "type": "array", "items": part, "minItems": 1, "maxItems": 60 } }), &["parts"])),
         ("update_part", "Change a manufactured part. Send part_id and only the fields that change; the rest stay as they are. A field you send replaces the old one completely, so holes must be the full list.", object(update, &["part_id"])),
         ("add_joint", "Fix two touching parts together. To make several joints, use add_joints.", joint.clone()),
@@ -141,12 +145,13 @@ pub fn definitions(role: Role) -> Vec<Value> {
                 "material": { "type": "string", "enum": ["metal", "brushed", "paint", "plastic", "rubber", "wood", "fabric", "ceramic", "glass", "light"] }
             }), &["shape", "color", "material"]) }
         }), &["part_id", "pieces"])),
-        ("look_at_product", "See a picture of the product as it is designed now, from three sides.", object(json!({}), &[])),
+        ("look_at_product", "See a picture of the product as it is designed now, from six sides (corner, front, behind, side, above, other corner) with a ground shadow.", object(json!({}), &[])),
         ("report_goal", "After checking the finished design against what the user asked for, say whether it really delivers it.", object(json!({
             "met": { "type": "boolean" },
+            "seen": { "type": "string", "description": "What the picture from look_at_product literally shows: the main form and which recognisable features are visible, in one or two plain sentences." },
             "summary": { "type": "string", "description": "One or two plain sentences for the user, in their language." },
             "missing": { "type": "array", "items": text, "description": "What is still wrong or missing, in plain words. Empty when met." }
-        }), &["met", "summary"])),
+        }), &["met", "seen", "summary"])),
         ("ask_user", "Ask the user up to 6 design questions before planning. They see them one at a time as big buttons, and can also type their own answer. After calling it, end your turn without creating tasks; the answers arrive as the next message. You can ask again, up to 4 rounds, until nothing important is left to guess.", object(json!({
             "questions": { "type": "array", "minItems": 1, "maxItems": 6, "items": object(json!({
                 "question": { "type": "string", "description": "One short question in Spanish." },
@@ -256,6 +261,8 @@ struct Choice {
 #[derive(Deserialize)]
 struct Verdict {
     met: bool,
+    #[serde(default)]
+    seen: String,
     summary: String,
     #[serde(default)]
     missing: Vec<String>,
@@ -546,7 +553,7 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
             let v: Verdict = args(input)?;
             let short = |text: &str| text.trim().chars().take(400).collect::<String>();
             let missing = v.missing.iter().map(|m| short(m)).filter(|m| !m.is_empty()).take(8).collect();
-            store.append(project, origin, EventPayload::GoalChecked { met: v.met, summary: short(&v.summary), missing }).await?;
+            store.append(project, origin, EventPayload::GoalChecked { met: v.met, seen: short(&v.seen), summary: short(&v.summary), missing }).await?;
             return Ok(json!({ "ok": true }));
         }
         "explain_design" => {

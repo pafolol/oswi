@@ -2,7 +2,7 @@
 //! They use only figures with a published source; anything else is listed as unknown.
 
 use oswi_catalog::{Catalog, Material};
-use oswi_core::fabrication::{Resolved, SolidShape};
+use oswi_core::fabrication::{Resolved, SolidShape, path_length, path_samples};
 use oswi_core::graph::{Part, ProductGraph};
 use serde::Serialize;
 
@@ -129,10 +129,45 @@ fn mass_of(material: &Material, shape: SolidShape, r: &Resolved) -> Option<(f32,
     let [x, y, z] = r.size;
     let middle = [0.0, y / 2.0, 0.0];
     if let Some(per_metre) = material.kg_per_m {
-        return Some((per_metre * x.max(y).max(z) / 1000.0, middle));
+        let length = if shape == SolidShape::Sweep { path_length(&r.path, r.smooth) } else { x.max(y).max(z) };
+        return Some((per_metre * length / 1000.0, middle));
     }
     let density = material.density_kg_m3?;
     let (volume, centre) = match shape {
+        // Approximations (the CAD report has the exact volume): section area x centre-line length,
+        // with the centre of mass at the length-weighted middle of the path.
+        SolidShape::Sweep => {
+            let area = r.section.as_ref()?.area();
+            let points = path_samples(&r.path, r.smooth);
+            let (mut length, mut sum) = (0.0, [0.0_f32; 3]);
+            for w in points.windows(2) {
+                let l = (0..3).map(|k| (w[1][k] - w[0][k]).powi(2)).sum::<f32>().sqrt();
+                length += l;
+                for k in 0..3 {
+                    sum[k] += l * (w[0][k] + w[1][k]) / 2.0;
+                }
+            }
+            if length <= 0.0 {
+                return None;
+            }
+            (area * length, sum.map(|v| v / length))
+        }
+        // Prismatoid between neighbouring sections: h/3 x (A1 + A2 + sqrt(A1 A2)), a good fit for smooth tapers.
+        SolidShape::Loft => {
+            let (mut volume, mut sum) = (0.0, [0.0_f32; 3]);
+            for w in r.sections.windows(2) {
+                let (a, b) = (w[0].area(), w[1].area());
+                let slab = (w[1].height - w[0].height) / 3.0 * (a + b + (a * b).sqrt());
+                volume += slab;
+                sum[0] += slab * (w[0].offset[0] + w[1].offset[0]) / 2.0;
+                sum[1] += slab * (w[0].height + w[1].height) / 2.0;
+                sum[2] += slab * (w[0].offset[1] + w[1].offset[1]) / 2.0;
+            }
+            if volume <= 0.0 {
+                return None;
+            }
+            (volume, sum.map(|v| v / volume))
+        }
         SolidShape::Box => (x * y * z, middle),
         SolidShape::Cylinder => (std::f32::consts::FRAC_PI_4 * x * x * y, middle),
         SolidShape::Extrusion => {

@@ -263,7 +263,7 @@ export type Payload =
   | { type: "AgentMessage"; role: RoleId; text: string }
   | { type: "QuestionAsked"; question: string; options: string[]; details?: string[]; multiple?: boolean }
   | { type: "DesignExplained"; summary: string }
-  | { type: "GoalChecked"; met: boolean; summary: string; missing: string[] }
+  | { type: "GoalChecked"; met: boolean; summary: string; missing: string[]; seen?: string }
   | { type: "AgentFinished"; role: RoleId; ok: boolean; error: string | null }
   | { type: "ToolCalled"; role: RoleId; call_id: string; tool: string; input: Record<string, unknown> }
   | { type: "ToolCompleted"; role: RoleId; call_id: string; ok: boolean; output: string }
