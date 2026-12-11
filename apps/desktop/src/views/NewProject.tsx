@@ -208,12 +208,12 @@ export function NewProject() {
             ))}
             {/* The material trio always travels together, stacked as a little pyramid. */}
             <div role="group" aria-label="El trío del taller: Carpintería, Herrería y Textil" className="flex flex-col items-center pl-1.5">
-              <div className="relative z-10 -mb-[22px]">
-                <RoleMark role="metalworking" size={36} />
+              <div className="relative z-10 -mb-[18px]">
+                <RoleMark role="metalworking" size={30} />
               </div>
-              <div className="flex -space-x-1.5">
-                <RoleMark role="woodworking" size={40} />
-                <RoleMark role="textile" size={40} />
+              <div className="flex -space-x-1">
+                <RoleMark role="woodworking" size={32} />
+                <RoleMark role="textile" size={32} />
               </div>
             </div>
           </div>
