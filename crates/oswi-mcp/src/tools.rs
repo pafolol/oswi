@@ -74,7 +74,7 @@ pub fn definitions(role: Role) -> Vec<Value> {
         ("run_design_checks", "Check manufactured parts: thickness, size against stock, overlaps and joints. Does not calculate strength.", object(json!({}), &[])),
         ("get_manufacturing_plan", "The cut list, sheets needed, hardware and build steps derived from the current parts.", object(json!({}), &[])),
         ("generate_files", "Build the real CAD and manufacturing files (STEP, STL, DXF, cut list, build guide) and report whether every solid is valid.", object(json!({}), &[])),
-        ("get_project", "Read the requirements, parts, joints, wires, firmware file list and tasks of the project. Sizes are in mm. Pass part_ids to see everything about those parts, including their exact formulas.", object(json!({ "part_ids": { "type": "array", "items": text } }), &[])),
+        ("get_project", "Read the requirements, parts, joints, wires, firmware file list and tasks of the project. Sizes are in mm. Pass part_ids to see only those parts in full, with their joints and exact formulas.", object(json!({ "part_ids": { "type": "array", "items": text } }), &[])),
         ("get_shopping_list", "List what has to be bought for this project, with quantities, approximate price ranges and which stores sell each part.", object(json!({}), &[])),
         ("search_components", "Search the component catalog. Searching by name returns ids, dimensions and exact pin names for the closest matches. An empty query lists every component briefly.", object(json!({ "query": text }), &[])),
         ("add_requirement", "Record one product requirement.", object(json!({ "text": text }), &["text"])),
@@ -345,6 +345,29 @@ fn readable_plan(plan: &oswi_fabrication::Plan) -> Value {
 }
 
 /// What an update leaves out stays as it was, so an agent that only saw a summary cannot erase a wall or a profile.
+fn joint_line(j: &oswi_core::fabrication::Joint) -> String {
+    let hardware = j.hardware.as_ref().map_or_else(String::new, |h| format!(" {} x{}", h, j.count));
+    format!("{}: {} + {}{}{}", j.id, j.a, j.b, hardware, if j.glue { " glue" } else { "" })
+}
+
+/// Claude Code hides any tool result over about 50 KB from the agent, so asking about
+/// a few parts returns only those, and old task reports are cut short.
+fn only_parts(graph: &oswi_core::ProductGraph, ids: &[Value]) -> Value {
+    let wanted = |id: &str| ids.iter().any(|v| v.as_str() == Some(id));
+    json!({
+        "parts": graph.parts.iter().filter(|p| wanted(&p.id)).collect::<Vec<_>>(),
+        "joints": graph.joints.iter().filter(|j| wanted(&j.a) || wanted(&j.b)).map(joint_line).collect::<Vec<_>>(),
+        "parameters": graph.parameters,
+    })
+}
+
+fn gist(summary: &str) -> String {
+    match summary.char_indices().nth(300) {
+        Some((end, _)) => format!("{}…", &summary[..end]),
+        None => summary.to_string(),
+    }
+}
+
 fn keep_missing(current: Value, mut input: Value) -> Value {
     if let (Value::Object(current), Some(sent)) = (current, input.as_object_mut()) {
         for (key, value) in current {
@@ -436,6 +459,9 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
         "get_project" => {
             let info = store.project(project).await?;
             let graph = store.graph(project).await?;
+            if let Some(ids) = input["part_ids"].as_array().filter(|ids| !ids.is_empty()) {
+                return Ok(only_parts(&graph, ids));
+            }
             let tasks = store.tasks(project).await?;
             let workshop = oswi_fabrication::Workshop::load(&crate::workshop_file(&context.exports));
             return Ok(json!({
@@ -446,11 +472,8 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
                 "assumptions": graph.assumptions,
                 "parameters": graph.parameters,
                 "budget_usd": graph.budget_usd,
-                "joints": graph.joints.iter().map(|j| format!("{}: {} + {}{}{}", j.id, j.a, j.b, j.hardware.as_ref().map_or_else(String::new, |h| format!(" {} x{}", h, j.count)), if j.glue { " glue" } else { "" })).collect::<Vec<_>>(),
-                "parts": match input["part_ids"].as_array().filter(|ids| !ids.is_empty()) {
-                    Some(ids) => json!(graph.parts.iter().filter(|p| ids.iter().any(|id| id.as_str() == Some(p.id.as_str()))).collect::<Vec<_>>()),
-                    None => json!(graph.parts.iter().map(crate::brief::part).collect::<Vec<_>>()),
-                },
+                "joints": graph.joints.iter().map(joint_line).collect::<Vec<_>>(),
+                "parts": graph.parts.iter().map(crate::brief::part).collect::<Vec<_>>(),
                 "wires": graph.wires.iter().map(|w| json!({
                     "id": w.id,
                     "from": format!("{}.{}", w.from.part, w.from.pin),
@@ -458,7 +481,7 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
                 })).collect::<Vec<_>>(),
                 "firmware_files": graph.firmware.iter().map(|f| &f.path).collect::<Vec<_>>(),
                 "build_status": tasks.iter().map(|t| json!({
-                    "key": t.key, "title": t.title, "role": t.role, "status": t.status, "summary": t.summary
+                    "key": t.key, "title": t.title, "role": t.role, "status": t.status, "summary": t.summary.as_deref().map(gist)
                 })).collect::<Vec<_>>(),
             }));
         }
@@ -708,6 +731,12 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn long_task_reports_are_cut_short() {
+        assert_eq!(super::gist("listo"), "listo");
+        assert_eq!(super::gist(&"á".repeat(900)).chars().count(), 301);
+    }
 
     #[test]
     fn an_update_keeps_what_it_does_not_mention() {
