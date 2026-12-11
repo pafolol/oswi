@@ -31,6 +31,7 @@
 		278A32F996F5E41E9509EE34 /* buzzer.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 3C455C3DC182F04B880306DB /* buzzer.usdz */; };
 		2894602047B62482F99AB341 /* potentiometer.usdz in Resources */ = {isa = PBXBuildFile; fileRef = ABB3B7235778684BF46E204B /* potentiometer.usdz */; };
 		297A7E0A40F2D7F47AE2571C /* esp8266-nodemcu.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 147F3088DA0EE78A82386300 /* esp8266-nodemcu.usdz */; };
+		2A6BC92CBAE72210C2C7CE8F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0AD7E3C449E59919260351D1 /* Assets.xcassets */; };
 		2B10DD7DD64801413940B45B /* SharedDesignTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBDABC6B860F9D64D1127EA7 /* SharedDesignTests.swift */; };
 		2B6764B6DEEA22E0A179C796 /* mpu6050.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 4F0C58A581BD796653260B19 /* mpu6050.jpg */; };
 		2DCCE6A6C3203595B258B187 /* tp4056-charger.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 250C77189140BB382F46428E /* tp4056-charger.usdz */; };
@@ -205,6 +206,7 @@
 		057F3CEB1A35F517DFE703E6 /* quality.webp */ = {isa = PBXFileReference; path = quality.webp; sourceTree = "<group>"; };
 		0894FBDC477615811B90B2A6 /* chief.webp */ = {isa = PBXFileReference; path = chief.webp; sourceTree = "<group>"; };
 		0903AA98DD28D3D6639B9B68 /* rfid-rc522.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "rfid-rc522.jpg"; sourceTree = "<group>"; };
+		0AD7E3C449E59919260351D1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		0C59052D909F3E9FBFAFDAA8 /* dht22.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = dht22.jpg; sourceTree = "<group>"; };
 		0C602941F5906AA0F4ED170A /* esp32-devkitc.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "esp32-devkitc.usdz"; sourceTree = "<group>"; };
 		0C95A92695860F79912D7AE4 /* bme280.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = bme280.usdz; sourceTree = "<group>"; };
@@ -400,6 +402,7 @@
 			children = (
 				619156C68F39152CEF3257D6 /* ARProjectView.swift */,
 				D9812040A664B58663235CD7 /* AssemblyGuide.swift */,
+				0AD7E3C449E59919260351D1 /* Assets.xcassets */,
 				B871AD56546D2D92215F9E8F /* Board.json */,
 				A1B1910F1C5580BCB27DF355 /* ComponentDetailView.swift */,
 				74F920A8CC44401118F40926 /* ComponentsView.swift */,
@@ -697,6 +700,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				2A6BC92CBAE72210C2C7CE8F /* Assets.xcassets in Resources */,
 				B9D62A6071F48F4D41C703CB /* Board.json in Resources */,
 				1AF5BC223380DC1544843E22 /* a4988-driver.jpg in Resources */,
 				1F4B161E492E1D08987A8BE1 /* a4988-driver.usdz in Resources */,

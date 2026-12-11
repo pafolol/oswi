@@ -35,8 +35,7 @@ export function Nav() {
           href="#top"
           className="mr-auto flex items-center gap-2.5 rounded-lg font-display text-[22px] font-black outline-none focus-visible:ring-[3px] focus-visible:ring-pur focus-visible:ring-offset-2"
         >
-          <img src="img/icon.svg" alt="" width={32} height={32} className="size-8" />
-          <span translate="no">OSWI</span>
+          <img src="img/wordmark.png" alt="OSWI" translate="no" width={127} height={36} className="h-9 w-auto" />
         </a>
 
         <div className="hidden items-center gap-1 min-[760px]:flex" onPointerLeave={() => setHovered(null)}>

@@ -43,7 +43,12 @@ struct HomeView: View {
 
     private var header: some View {
         HStack {
-            Text("OSWI").font(Theme.rounded(22)).accessibilityAddTraits(.isHeader)
+            Image("Wordmark")
+                .resizable()
+                .scaledToFit()
+                .frame(height: 34)
+                .accessibilityLabel("OSWI")
+                .accessibilityAddTraits(.isHeader)
             Spacer()
             Chip(text: "\(PetKind.allCases.count) en tu equipo")
         }
