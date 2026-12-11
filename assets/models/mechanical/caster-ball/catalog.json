@@ -1,0 +1,74 @@
+{
+  "id": "caster-ball",
+  "name": "Ball caster",
+  "manufacturer": "Generic",
+  "category": "caster",
+  "description": "Passive ball caster that supports the front or rear of a two-wheel chassis.",
+  "dimensions_mm": [
+    32,
+    22,
+    32
+  ],
+  "pins": [],
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        32,
+        3,
+        22
+      ],
+      "position": [
+        0,
+        20.5,
+        0
+      ],
+      "color": "#c9ccd1",
+      "metal": true
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        20,
+        8,
+        20
+      ],
+      "position": [
+        0,
+        15,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#b4b8bd",
+      "metal": true
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        14,
+        14,
+        14
+      ],
+      "position": [
+        0,
+        7,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#d6d9dd",
+      "metal": true
+    }
+  ],
+  "verification": "unverified",
+  "references": [
+    "https://www.pololu.com/category/45/pololu-ball-casters"
+  ]
+}

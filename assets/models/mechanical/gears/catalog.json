@@ -1,0 +1,76 @@
+{
+  "id": "gears",
+  "name": "Spur gear pair",
+  "manufacturer": "Generic",
+  "category": "mechanical",
+  "description": "Module 1 spur gears with 16 and 32 teeth, raised bosses and 4 mm shaft bores.",
+  "dimensions_mm": [
+    50.4,
+    7,
+    34
+  ],
+  "pins": [],
+  "geometry": [
+    {
+      "shape": "cylinder",
+      "size": [
+        34,
+        4,
+        34
+      ],
+      "position": [
+        -8.15,
+        2,
+        0
+      ],
+      "color": "#e6dec7",
+      "metal": false
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        18,
+        4,
+        18
+      ],
+      "position": [
+        16.35,
+        2,
+        0
+      ],
+      "color": "#526773",
+      "metal": false
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        8.2,
+        3,
+        8.2
+      ],
+      "position": [
+        -8.15,
+        5.5,
+        0
+      ],
+      "color": "#e6dec7",
+      "metal": false
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        8.2,
+        3,
+        8.2
+      ],
+      "position": [
+        16.35,
+        5.5,
+        0
+      ],
+      "color": "#526773",
+      "metal": false
+    }
+  ],
+  "verification": "unverified"
+}
