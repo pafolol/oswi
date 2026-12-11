@@ -173,7 +173,7 @@ struct LensView: View {
                 Bubble(text: "No encontré nada que explicar. Prueba con otra foto.", tail: .bottomLeading)
                     .frame(maxWidth: .infinity, alignment: .leading)
             } else if let tip {
-                TipCard(tip: tip)
+                TipCard(tip: tip) { selected = nil }
             } else if model.snapshot != nil {
                 Text("Toca un punto para ver qué es")
                     .font(Theme.rounded(14, .bold)).foregroundStyle(Theme.ink)
@@ -232,6 +232,7 @@ struct LensView: View {
 /// Selected tip: the electronics pet, the name, the explanation in a bubble and the practical tip.
 private struct TipCard: View {
     let tip: Tip
+    let close: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -239,9 +240,12 @@ private struct TipCard: View {
                 .font(Theme.rounded(28))
                 .foregroundStyle(Theme.ink)
                 .lineLimit(2).minimumScaleFactor(0.7)
-                .padding(.leading, 116)
+                .padding(.leading, 116).padding(.trailing, 48)
                 .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
+                .overlay(alignment: .trailing) {
+                    CircleButton(systemImage: "xmark", label: "Cerrar info", background: Theme.chrome, action: close)
+                }
             Bubble(text: tip.what, tail: .topLeading)
             if let hint = tip.tip {
                 HStack(alignment: .top, spacing: 10) {
@@ -431,7 +435,7 @@ private extension UIImage {
     ZStack(alignment: .bottom) {
         Color.gray
         TipCard(tip: Tip(name: "ATmega328P", what: "Es el chip que corre tu programa: 8 bits a 16 MHz.",
-                         tip: "Si se calienta mucho, algo está en corto.", x: 0.5, y: 0.5))
+                         tip: "Si se calienta mucho, algo está en corto.", x: 0.5, y: 0.5)) {}
             .padding(16).padding(.top, 60).background(.white)
     }
 }
