@@ -1,5 +1,5 @@
 import { openQuestions } from "./Questions";
-import { AlertTriangle, ArrowUp, Check, ChevronDown, CircleSlash } from "lucide-react";
+import { AlertTriangle, ArrowUp, Check, ChevronDown, CircleSlash, BookOpen } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import Markdown from "react-markdown";
@@ -310,6 +310,15 @@ export function Activity() {
           ),
         )}
         {status === "awaiting_approval" && proposed.length > 0 && <Plan tasks={proposed} />}
+        {status === "idle" && graph && graph.parts.length > 0 && tasks.some((t) => t.status === "completed") && (
+          <div className="flex items-center gap-3 rounded-2xl bg-raised p-3 shadow-float">
+            <BookOpen size={20} className="shrink-0 text-accent" />
+            <p className="min-w-0 flex-1 font-semibold">Tu cuadernillo de armado está listo</p>
+            <Button variant="primary" onClick={() => useStore.getState().setView("booklet")}>
+              Abrir
+            </Button>
+          </div>
+        )}
       </div>
       <Composer />
     </aside>

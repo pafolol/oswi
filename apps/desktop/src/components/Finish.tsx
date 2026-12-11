@@ -17,6 +17,7 @@ interface Props {
 function tone(finish: Finish, color: string) {
   const base = new THREE.Color(color);
   if (finish === "bark") return base.lerp(new THREE.Color("#8b8074"), 0.55).multiplyScalar(1.15);
+  if (finish === "metal") return base.lerp(new THREE.Color("#e3e7ec"), 0.55);
   return base;
 }
 
@@ -46,6 +47,7 @@ export function FinishMaterial({ finish, color, repeat = [1, 1], glow, intensity
       sheenColor={cloth ? tint.clone().lerp(new THREE.Color("#ffffff"), 0.5) : "#000000"}
       clearcoat={finish === "plastic" ? 0.25 : clear ? 1 : 0}
       clearcoatRoughness={0.3}
+      envMapIntensity={finish === "metal" ? 1.9 : 1}
       emissive={glow}
       emissiveIntensity={intensity}
       transparent={transparent || clear}

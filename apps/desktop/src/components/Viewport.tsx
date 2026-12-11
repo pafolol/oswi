@@ -7,11 +7,12 @@ import { roles } from "../lib/roles";
 import { useStore, type Effect } from "../lib/store";
 import type { Component, Fastener, Mark, Part, Primitive, Vec3, Wire } from "../lib/types";
 import { Measures } from "./Measures";
-import { Hardware } from "./Hardware";
+import { Hardware, Installed } from "./Hardware";
 import { Floor, Model, models, paint, Sling, SoftBox, Studio } from "./scene";
 import { finishOfName, looks, type Finish } from "../lib/finishes";
 import { FinishMaterial } from "./Finish";
 import { Tree } from "./Tree";
+import { GadgetModel, gadgetOf } from "./Gadgets";
 import { Solid, type Drilled } from "./Solid";
 import { Button, Empty } from "./ui";
 
@@ -200,6 +201,8 @@ const PartMesh = memo(function PartMesh({ part, component, selected, faulty, xra
               onReady();
             }}
           />
+        ) : part.custom && gadgetOf(part.name) ? (
+          <GadgetModel kind={gadgetOf(part.name)!} size={part.custom.size.map((v) => v * SCALE) as Vec3} name={part.name} />
         ) : isTree(part) ? (
           <Tree size={part.custom!.size} scale={SCALE} color={part.custom!.color} seed={Math.abs(Math.round(part.position[0] + part.position[2] * 3)) + 1} glow={glow} intensity={intensity} transparent={transparent} />
         ) : (
@@ -427,6 +430,7 @@ export default function Viewport({ step, hole = 1, onHole }: { step?: BuildStep;
     const extent = Math.max(high[0] - low[0], high[2] - low[2]) * SCALE;
     return { centre, reach: Math.max(1, extent / 4.5), height: Math.max(2, high[1] * SCALE * 1.2) };
   }, [parts, catalog]);
+  const bolts = useMemo(() => (fabrication?.steps ?? []).filter((s) => s.phase === "assemble").flatMap((s) => s.fasteners.filter((f) => f.kind === "bolt")), [fabrication]);
   if (!parts || !wires) return null;
   const outdoors = !step && parts.some(isTree);
   const sky = theme === "dark" ? "linear-gradient(#0f1830, #2a3550 55%, #1d2418)" : "linear-gradient(#9cc4ee, #e4eef5 52%, #c3cfae)";
@@ -490,6 +494,7 @@ export default function Viewport({ step, hole = 1, onHole }: { step?: BuildStep;
             drilled={drilled.get(part.id)}
           />
         ))}
+          {!step && explode === 0 && !xray && <Installed fasteners={bolts} scale={SCALE} />}
           {step?.hardware && !step.hardware.drilling && <Hardware key={step.hardware.id} fasteners={step.hardware.fasteners} scale={SCALE} current={hole} />}
           {step?.hardware && step.hardware.marks.length > 0 && <Measures marks={step.hardware.marks} selected={hole} scale={SCALE} dots={step.hardware.drilling} onSelect={(n) => onHole?.(n)} />}
         </group>

@@ -80,11 +80,11 @@ function radialFade() {
   return new THREE.CanvasTexture(canvas);
 }
 
-const BLADES = 30000;
+const BLADES = 48000;
 
 function Grass({ dark }: { dark: boolean }) {
   const blade = useMemo(() => {
-    const g = new THREE.PlaneGeometry(0.012, 1, 1, 3);
+    const g = new THREE.PlaneGeometry(0.0055, 1, 1, 3);
     g.translate(0, 0.5, 0);
     const at = g.attributes.position;
     for (let i = 0; i < at.count; i++) {
@@ -109,12 +109,12 @@ function Grass({ dark }: { dark: boolean }) {
         const turn = next() * Math.PI * 2;
         tuft = [Math.cos(turn) * away, Math.sin(turn) * away];
       }
-      dummy.position.set(tuft[0] + (next() - 0.5) * 0.07, 0, tuft[1] + (next() - 0.5) * 0.07);
+      dummy.position.set(tuft[0] + (next() - 0.5) * 0.09, 0, tuft[1] + (next() - 0.5) * 0.09);
       dummy.rotation.set((next() - 0.5) * 0.5, next() * Math.PI * 2, (next() - 0.5) * 0.5);
-      dummy.scale.set(1, 0.035 + next() * 0.06, 0.08);
+      dummy.scale.set(1, 0.022 + next() * 0.04, 0.05);
       dummy.updateMatrix();
       target.setMatrixAt(i, dummy.matrix);
-      target.setColorAt(i, shade.setHSL(0.2 + next() * 0.09, 0.38 + next() * 0.2, (dark ? 0.06 : 0.25) + next() * (dark ? 0.07 : 0.14)));
+      target.setColorAt(i, shade.setHSL(0.2 + next() * 0.09, 0.38 + next() * 0.2, (dark ? 0.06 : 0.19) + next() * (dark ? 0.07 : 0.13)));
     }
     target.instanceMatrix.needsUpdate = true;
     if (target.instanceColor) target.instanceColor.needsUpdate = true;

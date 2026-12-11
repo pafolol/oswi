@@ -214,6 +214,17 @@ function ClearDepth() {
   );
 }
 
+/** Bolts where they end up, so the finished product shows how it is held together. */
+export function Installed({ fasteners, scale }: { fasteners: Fastener[]; scale: number }) {
+  return (
+    <>
+      {fasteners.map((f) => (
+        <Screw key={`${f.joint}-${f.number}`} fastener={f} scale={scale} state="in" />
+      ))}
+    </>
+  );
+}
+
 export function Hardware({ fasteners, scale, current }: { fasteners: Fastener[]; scale: number; current: number }) {
   const screws = fasteners.filter((f) => f.kind !== "dowel");
   const driving = screws.some((f) => f.number === current) ? current : 1;
