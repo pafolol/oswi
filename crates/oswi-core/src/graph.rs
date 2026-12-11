@@ -2,6 +2,7 @@ use crate::event::EventPayload;
 use crate::fabrication::{self, Joint, Parameter, Resolved, Solid, SolidShape};
 use oswi_catalog::{Catalog, Shape};
 use serde::{Deserialize, Serialize};
+use std::collections::HashSet;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Requirement {
@@ -136,6 +137,23 @@ fn check_text(label: &str, value: &str) -> Result<String, PatchError> {
     Ok(trimmed.to_owned())
 }
 
+fn check_geometry(geometry: &Geometry) -> Result<(), PatchError> {
+    if geometry.size.iter().any(|s| !s.is_finite() || *s <= 0.0 || *s > 2_000.0) {
+        return Err(PatchError::Invalid("each size must be between 0 and 2000 mm".into()));
+    }
+    let hex = geometry.color.strip_prefix('#').unwrap_or("");
+    if hex.len() != 6 || !hex.chars().all(|c| c.is_ascii_hexdigit()) {
+        return Err(PatchError::Invalid("color must look like #aabbcc".into()));
+    }
+    Ok(())
+}
+
+/// The number at the end of an id made by `next_id` (`P12` is 12); 0 when there is none or it can't be one.
+fn id_number(id: &str) -> u32 {
+    let digits = id.len() - id.trim_end_matches(|c: char| c.is_ascii_digit()).len();
+    id[id.len() - digits..].parse().unwrap_or(0)
+}
+
 pub fn is_safe_relative_path(path: &str) -> bool {
     !path.is_empty()
         && path.len() <= 200
@@ -153,6 +171,90 @@ impl ProductGraph {
     fn next_id(&mut self, prefix: &str) -> String {
         self.counter += 1;
         format!("{prefix}{}", self.counter)
+    }
+
+    fn max_id_number(&self) -> u32 {
+        let ids = self
+            .parts
+            .iter()
+            .map(|p| &p.id)
+            .chain(self.wires.iter().map(|w| &w.id))
+            .chain(self.requirements.iter().map(|r| &r.id));
+        ids.map(|id| id_number(id)).max().unwrap_or(0)
+    }
+
+    /// Makes sure `next_id` can't repeat an id the graph already has (a file may leave `counter` out).
+    pub fn normalize_counter(&mut self) {
+        self.counter = self.counter.max(self.max_id_number());
+    }
+
+    /// Checks a whole graph that came from outside (a shared design) against the rules `apply` enforces edit by edit.
+    pub fn validate(&self, catalog: &Catalog) -> Result<(), PatchError> {
+        let duplicate = |kind: &str, id: &str| PatchError::Invalid(format!("two {kind}s share the id `{id}`"));
+        if self.parts.len() > MAX_PARTS {
+            return Err(PatchError::Invalid(format!("a project is limited to {MAX_PARTS} parts")));
+        }
+        // Real projects stay far below this; a tampered link near u32::MAX would overflow `next_id` a few edits later.
+        if self.counter.max(self.max_id_number()) > 1_000_000 {
+            return Err(PatchError::Invalid("the ids in this project are out of range".into()));
+        }
+        let mut ids = HashSet::new();
+        for part in &self.parts {
+            if !ids.insert(part.id.as_str()) {
+                return Err(duplicate("part", &part.id));
+            }
+            check_vector(part.position)?;
+            check_vector(part.rotation)?;
+            if let Some(id) = &part.catalog_id
+                && catalog.get(id).is_none()
+            {
+                return Err(PatchError::UnknownComponent(id.clone()));
+            }
+            if let Some(geometry) = &part.custom {
+                check_text("name", &part.name)?;
+                check_geometry(geometry)?;
+            }
+        }
+        let mut ids = HashSet::new();
+        for requirement in &self.requirements {
+            if !ids.insert(requirement.id.as_str()) {
+                return Err(duplicate("requirement", &requirement.id));
+            }
+            check_text("requirement", &requirement.text)?;
+        }
+        for assumption in &self.assumptions {
+            check_text("assumption", assumption)?;
+        }
+        let mut ids = HashSet::new();
+        let mut pairs = HashSet::new();
+        for wire in &self.wires {
+            if !ids.insert(wire.id.as_str()) {
+                return Err(duplicate("wire", &wire.id));
+            }
+            let (from, to) = (self.resolve_pin(catalog, &wire.from)?, self.resolve_pin(catalog, &wire.to)?);
+            if from != wire.from || to != wire.to {
+                return Err(PatchError::Invalid(format!("wire `{}` must use the exact pin names", wire.id)));
+            }
+            if from == to {
+                return Err(PatchError::SelfWire);
+            }
+            if pairs.contains(&(&wire.to, &wire.from)) || !pairs.insert((&wire.from, &wire.to)) {
+                return Err(PatchError::DuplicateWire);
+            }
+        }
+        let mut paths = HashSet::new();
+        for file in &self.firmware {
+            if !is_safe_relative_path(&file.path) {
+                return Err(PatchError::Invalid("path must be relative, without `..`".into()));
+            }
+            if file.content.len() > MAX_FILE_BYTES {
+                return Err(PatchError::Invalid("file is too large".into()));
+            }
+            if !paths.insert(file.path.as_str()) {
+                return Err(PatchError::Invalid(format!("two firmware files share the path `{}`", file.path)));
+            }
+        }
+        Ok(())
     }
 
     fn staging_position(&self) -> [f32; 3] {
@@ -212,13 +314,7 @@ impl ProductGraph {
             }
             Patch::AddMechanicalPart { name, geometry, position, rotation } => {
                 let name = check_text("name", &name)?;
-                if geometry.size.iter().any(|s| !s.is_finite() || *s <= 0.0 || *s > 2_000.0) {
-                    return Err(PatchError::Invalid("each size must be between 0 and 2000 mm".into()));
-                }
-                let hex = geometry.color.strip_prefix('#').unwrap_or("");
-                if hex.len() != 6 || !hex.chars().all(|c| c.is_ascii_hexdigit()) {
-                    return Err(PatchError::Invalid("color must look like #aabbcc".into()));
-                }
+                check_geometry(&geometry)?;
                 if self.parts.len() >= MAX_PARTS {
                     return Err(PatchError::Invalid(format!("a project is limited to {MAX_PARTS} parts")));
                 }
@@ -559,5 +655,152 @@ mod tests {
             let patch = Patch::WriteFirmware { path: path.into(), content: String::new() };
             assert!(graph.apply(&catalog, patch).is_err(), "{path}");
         }
+    }
+
+    fn wired() -> (Catalog, ProductGraph) {
+        let (catalog, mut graph) = setup();
+        graph.apply(&catalog, Patch::Connect { from: pin("P1", "GND"), to: pin("P2", "GND"), color: None }).unwrap();
+        graph.apply(&catalog, Patch::WriteFirmware { path: "src/main.cpp".into(), content: "x".into() }).unwrap();
+        graph.apply(&catalog, Patch::AddRequirement { text: "goes fast".into() }).unwrap();
+        graph.apply(&catalog, Patch::AddAssumption { text: "indoors".into() }).unwrap();
+        let geometry = Geometry { shape: Shape::Box, size: [10.0; 3], color: "#aabbcc".into() };
+        let patch = Patch::AddMechanicalPart { name: "Base".into(), geometry, position: [0.0; 3], rotation: [0.0; 3] };
+        graph.apply(&catalog, patch).unwrap();
+        (catalog, graph)
+    }
+
+    #[test]
+    fn validates_a_graph_built_by_patches() {
+        let (catalog, graph) = wired();
+        graph.validate(&catalog).unwrap();
+    }
+
+    #[test]
+    fn validate_rejects_bad_coordinates() {
+        let (catalog, graph) = wired();
+        for bad in [f32::INFINITY, f32::NAN, 1e30, -5_001.0] {
+            let mut g = graph.clone();
+            g.parts[0].position[0] = bad;
+            assert!(g.validate(&catalog).is_err(), "position {bad}");
+            let mut g = graph.clone();
+            g.parts[1].rotation[2] = bad;
+            assert!(g.validate(&catalog).is_err(), "rotation {bad}");
+        }
+    }
+
+    #[test]
+    fn validate_rejects_bad_custom_geometry() {
+        let (catalog, graph) = wired();
+        for size in [0.0, -1.0, 2_001.0, f32::NAN] {
+            let mut g = graph.clone();
+            g.parts[2].custom.as_mut().unwrap().size[1] = size;
+            assert!(g.validate(&catalog).is_err(), "size {size}");
+        }
+        for color in ["red", "#abc", "#gggggg", ""] {
+            let mut g = graph.clone();
+            g.parts[2].custom.as_mut().unwrap().color = color.into();
+            assert!(g.validate(&catalog).is_err(), "color {color}");
+        }
+    }
+
+    #[test]
+    fn validate_rejects_unknown_catalog_parts_and_too_many_parts() {
+        let (catalog, graph) = wired();
+        let mut g = graph.clone();
+        g.parts[0].catalog_id = Some("nope".into());
+        assert!(matches!(g.validate(&catalog), Err(PatchError::UnknownComponent(_))));
+
+        let mut g = graph;
+        g.wires.clear();
+        let template = g.parts[2].clone();
+        g.parts = (0..=MAX_PARTS).map(|i| Part { id: format!("M{i}"), ..template.clone() }).collect();
+        assert!(g.validate(&catalog).is_err());
+        g.parts.pop();
+        assert!(g.validate(&catalog).is_ok());
+    }
+
+    #[test]
+    fn validate_rejects_duplicate_ids() {
+        let (catalog, graph) = wired();
+        let mut g = graph.clone();
+        g.parts[1].id = "P1".into();
+        assert!(g.validate(&catalog).is_err());
+        let mut g = graph.clone();
+        g.requirements.push(g.requirements[0].clone());
+        assert!(g.validate(&catalog).is_err());
+        let mut g = graph;
+        g.wires.push(Wire { from: pin("P1", "3V3"), to: pin("P2", "VCC"), ..g.wires[0].clone() });
+        assert!(g.validate(&catalog).is_err());
+    }
+
+    #[test]
+    fn validate_rejects_bad_wires() {
+        let (catalog, graph) = wired();
+        let wire = |from, to| Wire { id: "W9".into(), from, to, color: "#fff".into() };
+        let cases = [
+            wire(pin("P1", "GND"), pin("P9", "GND")),
+            wire(pin("P1", "GND"), pin("P2", "D99")),
+            wire(pin("P1", "GND"), pin("P1", "GND")),
+            wire(pin("P2", "GND"), pin("P1", "GND")),
+            wire(pin("P1", "gnd"), pin("P2", "VCC")),
+        ];
+        for case in cases {
+            let mut g = graph.clone();
+            g.wires.push(case.clone());
+            assert!(g.validate(&catalog).is_err(), "{case:?}");
+        }
+    }
+
+    #[test]
+    fn validate_rejects_bad_firmware_and_text() {
+        let (catalog, graph) = wired();
+        for path in ["../x", "/etc/passwd", "a\\b", ""] {
+            let mut g = graph.clone();
+            g.firmware[0].path = path.into();
+            assert!(g.validate(&catalog).is_err(), "{path}");
+        }
+        let mut g = graph.clone();
+        g.firmware[0].content = "x".repeat(MAX_FILE_BYTES + 1);
+        assert!(g.validate(&catalog).is_err());
+        let mut g = graph.clone();
+        g.firmware.push(g.firmware[0].clone());
+        assert!(g.validate(&catalog).is_err());
+        let mut g = graph.clone();
+        g.requirements[0].text = "r".repeat(2_001);
+        assert!(g.validate(&catalog).is_err());
+        let mut g = graph;
+        g.assumptions[0] = "  ".into();
+        assert!(g.validate(&catalog).is_err());
+    }
+
+    #[test]
+    fn normalize_counter_moves_past_existing_ids() {
+        let (catalog, graph) = wired();
+        let mut g = graph.clone();
+        g.counter = 0;
+        g.normalize_counter();
+        assert_eq!(g.counter, graph.counter);
+        let patch = Patch::AddComponent { catalog_id: "hc-sr04".into(), name: None, position: None };
+        g.apply(&catalog, patch).unwrap();
+        g.validate(&catalog).unwrap();
+
+        let mut high = graph;
+        high.counter = 100;
+        high.normalize_counter();
+        assert_eq!(high.counter, 100);
+    }
+
+    #[test]
+    fn validate_rejects_a_counter_that_would_overflow() {
+        let (catalog, mut graph) = wired();
+        graph.counter = u32::MAX;
+        assert!(graph.validate(&catalog).is_err());
+        graph.counter = u32::MAX - 1;
+        assert!(graph.validate(&catalog).is_err());
+        graph.counter = 1_000_000;
+        assert!(graph.validate(&catalog).is_ok());
+        graph.counter = 0;
+        graph.parts[0].id = format!("P{}", u32::MAX);
+        assert!(graph.validate(&catalog).is_err());
     }
 }

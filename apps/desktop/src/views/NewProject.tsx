@@ -1,9 +1,10 @@
-import { ArrowUp } from "lucide-react";
-import { useState } from "react";
+import { ArrowUp, Link2, Loader2 } from "lucide-react";
+import { useId, useState } from "react";
 import { Button, RoleMark, Segmented } from "../components/ui";
+import { fetchDesign } from "../lib/share";
 import { rpc } from "../lib/transport";
 import { useStore } from "../lib/store";
-import type { Mode, Project, ProviderKind } from "../lib/types";
+import type { Mode, Project, ProviderKind, SharedDesign } from "../lib/types";
 
 const examples = [
   {
@@ -23,6 +24,107 @@ const models: Record<ProviderKind, { id: string; label: string }[]> = {
   ],
   codex: [{ id: "", label: "Default model" }],
 };
+
+function OpenSharedLink({ mode, provider, model }: { mode: Mode; provider: ProviderKind; model: string }) {
+  const fieldId = useId();
+  const errorId = useId();
+  const [link, setLink] = useState("");
+  const [design, setDesign] = useState<SharedDesign | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState<"opening" | "importing" | null>(null);
+
+  const change = (value: string) => {
+    setLink(value);
+    setDesign(null);
+    setError(null);
+  };
+
+  const fail = (e: unknown) => setError(e instanceof Error ? e.message : String(e));
+
+  const open = async () => {
+    if (!link.trim() || busy) return;
+    setBusy("opening");
+    setError(null);
+    try {
+      setDesign(await fetchDesign(link));
+    } catch (e) {
+      setDesign(null);
+      fail(e);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const importDesign = async () => {
+    if (!design || busy) return;
+    setBusy("importing");
+    setError(null);
+    try {
+      const project = await rpc<Project>("projects.import", { design, mode, provider, model: model || null });
+      await useStore.getState().refreshProjects();
+      await useStore.getState().open(project.id);
+    } catch (e) {
+      fail(e);
+      setBusy(null);
+    }
+  };
+
+  const parts = design?.graph.parts.length ?? 0;
+  return (
+    <form
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        void (design ? importDesign() : open());
+      }}
+      className="mx-auto mt-10 max-w-md border-t border-line pt-6 text-left"
+    >
+      <label htmlFor={fieldId} className="flex items-center gap-1.5 font-medium">
+        <Link2 size={14} className="text-muted" /> Abrir link compartido
+      </label>
+      <div className="mt-2 flex items-center gap-2">
+        <input
+          id={fieldId}
+          type="url"
+          inputMode="url"
+          autoComplete="off"
+          spellCheck={false}
+          value={link}
+          onChange={(e) => change(e.target.value)}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
+          placeholder="https://oswi.pafodev.com/p/…"
+          className="selectable h-9 min-w-0 flex-1 rounded-full bg-raised px-4 text-[13px] shadow-float placeholder:text-faint"
+        />
+        {!design && (
+          <Button type="submit" variant="secondary" className="!h-9 !bg-raised shadow-float" disabled={!link.trim() || busy !== null}>
+            {busy === "opening" && <Loader2 size={14} className="animate-spin motion-reduce:animate-none" />}
+            Abrir
+          </Button>
+        )}
+      </div>
+      {error && (
+        <p id={errorId} role="alert" className="selectable mt-2 text-[13px] text-danger">
+          {error}
+        </p>
+      )}
+      {design && (
+        <div className="mt-3 flex items-center gap-3 rounded-2xl bg-raised p-3 shadow-float">
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-semibold" title={design.name}>
+              {design.name}
+            </p>
+            <p className="text-[13px] text-muted">{parts === 1 ? "1 pieza" : `${parts} piezas`}</p>
+          </div>
+          <Button type="submit" variant="primary" disabled={busy !== null}>
+            {busy === "importing" && <Loader2 size={14} className="animate-spin motion-reduce:animate-none" />}
+            Importar
+          </Button>
+        </div>
+      )}
+    </form>
+  );
+}
 
 export function NewProject() {
   const system = useStore((s) => s.system);
@@ -123,6 +225,8 @@ export function NewProject() {
               </Button>
             ))}
           </div>
+
+          <OpenSharedLink mode={mode} provider={provider} model={model} />
         </div>
       </div>
     </div>

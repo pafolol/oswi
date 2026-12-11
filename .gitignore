@@ -9,3 +9,5 @@ apps/desktop/src-tauri/gen/
 .playwright-mcp/
 *.blend1
 __pycache__/
+apps/share/config.php
+apps/share/data/*.json

@@ -70,3 +70,36 @@ async fn persists_projects_events_and_concurrent_patches() {
     postgres.stop().await.unwrap();
     std::fs::remove_dir_all(root).unwrap();
 }
+
+#[tokio::test]
+async fn creates_a_project_with_a_given_graph() {
+    let root = std::env::temp_dir().join(format!("oswi-test-{}", uuid::Uuid::new_v4().simple()));
+    let postgres = ManagedPostgres::new(&root).unwrap();
+    let store = Store::connect(postgres.start().await.unwrap()).await.unwrap();
+
+    let mut graph = oswi_core::ProductGraph::default();
+    graph.parts.push(oswi_core::graph::Part {
+        id: "p1".into(),
+        name: "LED".into(),
+        catalog_id: Some("led-5mm".into()),
+        custom: None,
+        position: [0.0; 3],
+        rotation: [0.0; 3],
+        solid: None,
+        resolved: None,
+        bought: None,
+    });
+    let project = store
+        .create_project_with_graph("Rover", "Build a rover", Mode::Autopilot, ProviderKind::ClaudeCode, None, graph)
+        .await
+        .unwrap();
+
+    let stored = store.graph(project.id).await.unwrap();
+    assert_eq!(stored.parts.len(), 1);
+    assert_eq!(stored.parts[0].id, "p1");
+    assert_eq!(project.name, "Rover");
+
+    store.close().await;
+    postgres.stop().await.unwrap();
+    std::fs::remove_dir_all(root).unwrap();
+}
