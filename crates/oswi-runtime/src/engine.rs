@@ -551,17 +551,18 @@ fn task_prompt(project: &Project, task: &Task) -> String {
 }
 
 /// Who fixes design errors: the specialist for the material of the parts with errors,
-/// or of the made parts present when the errors name none. Wood, then metal, then textile.
+/// or of the made parts present when the errors name none. Wood, then metal, textile and plastic.
+/// Printed parts of a product with electronics are its enclosure, which the Mechanical Engineer owns.
 fn correction_role(graph: &oswi_core::ProductGraph, catalog: &Catalog, errors: &[Finding]) -> Role {
     let named = |id: &str| errors.iter().any(|f| f.parts.iter().any(|p| p == id));
     let mut families: Vec<Family> = oswi_fabrication::made_parts(graph, catalog).filter(|(p, _)| named(&p.id)).map(|(_, m)| m.family).collect();
     if families.is_empty() {
         families = oswi_fabrication::made_parts(graph, catalog).map(|(_, m)| m.family).collect();
     }
-    [(Family::Wood, Role::Woodworking), (Family::Metal, Role::Metalworking), (Family::Textile, Role::Textile)]
+    [(Family::Wood, Role::Woodworking), (Family::Metal, Role::Metalworking), (Family::Textile, Role::Textile), (Family::Plastic, Role::Plastic)]
         .into_iter()
         .find(|(family, _)| families.contains(family))
-        .map_or(Role::Mechanical, |(_, role)| role)
+        .map_or(Role::Mechanical, |(_, role)| if role == Role::Plastic && graph.parts.iter().any(|p| p.catalog_id.is_some()) { Role::Mechanical } else { role })
 }
 
 #[cfg(test)]
@@ -617,6 +618,22 @@ mod tests {
         let (catalog, graph) = graph_with(&[("steel-tube-25", ["25", "25", "500"])]);
         assert_eq!(correction_role(&graph, &catalog, &[]), Role::Metalworking);
         let (catalog, graph) = graph_with(&[("filament-pla", ["50", "50", "50"])]);
+        assert_eq!(correction_role(&graph, &catalog, &[]), Role::Plastic);
+        assert_eq!(correction_role(&graph, &catalog, &[error_on(graph.parts[0].id.as_str())]), Role::Plastic);
+        assert_eq!(correction_role(&oswi_core::ProductGraph::default(), &catalog, &[]), Role::Mechanical);
+    }
+
+    #[test]
+    fn plastic_comes_after_wood_metal_and_textile() {
+        let (catalog, graph) = graph_with(&[("filament-pla", ["50", "50", "50"]), ("webbing-25", ["25", "3", "1000"])]);
+        assert_eq!(correction_role(&graph, &catalog, &[]), Role::Textile);
+    }
+
+    #[test]
+    fn printed_parts_of_a_product_with_electronics_go_to_mechanical() {
+        let (catalog, mut graph) = graph_with(&[("filament-pla", ["50", "50", "50"])]);
+        let id = catalog.all()[0].id.clone();
+        graph.apply(&catalog, oswi_core::Patch::AddComponent { catalog_id: id, name: None, position: None }).unwrap();
         assert_eq!(correction_role(&graph, &catalog, &[]), Role::Mechanical);
     }
 }
