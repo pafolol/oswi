@@ -4,8 +4,7 @@
   "name": "Arduino Nano",
   "manufacturer": "Arduino",
   "category": "microcontroller",
-  "description": "Placa con ATmega328P del tama\u00f1o de un protoboard, l\u00f3gica de 5 V. Se alimenta por VIN, por el pin 5V o por mini-USB.",
-  "keywords": "Arduino Nano. Breadboard-sized ATmega328P board with 5 V logic, powered through VIN, the 5V pin or mini-USB.",
+  "description": "Placa con ATmega328P del tamaño de un protoboard, lógica de 5 V. Se alimenta por VIN, por el pin 5V o por mini-USB.",
   "dimensions_mm": [
     43.2,
     18.5,
@@ -16,7 +15,7 @@
       "name": "D12",
       "kind": "digital_io",
       "position": [
-        17.78,
+        -17.78,
         1.6,
         -7.62
       ],
@@ -26,7 +25,7 @@
       "name": "D11",
       "kind": "digital_io",
       "position": [
-        15.24,
+        -15.24,
         1.6,
         -7.62
       ],
@@ -36,7 +35,7 @@
       "name": "D10",
       "kind": "digital_io",
       "position": [
-        12.7,
+        -12.7,
         1.6,
         -7.62
       ],
@@ -46,7 +45,7 @@
       "name": "D9",
       "kind": "digital_io",
       "position": [
-        10.16,
+        -10.16,
         1.6,
         -7.62
       ],
@@ -56,7 +55,7 @@
       "name": "D8",
       "kind": "digital_io",
       "position": [
-        7.62,
+        -7.62,
         1.6,
         -7.62
       ],
@@ -66,7 +65,7 @@
       "name": "D7",
       "kind": "digital_io",
       "position": [
-        5.08,
+        -5.08,
         1.6,
         -7.62
       ],
@@ -76,7 +75,7 @@
       "name": "D6",
       "kind": "digital_io",
       "position": [
-        2.54,
+        -2.54,
         1.6,
         -7.62
       ],
@@ -86,7 +85,7 @@
       "name": "D5",
       "kind": "digital_io",
       "position": [
-        -0.0,
+        0.0,
         1.6,
         -7.62
       ],
@@ -96,7 +95,7 @@
       "name": "D4",
       "kind": "digital_io",
       "position": [
-        -2.54,
+        2.54,
         1.6,
         -7.62
       ],
@@ -106,7 +105,7 @@
       "name": "D3",
       "kind": "digital_io",
       "position": [
-        -5.08,
+        5.08,
         1.6,
         -7.62
       ],
@@ -116,7 +115,7 @@
       "name": "D2",
       "kind": "digital_io",
       "position": [
-        -7.62,
+        7.62,
         1.6,
         -7.62
       ],
@@ -126,7 +125,7 @@
       "name": "GND",
       "kind": "ground",
       "position": [
-        -10.16,
+        10.16,
         1.6,
         -7.62
       ]
@@ -135,7 +134,7 @@
       "name": "RESET",
       "kind": "digital_in",
       "position": [
-        -12.7,
+        12.7,
         1.6,
         -7.62
       ],
@@ -145,7 +144,7 @@
       "name": "D0",
       "kind": "digital_io",
       "position": [
-        -15.24,
+        15.24,
         1.6,
         -7.62
       ],
@@ -158,7 +157,7 @@
       "name": "D1",
       "kind": "digital_io",
       "position": [
-        -17.78,
+        17.78,
         1.6,
         -7.62
       ],

@@ -465,7 +465,7 @@
     "name": "D0",
     "kind": "digital_io",
     "position": [
-     24.13,
+     27.94,
      10.1,
      -24.13
     ],
@@ -478,7 +478,7 @@
     "name": "D1",
     "kind": "digital_io",
     "position": [
-     21.59,
+     25.4,
      10.1,
      -24.13
     ],
@@ -491,7 +491,7 @@
     "name": "D2",
     "kind": "digital_io",
     "position": [
-     19.05,
+     22.86,
      10.1,
      -24.13
     ],
@@ -501,7 +501,7 @@
     "name": "D3",
     "kind": "digital_io",
     "position": [
-     16.51,
+     20.32,
      10.1,
      -24.13
     ],
@@ -511,7 +511,7 @@
     "name": "D4",
     "kind": "digital_io",
     "position": [
-     13.97,
+     17.78,
      10.1,
      -24.13
     ],
@@ -521,7 +521,7 @@
     "name": "D5",
     "kind": "digital_io",
     "position": [
-     11.43,
+     15.24,
      10.1,
      -24.13
     ],
@@ -531,7 +531,7 @@
     "name": "D6",
     "kind": "digital_io",
     "position": [
-     8.89,
+     12.7,
      10.1,
      -24.13
     ],
@@ -541,7 +541,7 @@
     "name": "D7",
     "kind": "digital_io",
     "position": [
-     6.35,
+     10.16,
      10.1,
      -24.13
     ],
@@ -551,7 +551,7 @@
     "name": "D8",
     "kind": "digital_io",
     "position": [
-     2.54,
+     6.35,
      10.1,
      -24.13
     ],
@@ -561,7 +561,7 @@
     "name": "D9",
     "kind": "digital_io",
     "position": [
-     0.0,
+     3.81,
      10.1,
      -24.13
     ],
@@ -571,7 +571,7 @@
     "name": "D10",
     "kind": "digital_io",
     "position": [
-     -2.54,
+     1.27,
      10.1,
      -24.13
     ],
@@ -581,7 +581,7 @@
     "name": "D11",
     "kind": "digital_io",
     "position": [
-     -5.08,
+     -1.27,
      10.1,
      -24.13
     ],
@@ -591,7 +591,7 @@
     "name": "D12",
     "kind": "digital_io",
     "position": [
-     -7.62,
+     -3.81,
      10.1,
      -24.13
     ],
@@ -601,7 +601,7 @@
     "name": "D13",
     "kind": "digital_io",
     "position": [
-     -10.16,
+     -6.35,
      10.1,
      -24.13
     ],
@@ -611,7 +611,7 @@
     "name": "5V",
     "kind": "power_out",
     "position": [
-     1.27,
+     2.54,
      10.1,
      24.13
     ],
@@ -621,7 +621,7 @@
     "name": "3V3",
     "kind": "power_out",
     "position": [
-     -1.27,
+     0.0,
      10.1,
      24.13
     ],
@@ -631,7 +631,7 @@
     "name": "GND",
     "kind": "ground",
     "position": [
-     3.81,
+     5.08,
      10.1,
      24.13
     ]
@@ -640,7 +640,7 @@
     "name": "GND2",
     "kind": "ground",
     "position": [
-     6.35,
+     7.62,
      10.1,
      24.13
     ]
@@ -649,7 +649,7 @@
     "name": "VIN",
     "kind": "power_in",
     "position": [
-     8.89,
+     10.16,
      10.1,
      24.13
     ],
@@ -660,7 +660,7 @@
     "name": "A0",
     "kind": "analog_in",
     "position": [
-     13.97,
+     15.24,
      10.1,
      24.13
     ],
@@ -670,7 +670,7 @@
     "name": "A1",
     "kind": "analog_in",
     "position": [
-     16.51,
+     17.78,
      10.1,
      24.13
     ],
@@ -680,7 +680,7 @@
     "name": "A2",
     "kind": "analog_in",
     "position": [
-     19.05,
+     20.32,
      10.1,
      24.13
     ],
@@ -690,7 +690,7 @@
     "name": "A3",
     "kind": "analog_in",
     "position": [
-     21.59,
+     22.86,
      10.1,
      24.13
     ],
@@ -700,7 +700,7 @@
     "name": "A4",
     "kind": "digital_io",
     "position": [
-     24.13,
+     25.4,
      10.1,
      24.13
     ],
@@ -713,7 +713,7 @@
     "name": "A5",
     "kind": "digital_io",
     "position": [
-     26.67,
+     27.94,
      10.1,
      24.13
     ],
@@ -7077,415 +7077,415 @@
     "usb_powered": true
   },
   {
-   "id": "arduino-nano",
-   "fqbn": "arduino:avr:nano",
-   "name": "Arduino Nano",
-   "manufacturer": "Arduino",
-   "category": "microcontroller",
-   "description": "Placa con ATmega328P del tamaño de un protoboard, lógica de 5 V. Se alimenta por VIN, por el pin 5V o por mini-USB.",
-   "keywords": "Arduino Nano. Breadboard-sized ATmega328P board with 5 V logic, powered through VIN, the 5V pin or mini-USB.",
-   "dimensions_mm": [
-    43.2,
-    18.5,
-    17.8
-   ],
-   "pins": [
-    {
-     "name": "D12",
-     "kind": "digital_io",
-     "position": [
-      17.78,
-      1.6,
-      -7.62
-     ],
-     "max_voltage": 5.5
-    },
-    {
-     "name": "D11",
-     "kind": "digital_io",
-     "position": [
-      15.24,
-      1.6,
-      -7.62
-     ],
-     "max_voltage": 5.5
-    },
-    {
-     "name": "D10",
-     "kind": "digital_io",
-     "position": [
-      12.7,
-      1.6,
-      -7.62
-     ],
-     "max_voltage": 5.5
-    },
-    {
-     "name": "D9",
-     "kind": "digital_io",
-     "position": [
-      10.16,
-      1.6,
-      -7.62
-     ],
-     "max_voltage": 5.5
-    },
-    {
-     "name": "D8",
-     "kind": "digital_io",
-     "position": [
-      7.62,
-      1.6,
-      -7.62
-     ],
-     "max_voltage": 5.5
-    },
-    {
-     "name": "D7",
-     "kind": "digital_io",
-     "position": [
-      5.08,
-      1.6,
-      -7.62
-     ],
-     "max_voltage": 5.5
-    },
-    {
-     "name": "D6",
-     "kind": "digital_io",
-     "position": [
-      2.54,
-      1.6,
-      -7.62
-     ],
-     "max_voltage": 5.5
-    },
-    {
-     "name": "D5",
-     "kind": "digital_io",
-     "position": [
-      -0.0,
-      1.6,
-      -7.62
-     ],
-     "max_voltage": 5.5
-    },
-    {
-     "name": "D4",
-     "kind": "digital_io",
-     "position": [
-      -2.54,
-      1.6,
-      -7.62
-     ],
-     "max_voltage": 5.5
-    },
-    {
-     "name": "D3",
-     "kind": "digital_io",
-     "position": [
-      -5.08,
-      1.6,
-      -7.62
-     ],
-     "max_voltage": 5.5
-    },
-    {
-     "name": "D2",
-     "kind": "digital_io",
-     "position": [
-      -7.62,
-      1.6,
-      -7.62
-     ],
-     "max_voltage": 5.5
-    },
-    {
-     "name": "GND",
-     "kind": "ground",
-     "position": [
-      -10.16,
-      1.6,
-      -7.62
-     ]
-    },
-    {
-     "name": "RESET",
-     "kind": "digital_in",
-     "position": [
-      -12.7,
-      1.6,
-      -7.62
-     ],
-     "max_voltage": 5.5
-    },
-    {
-     "name": "D0",
-     "kind": "digital_io",
-     "position": [
-      -15.24,
-      1.6,
-      -7.62
-     ],
-     "max_voltage": 5.5,
-     "functions": [
-      "uart_rx"
-     ]
-    },
-    {
-     "name": "D1",
-     "kind": "digital_io",
-     "position": [
-      -17.78,
-      1.6,
-      -7.62
-     ],
-     "max_voltage": 5.5,
-     "functions": [
-      "uart_tx"
-     ]
-    },
-    {
-     "name": "D13",
-     "kind": "digital_io",
-     "position": [
-      -17.78,
-      1.6,
-      7.62
-     ],
-     "max_voltage": 5.5
-    },
-    {
-     "name": "3V3",
-     "kind": "power_out",
-     "position": [
-      -15.24,
-      1.6,
-      7.62
-     ],
-     "voltage": 3.3
-    },
-    {
-     "name": "AREF",
-     "kind": "passive",
-     "position": [
-      -12.7,
-      1.6,
-      7.62
-     ]
-    },
-    {
-     "name": "A0",
-     "kind": "analog_in",
-     "position": [
-      -10.16,
-      1.6,
-      7.62
-     ],
-     "max_voltage": 5.5
-    },
-    {
-     "name": "A1",
-     "kind": "analog_in",
-     "position": [
-      -7.62,
-      1.6,
-      7.62
-     ],
-     "max_voltage": 5.5
-    },
-    {
-     "name": "A2",
-     "kind": "analog_in",
-     "position": [
-      -5.08,
-      1.6,
-      7.62
-     ],
-     "max_voltage": 5.5
-    },
-    {
-     "name": "A3",
-     "kind": "analog_in",
-     "position": [
-      -2.54,
-      1.6,
-      7.62
-     ],
-     "max_voltage": 5.5
-    },
-    {
-     "name": "A4",
-     "kind": "digital_io",
-     "position": [
-      0.0,
-      1.6,
-      7.62
-     ],
-     "max_voltage": 5.5,
-     "functions": [
-      "i2c_sda"
-     ]
-    },
-    {
-     "name": "A5",
-     "kind": "digital_io",
-     "position": [
-      2.54,
-      1.6,
-      7.62
-     ],
-     "max_voltage": 5.5,
-     "functions": [
-      "i2c_scl"
-     ]
-    },
-    {
-     "name": "A6",
-     "kind": "analog_in",
-     "position": [
-      5.08,
-      1.6,
-      7.62
-     ],
-     "max_voltage": 5.5
-    },
-    {
-     "name": "A7",
-     "kind": "analog_in",
-     "position": [
-      7.62,
-      1.6,
-      7.62
-     ],
-     "max_voltage": 5.5
-    },
-    {
-     "name": "5V",
-     "kind": "power_out",
-     "position": [
-      10.16,
-      1.6,
-      7.62
-     ],
-     "voltage": 5.0
-    },
-    {
-     "name": "RESET2",
-     "kind": "digital_in",
-     "position": [
-      12.7,
-      1.6,
-      7.62
-     ],
-     "max_voltage": 5.5
-    },
-    {
-     "name": "GND2",
-     "kind": "ground",
-     "position": [
-      15.24,
-      1.6,
-      7.62
-     ]
-    },
-    {
-     "name": "VIN",
-     "kind": "power_in",
-     "position": [
-      17.78,
-      1.6,
-      7.62
-     ],
-     "voltage": 9.0,
-     "max_voltage": 12.0
-    }
-   ],
-   "geometry": [
-    {
-     "shape": "box",
-     "size": [
+    "id": "arduino-nano",
+    "fqbn": "arduino:avr:nano",
+    "name": "Arduino Nano",
+    "manufacturer": "Arduino",
+    "category": "microcontroller",
+    "description": "Placa con ATmega328P del tamaño de un protoboard, lógica de 5 V. Se alimenta por VIN, por el pin 5V o por mini-USB.",
+    "keywords": "Arduino Nano. Breadboard-sized ATmega328P board with 5 V logic, powered through VIN, the 5V pin or mini-USB.",
+    "dimensions_mm": [
       43.2,
-      1.6,
+      18.5,
       17.8
-     ],
-     "position": [
-      0.0,
-      0.8,
-      0.0
-     ],
-     "color": "#12448c"
-    },
-    {
-     "shape": "box",
-     "size": [
-      9.2,
-      4.0,
-      7.8
-     ],
-     "position": [
-      -18.4,
-      3.6,
-      0.0
-     ],
-     "color": "#c9ccd1",
-     "metal": true
-    },
-    {
-     "shape": "box",
-     "size": [
-      38.1,
-      8.3,
-      2.54
-     ],
-     "position": [
-      0.0,
-      -4.15,
-      -7.62
-     ],
-     "color": "#111213"
-    },
-    {
-     "shape": "box",
-     "size": [
-      38.1,
-      8.3,
-      2.54
-     ],
-     "position": [
-      0.0,
-      -4.15,
-      7.62
-     ],
-     "color": "#111213"
-    },
-    {
-     "shape": "box",
-     "size": [
-      5.08,
-      8.6,
-      7.62
-     ],
-     "position": [
-      17.67,
-      5.9,
-      0.0
-     ],
-     "color": "#111213"
-    }
-   ],
-   "verification": "unverified",
-   "protocols": [
-    "i2c",
-    "spi",
-    "uart",
-    "pwm"
-   ],
-   "supply_current_ma": 30,
-   "references": [
-    "https://docs.arduino.cc/hardware/nano/"
-   ],
-   "usb_powered": true
+    ],
+    "pins": [
+      {
+        "name": "D12",
+        "kind": "digital_io",
+        "position": [
+          -17.78,
+          1.6,
+          -7.62
+        ],
+        "max_voltage": 5.5
+      },
+      {
+        "name": "D11",
+        "kind": "digital_io",
+        "position": [
+          -15.24,
+          1.6,
+          -7.62
+        ],
+        "max_voltage": 5.5
+      },
+      {
+        "name": "D10",
+        "kind": "digital_io",
+        "position": [
+          -12.7,
+          1.6,
+          -7.62
+        ],
+        "max_voltage": 5.5
+      },
+      {
+        "name": "D9",
+        "kind": "digital_io",
+        "position": [
+          -10.16,
+          1.6,
+          -7.62
+        ],
+        "max_voltage": 5.5
+      },
+      {
+        "name": "D8",
+        "kind": "digital_io",
+        "position": [
+          -7.62,
+          1.6,
+          -7.62
+        ],
+        "max_voltage": 5.5
+      },
+      {
+        "name": "D7",
+        "kind": "digital_io",
+        "position": [
+          -5.08,
+          1.6,
+          -7.62
+        ],
+        "max_voltage": 5.5
+      },
+      {
+        "name": "D6",
+        "kind": "digital_io",
+        "position": [
+          -2.54,
+          1.6,
+          -7.62
+        ],
+        "max_voltage": 5.5
+      },
+      {
+        "name": "D5",
+        "kind": "digital_io",
+        "position": [
+          0.0,
+          1.6,
+          -7.62
+        ],
+        "max_voltage": 5.5
+      },
+      {
+        "name": "D4",
+        "kind": "digital_io",
+        "position": [
+          2.54,
+          1.6,
+          -7.62
+        ],
+        "max_voltage": 5.5
+      },
+      {
+        "name": "D3",
+        "kind": "digital_io",
+        "position": [
+          5.08,
+          1.6,
+          -7.62
+        ],
+        "max_voltage": 5.5
+      },
+      {
+        "name": "D2",
+        "kind": "digital_io",
+        "position": [
+          7.62,
+          1.6,
+          -7.62
+        ],
+        "max_voltage": 5.5
+      },
+      {
+        "name": "GND",
+        "kind": "ground",
+        "position": [
+          10.16,
+          1.6,
+          -7.62
+        ]
+      },
+      {
+        "name": "RESET",
+        "kind": "digital_in",
+        "position": [
+          12.7,
+          1.6,
+          -7.62
+        ],
+        "max_voltage": 5.5
+      },
+      {
+        "name": "D0",
+        "kind": "digital_io",
+        "position": [
+          15.24,
+          1.6,
+          -7.62
+        ],
+        "max_voltage": 5.5,
+        "functions": [
+          "uart_rx"
+        ]
+      },
+      {
+        "name": "D1",
+        "kind": "digital_io",
+        "position": [
+          17.78,
+          1.6,
+          -7.62
+        ],
+        "max_voltage": 5.5,
+        "functions": [
+          "uart_tx"
+        ]
+      },
+      {
+        "name": "D13",
+        "kind": "digital_io",
+        "position": [
+          -17.78,
+          1.6,
+          7.62
+        ],
+        "max_voltage": 5.5
+      },
+      {
+        "name": "3V3",
+        "kind": "power_out",
+        "position": [
+          -15.24,
+          1.6,
+          7.62
+        ],
+        "voltage": 3.3
+      },
+      {
+        "name": "AREF",
+        "kind": "passive",
+        "position": [
+          -12.7,
+          1.6,
+          7.62
+        ]
+      },
+      {
+        "name": "A0",
+        "kind": "analog_in",
+        "position": [
+          -10.16,
+          1.6,
+          7.62
+        ],
+        "max_voltage": 5.5
+      },
+      {
+        "name": "A1",
+        "kind": "analog_in",
+        "position": [
+          -7.62,
+          1.6,
+          7.62
+        ],
+        "max_voltage": 5.5
+      },
+      {
+        "name": "A2",
+        "kind": "analog_in",
+        "position": [
+          -5.08,
+          1.6,
+          7.62
+        ],
+        "max_voltage": 5.5
+      },
+      {
+        "name": "A3",
+        "kind": "analog_in",
+        "position": [
+          -2.54,
+          1.6,
+          7.62
+        ],
+        "max_voltage": 5.5
+      },
+      {
+        "name": "A4",
+        "kind": "digital_io",
+        "position": [
+          0.0,
+          1.6,
+          7.62
+        ],
+        "max_voltage": 5.5,
+        "functions": [
+          "i2c_sda"
+        ]
+      },
+      {
+        "name": "A5",
+        "kind": "digital_io",
+        "position": [
+          2.54,
+          1.6,
+          7.62
+        ],
+        "max_voltage": 5.5,
+        "functions": [
+          "i2c_scl"
+        ]
+      },
+      {
+        "name": "A6",
+        "kind": "analog_in",
+        "position": [
+          5.08,
+          1.6,
+          7.62
+        ],
+        "max_voltage": 5.5
+      },
+      {
+        "name": "A7",
+        "kind": "analog_in",
+        "position": [
+          7.62,
+          1.6,
+          7.62
+        ],
+        "max_voltage": 5.5
+      },
+      {
+        "name": "5V",
+        "kind": "power_out",
+        "position": [
+          10.16,
+          1.6,
+          7.62
+        ],
+        "voltage": 5.0
+      },
+      {
+        "name": "RESET2",
+        "kind": "digital_in",
+        "position": [
+          12.7,
+          1.6,
+          7.62
+        ],
+        "max_voltage": 5.5
+      },
+      {
+        "name": "GND2",
+        "kind": "ground",
+        "position": [
+          15.24,
+          1.6,
+          7.62
+        ]
+      },
+      {
+        "name": "VIN",
+        "kind": "power_in",
+        "position": [
+          17.78,
+          1.6,
+          7.62
+        ],
+        "voltage": 9.0,
+        "max_voltage": 12.0
+      }
+    ],
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          43.2,
+          1.6,
+          17.8
+        ],
+        "position": [
+          0.0,
+          0.8,
+          0.0
+        ],
+        "color": "#12448c"
+      },
+      {
+        "shape": "box",
+        "size": [
+          9.2,
+          4.0,
+          7.8
+        ],
+        "position": [
+          -18.4,
+          3.6,
+          0.0
+        ],
+        "color": "#c9ccd1",
+        "metal": true
+      },
+      {
+        "shape": "box",
+        "size": [
+          38.1,
+          8.3,
+          2.54
+        ],
+        "position": [
+          0.0,
+          -4.15,
+          -7.62
+        ],
+        "color": "#111213"
+      },
+      {
+        "shape": "box",
+        "size": [
+          38.1,
+          8.3,
+          2.54
+        ],
+        "position": [
+          0.0,
+          -4.15,
+          7.62
+        ],
+        "color": "#111213"
+      },
+      {
+        "shape": "box",
+        "size": [
+          5.08,
+          8.6,
+          7.62
+        ],
+        "position": [
+          17.67,
+          5.9,
+          0.0
+        ],
+        "color": "#111213"
+      }
+    ],
+    "verification": "unverified",
+    "protocols": [
+      "i2c",
+      "spi",
+      "uart",
+      "pwm"
+    ],
+    "supply_current_ma": 30,
+    "references": [
+      "https://docs.arduino.cc/hardware/nano/"
+    ],
+    "usb_powered": true
   },
   {
     "id": "esp32-c3-mini",
