@@ -72,6 +72,7 @@
 		63F4A3EA6FC90FFFB42DB0D9 /* resistor-220.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 5E35D93EC0C3C1E67E6CEDC8 /* resistor-220.jpg */; };
 		6567B80A19A9A473E160B355 /* ds18b20.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 927F98CB1653D19373D8FB5D /* ds18b20.usdz */; };
 		67778DA71AEC14B2C735231E /* sg90-servo.jpg in Resources */ = {isa = PBXBuildFile; fileRef = B8DC40D6AA112C691C392E5D /* sg90-servo.jpg */; };
+		698D6DD536B7FDF5E420EF56 /* plastic.webp in Resources */ = {isa = PBXBuildFile; fileRef = 4D677640D2D026672D0FCB91 /* plastic.webp */; };
 		6C4829406D66571547934195 /* esp32-devkitc.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 0C602941F5906AA0F4ED170A /* esp32-devkitc.usdz */; };
 		6EC50EFCE1C03C3609E89E8F /* transistor.jpg in Resources */ = {isa = PBXBuildFile; fileRef = ED01452623EC5C20D755A345 /* transistor.jpg */; };
 		71310AE108E67F753914751B /* battery-9v.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 347EA1EFDFD33EBD86CFCCD3 /* battery-9v.usdz */; };
@@ -248,6 +249,7 @@
 		4B88AC79320453D5BE4D9C0B /* light-ldr-module.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "light-ldr-module.jpg"; sourceTree = "<group>"; };
 		4C6B6FB36FD984D7E596144F /* line-follower-tcrt5000.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "line-follower-tcrt5000.jpg"; sourceTree = "<group>"; };
 		4CA907FEB33F682682C3DC16 /* rotary-encoder.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "rotary-encoder.jpg"; sourceTree = "<group>"; };
+		4D677640D2D026672D0FCB91 /* plastic.webp */ = {isa = PBXFileReference; path = plastic.webp; sourceTree = "<group>"; };
 		4DE6B65E5227466A2F77AE69 /* teensy-4-0.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "teensy-4-0.usdz"; sourceTree = "<group>"; };
 		4F0C58A581BD796653260B19 /* mpu6050.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = mpu6050.jpg; sourceTree = "<group>"; };
 		5177A942280149A0C13425EB /* lcd-1602.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "lcd-1602.jpg"; sourceTree = "<group>"; };
@@ -593,6 +595,7 @@
 				47DF0A024278D0E13F7234F0 /* firmware.webp */,
 				68D92DF7BA3C2136A8B8E5F0 /* mechanical.webp */,
 				AF6C9F080126D53538E7881C /* metalworking.webp */,
+				4D677640D2D026672D0FCB91 /* plastic.webp */,
 				057F3CEB1A35F517DFE703E6 /* quality.webp */,
 				A18E3A5648E2AE2FF3B1DD5B /* textile.webp */,
 				F157B781C9E4ED0E90A5FFB4 /* woodworking.webp */,
@@ -782,6 +785,7 @@
 				5FEC2DFF5F9B0A2B063D79B6 /* neopixel-ring.usdz in Resources */,
 				21E99F2BCC9BF00FF174595C /* pir-hc-sr501.jpg in Resources */,
 				EE373B21BB2BAFCFD026E2FE /* pir-hc-sr501.usdz in Resources */,
+				698D6DD536B7FDF5E420EF56 /* plastic.webp in Resources */,
 				2739B5CEA619590F70174AA7 /* potentiometer.jpg in Resources */,
 				2894602047B62482F99AB341 /* potentiometer.usdz in Resources */,
 				F6C83DE725C11EACEE193C78 /* push-button.jpg in Resources */,

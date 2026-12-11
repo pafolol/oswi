@@ -103,15 +103,16 @@ struct HomeView: View {
         .buttonStyle(ToyButtonStyle(colors, ink: ink, height: buttonHeight, radius: 26))
     }
 
-    /// Woodworking, metalworking and textile always appear together, as their own squad.
-    private var trio: some View {
+    /// Woodworking, metalworking, textile and plastic always appear together, as their own squad.
+    private var quartet: some View {
         HStack(alignment: .bottom, spacing: 0) {
             HStack(alignment: .bottom, spacing: -10) {
                 PetView(kind: .woodworking, size: 50)
                 PetView(kind: .metalworking, size: 50)
                 PetView(kind: .textile, size: 50)
+                PetView(kind: .plastic, size: 50)
             }
-            Text("el trío del taller")
+            Text("el cuarteto del taller")
                 .font(Theme.rounded(14, .bold))
                 .foregroundStyle(Theme.muted)
                 .padding(.leading, 10).padding(.bottom, 12)
@@ -119,7 +120,7 @@ struct HomeView: View {
         .padding(.horizontal, 16).padding(.top, 6)
         .background(Theme.lavender, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("El trío del taller: Carpintería, Herrería y Textil")
+        .accessibilityLabel("El cuarteto del taller: Carpintería, Herrería, Textil y Plástico")
     }
 
     private var footer: some View {
@@ -132,7 +133,7 @@ struct HomeView: View {
                     .foregroundStyle(Theme.muted)
                     .padding(.leading, 8).padding(.bottom, 16)
             }
-            trio
+            quartet
             Button("Abrir demo local") { demo = ProjectLoader.demo }
                 .font(Theme.rounded(13, .semibold))
                 .foregroundStyle(Theme.muted)
