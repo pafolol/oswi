@@ -36,9 +36,8 @@ struct Component: Codable, Identifiable, Hashable {
         Project(id: id, name: name, summary: description, model: "\(id).usdz", scale: 1)
     }
 
-    var thumbnail: UIImage? {
-        Bundle.main.path(forResource: id, ofType: "jpg").flatMap(UIImage.init(contentsOfFile:))
-    }
+    /// `named:` keeps decoded images in the system cache, so re-rendering a row does not decode the file again.
+    var thumbnail: UIImage? { UIImage(named: "\(id).jpg") }
 
     var size: (width: Double, height: Double, depth: Double)? {
         guard let d = dimensionsMM, d.count == 3 else { return nil }

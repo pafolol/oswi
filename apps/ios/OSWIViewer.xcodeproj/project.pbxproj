@@ -85,6 +85,7 @@
 		8697E4BB1F8BF5761E4C7E8E /* caster-ball.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 0CDCAF3E394A464EAB1C937F /* caster-ball.jpg */; };
 		88A84A41B3687C02D24A5FC1 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 148BE12D76E629966F358673 /* HomeView.swift */; };
 		8B12AF947CE7702C0CA94600 /* light-ldr-module.usdz in Resources */ = {isa = PBXBuildFile; fileRef = F806F10F4810B2559472324D /* light-ldr-module.usdz */; };
+		8B3406E5DA6593F2BD60C5A2 /* ModelCacheTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92010AD801C4264405BB08B8 /* ModelCacheTests.swift */; };
 		8D6CACCC6EE7E4D35502E218 /* load-cell-hx711.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 5F0E1D9FADA86D292AE61CE8 /* load-cell-hx711.jpg */; };
 		8DB14AAA0E4CD6942E903E40 /* mg996r-servo.jpg in Resources */ = {isa = PBXBuildFile; fileRef = CD1570A3C9A1F29488E8B10E /* mg996r-servo.jpg */; };
 		8DE14A155C6B7AE75F1F82A3 /* rotary-encoder.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 19C23C19006F63608EF235AC /* rotary-encoder.usdz */; };
@@ -136,6 +137,7 @@
 		CB7E3A9CD6368090D5D4FE8C /* dc-jack.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 6D41A87687A65CB6D95E30C6 /* dc-jack.jpg */; };
 		CC65BF6D8DF69A783946C199 /* mg996r-servo.usdz in Resources */ = {isa = PBXBuildFile; fileRef = B316F0A9A7A89CA2F36A5645 /* mg996r-servo.usdz */; };
 		CE0FC078D65A71E3A4F663AD /* l298n-driver.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 1180AFDB0A8002C603A54841 /* l298n-driver.usdz */; };
+		CE1C9022DA5CD430CA2C58F9 /* PartLoadingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CE1CD3F7618D5AB69D14CED /* PartLoadingTests.swift */; };
 		CF5068E083E970B060E9775C /* holder-18650.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 0E6EEB679F8B4C1BD775D9B4 /* holder-18650.usdz */; };
 		CFA375E62BE99BDCC2513C4A /* servo-bracket.jpg in Resources */ = {isa = PBXBuildFile; fileRef = F1FF8F697172682795F8A213 /* servo-bracket.jpg */; };
 		CFE8339875F1D9AEFCC80BB2 /* lcd-1602.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 5177A942280149A0C13425EB /* lcd-1602.jpg */; };
@@ -280,10 +282,12 @@
 		87CBE1FD32ACD0A4126318F5 /* tft-24.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "tft-24.usdz"; sourceTree = "<group>"; };
 		89CD297AC7E706A7AA9D652B /* resistor-220.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "resistor-220.usdz"; sourceTree = "<group>"; };
 		8A8A0EDAB556E2F50C1004E4 /* keypad-4x4.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "keypad-4x4.jpg"; sourceTree = "<group>"; };
+		8CE1CD3F7618D5AB69D14CED /* PartLoadingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PartLoadingTests.swift; sourceTree = "<group>"; };
 		8D604A776D9448A9AB2EFD2F /* l298n-driver.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "l298n-driver.jpg"; sourceTree = "<group>"; };
 		8E33852CCEF9ED377C98454D /* arduino-mega-2560.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "arduino-mega-2560.jpg"; sourceTree = "<group>"; };
 		8F21EF6AF1A33AC2C636DA82 /* nema17-stepper.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "nema17-stepper.jpg"; sourceTree = "<group>"; };
 		915EECDCF5DE1873F6AC8B61 /* ssd1306-oled.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "ssd1306-oled.jpg"; sourceTree = "<group>"; };
+		92010AD801C4264405BB08B8 /* ModelCacheTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelCacheTests.swift; sourceTree = "<group>"; };
 		927F98CB1653D19373D8FB5D /* ds18b20.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = ds18b20.usdz; sourceTree = "<group>"; };
 		92BB773ED4E81D29458A3C75 /* raspberry-pi-zero-2w.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "raspberry-pi-zero-2w.usdz"; sourceTree = "<group>"; };
 		94EA002BC923B5E8C09EA327 /* neopixel-ring.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "neopixel-ring.jpg"; sourceTree = "<group>"; };
@@ -564,6 +568,8 @@
 			isa = PBXGroup;
 			children = (
 				9A744D720467C02ED35414BF /* DimLabelTests.swift */,
+				92010AD801C4264405BB08B8 /* ModelCacheTests.swift */,
+				8CE1CD3F7618D5AB69D14CED /* PartLoadingTests.swift */,
 				BBDABC6B860F9D64D1127EA7 /* SharedDesignTests.swift */,
 			);
 			path = OSWIViewerTests;
@@ -849,6 +855,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				ADB0B84B60DD9C64AC372DBE /* DimLabelTests.swift in Sources */,
+				8B3406E5DA6593F2BD60C5A2 /* ModelCacheTests.swift in Sources */,
+				CE1C9022DA5CD430CA2C58F9 /* PartLoadingTests.swift in Sources */,
 				2B10DD7DD64801413940B45B /* SharedDesignTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
