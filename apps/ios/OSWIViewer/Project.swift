@@ -1,4 +1,5 @@
 import Foundation
+import simd
 
 /// A project as published by the site: `https://<site>/p/<id>.json`.
 struct Project: Codable, Identifiable, Hashable {
@@ -9,6 +10,36 @@ struct Project: Codable, Identifiable, Hashable {
     var model: String?
     /// Multiplier on the model's authored size (meters).
     var scale: Float?
+
+    /// A shared design (`format: "oswi.design"`): the whole assembly instead of a single `model`.
+    var parts: [Part]?
+
+    /// One part of a shared design, in the desktop's units: millimetres, degrees, Y up, origin at the base.
+    struct Part: Codable, Hashable {
+        struct Custom: Codable, Hashable {
+            let shape: String  // "box" or "cylinder"
+            let size: SIMD3<Float>
+            let color: String  // "#rrggbb"
+        }
+        let name: String
+        let catalogID: String?
+        let custom: Custom?
+        let position: SIMD3<Float>
+        let rotation: SIMD3<Float>
+
+        enum CodingKeys: String, CodingKey {
+            case name, custom, position, rotation
+            case catalogID = "catalog_id"
+        }
+
+        /// Metres and a quaternion. The desktop (three.js) rotates by Euler XYZ degrees, i.e. Rx * Ry * Rz.
+        var placement: (position: SIMD3<Float>, orientation: simd_quatf) {
+            func turn(_ degrees: Float, _ axis: SIMD3<Float>) -> simd_quatf {
+                simd_quatf(angle: degrees * .pi / 180, axis: axis)
+            }
+            return (position * 0.001, turn(rotation.x, [1, 0, 0]) * turn(rotation.y, [0, 1, 0]) * turn(rotation.z, [0, 0, 1]))
+        }
+    }
 
     /// Set after loading, used to resolve a relative `model`.
     var sourceURL: URL?
@@ -47,9 +78,33 @@ enum ProjectLoader {
     static func load(_ url: URL) async throws -> Project {
         let (data, response) = try await URLSession.shared.data(from: url)
         try checked(response)
-        var project = try JSONDecoder().decode(Project.self, from: data)
-        project.sourceURL = url
-        return project
+        return try decode(data, from: url)
+    }
+
+    /// Reads either a shared design (`format: "oswi.design"`) or a plain `Project`.
+    static func decode(_ data: Data, from url: URL) throws -> Project {
+        struct Shared: Decodable {
+            struct Graph: Decodable { let parts: [Project.Part] }
+            let format: String?
+            let version: Int?
+            let name: String?
+            let graph: Graph?
+        }
+        let decoder = JSONDecoder()
+        let shared = try? decoder.decode(Shared.self, from: data)
+        guard let format = shared?.format else {
+            var project = try decoder.decode(Project.self, from: data)
+            project.sourceURL = url
+            return project
+        }
+        guard format == "oswi.design" else { throw failure("El código no es un proyecto de OSWI.") }
+        guard (shared?.version ?? 1) <= 1 else { throw failure("Este diseño es de una versión más nueva de OSWI. Actualiza la app.") }
+        guard let name = shared?.name, let graph = shared?.graph else { throw failure("El diseño está incompleto.") }
+        return Project(id: url.deletingPathExtension().lastPathComponent, name: name, parts: graph.parts, sourceURL: url)
+    }
+
+    private static func failure(_ message: String) -> Error {
+        URLError(.cannotDecodeContentData, userInfo: [NSLocalizedDescriptionKey: message])
     }
 
     /// RealityKit loads only local files, so remote USDZ goes to Caches first.

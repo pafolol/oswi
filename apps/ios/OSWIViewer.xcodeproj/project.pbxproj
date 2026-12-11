@@ -30,6 +30,7 @@
 		278A32F996F5E41E9509EE34 /* buzzer.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 3C455C3DC182F04B880306DB /* buzzer.usdz */; };
 		2894602047B62482F99AB341 /* potentiometer.usdz in Resources */ = {isa = PBXBuildFile; fileRef = ABB3B7235778684BF46E204B /* potentiometer.usdz */; };
 		297A7E0A40F2D7F47AE2571C /* esp8266-nodemcu.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 147F3088DA0EE78A82386300 /* esp8266-nodemcu.usdz */; };
+		2B10DD7DD64801413940B45B /* SharedDesignTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBDABC6B860F9D64D1127EA7 /* SharedDesignTests.swift */; };
 		2B6764B6DEEA22E0A179C796 /* mpu6050.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 4F0C58A581BD796653260B19 /* mpu6050.jpg */; };
 		2DCCE6A6C3203595B258B187 /* tp4056-charger.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 250C77189140BB382F46428E /* tp4056-charger.usdz */; };
 		2F58C1893DFF8D08A78E199E /* screws-standoffs.usdz in Resources */ = {isa = PBXBuildFile; fileRef = E63795E2C3D65EE1A414C85F /* screws-standoffs.usdz */; };
@@ -165,6 +166,16 @@
 		FE8A75314B8A2516F98BFF13 /* wheel-65mm.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 5F46D34BC9CF332BBCCF353A /* wheel-65mm.usdz */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		C0737FC1EEB5584154685DEB /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C9D3749F456A87AC3293E8C0 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B5602216D5F46D532A23B308;
+			remoteInfo = OSWIViewer;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		029C406ADB751559337BE4DF /* resistor-1k.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "resistor-1k.jpg"; sourceTree = "<group>"; };
 		0903AA98DD28D3D6639B9B68 /* rfid-rc522.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "rfid-rc522.jpg"; sourceTree = "<group>"; };
@@ -208,6 +219,7 @@
 		4333551E1C8AFEEFB449A36A /* n20-gear-motor.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "n20-gear-motor.usdz"; sourceTree = "<group>"; };
 		434E62AED01BEF07D2BBC474 /* solenoid-12v.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "solenoid-12v.jpg"; sourceTree = "<group>"; };
 		43B81467810738807250269B /* buck-5v.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "buck-5v.usdz"; sourceTree = "<group>"; };
+		46CE51B542B589621FA45C76 /* OSWIViewerTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = OSWIViewerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		47408D265447F9ECF5F37835 /* battery-4aa.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "battery-4aa.jpg"; sourceTree = "<group>"; };
 		49430C75266AA8040B6768BB /* raspberry-pi-5.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "raspberry-pi-5.jpg"; sourceTree = "<group>"; };
 		4B88AC79320453D5BE4D9C0B /* light-ldr-module.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "light-ldr-module.jpg"; sourceTree = "<group>"; };
@@ -275,6 +287,7 @@
 		B8DC40D6AA112C691C392E5D /* sg90-servo.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "sg90-servo.jpg"; sourceTree = "<group>"; };
 		B91E06185D239DB33F768C49 /* relay-module.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "relay-module.jpg"; sourceTree = "<group>"; };
 		B9A256ED1D74F50E51EE1147 /* resistor-1k.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "resistor-1k.usdz"; sourceTree = "<group>"; };
+		BBDABC6B860F9D64D1127EA7 /* SharedDesignTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedDesignTests.swift; sourceTree = "<group>"; };
 		BBF0BD63EFCAA98EA63FB036 /* servo-bracket.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "servo-bracket.usdz"; sourceTree = "<group>"; };
 		BC183D454C11A16A05FB1280 /* arduino-uno-r3.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "arduino-uno-r3.jpg"; sourceTree = "<group>"; };
 		BE63F665B7D4293E89BAC7DE /* solenoid-12v.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "solenoid-12v.usdz"; sourceTree = "<group>"; };
@@ -331,6 +344,7 @@
 			isa = PBXGroup;
 			children = (
 				629813B6A00475BA6A2CE867 /* OSWIViewer */,
+				C99D93C80CECC297DFAF84A0 /* OSWIViewerTests */,
 				C2C25F28D68A24E489685DD7 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -511,13 +525,40 @@
 			isa = PBXGroup;
 			children = (
 				832C8CCA08E2BF9D6AE3B988 /* OSWIViewer.app */,
+				46CE51B542B589621FA45C76 /* OSWIViewerTests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		C99D93C80CECC297DFAF84A0 /* OSWIViewerTests */ = {
+			isa = PBXGroup;
+			children = (
+				BBDABC6B860F9D64D1127EA7 /* SharedDesignTests.swift */,
+			);
+			path = OSWIViewerTests;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		AC829E1E618D4D7F56504631 /* OSWIViewerTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F915DE4196094F996883EC5B /* Build configuration list for PBXNativeTarget "OSWIViewerTests" */;
+			buildPhases = (
+				AF542394050C04F8D3580E1A /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				FBA4DA43538931EBDF548587 /* PBXTargetDependency */,
+			);
+			name = OSWIViewerTests;
+			packageProductDependencies = (
+			);
+			productName = OSWIViewerTests;
+			productReference = 46CE51B542B589621FA45C76 /* OSWIViewerTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		B5602216D5F46D532A23B308 /* OSWIViewer */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 8F477647D49E7513CEB93DAC /* Build configuration list for PBXNativeTarget "OSWIViewer" */;
@@ -545,6 +586,9 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
+					AC829E1E618D4D7F56504631 = {
+						DevelopmentTeam = "";
+					};
 					B5602216D5F46D532A23B308 = {
 						DevelopmentTeam = "";
 						ProvisioningStyle = Automatic;
@@ -566,6 +610,7 @@
 			projectRoot = "";
 			targets = (
 				B5602216D5F46D532A23B308 /* OSWIViewer */,
+				AC829E1E618D4D7F56504631 /* OSWIViewerTests */,
 			);
 		};
 /* End PBXProject section */
@@ -744,9 +789,42 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AF542394050C04F8D3580E1A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2B10DD7DD64801413940B45B /* SharedDesignTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		FBA4DA43538931EBDF548587 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B5602216D5F46D532A23B308 /* OSWIViewer */;
+			targetProxy = C0737FC1EEB5584154685DEB /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		02B644E5893009EE89399062 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.oswi.viewer.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/OSWIViewer.app/OSWIViewer";
+			};
+			name = Debug;
+		};
 		355B54A758998F0E86E1ED10 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -847,6 +925,23 @@
 			};
 			name = Debug;
 		};
+		A8CE747AB3320E19FF7705DA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.oswi.viewer.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/OSWIViewer.app/OSWIViewer";
+			};
+			name = Release;
+		};
 		C00F5846BFFACD75B35BCC82 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -921,6 +1016,15 @@
 			buildConfigurations = (
 				355B54A758998F0E86E1ED10 /* Debug */,
 				606A3E9D23A4DA621F3ACA4B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F915DE4196094F996883EC5B /* Build configuration list for PBXNativeTarget "OSWIViewerTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				02B644E5893009EE89399062 /* Debug */,
+				A8CE747AB3320E19FF7705DA /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
