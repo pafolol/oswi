@@ -115,9 +115,25 @@ def make(item, work):
     return key
 
 
+def rebuild(spec, work):
+    """Builds one model again from its saved shapes, without asking Codex."""
+    key = spec.stem
+    folder = (work / key).resolve()
+    folder.mkdir(parents=True, exist_ok=True)
+    job, glb = folder / "job.json", folder / "model.glb"
+    job.write_text(spec.read_text())
+    blender(ROOT / "tools" / "blender" / "model.py", job, glb, sandbox=folder)
+    shutil.copy(glb, OUT / f"{key}.glb")
+
+
 def main():
     work = Path(sys.argv[1])
     wanted = set(sys.argv[2:])
+    if wanted == {"--rebuild"}:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
+            done = list(pool.map(lambda spec: rebuild(spec, work), sorted((OUT / "specs").glob("*.json"))))
+        print(f"rebuilt {len(done)}")
+        return
     items = json.loads((ROOT / "tools" / "catalog" / "items.json").read_text())
     items = [i for i in items if (i[0] in wanted if wanted else not (OUT / f"cat-{i[0]}.glb").exists())]
     print(f"{len(items)} models to build", flush=True)

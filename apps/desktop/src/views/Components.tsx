@@ -10,7 +10,7 @@ const models = Object.entries(infos)
   .sort((a, b) => a.name.localeCompare(b.name, "es"));
 
 /** The catalog descriptions also tell the modeller how to build each thing; only the thing's name is shown. */
-const shortName = (name: string) => name.split(/[,:]| con | de pie| acostad| mirando| color | en PCB/)[0];
+const shortName = (name: string) => name.split(/[,:]| con | de pie| de frente| abierta| enrollada| acostad| mirando| color | en PCB/)[0];
 
 function Models({ query }: { query: string }) {
   const found = models.filter((m) => m.name.toLowerCase().includes(query));
