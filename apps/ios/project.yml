@@ -1,0 +1,36 @@
+name: OSWIViewer
+options:
+  bundleIdPrefix: dev.oswi
+  deploymentTarget:
+    iOS: "18.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    DEVELOPMENT_TEAM: ""
+targets:
+  OSWIViewer:
+    type: application
+    platform: iOS
+    sources:
+      - OSWIViewer
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.oswi.viewer
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_STYLE: Automatic
+    info:
+      path: OSWIViewer/Info.plist
+      properties:
+        CFBundleDisplayName: OSWI
+        UILaunchScreen: {}
+        UIRequiredDeviceCapabilities: [arkit]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSCameraUsageDescription: OSWI usa la cámara para mostrar proyectos en realidad aumentada y explicar componentes.
+        # Lens backend (Vercel function in apps/web/api/lens.ts). Change after deploying the site.
+        OSWILensEndpoint: https://oswi.vercel.app/api/lens
+        # Must match LENS_KEY on Vercel; empty = no key sent.
+        OSWILensKey: ""
+        CFBundleURLTypes:
+          - CFBundleURLName: dev.oswi.viewer
+            CFBundleURLSchemes: [oswi]

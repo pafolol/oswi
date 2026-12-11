@@ -1,0 +1,9 @@
+{
+  "name": "@oswi/web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0"
+  }
+}
