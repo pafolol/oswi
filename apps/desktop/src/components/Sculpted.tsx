@@ -23,7 +23,7 @@ function load(key: string) {
   return found;
 }
 
-/** A model from the library, stretched to this part's size. Shows `fallback` until it arrives, or if it is missing. */
+/** A model from the library, fitted to this part's size. Shows `fallback` until it arrives, or if it is missing. */
 export function Sculpted({ model, size, scale, fallback, onReady }: { model: string; size: Vec3; scale: number; fallback: ReactNode; onReady: () => void }) {
   const [loaded, setLoaded] = useState<(Loaded & { key: string }) | null>(null);
   useEffect(() => {
@@ -37,9 +37,16 @@ export function Sculpted({ model, size, scale, fallback, onReady }: { model: str
     };
   }, [model]);
   if (loaded?.key !== model) return fallback;
+  // A model made for this very part is stretched to it. A catalog one keeps its proportions,
+  // turned a quarter if the part runs the other way.
+  const ready = model.startsWith("cat-");
+  const own = loaded.size;
+  const turned = ready && size[0] >= size[2] !== own[0] >= own[2];
+  const fits = (turned ? [own[2], own[1], own[0]] : own).map((v, i) => size[i] / (v || size[i]));
+  const even = Math.cbrt(fits[0] * fits[1] * fits[2]);
   return (
     <Suspense fallback={fallback}>
-      <group scale={size.map((v, i) => v / (loaded.size[i] || v)) as Vec3}>
+      <group scale={ready ? [even, even, even] : (fits as Vec3)} rotation={[0, turned ? Math.PI / 2 : 0, 0]}>
         <Model url={loaded.url} scale={scale} onReady={onReady} />
       </group>
     </Suspense>

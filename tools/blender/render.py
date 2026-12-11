@@ -274,11 +274,13 @@ def main():
     scene.camera = camera
 
     scene.render.engine = "CYCLES"
-    use_gpu(scene)
-    scene.cycles.samples = int(job.get("samples", 96))
+    # The graphics card hangs inside the sandbox, so the sandbox wins and the processor renders.
+    if job.get("gpu"):
+        use_gpu(scene)
+    scene.cycles.samples = int(job.get("samples", 40))
     scene.cycles.use_adaptive_sampling = True
     scene.cycles.use_denoising = True
-    width = int(job.get("width", 1800))
+    width = int(job.get("width", 1400))
     scene.render.resolution_x = width
     scene.render.resolution_y = int(width / aspect)
     try:

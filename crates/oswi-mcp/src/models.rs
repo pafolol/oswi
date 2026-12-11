@@ -14,6 +14,50 @@ pub struct Entry {
     pub size: [f32; 3],
 }
 
+include!(concat!(env!("OUT_DIR"), "/library.rs"));
+
+/// Which ready-made model draws a bought thing, going by how its name starts.
+const BY_NAME: &[(&str, &str)] = &[
+    ("mosquetón", "cat-mosqueton-acero"),
+    ("armella", "cat-armella-rosca"),
+    ("polea", "cat-polea-acero"),
+    ("rueda giratoria", "cat-rueda-giratoria"),
+    ("bisagra", "cat-bisagra-acero"),
+    ("jaladera", "cat-jaladera-barra"),
+    ("escuadra", "cat-escuadra-metal"),
+    ("pata niveladora", "cat-pata-niveladora"),
+    ("manivela", "cat-manivela-mano"),
+    ("maceta", "cat-maceta-barro"),
+    ("regadera", "cat-regadera-metal"),
+    ("cubeta", "cat-cubeta-plastico"),
+    ("balde", "cat-cubeta-plastico"),
+    ("plato", "cat-plato-mascota"),
+    ("botella", "cat-botella-plastico"),
+    ("cojín", "cat-cojin-cuadrado"),
+    ("candado", "cat-candado-laton"),
+    ("manguera", "cat-manguera-enrollada"),
+    ("batería 12", "cat-bateria-12v-sellada"),
+    ("batería de 12", "cat-bateria-12v-sellada"),
+    ("batería sellada", "cat-bateria-12v-sellada"),
+    ("panel solar", "cat-panel-solar-chico"),
+    ("reflector", "cat-foco-led-exterior"),
+    ("ventilador", "cat-ventilador-pc"),
+    ("bomba de agua", "cat-bomba-agua-mini"),
+    ("motor de 12", "cat-motor-12v-metalico"),
+    ("motor 12", "cat-motor-12v-metalico"),
+    ("motorreductor", "cat-motor-12v-metalico"),
+    ("botón arcade", "cat-boton-arcade"),
+    ("powerbank", "cat-powerbank"),
+    ("caja estanca", "cat-caja-electronica"),
+    ("caja para la electrónica", "cat-caja-electronica"),
+];
+
+pub fn for_name(name: &str) -> Option<&'static str> {
+    let name = name.to_lowercase();
+    let (_, key) = BY_NAME.iter().find(|(start, _)| name.starts_with(start))?;
+    BUILTIN.iter().any(|(k, ..)| k == key).then_some(*key)
+}
+
 fn library(exports: &Path) -> PathBuf {
     exports.join("library")
 }
@@ -23,12 +67,15 @@ fn valid(key: &str) -> bool {
 }
 
 pub fn list(exports: &Path) -> Vec<Entry> {
-    let Ok(files) = std::fs::read_dir(library(exports)) else { return Vec::new() };
-    let mut entries: Vec<Entry> = files
+    let built = std::fs::read_dir(library(exports))
+        .into_iter()
+        .flatten()
         .flatten()
         .filter(|f| f.path().extension().is_some_and(|e| e == "json"))
-        .filter_map(|f| serde_json::from_slice(&std::fs::read(f.path()).ok()?).ok())
-        .collect();
+        .filter_map(|f| serde_json::from_slice::<Entry>(&std::fs::read(f.path()).ok()?).ok())
+        .filter(|e| !e.key.starts_with("cat-"));
+    let ready = BUILTIN.iter().filter_map(|(_, info, _)| serde_json::from_str::<Entry>(info).ok());
+    let mut entries: Vec<Entry> = ready.chain(built).collect();
     entries.sort_by(|a, b| a.name.cmp(&b.name));
     entries
 }
@@ -36,6 +83,15 @@ pub fn list(exports: &Path) -> Vec<Entry> {
 pub fn find(exports: &Path, key: &str) -> Result<(Entry, PathBuf)> {
     if !valid(key) {
         bail!("`{key}` is not a model key; use list_models");
+    }
+    if let Some((_, info, glb)) = BUILTIN.iter().find(|(k, ..)| *k == key) {
+        // Written out so it is served the same way as the models agents build.
+        let file = library(exports).join(format!("{key}.glb"));
+        if std::fs::metadata(&file).map_or(true, |m| m.len() != glb.len() as u64) {
+            std::fs::create_dir_all(library(exports))?;
+            std::fs::write(&file, glb)?;
+        }
+        return Ok((serde_json::from_str(info)?, file));
     }
     let info = std::fs::read(library(exports).join(format!("{key}.json"))).with_context(|| format!("no model `{key}`; use list_models"))?;
     Ok((serde_json::from_slice(&info)?, library(exports).join(format!("{key}.glb"))))

@@ -3,6 +3,7 @@ import { useThree } from "@react-three/fiber";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import * as THREE from "three";
+import { createPortal } from "react-dom";
 import { captureScene, studio } from "../lib/photo";
 import { useStore } from "../lib/store";
 import { rpc } from "../lib/transport";
@@ -55,6 +56,7 @@ export function PhotoButton({ outdoors }: { outdoors: boolean }) {
         <Camera size={16} />
         Foto
       </Button>
+      {createPortal(
       <AnimatePresence>
         {state.step !== "closed" && (
           <motion.div
@@ -90,7 +92,7 @@ export function PhotoButton({ outdoors }: { outdoors: boolean }) {
               ) : state.step === "developing" ? (
                 <div className="flex aspect-video flex-col items-center justify-center gap-3 rounded-2xl bg-canvas">
                   <LoaderCircle size={30} className="animate-spin text-accent" />
-                  <p className="text-muted">Blender está calculando la luz y las sombras. Van {seconds} s; suele tardar menos de un minuto.</p>
+                  <p className="text-muted">Blender está calculando la luz y las sombras. Van {seconds} s; suele tardar alrededor de un minuto.</p>
                 </div>
               ) : (
                 <p className="selectable rounded-2xl bg-canvas p-6 text-muted">{state.step === "failed" ? state.reason : ""}</p>
@@ -99,7 +101,9 @@ export function PhotoButton({ outdoors }: { outdoors: boolean }) {
             </div>
           </motion.div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>,
+      document.body,
+      )}
     </>
   );
 }

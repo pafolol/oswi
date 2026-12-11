@@ -576,6 +576,15 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
         other => bail!("unknown tool `{other}`"),
     };
     let (_, events) = store.apply_patch(catalog, project, origin, patch).await?;
+    // A bought thing we already have a model for is drawn with it at once, so no agent spends time on it.
+    for event in &events {
+        if let EventPayload::ComponentAdded { part } = &event.payload {
+            if let (Some(_), None, Some(key)) = (&part.custom, &part.solid, crate::models::for_name(&part.name)) {
+                let origin = Origin { session_id: Some(context.session_id), task_key: context.task_key.as_deref() };
+                store.apply_patch(catalog, project, origin, Patch::SetModel { part_id: part.id.clone(), model: key.to_owned() }).await?;
+            }
+        }
+    }
     let result = events.iter().find_map(|e| match &e.payload {
         EventPayload::ComponentAdded { part } => Some(json!({ "part_id": part.id })),
         EventPayload::WireConnected { wire } => Some(json!({ "wire_id": wire.id })),
