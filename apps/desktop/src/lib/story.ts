@@ -6,7 +6,7 @@ const clean = (name: string) => name.replace(/\s*\([^)]*\)/g, "").trim();
 
 export function partName(graph: Graph, id: unknown): string {
   const part = graph.parts.find((p) => p.id === id);
-  return part ? clean(part.name) : "a part";
+  return part ? clean(part.name) : "una pieza";
 }
 
 export const plainFinding = (message: string) => message.replace(/\s*\((?:[PM]\d+)\)/g, "");
@@ -15,59 +15,59 @@ export function sentence(tool: string, input: Record<string, unknown>, graph: Gr
   const text = (key: string) => String(input?.[key] ?? "");
   switch (tool) {
     case "get_shopping_list":
-      return "Checking your shopping list";
+      return "Revisando tu lista de compras";
     case "get_project":
-      return "Reading the project";
+      return "Leyendo el proyecto";
     case "search_components":
-      return text("query") ? `Looking for ${text("query")}` : "Browsing the parts shelf";
+      return text("query") ? `Buscando ${text("query")}` : "Revisando el estante de piezas";
     case "add_requirement":
-      return "Writing down what it has to do";
+      return "Anotando lo que tiene que hacer";
     case "add_assumption":
-      return "Making a note";
+      return "Tomando nota";
     case "create_task":
-      return `Planning: ${text("title")}`;
+      return `Planeando: ${text("title")}`;
     case "add_component":
-      return `Adding the ${clean(text("name") || catalog[text("catalog_id")]?.name || "new part")}`;
+      return `Agregando ${clean(text("name") || catalog[text("catalog_id")]?.name || "una pieza nueva")}`;
     case "set_budget":
-      return "Noting your budget";
+      return "Anotando tu presupuesto";
     case "search_materials":
-      return "Looking at materials";
+      return "Revisando materiales";
     case "set_parameter":
-      return `Setting the ${text("label") || text("name").replaceAll("_", " ")} to ${text("value")} mm`;
+      return `Ajustando ${text("label") || text("name").replaceAll("_", " ")} a ${text("value")} mm`;
     case "add_part":
-      return `Making the ${clean(text("name"))}`;
+      return `Creando ${clean(text("name"))}`;
     case "update_part":
-      return `Reshaping the ${clean(text("name")) || partName(graph, input.part_id)}`;
+      return `Remodelando ${clean(text("name")) || partName(graph, input.part_id)}`;
     case "add_joint":
-      return `Joining ${partName(graph, input.part_a)} to ${partName(graph, input.part_b)}`;
+      return `Uniendo ${partName(graph, input.part_a)} con ${partName(graph, input.part_b)}`;
     case "remove_joint":
-      return "Changing a joint";
+      return "Cambiando una unión";
     case "run_design_checks":
-      return "Checking that the pieces fit";
+      return "Revisando que las piezas encajen";
     case "get_manufacturing_plan":
-      return "Working out the cut list";
+      return "Calculando la lista de cortes";
     case "generate_files":
-      return "Building the CAD files";
+      return "Generando los archivos CAD";
     case "add_mechanical_part":
-      return `Shaping the ${clean(text("name"))}`;
+      return `Dando forma a ${clean(text("name"))}`;
     case "move_component":
-      return `Positioning the ${partName(graph, input.part_id)}`;
+      return `Colocando ${partName(graph, input.part_id)}`;
     case "remove_component":
-      return `Taking out ${partName(graph, input.part_id)}`;
+      return `Quitando ${partName(graph, input.part_id)}`;
     case "connect_pins":
-      return `Connecting ${partName(graph, input.from_part)} to ${partName(graph, input.to_part)}`;
+      return `Conectando ${partName(graph, input.from_part)} con ${partName(graph, input.to_part)}`;
     case "disconnect_wire":
-      return "Rerouting a wire";
+      return "Cambiando el recorrido de un cable";
     case "run_electrical_checks":
-      return "Testing the circuit";
+      return "Probando el circuito";
     case "write_firmware_file":
-      return "Writing the program";
+      return "Escribiendo el programa";
     case "compile_firmware":
-      return "Compiling the program";
+      return "Compilando el programa";
     case "read_firmware_file":
-      return "Reviewing the program";
+      return "Revisando el programa";
     default:
-      return "Working";
+      return "Trabajando";
   }
 }
 
@@ -105,7 +105,7 @@ export function turns(events: OswiEvent[], graph: Graph, catalog: Catalog, runni
         done: false,
         failed: false,
         error: null,
-        doing: "Getting started",
+        doing: "Empezando",
         focus: null,
         parts: [],
         wires: 0,

@@ -84,8 +84,8 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  if (!ready) return <Empty title="Starting OSWI">Preparing your workshop.</Empty>;
-  if (!system) return <Empty title="OSWI isn’t connected">{error}</Empty>;
+  if (!ready) return <Empty title="Iniciando OSWI">Preparando tu taller.</Empty>;
+  if (!system) return <Empty title="OSWI no está conectado">{error}</Empty>;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -94,11 +94,11 @@ export default function App() {
         {!activeId ? (
           <NewProject />
         ) : !loaded ? (
-          <Empty title="Opening" />
+          <Empty title="Abriendo" />
         ) : (
           <div className="flex min-h-0 flex-1 pb-3 pl-3">
             <motion.main layout="position" className="relative min-w-0 flex-1 overflow-hidden rounded-3xl bg-canvas shadow-float">
-              <Suspense fallback={<Empty title="Loading" />}>
+              <Suspense fallback={<Empty title="Cargando" />}>
                 <motion.div key={view} initial={{ opacity: 0, scale: 0.985 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.25 }} className="h-full">
                   <CentralView />
                 </motion.div>
@@ -122,7 +122,7 @@ export default function App() {
           <div role="alert" className="fixed bottom-5 left-1/2 z-50 flex max-w-xl -translate-x-1/2 items-center gap-3 rounded-full bg-raised py-2 pr-2 pl-4 shadow-float">
             <span className="size-2 shrink-0 rounded-full bg-danger" />
             <span className="selectable">{error}</span>
-            <Button onClick={() => useStore.getState().dismissError()} aria-label="Dismiss">
+            <Button onClick={() => useStore.getState().dismissError()} aria-label="Cerrar aviso">
               <X size={14} />
             </Button>
           </div>

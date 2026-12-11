@@ -473,20 +473,20 @@ export default function Viewport({ step, hole = 1, onHole }: { step?: BuildStep;
 
       {parts.length === 0 && (
         <div className="pointer-events-none absolute inset-0">
-          <Empty title="Your product will appear here">Watch it take shape as the team adds each part.</Empty>
+          <Empty title="Tu producto aparecerá aquí">Míralo tomar forma a medida que el equipo agrega cada pieza.</Empty>
         </div>
       )}
 
       <div className={`absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1 rounded-full bg-glass p-1 shadow-float backdrop-blur-xl ${step ? "[&>button:not(:last-child)]:hidden" : ""}`}>
         {wires.length > 0 && (
-          <Button onClick={() => setShowWires(!showWires)} className={tool(showWires)} aria-pressed={showWires} title="Wires" aria-label="Show wires">
+          <Button onClick={() => setShowWires(!showWires)} className={tool(showWires)} aria-pressed={showWires} title="Cables" aria-label="Mostrar cables">
             <Cable size={16} />
           </Button>
         )}
-        <Button onClick={() => setXray(!xray)} className={tool(xray)} aria-pressed={xray} title="See inside" aria-label="See inside">
+        <Button onClick={() => setXray(!xray)} className={tool(xray)} aria-pressed={xray} title="Ver por dentro" aria-label="Ver por dentro">
           <ScanEye size={16} />
         </Button>
-        <Button onClick={() => setExploded(!exploded)} className={tool(exploded)} aria-pressed={exploded} title="Take apart" aria-label="Take apart">
+        <Button onClick={() => setExploded(!exploded)} className={tool(exploded)} aria-pressed={exploded} title="Desarmar" aria-label="Desarmar">
           <Expand size={16} />
         </Button>
         <Button
@@ -494,7 +494,7 @@ export default function Viewport({ step, hole = 1, onHole }: { step?: BuildStep;
             held.current = false;
             setFit(fit + 1);
           }}
-          className="w-8 !px-0" title="Re-centre" aria-label="Re-centre">
+          className="w-8 !px-0" title="Recentrar" aria-label="Recentrar">
           <Focus size={16} />
         </Button>
       </div>

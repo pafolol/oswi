@@ -103,7 +103,7 @@ export function Measures({ marks, selected, scale, dots, onSelect }: { marks: Ma
         })}
       {dots && current && (
         <Label
-          text={current.depth_mm === null ? `⌀ ${round(current.bit_mm)} mm, through` : `⌀ ${round(current.bit_mm)} mm, ${round(current.depth_mm)} deep`}
+          text={current.depth_mm === null ? `⌀ ${round(current.bit_mm)} mm, pasante` : `⌀ ${round(current.bit_mm)} mm, ${round(current.depth_mm)} de profundidad`}
           at={world(current.at)}
           anchor={[-0.12, -0.25]}
           background="#ffffff"

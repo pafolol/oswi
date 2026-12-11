@@ -22,10 +22,10 @@ export function member(role: RoleId, turns: Turn[], tasks: Task[], status: Proje
   if (live) return { role, mood: "working", line: live.doing, focus: live.focus };
   const own = tasks.filter((t) => t.role === role);
   const is = (mood: Mood, line: string): Member => ({ role, mood, line, focus: null });
-  if (role === "chief" && status === "awaiting_approval") return is("waiting", "Waiting for your OK");
-  if (running && own.some((t) => t.status === "pending")) return is("waiting", "Up next");
+  if (role === "chief" && status === "awaiting_approval") return is("waiting", "Esperando tu visto bueno");
+  if (running && own.some((t) => t.status === "pending")) return is("waiting", "Sigue");
   const last = own.filter((t) => t.attempts > 0).at(-1);
-  if (last?.status === "failed") return is("stuck", "Got stuck");
-  if (running && mine.some((t) => t.startSeq > since)) return is("happy", "Done for now");
-  return is("sleeping", "Sleeping");
+  if (last?.status === "failed") return is("stuck", "Se trabó");
+  if (running && mine.some((t) => t.startSeq > since)) return is("happy", "Listo por ahora");
+  return is("sleeping", "Durmiendo");
 }

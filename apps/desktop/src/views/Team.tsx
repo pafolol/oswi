@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { Pet, type Mood } from "../components/Pet";
 import { useTurns } from "../components/Presence";
 import { Button } from "../components/ui";
+import { flowLabels } from "../lib/flow";
 import { roles, taskStatusLabel } from "../lib/roles";
 import { useStore } from "../lib/store";
 import { sentence } from "../lib/story";
@@ -37,7 +38,7 @@ function Step({ data }: NodeProps<Node<StepData>>) {
         </span>
       </span>
       {data.status === "completed" && (
-        <span className="grid size-5 shrink-0 place-items-center rounded-full bg-ok text-white" aria-label="Done">
+        <span className="grid size-5 shrink-0 place-items-center rounded-full bg-ok text-white" aria-label="Lista">
           <Check size={13} strokeWidth={3} />
         </span>
       )}
@@ -112,9 +113,9 @@ function Details({ id, onClose }: { id: string; onClose: () => void }) {
         <Pet role={role} size={46} />
         <div className="min-w-0 flex-1">
           <h2 className="text-[15px] font-semibold">{roles[role].short}</h2>
-          <p className="text-muted">{task ? taskStatusLabel[task.status] : "Planned the work"}</p>
+          <p className="text-muted">{task ? taskStatusLabel[task.status] : "Planeó el trabajo"}</p>
         </div>
-        <Button onClick={onClose} aria-label="Close details">
+        <Button onClick={onClose} aria-label="Cerrar detalles">
           <X size={15} />
         </Button>
       </div>
@@ -128,7 +129,7 @@ function Details({ id, onClose }: { id: string; onClose: () => void }) {
           <>
             {graph.requirements.length > 0 && (
               <section>
-                <h3 className="font-semibold">What it has to do</h3>
+                <h3 className="font-semibold">Lo que tiene que hacer</h3>
                 <ul className="mt-1 list-disc space-y-1 pl-5">
                   {graph.requirements.map((r) => (
                     <li key={r.id}>{r.text}</li>
@@ -138,7 +139,7 @@ function Details({ id, onClose }: { id: string; onClose: () => void }) {
             )}
             {graph.assumptions.length > 0 && (
               <section>
-                <h3 className="font-semibold">Assumptions the team made</h3>
+                <h3 className="font-semibold">Suposiciones del equipo</h3>
                 <ul className="mt-1 list-disc space-y-1 pl-5 text-muted">
                   {graph.assumptions.map((a, i) => (
                     <li key={i}>{a}</li>
@@ -150,7 +151,7 @@ function Details({ id, onClose }: { id: string; onClose: () => void }) {
         )}
         {steps.length > 0 && (
           <section>
-            <h3 className="font-semibold">Steps taken</h3>
+            <h3 className="font-semibold">Pasos que dio</h3>
             <ol className="mt-1 space-y-1 text-muted">
               {steps.map((s) => (
                 <li key={s.seq}>{s.text}</li>
@@ -181,7 +182,7 @@ export default function Team() {
         id: PLAN,
         type: "step",
         position: { x: 0, y: 0 },
-        data: { role: "chief", title: "Plan the product", status: planStatus, note: planning?.doing ?? (visible.length ? `Split into ${visible.length} tasks` : "Not started"), selected: selected === PLAN },
+        data: { role: "chief", title: "Planear el producto", status: planStatus, note: planning?.doing ?? (visible.length ? `Dividido en ${visible.length} ${visible.length === 1 ? "tarea" : "tareas"}` : "Sin empezar"), selected: selected === PLAN },
       },
     ];
     const edges: Edge<FlowData>[] = [];
@@ -234,7 +235,7 @@ export default function Team() {
       </div>
       <div className="relative min-h-0 flex-1">
         {turns.length === 0 && tasks.length === 0 ? (
-          <p className="grid h-full place-items-center text-muted">Ask for something and the plan will appear here.</p>
+          <p className="grid h-full place-items-center text-muted">Pide algo y el plan aparecerá aquí.</p>
         ) : (
           <ReactFlow
             key={focus.map((n) => n.id).join()}
@@ -242,6 +243,7 @@ export default function Team() {
             edges={edges}
             nodeTypes={nodeTypes}
             edgeTypes={edgeTypes}
+            ariaLabelConfig={flowLabels}
             fitView
             fitViewOptions={{ nodes: focus, padding: 0.08, maxZoom: 1 }}
             minZoom={0.3}

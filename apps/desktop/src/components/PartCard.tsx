@@ -15,7 +15,7 @@ function PositionEditor({ part }: { part: Part }) {
   };
   return (
     <div className="flex gap-2">
-      {["Across", "Up", "Depth"].map((label, axis) => (
+      {["Ancho", "Altura", "Fondo"].map((label, axis) => (
         <label key={label} className="min-w-0 flex-1 rounded-xl bg-active px-2.5 py-1">
           <span className="block text-[11px] text-muted">{label}</span>
           <input
@@ -48,7 +48,7 @@ export function PartCard({ part }: { part: Part }) {
     >
       <div className="flex items-start gap-2">
         <h2 className="selectable flex-1 text-[16px] leading-snug font-semibold">{part.name}</h2>
-        <Button onClick={() => useStore.getState().select(null)} aria-label="Close" className="w-8 !px-0">
+        <Button onClick={() => useStore.getState().select(null)} aria-label="Cerrar" className="w-8 !px-0">
           <X size={15} />
         </Button>
       </div>
@@ -56,18 +56,18 @@ export function PartCard({ part }: { part: Part }) {
       {material && <p className="mt-1">{material.name}</p>}
       {part.resolved && part.resolved.holes.length > 0 && (
         <p className="text-muted">
-          {part.resolved.holes.length} {part.resolved.holes.length === 1 ? "hole" : "holes"}
+          {part.resolved.holes.length} {part.resolved.holes.length === 1 ? "agujero" : "agujeros"}
         </p>
       )}
       {component && <p className="selectable mt-2">{component.description}</p>}
-      {component?.verification === "unverified" && <p className="mt-2 text-warn">Check size and pins against the real part before building.</p>}
+      {component?.verification === "unverified" && <p className="mt-2 text-warn">Revisa el tamaño y los pines con la pieza real antes de armar.</p>}
       {links.length > 0 && (
         <ul className="selectable mt-3 space-y-1.5">
           {links.map((l) => (
             <li key={l.id} className="flex items-center gap-2">
               <span className="h-1.5 w-5 shrink-0 rounded-full" style={{ background: l.color }} />
               <span>
-                {l.mine} to {partName(graph, l.other.part)} <span className="text-muted">{l.other.pin}</span>
+                {l.mine} a {partName(graph, l.other.part)} <span className="text-muted">{l.other.pin}</span>
               </span>
             </li>
           ))}
@@ -75,7 +75,7 @@ export function PartCard({ part }: { part: Part }) {
       )}
       {!part.solid && (
         <details className="mt-3">
-          <summary className="cursor-pointer text-muted">Move this part</summary>
+          <summary className="cursor-pointer text-muted">Mover esta pieza</summary>
           <div className="mt-2">
             <PositionEditor part={part} />
           </div>

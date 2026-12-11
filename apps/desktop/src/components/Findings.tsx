@@ -23,7 +23,7 @@ export function Findings() {
         ) : (
           <Check size={16} className="text-ok" />
         )}
-        {problems.length ? `${problems.length} ${problems.length === 1 ? "thing" : "things"} to look at` : made ? "Pieces fit. Strength not calculated" : "No wiring problems found"}
+        {problems.length ? `${problems.length} ${problems.length === 1 ? "cosa" : "cosas"} por revisar` : made ? "Las piezas encajan. No se calculó la resistencia" : "No se encontraron problemas de cableado"}
       </button>
       <AnimatePresence>
         {open && (
@@ -34,8 +34,8 @@ export function Findings() {
                 <span className="block text-muted">{plainFinding(f.suggestion)}</span>
               </button>
             ))}
-            <p className="px-3 py-2 text-[12px] text-muted">{made ? "These check sizes, fit and joints. Strength is not calculated. " : ""}
-              {wires ? "Wiring checks use unverified part data. " : ""}Nothing has been simulated or tested for real.</p>
+            <p className="px-3 py-2 text-[12px] text-muted">{made ? "Estas revisiones miran tamaños, encaje y uniones. No se calcula la resistencia. " : ""}
+              {wires ? "Las revisiones de cableado usan datos de piezas sin verificar. " : ""}Nada se ha simulado ni probado de verdad.</p>
           </motion.div>
         )}
       </AnimatePresence>

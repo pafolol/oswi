@@ -79,7 +79,7 @@ function Sheet({ number, url, side }: { number: number; url: string | undefined;
   return (
     <div className={`relative size-full overflow-hidden bg-white ${side === "left" ? "rounded-l-lg" : "rounded-r-lg"}`}>
       {url ? (
-        <img src={url} alt={`Page ${number}`} draggable={false} className="size-full" />
+        <img src={url} alt={`Página ${number}`} draggable={false} className="size-full" />
       ) : (
         <div className="grid size-full place-items-center">
           <LoaderCircle size={22} className="animate-spin text-[#9aa0b4]" />
@@ -143,18 +143,18 @@ export default function Booklet() {
     setExporting(false);
   };
 
-  if (empty) return <Empty title="Your booklet isn’t ready yet">It appears once your team has designed the parts.</Empty>;
+  if (empty) return <Empty title="Tu cuadernillo aún no está listo">Aparece cuando tu equipo haya diseñado las piezas.</Empty>;
   if (!doc) {
     if (problem)
       return (
-        <Empty title="The booklet couldn’t be made">
+        <Empty title="No se pudo hacer el cuadernillo">
           {problem}
           <Button variant="secondary" className="mx-auto mt-3" onClick={retry}>
-            Try again
+            Intentar de nuevo
           </Button>
         </Empty>
       );
-    return <Empty title={running ? "Your booklet is coming" : "Drawing your booklet…"}>{running ? "It gets drawn when your team finishes." : "Every step is being drawn from your design."}</Empty>;
+    return <Empty title={running ? "Tu cuadernillo ya viene" : "Dibujando tu cuadernillo…"}>{running ? "Se dibuja cuando tu equipo termine." : "Cada paso se está dibujando a partir de tu diseño."}</Empty>;
   }
 
   const height = Math.max(0, Math.min(size.height, (size.width / 2) * A4));
@@ -170,19 +170,19 @@ export default function Booklet() {
   return (
     <div className="board flex h-full flex-col">
       <div className="flex items-center justify-between gap-3 px-5 pt-4">
-        <p className="text-muted">{running ? "Your team is still changing the design." : "Turn the pages with the arrows or your keyboard."}</p>
+        <p className="text-muted">{running ? "Tu equipo todavía está cambiando el diseño." : "Pasa las páginas con las flechas o con el teclado."}</p>
         <Button variant="primary" disabled={exporting || running} onClick={() => void exportPdf()}>
           {exporting ? <LoaderCircle size={15} className="animate-spin" /> : <FileDown size={15} />}
-          Export PDF
+          Exportar PDF
         </Button>
       </div>
       <div className="min-h-0 flex-1 px-6 py-4">
         <div ref={stage} className="flex size-full items-center justify-center overflow-hidden">
           <motion.div className="relative" style={{ width: width * 2, height, perspective: 2400 }} initial={false} animate={{ x: closed ? -width / 2 : 0 }}>
-            <button type="button" aria-label="Previous page" disabled={spread === 0} onClick={() => go(spread - 1)} className="absolute top-0 left-0 block cursor-pointer disabled:cursor-default" style={{ width, height }}>
+            <button type="button" aria-label="Página anterior" disabled={spread === 0} onClick={() => go(spread - 1)} className="absolute top-0 left-0 block cursor-pointer disabled:cursor-default" style={{ width, height }}>
               <div className={`size-full ${leftOf(under.left) >= 1 ? "shadow-float" : ""}`}>{page(leftOf(under.left), "left")}</div>
             </button>
-            <button type="button" aria-label="Next page" disabled={spread === last} onClick={() => go(spread + 1)} className="absolute top-0 block cursor-pointer disabled:cursor-default" style={{ left: width, width, height }}>
+            <button type="button" aria-label="Página siguiente" disabled={spread === last} onClick={() => go(spread + 1)} className="absolute top-0 block cursor-pointer disabled:cursor-default" style={{ left: width, width, height }}>
               <div className={`size-full ${rightOf(under.right) <= total ? "shadow-float" : ""}`}>{page(rightOf(under.right), "right")}</div>
             </button>
             {turn && (
@@ -210,7 +210,7 @@ export default function Booklet() {
         </div>
       </div>
       <div className="flex items-center gap-3 px-5 pb-4">
-        <Button variant="secondary" className="!h-10 w-10 !px-0" aria-label="Back a page" disabled={spread === 0} onClick={() => go(spread - 1)}>
+        <Button variant="secondary" className="!h-10 w-10 !px-0" aria-label="Retroceder una página" disabled={spread === 0} onClick={() => go(spread - 1)}>
           <ChevronLeft size={18} />
         </Button>
         <input
@@ -218,7 +218,7 @@ export default function Booklet() {
           min={0}
           max={last}
           value={shown}
-          aria-label="Jump to a page"
+          aria-label="Ir a una página"
           onChange={(e) => {
             setTurn(null);
             setAt({ project: projectId, spread: Number(e.target.value) });
@@ -226,9 +226,9 @@ export default function Booklet() {
           className="flex-1 accent-[var(--accent)]"
         />
         <p className="min-w-36 text-center whitespace-nowrap tabular-nums text-muted">
-          {first === end ? `Page ${first}` : `Pages ${first}–${end}`} of {total}
+          {first === end ? `Página ${first}` : `Páginas ${first}–${end}`} de {total}
         </p>
-        <Button variant="secondary" className="!h-10 w-10 !px-0" aria-label="Forward a page" disabled={spread === last} onClick={() => go(spread + 1)}>
+        <Button variant="secondary" className="!h-10 w-10 !px-0" aria-label="Avanzar una página" disabled={spread === last} onClick={() => go(spread + 1)}>
           <ChevronRight size={18} />
         </Button>
       </div>

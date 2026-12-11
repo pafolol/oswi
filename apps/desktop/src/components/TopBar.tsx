@@ -8,21 +8,21 @@ import { Button, Segmented, StatusDot } from "./ui";
 
 type Tab = { id: View; label: string; icon: typeof Box };
 
-const product: Tab = { id: "product", label: "Product", icon: Box };
-const shop: Tab = { id: "shop", label: "Shop", icon: ShoppingBag };
+const product: Tab = { id: "product", label: "Producto", icon: Box };
+const shop: Tab = { id: "shop", label: "Tienda", icon: ShoppingBag };
 
-const guide: Tab = { id: "guide", label: "Build guide", icon: ListChecks };
-const booklet: Tab = { id: "booklet", label: "Booklet", icon: BookOpen };
-const cuts: Tab = { id: "cuts", label: "Cut list", icon: Scissors };
-const circuit: Tab = { id: "circuit", label: "Circuit", icon: CircuitBoard };
-const team: Tab = { id: "team", label: "Team", icon: Users };
-const code: Tab = { id: "code", label: "Code", icon: Code2 };
-const files: Tab = { id: "files", label: "Files", icon: FolderOpen };
+const guide: Tab = { id: "guide", label: "Guía de armado", icon: ListChecks };
+const booklet: Tab = { id: "booklet", label: "Cuadernillo", icon: BookOpen };
+const cuts: Tab = { id: "cuts", label: "Lista de cortes", icon: Scissors };
+const circuit: Tab = { id: "circuit", label: "Circuito", icon: CircuitBoard };
+const team: Tab = { id: "team", label: "Equipo", icon: Users };
+const code: Tab = { id: "code", label: "Código", icon: Code2 };
+const files: Tab = { id: "files", label: "Archivos", icon: FolderOpen };
 
 export function tabsFor(mode: Mode, graph: Graph | undefined): Tab[] {
   const { electronic, made } = graph ? kinds(graph) : { electronic: false, made: false };
   const printedOnly = graph?.parts.every((p) => !p.solid || p.solid.material.startsWith("filament")) ?? false;
-  const pieces = printedOnly ? { ...cuts, label: "Parts" } : cuts;
+  const pieces = printedOnly ? { ...cuts, label: "Piezas" } : cuts;
   const manual = graph && graph.parts.length > 0 ? [booklet] : [];
   if (mode === "simple") return [product, guide, ...manual, ...(made ? [pieces] : []), shop];
   return [product, ...manual, ...(electronic ? [circuit] : []), ...(made ? [pieces] : []), team, ...(electronic ? [code] : []), ...(made ? [files] : []), shop];
@@ -57,7 +57,7 @@ function ProjectMenu() {
               className="absolute top-10 left-0 z-40 max-h-96 w-72 origin-top-left overflow-y-auto rounded-2xl bg-raised p-1.5 shadow-float"
             >
               <button type="button" onClick={() => pick(null)} className={`${row} font-medium text-accent`}>
-                <Plus size={15} /> New product
+                <Plus size={15} /> Nuevo producto
               </button>
               {projects.map((p) => (
                 <button key={p.id} type="button" onClick={() => pick(p.id)} className={`${row} ${p.id === activeId ? "bg-active" : ""}`}>
@@ -105,7 +105,7 @@ export function TopBar() {
       <div data-tauri-drag-region className="flex items-center justify-end gap-1">
         {running && activeId && (
           <Button variant="secondary" onClick={() => void run("projects.cancel", { id: activeId })}>
-            <Square size={10} fill="currentColor" /> Stop
+            <Square size={10} fill="currentColor" /> Detener
           </Button>
         )}
         {activeId && (
@@ -115,22 +115,22 @@ export function TopBar() {
               onChange={setMode}
               options={[
                 { id: "simple", label: "Simple" },
-                { id: "advanced", label: "Advanced" },
+                { id: "advanced", label: "Avanzado" },
               ]}
             />
           </span>
         )}
-        <Button onClick={() => toggle("workshopOpen")} aria-label="My tools" title="My tools">
+        <Button onClick={() => toggle("workshopOpen")} aria-label="Mis herramientas" title="Mis herramientas">
           <Wrench size={16} />
         </Button>
-        <Button onClick={() => toggle("paletteOpen")} aria-label="Search" title="Search  ⌘K">
+        <Button onClick={() => toggle("paletteOpen")} aria-label="Buscar" title="Buscar  ⌘K">
           <Search size={16} />
         </Button>
-        <Button onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label="Switch appearance">
+        <Button onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label="Cambiar apariencia">
           {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
         </Button>
         {activeId && (
-          <Button onClick={() => toggle("activityOpen")} aria-label="Toggle activity panel" title="Activity  ⌘J">
+          <Button onClick={() => toggle("activityOpen")} aria-label="Mostrar u ocultar el panel de actividad" title="Actividad  ⌘J">
             <PanelRight size={16} />
           </Button>
         )}

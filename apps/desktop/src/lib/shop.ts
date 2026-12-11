@@ -26,4 +26,4 @@ export function useShoppingList(): ShoppingList | null {
 
 const dollars = (value: number) => (value < 10 ? `$${value.toFixed(2).replace(/\.00$/, "")}` : `$${Math.round(value)}`);
 
-export const priceRange = (low: number, high: number) => (dollars(low) === dollars(high) ? `About ${dollars(low)}` : `${dollars(low)} – ${dollars(high)}`);
+export const priceRange = (low: number, high: number) => (dollars(low) === dollars(high) ? `Unos ${dollars(low)}` : `${dollars(low)} – ${dollars(high)}`);
