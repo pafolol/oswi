@@ -1,6 +1,7 @@
 import { Controls, Handle, Position, ReactFlow, ReactFlowProvider, useReactFlow, useViewportStore, type Edge, type EdgeProps, type Node, type NodeProps } from "@xyflow/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import CircuitStage from "../components/CircuitStage";
 import { Findings } from "../components/Findings";
 import { PartArt } from "../components/PartArt";
 import { Presence } from "../components/Presence";
@@ -297,7 +298,7 @@ const edgeTypes = { wire: CircuitWire };
 
 type Electrical = { part: Part; component: Component };
 
-function Board() {
+function Board({ look }: { look: "photo" | "schema" }) {
   const graph = useStore((s) => s.snapshot!.graph);
   const findings = useStore((s) => s.snapshot!.findings);
   const catalog = useStore((s) => s.catalog);
@@ -308,7 +309,6 @@ function Board() {
   const held = useRef(false);
   const width = useViewportStore((s) => s.width);
   const [on, setOn] = useState<Record<WireType, boolean>>({ sig: true, mot: true, pwr: false, gnd: false });
-  const [look, setLook] = useState<"photo" | "schema">("photo");
   const revealed = useRef<Partial<Record<WireType, number>>>({});
   const toggle = useCallback(
     (type: WireType) => {
@@ -505,24 +505,6 @@ function Board() {
           }}
         />
       </ReactFlow>
-      <div role="group" aria-label="Cómo se ve el circuito" className="absolute top-14 left-3 z-10 flex gap-1 rounded-2xl bg-glass p-1.5 shadow-float backdrop-blur-xl">
-        {(
-          [
-            ["photo", "Módulos reales"],
-            ["schema", "Esquema"],
-          ] as const
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={look === id}
-            onClick={() => setLook(id)}
-            className="h-8 cursor-pointer rounded-xl border border-line px-3 text-[12.5px] font-semibold text-ink transition-colors not-aria-pressed:hover:bg-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-raised"
-          >
-            {label}
-          </button>
-        ))}
-      </div>
       <div role="group" aria-label="Tipos de cable" className="absolute top-14 right-3 z-10 flex max-w-[calc(100%-1.5rem)] flex-wrap justify-end gap-1.5 rounded-2xl bg-glass p-1.5 shadow-float backdrop-blur-xl">
         {WIRE_TYPES.map((t) => (
           <button
@@ -558,12 +540,45 @@ function Sweep() {
   );
 }
 
+type Look = "3d" | "photo" | "schema";
+const LOOKS: [Look, string][] = [
+  ["3d", "En 3D"],
+  ["photo", "Foto de arriba"],
+  ["schema", "Esquema"],
+];
+
 export default function Circuit() {
+  const [look, setLook] = useState<Look>("3d");
+  const [none, setNone] = useState(false);
+  const parts = useStore((s) => s.snapshot!.graph.parts);
+  const catalog = useStore((s) => s.catalog);
+  useEffect(() => setNone(!parts.some((p) => p.catalog_id && catalog[p.catalog_id]?.pins.length)), [parts, catalog]);
   return (
     <div className="board relative h-full overflow-hidden">
-      <ReactFlowProvider>
-        <Board />
-      </ReactFlowProvider>
+      {none ? (
+        <Empty title="Aún no hay circuito">Las placas, los sensores y los cables aparecen aquí a medida que se conectan.</Empty>
+      ) : look === "3d" ? (
+        <CircuitStage />
+      ) : (
+        <ReactFlowProvider>
+          <Board look={look} />
+        </ReactFlowProvider>
+      )}
+      {!none && (
+        <div role="group" aria-label="Cómo se ve el circuito" className="absolute top-14 left-3 z-10 flex gap-1 rounded-2xl bg-glass p-1.5 shadow-float backdrop-blur-xl">
+          {LOOKS.map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={look === id}
+              onClick={() => setLook(id)}
+              className="h-8 cursor-pointer rounded-xl border border-line px-3 text-[12.5px] font-semibold text-ink transition-colors not-aria-pressed:hover:bg-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-raised"
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
       <Sweep />
       <Presence />
       <Findings />
