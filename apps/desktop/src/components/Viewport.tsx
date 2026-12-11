@@ -272,10 +272,10 @@ function fromBelow(step: BuildStep | undefined) {
   const hardware = step?.hardware;
   const first = hardware?.fasteners[0];
   if (!hardware || !first || hardware.drilling || first.kind !== "screw") return false;
-  return first.direction[1] * (hardware.flipped ? -1 : 1) > 0.5;
+  return first.direction[1] > 0.5;
 }
 
-function closeUp(parts: Part[], step: BuildStep, flipHeight: number | null) {
+function closeUp(parts: Part[], step: BuildStep) {
   const hardware = step.hardware;
   if (!hardware?.fasteners.length) return null;
   const first = hardware.fasteners[0];
@@ -294,17 +294,13 @@ function closeUp(parts: Part[], step: BuildStep, flipHeight: number | null) {
   }
   const centre = box.getCenter(new THREE.Vector3());
   const radius = Math.max(fromBelow(step) ? 330 : 200, box.getSize(new THREE.Vector3()).length() * 0.62);
-  if (flipHeight !== null) {
-    centre.set(centre.x, flipHeight - centre.y, -centre.z);
-    view.set(view.x, -view.y, -view.z);
-  }
   const direction = view.multiplyScalar(0.9).add(VIEW);
   if (fromBelow(step)) direction.y = -0.75;
   else direction.y = Math.max(direction.y, hardware.drilling && view.y < 0 ? -0.9 : 0.45);
   return { sphere: new THREE.Sphere(centre.multiplyScalar(SCALE), radius * SCALE), direction: direction.normalize() };
 }
 
-function Camera({ parts, request, held, step, flipHeight }: { parts: Part[]; request: number; held: React.RefObject<boolean>; step?: BuildStep; flipHeight: number | null }) {
+function Camera({ parts, request, held, step }: { parts: Part[]; request: number; held: React.RefObject<boolean>; step?: BuildStep }) {
   const camera = useThree((s) => s.camera);
   const controls = useThree((s) => s.controls) as unknown as { target: THREE.Vector3; update: () => void } | null;
   const invalidate = useThree((s) => s.invalidate);
@@ -324,7 +320,7 @@ function Camera({ parts, request, held, step, flipHeight }: { parts: Part[]; req
       box.expandByPoint(new THREE.Vector3(x - reach, y, z - reach).multiplyScalar(SCALE));
       box.expandByPoint(new THREE.Vector3(x + reach, y + h, z + reach).multiplyScalar(SCALE));
     }
-    const near = step ? closeUp(parts, step, flipHeight) : null;
+    const near = step ? closeUp(parts, step) : null;
     const sphere = near?.sphere ?? (box.isEmpty() ? new THREE.Sphere(new THREE.Vector3(), 1.2) : box.getBoundingSphere(new THREE.Sphere()));
     const halfFov = THREE.MathUtils.degToRad(16);
     const distance = Math.max(2, (sphere.radius / Math.sin(halfFov) / Math.min(1, aspect)) * 0.95);
@@ -341,7 +337,7 @@ export interface BuildStep {
   lit: string[];
   wires: string[];
   wire: string | null;
-  hardware?: { id: string; fasteners: Fastener[]; focus: [Vec3, Vec3] | null; flipped: boolean; drilling: boolean };
+  hardware?: { id: string; fasteners: Fastener[]; focus: [Vec3, Vec3] | null; drilling: boolean };
 }
 
 export default function Viewport({ step }: { step?: BuildStep }) {
@@ -377,7 +373,6 @@ export default function Viewport({ step }: { step?: BuildStep }) {
     return { centre, reach: Math.max(1, extent / 4.5), height: Math.max(2, high[1] * SCALE * 1.2) };
   }, [parts, catalog]);
   if (!parts || !wires) return null;
-  const flipHeight = step?.hardware?.flipped ? Math.max(0, ...parts.map((p) => p.position[1] + (p.custom?.size[1] ?? 0))) : null;
 
   const tool = (on: boolean) => `w-8 !px-0 ${on ? "!bg-accent-soft !text-accent" : ""}`;
 
@@ -406,7 +401,7 @@ export default function Viewport({ step }: { step?: BuildStep }) {
           resolution={1024}
           color="#232647"
         />
-        <group rotation={[flipHeight === null ? 0 : Math.PI, 0, 0]} position={[0, (flipHeight ?? 0) * SCALE, 0]}>
+        <group>
         {(step ? parts.filter((p) => step.parts.includes(p.id)) : parts).map((part) => (
           <PartMesh
             key={part.id}
@@ -430,7 +425,7 @@ export default function Viewport({ step }: { step?: BuildStep }) {
           showWires && <Wires wires={wires} parts={parts} explode={explode} />
         )}
         <OrbitControls makeDefault enableDamping={false} maxPolarAngle={step?.hardware?.drilling || fromBelow(step) ? Math.PI : Math.PI / 1.9} onStart={() => (held.current = true)} />
-        <Camera parts={parts} request={fit} held={held} step={step} flipHeight={flipHeight} />
+        <Camera parts={parts} request={fit} held={held} step={step} />
       </Canvas>
 
       {parts.length === 0 && (

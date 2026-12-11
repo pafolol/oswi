@@ -223,8 +223,8 @@ function Instructions({ step }: { step: AnyStep }) {
 function view(all: AnyStep[], index: number, partIds: string[]): BuildStep {
   const step = all[index];
   if (step.kind === "fab") {
-    const { parts, lit, fasteners, focus, flipped, phase, id } = step.step;
-    return { parts, lit, wires: [], wire: null, hardware: { id, fasteners, focus, flipped, drilling: phase === "drill" } };
+    const { parts, lit, fasteners, focus, phase, id } = step.step;
+    return { parts, lit, wires: [], wire: null, hardware: { id, fasteners, focus, drilling: phase === "drill" } };
   }
   const placed = all.slice(0, index + 1).flatMap((s) => (s.kind === "place" ? [s.part.id] : []));
   const wired = all.slice(0, index + 1).flatMap((s) => (s.kind === "wire" ? [s.wire.id] : []));
@@ -245,12 +245,13 @@ export default function Guide() {
     if (made.length && !kinds(graph).electronic) return made;
     const wired = steps({ ...graph, parts: graph.parts.filter((p) => !p.solid) }, catalog);
     if (!made.length) return wired;
-    const first = made.filter((s) => ["gather", "print", "cut", "drill", "sand"].includes(s.step.phase));
-    const closing = made.filter((s) => s.step.phase === "assemble" || s.step.phase === "finish");
+    const first = made.filter((s) => ["gather", "print", "cut", "drill", "sand", "dry_run"].includes(s.step.phase));
+    const mounting = made.filter((s) => s.step.phase === "assemble" && !s.step.closes);
+    const closing = made.filter((s) => (s.step.phase === "assemble" && s.step.closes) || s.step.phase === "finish");
     const gather = wired.filter((s) => s.kind === "gather");
     const last = wired.filter((s) => s.kind === "test");
     const middle = wired.filter((s) => s.kind !== "gather" && s.kind !== "test");
-    return [...gather, ...first, ...middle, ...closing, ...last];
+    return [...gather, ...first, ...mounting, ...middle, ...closing, ...last];
   }, [graph, catalog, fabrication]);
   const key = `oswi.guide.${projectId}`;
   const [saved, setSaved] = useState(() => localStorage.getItem(key));

@@ -1,0 +1,1272 @@
+{
+ "assumptions": [
+  "The materials catalog has no prices, so costs are estimates of typical US retail prices (about 50 USD per pine plywood sheet, 70\u201390 USD for birch). Check local prices before buying.",
+  "Sanded pine plywood is the default over birch, to stay within budget. It has more knots and a rougher face.",
+  "Desk height of 750 mm and a monitor shelf of about 1000 \u00d7 220 mm were chosen because the request did not specify them.",
+  "You already own the tools; tools and delivery are not counted in the 150 USD budget.",
+  "Estimated cost is about 125 USD: plywood sheet 50, two 2x2s 10, one 1x4 6, one 60 mm grommet 5, two screw boxes 16, dowels about 6 (price assumed), glue 6, sandpaper 8, polyurethane 18. Clamps, a brush, drill bits and the hole saws are not included.",
+  "Buy one 60 mm cable grommet (grommet-60) and push it into the desktop hole after finishing. It is not listed in the automatic hardware list. Check the grommet's packaging for the exact hole size before drilling. The tray also needs a 50 mm hole.",
+  "Strength, sag and wobble have not been calculated or tested. The design relies on sturdy proportions: an 89 mm front rail, a 300 mm rear panel that resists side-to-side sway, side rails, and three monitor shelf supports about 470 mm apart. Load it gradually and do not sit or stand on it.",
+  "The frame is held mainly by glued dowels to keep fasteners hidden. Use dowel centre points or a dowelling jig, keep holes in the 18 mm desktop no deeper than about 12 mm (so about 28 mm into the other part), clamp each joint square and let the glue dry overnight before moving the desk. Lift it by the frame, not by the desktop edge.",
+  "Build order: assemble upside down with the desktop face down on a blanket, and dry-fit the whole frame before gluing, because the legs, rails and rear panel must go on together (the step-by-step list shows them one at a time). Screw the shelf supports from under the desktop, about 20 mm from the back edge and 35 mm from the support's front end, so the screws miss the rear panel and cable tray. Drive the tray screws from behind the rear panel.",
+  "Quality review: the step-by-step guide needs correction before building. (1) Screw all three monitor shelf supports to the desktop BEFORE fitting the rear panel and cable tray, which block the drill (steps 33\u201334 come too late). (2) Dowel joints need holes drilled first, max 12 mm deep in the desktop; the guide omits this. (3) Dry-fit and glue the legs, rails and rear panel together, not one at a time. (4) Drive tray screws from behind the rear panel and lip screws from under the tray."
+ ],
+ "budget_usd": null,
+ "counter": 46,
+ "firmware": [],
+ "joints": [
+  {
+   "a": "M13",
+   "b": "M9",
+   "count": 2,
+   "glue": true,
+   "hardware": "dowel-8",
+   "id": "J23"
+  },
+  {
+   "a": "M13",
+   "b": "M10",
+   "count": 2,
+   "glue": true,
+   "hardware": "dowel-8",
+   "id": "J24"
+  },
+  {
+   "a": "M14",
+   "b": "M9",
+   "count": 2,
+   "glue": true,
+   "hardware": "dowel-8",
+   "id": "J25"
+  },
+  {
+   "a": "M14",
+   "b": "M11",
+   "count": 2,
+   "glue": true,
+   "hardware": "dowel-8",
+   "id": "J26"
+  },
+  {
+   "a": "M15",
+   "b": "M10",
+   "count": 2,
+   "glue": true,
+   "hardware": "dowel-8",
+   "id": "J27"
+  },
+  {
+   "a": "M15",
+   "b": "M12",
+   "count": 2,
+   "glue": true,
+   "hardware": "dowel-8",
+   "id": "J28"
+  },
+  {
+   "a": "M16",
+   "b": "M11",
+   "count": 3,
+   "glue": true,
+   "hardware": "dowel-8",
+   "id": "J29"
+  },
+  {
+   "a": "M16",
+   "b": "M12",
+   "count": 3,
+   "glue": true,
+   "hardware": "dowel-8",
+   "id": "J30"
+  },
+  {
+   "a": "M8",
+   "b": "M9",
+   "count": 1,
+   "glue": true,
+   "hardware": "dowel-8",
+   "id": "J31"
+  },
+  {
+   "a": "M8",
+   "b": "M10",
+   "count": 1,
+   "glue": true,
+   "hardware": "dowel-8",
+   "id": "J32"
+  },
+  {
+   "a": "M8",
+   "b": "M11",
+   "count": 1,
+   "glue": true,
+   "hardware": "dowel-8",
+   "id": "J33"
+  },
+  {
+   "a": "M8",
+   "b": "M12",
+   "count": 1,
+   "glue": true,
+   "hardware": "dowel-8",
+   "id": "J34"
+  },
+  {
+   "a": "M8",
+   "b": "M13",
+   "count": 5,
+   "glue": true,
+   "hardware": "dowel-8",
+   "id": "J35"
+  },
+  {
+   "a": "M8",
+   "b": "M16",
+   "count": 5,
+   "glue": true,
+   "hardware": "dowel-8",
+   "id": "J36"
+  },
+  {
+   "a": "M8",
+   "b": "M14",
+   "count": 3,
+   "glue": true,
+   "hardware": "dowel-8",
+   "id": "J37"
+  },
+  {
+   "a": "M8",
+   "b": "M15",
+   "count": 3,
+   "glue": true,
+   "hardware": "dowel-8",
+   "id": "J38"
+  },
+  {
+   "a": "M16",
+   "b": "M17",
+   "count": 6,
+   "glue": true,
+   "hardware": "screw-wood-50",
+   "id": "J39"
+  },
+  {
+   "a": "M17",
+   "b": "M18",
+   "count": 5,
+   "glue": true,
+   "hardware": "screw-wood-32",
+   "id": "J40"
+  },
+  {
+   "a": "M8",
+   "b": "M20",
+   "count": 2,
+   "glue": true,
+   "hardware": "screw-wood-50",
+   "id": "J41"
+  },
+  {
+   "a": "M8",
+   "b": "M21",
+   "count": 2,
+   "glue": true,
+   "hardware": "screw-wood-50",
+   "id": "J42"
+  },
+  {
+   "a": "M8",
+   "b": "M22",
+   "count": 2,
+   "glue": true,
+   "hardware": "screw-wood-50",
+   "id": "J43"
+  },
+  {
+   "a": "M19",
+   "b": "M20",
+   "count": 2,
+   "glue": true,
+   "hardware": "dowel-8",
+   "id": "J44"
+  },
+  {
+   "a": "M19",
+   "b": "M21",
+   "count": 2,
+   "glue": true,
+   "hardware": "dowel-8",
+   "id": "J45"
+  },
+  {
+   "a": "M19",
+   "b": "M22",
+   "count": 2,
+   "glue": true,
+   "hardware": "dowel-8",
+   "id": "J46"
+  }
+ ],
+ "parameters": [
+  {
+   "label": "Desk width",
+   "max": 1600.0,
+   "min": 1300.0,
+   "name": "width",
+   "value": 1600.0
+  },
+  {
+   "label": "Desk depth",
+   "max": 750.0,
+   "min": 600.0,
+   "name": "depth",
+   "value": 632.0
+  },
+  {
+   "label": "Work surface height",
+   "max": 780.0,
+   "min": 700.0,
+   "name": "height",
+   "value": 771.0
+  },
+  {
+   "label": "Plywood thickness",
+   "max": 18.0,
+   "min": 18.0,
+   "name": "t",
+   "value": 18.0
+  },
+  {
+   "label": "Leg inset from desktop edges",
+   "max": 50.0,
+   "min": 30.0,
+   "name": "inset",
+   "value": 30.0
+  },
+  {
+   "label": "Monitor shelf width",
+   "max": 1000.0,
+   "min": 800.0,
+   "name": "shelf_w",
+   "value": 1000.0
+  },
+  {
+   "label": "Monitor shelf depth",
+   "max": 250.0,
+   "min": 200.0,
+   "name": "shelf_d",
+   "value": 220.0
+  },
+  {
+   "label": "Space under monitor shelf",
+   "max": 120.0,
+   "min": 100.0,
+   "name": "shelf_gap",
+   "value": 110.0
+  },
+  {
+   "label": "Rear panel height",
+   "max": 300.0,
+   "min": 250.0,
+   "name": "back_h",
+   "value": 300.0
+  }
+ ],
+ "parts": [
+  {
+   "catalog_id": null,
+   "custom": {
+    "color": "#d8ad72",
+    "shape": "box",
+    "size": [
+     1600.0,
+     18.0,
+     632.0
+    ]
+   },
+   "id": "M8",
+   "name": "Desktop",
+   "position": [
+    0.0,
+    753.0,
+    0.0
+   ],
+   "resolved": {
+    "fillet": null,
+    "holes": [
+     {
+      "axis": "y",
+      "depth": null,
+      "diameter": 60.0,
+      "position": [
+       680.0,
+       0.0,
+       -196.0
+      ],
+      "purpose": "Cable grommet hole (60 mm hole saw)"
+     }
+    ],
+    "position": [
+     0.0,
+     753.0,
+     0.0
+    ],
+    "profile": [],
+    "size": [
+     1600.0,
+     18.0,
+     632.0
+    ]
+   },
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "solid": {
+    "fillet": null,
+    "holes": [
+     {
+      "axis": "y",
+      "depth": null,
+      "diameter": "60",
+      "position": [
+       "width/2 - 120",
+       "0",
+       "-depth/2 + 120"
+      ],
+      "purpose": "Cable grommet hole (60 mm hole saw)"
+     }
+    ],
+    "material": "plywood-pine-18",
+    "position": [
+     "0",
+     "height - t",
+     "0"
+    ],
+    "profile": [],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "shape": "box",
+    "size": [
+     "width",
+     "t",
+     "depth"
+    ]
+   }
+  },
+  {
+   "catalog_id": null,
+   "custom": {
+    "color": "#dcb982",
+    "shape": "box",
+    "size": [
+     38.0,
+     753.0,
+     38.0
+    ]
+   },
+   "id": "M9",
+   "name": "Front left leg",
+   "position": [
+    -751.0,
+    0.0,
+    267.0
+   ],
+   "resolved": {
+    "fillet": null,
+    "holes": [],
+    "position": [
+     -751.0,
+     0.0,
+     267.0
+    ],
+    "profile": [],
+    "size": [
+     38.0,
+     753.0,
+     38.0
+    ]
+   },
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "solid": {
+    "fillet": null,
+    "holes": [],
+    "material": "pine-2x2",
+    "position": [
+     "-(width/2 - inset - 19)",
+     "0",
+     "depth/2 - inset - 19"
+    ],
+    "profile": [],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "shape": "box",
+    "size": [
+     "38",
+     "height - t",
+     "38"
+    ]
+   }
+  },
+  {
+   "catalog_id": null,
+   "custom": {
+    "color": "#dcb982",
+    "shape": "box",
+    "size": [
+     38.0,
+     753.0,
+     38.0
+    ]
+   },
+   "id": "M10",
+   "name": "Front right leg",
+   "position": [
+    751.0,
+    0.0,
+    267.0
+   ],
+   "resolved": {
+    "fillet": null,
+    "holes": [],
+    "position": [
+     751.0,
+     0.0,
+     267.0
+    ],
+    "profile": [],
+    "size": [
+     38.0,
+     753.0,
+     38.0
+    ]
+   },
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "solid": {
+    "fillet": null,
+    "holes": [],
+    "material": "pine-2x2",
+    "position": [
+     "width/2 - inset - 19",
+     "0",
+     "depth/2 - inset - 19"
+    ],
+    "profile": [],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "shape": "box",
+    "size": [
+     "38",
+     "height - t",
+     "38"
+    ]
+   }
+  },
+  {
+   "catalog_id": null,
+   "custom": {
+    "color": "#dcb982",
+    "shape": "box",
+    "size": [
+     38.0,
+     753.0,
+     38.0
+    ]
+   },
+   "id": "M11",
+   "name": "Back left leg",
+   "position": [
+    -751.0,
+    0.0,
+    -267.0
+   ],
+   "resolved": {
+    "fillet": null,
+    "holes": [],
+    "position": [
+     -751.0,
+     0.0,
+     -267.0
+    ],
+    "profile": [],
+    "size": [
+     38.0,
+     753.0,
+     38.0
+    ]
+   },
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "solid": {
+    "fillet": null,
+    "holes": [],
+    "material": "pine-2x2",
+    "position": [
+     "-(width/2 - inset - 19)",
+     "0",
+     "-(depth/2 - inset - 19)"
+    ],
+    "profile": [],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "shape": "box",
+    "size": [
+     "38",
+     "height - t",
+     "38"
+    ]
+   }
+  },
+  {
+   "catalog_id": null,
+   "custom": {
+    "color": "#dcb982",
+    "shape": "box",
+    "size": [
+     38.0,
+     753.0,
+     38.0
+    ]
+   },
+   "id": "M12",
+   "name": "Back right leg",
+   "position": [
+    751.0,
+    0.0,
+    -267.0
+   ],
+   "resolved": {
+    "fillet": null,
+    "holes": [],
+    "position": [
+     751.0,
+     0.0,
+     -267.0
+    ],
+    "profile": [],
+    "size": [
+     38.0,
+     753.0,
+     38.0
+    ]
+   },
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "solid": {
+    "fillet": null,
+    "holes": [],
+    "material": "pine-2x2",
+    "position": [
+     "width/2 - inset - 19",
+     "0",
+     "-(depth/2 - inset - 19)"
+    ],
+    "profile": [],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "shape": "box",
+    "size": [
+     "38",
+     "height - t",
+     "38"
+    ]
+   }
+  },
+  {
+   "catalog_id": null,
+   "custom": {
+    "color": "#e0c08c",
+    "shape": "box",
+    "size": [
+     1464.0,
+     89.0,
+     19.0
+    ]
+   },
+   "id": "M13",
+   "name": "Front apron",
+   "position": [
+    0.0,
+    664.0,
+    276.5
+   ],
+   "resolved": {
+    "fillet": null,
+    "holes": [],
+    "position": [
+     0.0,
+     664.0,
+     276.5
+    ],
+    "profile": [],
+    "size": [
+     1464.0,
+     89.0,
+     19.0
+    ]
+   },
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "solid": {
+    "fillet": null,
+    "holes": [],
+    "material": "pine-1x4",
+    "position": [
+     "0",
+     "height - t - 89",
+     "depth/2 - inset - 9.5"
+    ],
+    "profile": [],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "shape": "box",
+    "size": [
+     "width - 2*inset - 76",
+     "89",
+     "19"
+    ]
+   }
+  },
+  {
+   "catalog_id": null,
+   "custom": {
+    "color": "#e0c08c",
+    "shape": "box",
+    "size": [
+     19.0,
+     89.0,
+     496.0
+    ]
+   },
+   "id": "M14",
+   "name": "Left side rail",
+   "position": [
+    -760.5,
+    664.0,
+    0.0
+   ],
+   "resolved": {
+    "fillet": null,
+    "holes": [],
+    "position": [
+     -760.5,
+     664.0,
+     0.0
+    ],
+    "profile": [],
+    "size": [
+     19.0,
+     89.0,
+     496.0
+    ]
+   },
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "solid": {
+    "fillet": null,
+    "holes": [],
+    "material": "pine-1x4",
+    "position": [
+     "-(width/2 - inset - 9.5)",
+     "height - t - 89",
+     "0"
+    ],
+    "profile": [],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "shape": "box",
+    "size": [
+     "19",
+     "89",
+     "depth - 2*inset - 76"
+    ]
+   }
+  },
+  {
+   "catalog_id": null,
+   "custom": {
+    "color": "#e0c08c",
+    "shape": "box",
+    "size": [
+     19.0,
+     89.0,
+     496.0
+    ]
+   },
+   "id": "M15",
+   "name": "Right side rail",
+   "position": [
+    760.5,
+    664.0,
+    0.0
+   ],
+   "resolved": {
+    "fillet": null,
+    "holes": [],
+    "position": [
+     760.5,
+     664.0,
+     0.0
+    ],
+    "profile": [],
+    "size": [
+     19.0,
+     89.0,
+     496.0
+    ]
+   },
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "solid": {
+    "fillet": null,
+    "holes": [],
+    "material": "pine-1x4",
+    "position": [
+     "width/2 - inset - 9.5",
+     "height - t - 89",
+     "0"
+    ],
+    "profile": [],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "shape": "box",
+    "size": [
+     "19",
+     "89",
+     "depth - 2*inset - 76"
+    ]
+   }
+  },
+  {
+   "catalog_id": null,
+   "custom": {
+    "color": "#d8ad72",
+    "shape": "box",
+    "size": [
+     1464.0,
+     300.0,
+     18.0
+    ]
+   },
+   "id": "M16",
+   "name": "Rear stretcher panel",
+   "position": [
+    0.0,
+    453.0,
+    -277.0
+   ],
+   "resolved": {
+    "fillet": null,
+    "holes": [],
+    "position": [
+     0.0,
+     453.0,
+     -277.0
+    ],
+    "profile": [],
+    "size": [
+     1464.0,
+     300.0,
+     18.0
+    ]
+   },
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "solid": {
+    "fillet": null,
+    "holes": [],
+    "material": "plywood-pine-18",
+    "position": [
+     "0",
+     "height - t - back_h",
+     "-(depth/2 - inset - t/2)"
+    ],
+    "profile": [],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "shape": "box",
+    "size": [
+     "width - 2*inset - 76",
+     "back_h",
+     "t"
+    ]
+   }
+  },
+  {
+   "catalog_id": null,
+   "custom": {
+    "color": "#d8ad72",
+    "shape": "box",
+    "size": [
+     1464.0,
+     18.0,
+     120.0
+    ]
+   },
+   "id": "M17",
+   "name": "Cable tray bottom",
+   "position": [
+    0.0,
+    633.0,
+    -208.0
+   ],
+   "resolved": {
+    "fillet": null,
+    "holes": [
+     {
+      "axis": "y",
+      "depth": null,
+      "diameter": 50.0,
+      "position": [
+       -652.0,
+       0.0,
+       0.0
+      ],
+      "purpose": "Cables leave the tray here and run down the back left leg"
+     }
+    ],
+    "position": [
+     0.0,
+     633.0,
+     -208.0
+    ],
+    "profile": [],
+    "size": [
+     1464.0,
+     18.0,
+     120.0
+    ]
+   },
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "solid": {
+    "fillet": null,
+    "holes": [
+     {
+      "axis": "y",
+      "depth": null,
+      "diameter": "50",
+      "position": [
+       "-(width/2 - inset - 38 - 80)",
+       "0",
+       "0"
+      ],
+      "purpose": "Cables leave the tray here and run down the back left leg"
+     }
+    ],
+    "material": "plywood-pine-18",
+    "position": [
+     "0",
+     "height - t - 120",
+     "-(depth/2 - inset - t) + 60"
+    ],
+    "profile": [],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "shape": "box",
+    "size": [
+     "width - 2*inset - 76",
+     "t",
+     "120"
+    ]
+   }
+  },
+  {
+   "catalog_id": null,
+   "custom": {
+    "color": "#d8ad72",
+    "shape": "box",
+    "size": [
+     1464.0,
+     40.0,
+     18.0
+    ]
+   },
+   "id": "M18",
+   "name": "Cable tray lip",
+   "position": [
+    0.0,
+    651.0,
+    -157.0
+   ],
+   "resolved": {
+    "fillet": null,
+    "holes": [],
+    "position": [
+     0.0,
+     651.0,
+     -157.0
+    ],
+    "profile": [],
+    "size": [
+     1464.0,
+     40.0,
+     18.0
+    ]
+   },
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "solid": {
+    "fillet": null,
+    "holes": [],
+    "material": "plywood-pine-18",
+    "position": [
+     "0",
+     "height - 120",
+     "-(depth/2 - inset - t) + 120 - t/2"
+    ],
+    "profile": [],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "shape": "box",
+    "size": [
+     "width - 2*inset - 76",
+     "40",
+     "t"
+    ]
+   }
+  },
+  {
+   "catalog_id": null,
+   "custom": {
+    "color": "#d8ad72",
+    "shape": "box",
+    "size": [
+     1000.0,
+     18.0,
+     220.0
+    ]
+   },
+   "id": "M19",
+   "name": "Monitor shelf",
+   "position": [
+    0.0,
+    881.0,
+    -206.0
+   ],
+   "resolved": {
+    "fillet": null,
+    "holes": [],
+    "position": [
+     0.0,
+     881.0,
+     -206.0
+    ],
+    "profile": [],
+    "size": [
+     1000.0,
+     18.0,
+     220.0
+    ]
+   },
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "solid": {
+    "fillet": null,
+    "holes": [],
+    "material": "plywood-pine-18",
+    "position": [
+     "0",
+     "height + shelf_gap",
+     "-depth/2 + shelf_d/2"
+    ],
+    "profile": [],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "shape": "box",
+    "size": [
+     "shelf_w",
+     "t",
+     "shelf_d"
+    ]
+   }
+  },
+  {
+   "catalog_id": null,
+   "custom": {
+    "color": "#d8ad72",
+    "shape": "box",
+    "size": [
+     18.0,
+     110.0,
+     220.0
+    ]
+   },
+   "id": "M20",
+   "name": "Shelf support left",
+   "position": [
+    -491.0,
+    771.0,
+    -206.0
+   ],
+   "resolved": {
+    "fillet": null,
+    "holes": [],
+    "position": [
+     -491.0,
+     771.0,
+     -206.0
+    ],
+    "profile": [],
+    "size": [
+     18.0,
+     110.0,
+     220.0
+    ]
+   },
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "solid": {
+    "fillet": null,
+    "holes": [],
+    "material": "plywood-pine-18",
+    "position": [
+     "-(shelf_w/2 - t/2)",
+     "height",
+     "-depth/2 + shelf_d/2"
+    ],
+    "profile": [],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "shape": "box",
+    "size": [
+     "t",
+     "shelf_gap",
+     "shelf_d"
+    ]
+   }
+  },
+  {
+   "catalog_id": null,
+   "custom": {
+    "color": "#d8ad72",
+    "shape": "box",
+    "size": [
+     18.0,
+     110.0,
+     220.0
+    ]
+   },
+   "id": "M21",
+   "name": "Shelf support middle",
+   "position": [
+    0.0,
+    771.0,
+    -206.0
+   ],
+   "resolved": {
+    "fillet": null,
+    "holes": [],
+    "position": [
+     0.0,
+     771.0,
+     -206.0
+    ],
+    "profile": [],
+    "size": [
+     18.0,
+     110.0,
+     220.0
+    ]
+   },
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "solid": {
+    "fillet": null,
+    "holes": [],
+    "material": "plywood-pine-18",
+    "position": [
+     "0",
+     "height",
+     "-depth/2 + shelf_d/2"
+    ],
+    "profile": [],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "shape": "box",
+    "size": [
+     "t",
+     "shelf_gap",
+     "shelf_d"
+    ]
+   }
+  },
+  {
+   "catalog_id": null,
+   "custom": {
+    "color": "#d8ad72",
+    "shape": "box",
+    "size": [
+     18.0,
+     110.0,
+     220.0
+    ]
+   },
+   "id": "M22",
+   "name": "Shelf support right",
+   "position": [
+    491.0,
+    771.0,
+    -206.0
+   ],
+   "resolved": {
+    "fillet": null,
+    "holes": [],
+    "position": [
+     491.0,
+     771.0,
+     -206.0
+    ],
+    "profile": [],
+    "size": [
+     18.0,
+     110.0,
+     220.0
+    ]
+   },
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "solid": {
+    "fillet": null,
+    "holes": [],
+    "material": "plywood-pine-18",
+    "position": [
+     "shelf_w/2 - t/2",
+     "height",
+     "-depth/2 + shelf_d/2"
+    ],
+    "profile": [],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "shape": "box",
+    "size": [
+     "t",
+     "shelf_gap",
+     "shelf_d"
+    ]
+   }
+  }
+ ],
+ "requirements": [
+  {
+   "id": "R1",
+   "text": "Desktop is 1400 mm wide \u00d7 700 mm deep, made of wood, with a work surface about 750 mm above the floor."
+  },
+  {
+   "id": "R2",
+   "text": "Minimalist look: clean lines, few visible parts and fasteners, no drawers or decoration."
+  },
+  {
+   "id": "R3",
+   "text": "Integrated cable management: at least one 60 mm grommet hole near the back edge and an under-desk cable tray, with a clear cable path to the floor."
+  },
+  {
+   "id": "R4",
+   "text": "Raised monitor shelf at the back of the desk, about 1000 \u00d7 220 mm and 100\u2013120 mm above the surface, able to hold 15 kg without noticeable sag."
+  },
+  {
+   "id": "R5",
+   "text": "Stable and rigid: supports 50 kg of distributed load without wobble or visible sag across the 1400 mm span, with comfortable knee room."
+  },
+  {
+   "id": "R6",
+   "text": "Total cost of materials, hardware and finish is at most 150 USD."
+  },
+  {
+   "id": "R7",
+   "text": "Buildable at home with basic tools (saw, drill, hole saw, sander), using only materials in the catalog."
+  }
+ ],
+ "wires": []
+}

@@ -1,3 +1,4 @@
+use crate::assembly::{self, Join};
 use crate::checks::bounds;
 use crate::fasteners::{self, Box3, Fastener};
 use crate::layout::CutItem;
@@ -20,7 +21,7 @@ pub struct Step {
     pub done_when: String,
     pub fasteners: Vec<Fastener>,
     pub focus: Option<Box3>,
-    pub flipped: bool,
+    pub closes: bool,
 }
 
 fn mm(v: f32) -> String {
@@ -160,6 +161,21 @@ fn around(fasteners: &[Fastener]) -> Option<Box3> {
     Some(points.fold((first, first), |(low, high), p| (std::array::from_fn(|k| low[k].min(p[k])), std::array::from_fn(|k| high[k].max(p[k])))))
 }
 
+fn group_name(graph: &ProductGraph, ids: &[String]) -> String {
+    let mut parts: Vec<&Part> = ids.iter().filter_map(|id| graph.part(id)).collect();
+    parts.sort_by(|a, b| {
+        let size = |p: &Part| p.resolved.as_ref().map_or(0.0, |r| r.size.iter().product::<f32>());
+        size(b).total_cmp(&size(a))
+    });
+    match parts.as_slice() {
+        [] => String::new(),
+        [one] => one.name.clone(),
+        [a, b] => format!("{} and {}", a.name, b.name),
+        [a, b, c] => format!("{}, {} and {}", a.name, b.name, c.name),
+        [a, rest @ ..] => format!("{} section ({} pieces)", a.name, rest.len() + 1),
+    }
+}
+
 pub fn steps(
     graph: &ProductGraph,
     catalog: &Catalog,
@@ -189,11 +205,10 @@ pub fn steps(
             done_when: done.into(),
             fasteners: Vec::new(),
             focus: None,
-            flipped: false,
+            closes: false,
         });
     };
     let hardware_layout = fasteners::layout(graph, catalog).fasteners;
-    let upside_down = fasteners::upside_down(graph, catalog);
 
 
     let mut shopping: Vec<String> = cuts
@@ -308,115 +323,154 @@ pub fn steps(
         );
     }
 
-    let top = fasteners::base_part(graph, catalog).and_then(|id| graph.part(&id));
-    let top_name = top.map(|p| p.name.clone());
-    let on_top = |id: &str| match (top.and_then(bounds), graph.part(id).and_then(bounds)) {
-        (Some((_, high)), Some((low, _))) => low[1] >= high[1] - 1.0,
-        _ => false,
-    };
-    let mut flipped = false;
-    let mut turned: Vec<String> = Vec::new();
-    let mut placed: Vec<String> = Vec::new();
-    let mut assembled: Vec<(String, Vec<Fastener>)> = Vec::new();
-    for (index, (joint, base, added)) in fasteners::order(graph, catalog, &hardware_layout).into_iter().enumerate() {
-        let (Some(base_part), Some(added_part)) = (graph.part(&base), graph.part(&added)) else { continue };
-        let here: Vec<Fastener> = hardware_layout.iter().filter(|f| f.joint == joint.id).cloned().collect();
-        let plastic = is_printed(&added) && is_printed(&base);
+    let case_top = made
+        .iter()
+        .filter(|(p, _)| p.resolved.as_ref().is_some_and(|r| r.wall.is_some()))
+        .filter_map(|(p, _)| bounds(p))
+        .map(|(_, high)| high[1])
+        .reduce(f32::max);
+    let mut assembled: Vec<(String, Vec<Fastener>, bool)> = Vec::new();
+    for join in assembly::plan(graph, &hardware_layout) {
+        let Join { moving, fixed, joints, slide, awkward } = &join;
+        let moving_name = group_name(graph, moving);
+        let fixed_name = group_name(graph, fixed);
+        let plastic = moving.iter().chain(fixed).all(|id| is_printed(id));
+        let glue = if plastic { "superglue" } else { "wood glue" };
+        let name = |id: &str| graph.part(id).map_or("", |p| p.name.as_str());
         let mut details = Vec::new();
         let mut used: Vec<String> = Vec::new();
-        let flip = upside_down && !on_top(&base) && !on_top(&added);
-        if let Some(top) = top_name.as_deref().filter(|_| upside_down) {
-            if flip && !flipped {
-                details.push(format!("Turn the work over: lay the {top} top side down on a blanket and build on its underside. The 3D view shows it that way."));
-            } else if !flip && flipped {
-                details.push("Turn the work the right way up for this part. Get a helper, it is awkward to lift.".into());
-            } else if !flip && index == 0 {
-                details.push(format!("This part goes on top of the {top}. Rest the {top} across two chairs, right way up, so you can reach underneath it."));
+        let mut here: Vec<Fastener> = Vec::new();
+        if moving.len() > 1 || fixed.len() > 1 {
+            let built: Vec<&str> = [(moving, &moving_name), (fixed, &fixed_name)].iter().filter(|g| g.0.len() > 1).map(|g| g.1.as_str()).collect();
+            details.push(format!("Use what you already put together: the {}.", built.join(", and the ")));
+        }
+        if let Some(first) = joints.first() {
+            let (base, added) = if fixed.contains(&first.a) { (&first.a, &first.b) } else { (&first.b, &first.a) };
+            if let (Some(base), Some(added)) = (graph.part(base), graph.part(added)) {
+                details.push(seat(base, added).unwrap_or_else(|| format!("Fit the {} onto the {}.", added.name, base.name)));
             }
         }
-        flipped = flip;
-        if flip {
-            turned.push(format!("Attach the {} to the {}", added_part.name, base_part.name));
+        if *awkward {
+            details.push("This one is a tight fit. Try it without glue first and ask a helper to hold the parts.".into());
         }
-        if let Some(line) = seat(base_part, added_part) {
-            details.push(line);
-        } else {
-            details.push(format!("Fit the {} onto the {}.", added_part.name, base_part.name));
-        }
-        let hardware = joint.hardware.as_deref().and_then(|id| catalog.material(id));
-        let glue = if plastic { "superglue" } else { "wood glue" };
-        match (hardware, here.first()) {
-            (Some(hardware), Some(first)) => {
-                let drill = hardware.drilling.as_ref();
-                let through = graph.part(&first.through).map_or("", |p| p.name.as_str());
-                let into = graph.part(&first.into).map_or("", |p| p.name.as_str());
-                let n = here.len();
-                match first.kind {
-                    FastenerKind::Dowel => {
-                        details.push(format!("Put a drop of {glue} in each dowel hole and tap {n} dowels into the {into}. They should stick out about {} mm.", mm(first.depth_through.round())));
-                        if joint.glue {
-                            details.push(format!("Spread a thin line of {glue} where the two parts will touch."));
-                        }
-                        details.push(format!("Line the holes in the {through} up with the dowels and push the parts together until there is no gap."));
-                        details.push("Clamp them, check the corner with a square, and wipe off any squeezed-out glue.".into());
-                        used.extend(tools(&["Mallet", "Clamps or a helper", "Square", "Damp cloth"]));
+        let mut dowelled = false;
+        let mut screwed: Vec<Fastener> = Vec::new();
+        for joint in joints {
+            let mine: Vec<Fastener> = hardware_layout.iter().filter(|f| f.joint == joint.id).cloned().collect();
+            let hardware = joint.hardware.as_deref().and_then(|id| catalog.material(id));
+            match mine.first().map(|f| f.kind) {
+                Some(FastenerKind::Dowel) => {
+                    let holder = if fixed.contains(&mine[0].into) { &mine[0].into } else { &mine[0].through };
+                    let other = if holder == &mine[0].into { &mine[0].through } else { &mine[0].into };
+                    let sticking = if holder == &mine[0].into { mine[0].depth_through } else { mine[0].depth_into };
+                    details.push(format!(
+                        "Put a drop of {glue} in the holes and tap {} into the {}, where the {} goes. {} should stick out about {} mm.",
+                        if mine.len() == 1 { "1 dowel".to_string() } else { format!("{} dowels", mine.len()) },
+                        name(holder),
+                        name(other),
+                        if mine.len() == 1 { "It" } else { "They" },
+                        mm(sticking.round())
+                    ));
+                    dowelled = true;
+                }
+                Some(FastenerKind::Screw) => screwed.extend(mine.iter().cloned()),
+                None => {
+                    if joint.glue {
+                        details.push(if plastic {
+                            format!("Put a small drop of superglue where the {} meets the {}. Keep it away from anything that has to move.", name(&joint.a), name(&joint.b))
+                        } else {
+                            format!("Spread wood glue where the {} meets the {}.", name(&joint.a), name(&joint.b))
+                        });
+                        used.extend(tools(&[if plastic { "Superglue" } else { "Clamps or a helper" }]));
                     }
-                    FastenerKind::Screw => {
-                        let pilot = drill.map_or(3.0, |d| d.hole_mm);
-                        if joint.glue {
-                            details.push(format!("Spread a thin line of {glue} where the two parts will touch."));
-                        }
-                        details.push("Clamp the parts in that position and check the corner with a square.".into());
-                        details.push(format!(
-                            "Put a {} mm bit through each of the {n} holes in the {through} and drill {} mm into the {into}. This stops the wood splitting.",
-                            mm(pilot),
-                            mm((first.depth_into + 1.0).round())
-                        ));
-                        details.push(format!(
-                            "Drive the {n} screws ({}) in through the {} face of the {through}, into the {into}. Stop when each head is flush; any tighter strips the hole.",
-                            hardware.name.to_lowercase(),
-                            face(first, true)
-                        ));
-                        for (i, f) in here.iter().enumerate() {
-                            if let Some(part) = graph.part(&f.through) {
-                                details.push(format!("Screw {}: {}.", i + 1, from_edges(part, f.start, axis_of(f))));
-                            }
-                        }
-                        used.extend(tools(&["Drill", "Screwdriver bit", "Clamps or a helper", "Square"]));
+                    if let Some(hardware) = hardware {
+                        details.push(format!("Fix them with {} × {}, placed where the two parts meet.", joint.count, hardware.name.to_lowercase()));
+                        used.extend(tools(&["Drill", "Screwdriver bit"]));
                     }
                 }
             }
-            (hardware, _) => {
-                if joint.glue {
-                    details.push(if plastic {
-                        "Put a small drop of superglue where the two parts meet. Keep it away from anything that has to move.".to_string()
-                    } else {
-                        "Spread a thin line of wood glue where the two parts will touch.".to_string()
-                    });
-                    used.extend(tools(&[if plastic { "Superglue" } else { "Clamps or a helper" }]));
+            here.extend(mine);
+        }
+        if dowelled {
+            if joints.iter().any(|j| j.glue) {
+                details.push(format!("Spread a thin line of {glue} on the faces that will touch."));
+            }
+            let way = match slide {
+                Some((1, _)) => "Lower",
+                Some((0, s)) if *s > 0.0 => "From the right, slide",
+                Some((0, _)) => "From the left, slide",
+                Some((_, s)) if *s > 0.0 => "From the front, slide",
+                Some(_) => "From the back, slide",
+                None => "Push",
+            };
+            details.push(format!("{way} the {moving_name} straight onto all the dowels at the same time, until there is no gap."));
+            used.extend(tools(&["Mallet", "Clamps or a helper", "Square", "Damp cloth"]));
+        }
+        for (i, f) in screwed.iter_mut().enumerate() {
+            f.number = i as u32 + 1;
+        }
+        if let Some(first) = screwed.first().cloned() {
+            if !dowelled && joints.iter().any(|j| j.glue) {
+                details.push(format!("Spread a thin line of {glue} where the parts will touch."));
+            }
+            details.push("Clamp the parts in position and check the corner with a square.".into());
+            let mut done: Vec<&str> = Vec::new();
+            for f in &screwed {
+                if done.contains(&f.joint.as_str()) {
+                    continue;
                 }
-                if let Some(hardware) = hardware {
-                    details.push(format!("Fix them with {} × {}, placed where the two parts meet.", joint.count, hardware.name.to_lowercase()));
-                    used.extend(tools(&["Drill", "Screwdriver bit"]));
+                done.push(&f.joint);
+                let group: Vec<&Fastener> = screwed.iter().filter(|o| o.joint == f.joint).collect();
+                let material = catalog.material(&f.hardware);
+                let pilot = material.and_then(|m| m.drilling.as_ref()).map_or(3.0, |d| d.hole_mm);
+                let through = name(&f.through);
+                details.push(format!(
+                    "Through the holes in the {through}, drill {} mm pilot holes {} mm into the {}. This stops the wood splitting.",
+                    mm(pilot),
+                    mm((f.depth_into + 1.0).round()),
+                    name(&f.into)
+                ));
+                details.push(format!(
+                    "Drive {} screws ({}) in through the {} face of the {through}. Stop when each head is flush; any tighter strips the hole.",
+                    group.len(),
+                    material.map_or_else(String::new, |m| m.name.to_lowercase()),
+                    face(f, true)
+                ));
+                for screw in group {
+                    if let Some(part) = graph.part(&screw.through) {
+                        details.push(format!("Screw {}: {}.", screw.number, from_edges(part, screw.start, axis_of(screw))));
+                    }
                 }
             }
+            if first.direction[1] > 0.5 {
+                details.push("You drive these from underneath, so rest the work across two chairs or have a helper hold it.".into());
+            }
+            used.extend(tools(&["Drill", "Screwdriver bit", "Clamps or a helper", "Square"]));
         }
-        for id in [&base, &added] {
-            if !placed.contains(id) {
-                placed.push(id.clone());
+        used.sort();
+        used.dedup();
+        for f in &mut here {
+            if let Some(renumbered) = screwed.iter().find(|s| s.joint == f.joint && s.start == f.start) {
+                f.number = renumbered.number;
             }
         }
-        let title = format!("Attach the {} to the {}", added_part.name, base_part.name);
-        assembled.push((title.clone(), here));
+        here.sort_by_key(|f| (f.kind == FastenerKind::Dowel, f.number));
+        let mut title = format!("Attach the {moving_name} to the {fixed_name}");
+        while assembled.iter().any(|a| a.0 == title) {
+            title.push_str(" again");
+        }
+        let closes = case_top.is_some_and(|top| moving.iter().filter_map(|id| graph.part(id).and_then(bounds)).all(|(_, high)| high[1] >= top - 1.0));
+        assembled.push((title.clone(), here, closes));
+        let shown: Vec<String> = fixed.iter().chain(moving).cloned().collect();
         push(
             "assemble",
             title,
             details,
             used,
-            &placed,
-            &[base.clone(), added.clone()],
+            &shown,
+            moving,
             None,
-            if plastic { "The parts are seated and anything meant to move still does." } else { "No gap between the parts, and the corner is square." },
+            if plastic { "The parts are seated and anything meant to move still does." } else { "No gap between the parts, and the corners are square." },
         );
     }
 
@@ -447,16 +501,22 @@ pub fn steps(
         "It stands level and does not rock.",
     );
     for step in &mut out {
-        let found = match step.phase {
-            "drill" => drilled.iter().find(|d| d.0 == step.title),
-            "assemble" => assembled.iter().find(|d| d.0 == step.title),
-            _ => None,
-        };
-        if let Some((_, fasteners)) = found {
-            step.focus = if step.phase == "assemble" { around(fasteners) } else { None };
+        if step.phase == "drill"
+            && let Some((_, fasteners)) = drilled.iter().find(|d| d.0 == step.title)
+        {
+            if fasteners.iter().any(|f| f.kind == FastenerKind::Dowel) {
+                step.details.push("Tip: drill one side of each dowel joint from these measurements, then put dowel centre points in those holes and press the other part against them to mark it. They line up even if you measured a little off.".into());
+                step.tools.push("Dowel centre points".into());
+            }
             step.fasteners = fasteners.clone();
         }
-        step.flipped = step.phase == "assemble" && turned.contains(&step.title);
+        if step.phase == "assemble"
+            && let Some((_, fasteners, closes)) = assembled.iter().find(|a| a.0 == step.title)
+        {
+            step.focus = around(fasteners);
+            step.fasteners = fasteners.clone();
+            step.closes = *closes;
+        }
     }
     out
 }

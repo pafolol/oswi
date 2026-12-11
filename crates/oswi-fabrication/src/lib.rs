@@ -1,3 +1,4 @@
+mod assembly;
 mod cad;
 mod checks;
 mod export;
@@ -72,6 +73,9 @@ pub fn plan(graph: &ProductGraph, catalog: &Catalog) -> Plan {
         catalog.material(id).map(|m| HardwareNeed { material: m.id.clone(), name: m.name.clone(), quantity })
     };
     let hardware: Vec<HardwareNeed> = hardware.into_iter().filter_map(|(id, n)| need(id, n)).collect();
+    if graph.joints.iter().any(|j| j.hardware.as_deref() == Some("dowel-8")) {
+        supplies.push("dowel-centres-8");
+    }
     let supplies: Vec<HardwareNeed> = supplies.into_iter().filter_map(|id| need(id, 1)).collect();
     let steps = steps(graph, catalog, &cuts, &hardware, &supplies);
     Plan { cuts, stock, hardware, supplies, steps }

@@ -143,7 +143,7 @@ export interface FabStep {
   done_when: string;
   fasteners: Fastener[];
   focus: [Vec3, Vec3] | null;
-  flipped: boolean;
+  closes: boolean;
 }
 
 export interface Fastener {

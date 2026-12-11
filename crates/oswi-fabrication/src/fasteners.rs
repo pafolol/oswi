@@ -1,5 +1,4 @@
 use crate::checks::bounds;
-use crate::made_parts;
 use oswi_catalog::{Catalog, Drilling, FastenerKind, Material};
 use oswi_core::fabrication::Joint;
 use oswi_core::graph::Part;
@@ -11,6 +10,7 @@ pub(crate) type Box3 = (Point, Point);
 
 const TOUCH_MM: f32 = 1.0;
 const DRILL_REACH_MM: f32 = 160.0;
+const DRILL_RADIUS_MM: f32 = 25.0;
 const MIN_BITE_MM: f32 = 10.0;
 
 #[derive(Debug, Clone, Serialize)]
@@ -109,6 +109,10 @@ fn warn(rule: &str, message: String, suggestion: &str, parts: &[&Part]) -> Findi
     }
 }
 
+fn fail(rule: &str, message: String, suggestion: &str, parts: &[&Part]) -> Finding {
+    Finding { severity: Severity::Error, ..warn(rule, message, suggestion, parts) }
+}
+
 fn place(joint: &Joint, a: &Part, b: &Part, hardware: &Material, drill: &Drilling, out: &mut Layout) {
     let Some(touch) = contact(a, b) else { return };
     let Some(length) = hardware.length_mm else { return };
@@ -126,7 +130,7 @@ fn place(joint: &Joint, a: &Part, b: &Part, hardware: &Material, drill: &Drillin
             }
             let thick = depth_of(&through.1);
             if thick + MIN_BITE_MM > length {
-                out.findings.push(warn(
+                out.findings.push(fail(
                     "screw_too_short",
                     format!("{} is too short to join {} and {}.", hardware.name, a.name, b.name),
                     "Use a longer screw, or dowels.",
@@ -135,7 +139,7 @@ fn place(joint: &Joint, a: &Part, b: &Part, hardware: &Material, drill: &Drillin
                 return;
             }
             if length - thick >= depth_of(&into.1) {
-                out.findings.push(warn(
+                out.findings.push(fail(
                     "screw_pokes_through",
                     format!("{} would poke out of the far side of {}.", hardware.name, into.0.name),
                     "Use a shorter screw.",
@@ -221,78 +225,12 @@ pub(crate) fn layout(graph: &ProductGraph, catalog: &Catalog) -> Layout {
     out
 }
 
-fn blocks(part: &Part, fastener: &Fastener) -> bool {
+pub(crate) fn blocks(part: &Part, fastener: &Fastener) -> bool {
     let Some((low, high)) = bounds(part) else { return false };
     (0..3).all(|k| {
         let reach = fastener.start[k] - fastener.direction[k] * DRILL_REACH_MM;
         let (from, to) = (fastener.start[k].min(reach), fastener.start[k].max(reach));
-        let pad = if fastener.direction[k] == 0.0 { fastener.diameter } else { 0.0 };
+        let pad = if fastener.direction[k] == 0.0 { DRILL_RADIUS_MM } else { 0.0 };
         to + pad > low[k] + TOUCH_MM && from - pad < high[k] - TOUCH_MM
     })
-}
-
-fn volume(graph: &ProductGraph, id: &str) -> f32 {
-    graph.part(id).and_then(|p| p.resolved.as_ref()).map_or(0.0, |r| r.size.iter().product())
-}
-
-pub(crate) fn base_part(graph: &ProductGraph, catalog: &Catalog) -> Option<String> {
-    made_parts(graph, catalog)
-        .filter(|(p, _)| graph.joints.iter().any(|j| j.a == p.id || j.b == p.id))
-        .map(|(p, _)| p.id.clone())
-        .max_by(|a, b| volume(graph, a).total_cmp(&volume(graph, b)))
-}
-
-pub(crate) fn upside_down(graph: &ProductGraph, catalog: &Catalog) -> bool {
-    let Some(base) = base_part(graph, catalog) else { return false };
-    let centre = |p: &Part| bounds(p).map_or(0.0, |(l, h)| (l[1] + h[1]) / 2.0);
-    let joined: Vec<&Part> = graph
-        .joints
-        .iter()
-        .filter_map(|j| if j.a == base { graph.part(&j.b) } else if j.b == base { graph.part(&j.a) } else { None })
-        .collect();
-    let Some(top) = graph.part(&base) else { return false };
-    let flat = top.resolved.as_ref().is_some_and(|r| r.wall.is_none() && r.size[1] < r.size[0].min(r.size[2]));
-    let below = joined.iter().filter(|p| centre(p) < centre(top)).count();
-    flat && below * 2 > joined.len()
-}
-
-pub(crate) fn order<'a>(graph: &'a ProductGraph, catalog: &Catalog, fasteners: &[Fastener]) -> Vec<(&'a Joint, String, String)> {
-    let mut placed: Vec<String> = base_part(graph, catalog).into_iter().collect();
-    let mut remaining: Vec<&Joint> = graph.joints.iter().collect();
-    let mut out = Vec::new();
-    let needs_drill = |j: &Joint| fasteners.iter().filter(|f| f.joint == j.id && f.kind == FastenerKind::Screw).collect::<Vec<_>>();
-    while !remaining.is_empty() {
-        let connected: Vec<usize> = (0..remaining.len())
-            .filter(|&i| placed.contains(&remaining[i].a) || placed.contains(&remaining[i].b))
-            .collect();
-        let Some(&first) = connected.first() else {
-            let start = &remaining[0];
-            let seed = if volume(graph, &start.a) >= volume(graph, &start.b) { &start.a } else { &start.b };
-            placed.push(seed.clone());
-            continue;
-        };
-        let cost = |i: usize| {
-            let joint = remaining[i];
-            let new: Vec<&Part> = [&joint.a, &joint.b].into_iter().filter(|id| !placed.contains(id)).filter_map(|id| graph.part(id)).collect();
-            let in_the_way = remaining
-                .iter()
-                .filter(|other| other.id != joint.id)
-                .flat_map(|other| needs_drill(other))
-                .filter(|f| new.iter().any(|p| p.id != f.through && p.id != f.into && blocks(p, f)))
-                .count();
-            let blocked_now = needs_drill(joint)
-                .iter()
-                .filter(|f| placed.iter().filter_map(|id| graph.part(id)).any(|p| p.id != f.through && p.id != f.into && blocks(p, f)))
-                .count();
-            (in_the_way, blocked_now, usize::from(needs_drill(joint).is_empty()))
-        };
-        let at = connected.iter().copied().min_by_key(|&i| cost(i)).unwrap_or(first);
-        let joint = remaining.remove(at);
-        let (base, added) = if placed.contains(&joint.a) { (&joint.a, &joint.b) } else { (&joint.b, &joint.a) };
-        out.push((joint, base.clone(), added.clone()));
-        if !placed.contains(added) {
-            placed.push(added.clone());
-        }
-    }
-    out
 }

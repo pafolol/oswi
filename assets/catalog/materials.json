@@ -15,6 +15,7 @@
   { "id": "bracket-corner", "name": "Steel corner brace", "form": "hardware", "description": "L-shaped brace screwed into an inside corner.", "color": "#b0b4b9" },
   { "id": "hinge-butt", "name": "Cabinet hinge", "form": "hardware", "description": "Lets a door or lid swing.", "color": "#b8bcc2" },
   { "id": "grommet-60", "name": "Cable grommet, 60 mm", "form": "hardware", "description": "Plastic ring that finishes a cable hole in a desktop.", "color": "#2f3238" },
+  { "id": "dowel-centres-8", "name": "Dowel centre points, 8 mm", "form": "supply", "description": "Little pins that mark where the matching dowel holes go.", "color": "#a8adb3" },
   { "id": "wood-glue", "name": "Wood glue", "form": "supply", "description": "Makes screwed and dowelled joints much stronger.", "color": "#f2e6b8" },
   { "id": "sandpaper", "name": "Sandpaper set", "form": "supply", "description": "Smooths cut edges.", "color": "#c9945a" },
   { "id": "finish-poly", "name": "Water-based polyurethane", "form": "supply", "description": "Clear coat that protects wood from spills.", "color": "#e9dfc4" }
