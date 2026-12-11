@@ -454,7 +454,8 @@ def parts_box(book, step):
     if step["kind"] == "assemble":
         for f in step["fasteners"]:
             hardware.setdefault(f["hardware"], []).append(f)
-    cells = [("piece", key, found) for key, found in list(pieces.items())[:6]]
+    most = 12 if step["kind"] in ("cut", "print") else 6
+    cells = [("piece", key, found) for key, found in list(pieces.items())[:most]]
     cells += [("hardware", key, found) for key, found in hardware.items()]
     if not cells:
         return

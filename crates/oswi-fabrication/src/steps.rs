@@ -255,6 +255,16 @@ fn group_name(graph: &ProductGraph, ids: &[String]) -> String {
     }
 }
 
+struct Sawn<'a> {
+    cut: &'a CutItem,
+    family: Family,
+    size: String,
+    details: Vec<String>,
+    tools: &'static [&'static str],
+    safety: &'static str,
+    done: &'static str,
+}
+
 pub fn steps(
     graph: &ProductGraph,
     catalog: &Catalog,
@@ -306,6 +316,7 @@ pub fn steps(
         push("gather", "Junta todo lo que necesitas".into(), shopping, Vec::new(), &all, &[], None, "Todo lo de la lista está sobre tu mesa.");
     }
 
+    let mut sawn: Vec<Sawn> = Vec::new();
     for cut in cuts.iter().filter(|c| !is_printed(&c.parts[0])) {
         let count = plural(cut.quantity, "pieza", "piezas");
         let Some(material) = catalog.material(&cut.material) else { continue };
@@ -316,7 +327,7 @@ pub fn steps(
             format!("{count} de {} × {} mm, de {}.", mm(cut.length_mm), mm(cut.width_mm), lower_first(&cut.material_name))
         };
         let label = &cut.label;
-        let (details, used, safety, done): (Vec<String>, &[&str], &str, &str) = match material.family {
+        let (details, used, safety, done): (Vec<String>, &'static [&'static str], &'static str, &'static str) = match material.family {
             Family::Wood => (
                 vec![
                     format!("Corta {count} de {} × {} mm, de {}.", mm(cut.length_mm), mm(cut.width_mm), lower_first(&cut.material_name)),
@@ -369,7 +380,37 @@ pub fn steps(
                 "Cada pieza mide lo indicado arriba, con 1 mm de diferencia como máximo, y no tiene grietas.",
             ),
         };
-        push("cut", format!("Corta la pieza {label}: {}", cut.name), details, tools(used), &cut.parts, &cut.parts, Some(safety), done);
+        sawn.push(Sawn { cut, family: material.family, size, details, tools: used, safety, done });
+    }
+    // Cuts in the same material are one job at the same bench, so they share a step.
+    while !sawn.is_empty() {
+        let family = sawn[0].family;
+        let (mut group, rest): (Vec<Sawn>, Vec<Sawn>) = sawn.into_iter().partition(|s| s.family == family);
+        sawn = rest;
+        if group.len() == 1 {
+            let one = group.remove(0);
+            let title = format!("Corta la pieza {}: {}", one.cut.label, one.cut.name);
+            push("cut", title, one.details, tools(one.tools), &one.cut.parts, &one.cut.parts, Some(one.safety), one.done);
+            continue;
+        }
+        let mut details: Vec<String> = group.iter().map(|s| format!("Pieza {} ({}): {}", s.cut.label, s.cut.name, s.size)).collect();
+        details.push("Escribe su letra en cada pieza apenas la cortes y marca cuál lado es el de arriba y cuál el del frente.".into());
+        details.extend(match family {
+            Family::Wood => Some("¿No tienes sierra? Muchas ferreterías cortan la madera a tu medida.".into()),
+            Family::Metal => Some("Lima los bordes cortados hasta que nada te raspe los dedos.".into()),
+            Family::Textile => Some("En las telas deja 3 cm más por cada orilla para el dobladillo; en cintas y cuerdas, pon cinta en el corte para que no se deshilachen.".into()),
+            Family::Plastic => Some("Deja puesta la película protectora y corta despacio para que no se agriete.".into()),
+        });
+        let parts: Vec<String> = group.iter().flat_map(|s| s.cut.parts.clone()).collect();
+        let what = match family {
+            Family::Wood => "de madera",
+            Family::Metal => "de metal",
+            Family::Textile => "de tela y cuerda",
+            Family::Plastic => "de plástico",
+        };
+        let count: usize = group.iter().map(|s| s.cut.quantity).sum();
+        let first = &group[0];
+        push("cut", format!("Corta las {count} piezas {what}"), details, tools(first.tools), &parts, &parts, Some(first.safety), "Cada pieza mide lo que dice la lista, con 1 mm de diferencia como máximo, y tiene su letra.");
     }
 
     for (part, material) in &made {
@@ -390,24 +431,28 @@ pub fn steps(
         }
     }
 
-    for (part, material) in &made {
-        if material.form == Form::Filament {
-            let size = part.resolved.as_ref().map_or([0.0; 3], |r| r.size);
-            push(
-                "print",
-                format!("Imprime en 3D {}", part.name),
-                vec![
-                    format!("Carga {} y abre el archivo STL de esta pieza en tu software de laminado (slicer).", lower_first(&material.name)),
-                    format!("La pieza mide {} × {} × {} mm, así que la cama de tu impresora debe ser al menos de ese tamaño.", mm(size[0]), mm(size[1]), mm(size[2])),
-                    "¿No tienes impresora? Manda el STL a un servicio de impresión o a un taller maker.".into(),
-                ],
-                tools(&["Impresora 3D", "Software de laminado"]),
-                std::slice::from_ref(&part.id),
-                std::slice::from_ref(&part.id),
-                Some("La boquilla y la cama se calientan lo suficiente para quemarte."),
-                "La impresión está completa, sin capas separadas ni levantadas.",
-            );
-        }
+    let printed: Vec<(&Part, &oswi_catalog::Material)> = made.iter().filter(|(_, m)| m.form == Form::Filament).map(|(p, m)| (*p, *m)).collect();
+    if !printed.is_empty() {
+        let size = |part: &Part| part.resolved.as_ref().map_or([0.0; 3], |r| r.size);
+        let measures = |part: &Part| format!("{} × {} × {} mm", mm(size(part)[0]), mm(size(part)[1]), mm(size(part)[2]));
+        let title = match printed.as_slice() {
+            [(part, _)] => format!("Imprime en 3D {}", part.name),
+            _ => format!("Imprime en 3D las {} piezas", printed.len()),
+        };
+        let mut details: Vec<String> = printed.iter().map(|(part, material)| format!("{}: {}, en {}.", part.name, measures(part), lower_first(&material.name))).collect();
+        details.push("Abre el archivo STL de cada pieza en tu software de laminado (slicer). La cama de tu impresora debe ser al menos del tamaño de la pieza más grande.".into());
+        details.push("¿No tienes impresora? Manda los STL a un servicio de impresión o a un taller maker.".into());
+        let parts: Vec<String> = printed.iter().map(|(p, _)| p.id.clone()).collect();
+        push(
+            "print",
+            title,
+            details,
+            tools(&["Impresora 3D", "Software de laminado"]),
+            &parts,
+            &parts,
+            Some("La boquilla y la cama se calientan lo suficiente para quemarte."),
+            "Las impresiones están completas, sin capas separadas ni levantadas.",
+        );
     }
 
     let mut drilled: Vec<(String, Vec<Fastener>, Vec<Mark>)> = Vec::new();
