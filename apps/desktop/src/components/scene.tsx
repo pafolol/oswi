@@ -113,6 +113,24 @@ export function useGrain(size: Vec3) {
   }, [source, repeat]);
 }
 
+export function Sling({ size }: { size: Vec3 }) {
+  const [length, sag, width] = size;
+  const geometry = useMemo(() => {
+    const across = 40;
+    const cloth = new THREE.PlaneGeometry(length, width, across, 1);
+    const at = cloth.attributes.position;
+    for (let i = 0; i < at.count; i++) {
+      const x = at.getX(i);
+      const z = at.getY(i);
+      at.setXYZ(i, x, sag * ((2 * x) / length) ** 2 - sag / 2, z);
+    }
+    cloth.computeVertexNormals();
+    return cloth;
+  }, [length, sag, width]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  return <primitive object={geometry} attach="geometry" />;
+}
+
 export function SoftBox({ size }: { size: Vec3 }) {
   const [w, h, d] = size;
   const geometry = useMemo(() => new RoundedBoxGeometry(w, h, d, 3, Math.min(0.012, Math.min(w, h, d) * 0.3)), [w, h, d]);

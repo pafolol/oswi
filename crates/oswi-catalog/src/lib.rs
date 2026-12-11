@@ -92,6 +92,8 @@ pub struct Pin {
 pub enum Shape {
     Box,
     Cylinder,
+    /// A hanging cloth: size is [length, depth of the curve, width].
+    Sling,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

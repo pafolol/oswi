@@ -1,5 +1,5 @@
 use crate::{check_project, shopping_list};
-use oswi_catalog::{Catalog, FastenerKind, Form};
+use oswi_catalog::{Catalog, FastenerKind, Form, Shape};
 use oswi_core::graph::{Part, Wire};
 use oswi_core::{ProductGraph, Severity};
 use oswi_fabrication::{Plan, Step, Workshop};
@@ -13,6 +13,7 @@ pub enum GuideStep {
     Gather { id: String },
     Make { id: String, parts: Vec<String> },
     Place { id: String, part: String },
+    Install { id: String, part: String },
     Check { id: String },
     Wire { id: String, wire: String, power: bool },
     Program { id: String },
@@ -26,7 +27,7 @@ fn category<'a>(graph: &ProductGraph, catalog: &'a Catalog, id: &str) -> Option<
 }
 
 fn electronic(graph: &ProductGraph, catalog: &Catalog) -> Vec<GuideStep> {
-    let parts: Vec<&Part> = graph.parts.iter().filter(|p| p.solid.is_none()).collect();
+    let parts: Vec<&Part> = graph.parts.iter().filter(|p| p.solid.is_none() && p.bought.is_none()).collect();
     let powered = |w: &Wire| [&w.from.part, &w.to.part].iter().any(|id| category(graph, catalog, id) == Some("power_source"));
     let made: Vec<String> = parts.iter().filter(|p| p.custom.is_some()).map(|p| p.id.clone()).collect();
     let mut placed = parts.clone();
@@ -52,8 +53,27 @@ fn electronic(graph: &ProductGraph, catalog: &Catalog) -> Vec<GuideStep> {
 
 /// The single build order shared by the app and the printed booklet.
 pub fn guide_order(graph: &ProductGraph, catalog: &Catalog, fabrication: &[Step]) -> Vec<GuideStep> {
+    let mut order = made_order(graph, catalog, fabrication);
+    let installs = graph.parts.iter().filter(|p| p.bought.is_some()).map(|p| GuideStep::Install { id: format!("install-{}", p.id), part: p.id.clone() });
+    let last_check = fabrication.iter().rfind(|s| s.phase == "check").map(|s| s.id.as_str());
+    let end = order
+        .iter()
+        .position(|s| match s {
+            GuideStep::Test { .. } => true,
+            GuideStep::Fab { id } => Some(id.as_str()) == last_check,
+            _ => false,
+        })
+        .unwrap_or(order.len());
+    order.splice(end..end, installs);
+    order
+}
+
+fn made_order(graph: &ProductGraph, catalog: &Catalog, fabrication: &[Step]) -> Vec<GuideStep> {
     let fab = |s: &Step| GuideStep::Fab { id: s.id.clone() };
     let has_electronics = !graph.wires.is_empty() || !graph.firmware.is_empty() || graph.parts.iter().any(|p| p.catalog_id.is_some());
+    if fabrication.is_empty() && !has_electronics {
+        return Vec::new();
+    }
     if !fabrication.is_empty() && !has_electronics {
         return fabrication.iter().map(fab).collect();
     }
@@ -159,6 +179,15 @@ fn pages(graph: &ProductGraph, catalog: &Catalog, plan: Option<&Plan>) -> Vec<Va
                 value["lit"] = json!([part]);
                 value
             }
+            GuideStep::Install { part, .. } => {
+                let note = graph.part(part).and_then(|p| p.bought.as_ref()).map(|b| b.install.clone()).unwrap_or_default();
+                let mut value = page("install", format!("Add the {}", name(part)), vec![note]);
+                placed.push(part.clone());
+                let shown: Vec<&str> = graph.parts.iter().filter(|p| p.solid.is_some()).map(|p| p.id.as_str()).chain(placed.iter().map(String::as_str)).collect();
+                value["show"] = json!(shown);
+                value["lit"] = json!([part]);
+                value
+            }
             GuideStep::Check { .. } if !errors.is_empty() => {
                 let mut value = page("check", "Stop: fix these before wiring", errors.clone());
                 value["safety"] = json!("Wiring it like this could break parts.");
@@ -231,7 +260,8 @@ fn model_parts(graph: &ProductGraph, catalog: &Catalog) -> Vec<Value> {
                 .and_then(|id| catalog.get(id))
                 .map(|c| c.dimensions_mm)
                 .or_else(|| p.custom.as_ref().map(|g| g.size))?;
-            Some(json!({ "id": p.id, "name": p.name, "box": size, "position": p.position, "rotation": p.rotation }))
+            let sling = p.custom.as_ref().is_some_and(|g| g.shape == Shape::Sling);
+            Some(json!({ "id": p.id, "name": p.name, "box": size, "sling": sling, "position": p.position, "rotation": p.rotation }))
         })
         .collect()
 }
@@ -288,7 +318,11 @@ pub fn booklet_job(title: &str, graph: &ProductGraph, catalog: &Catalog, worksho
                 (Some(low), Some(high)) => money(low * l.quantity as f64, high * l.quantity as f64),
                 _ => "no price".into(),
             };
-            let what = if l.material { format!("{}. {}", l.name, l.description) } else { l.name.clone() };
+            let what = match &l.search {
+                Some(search) => format!("{}. Search a store for: {search}", l.name),
+                None if l.material => format!("{}. {}", l.name, l.description),
+                None => l.name.clone(),
+            };
             json!([l.quantity.to_string(), what, price])
         })
         .collect();
@@ -307,7 +341,7 @@ pub fn booklet_job(title: &str, graph: &ProductGraph, catalog: &Catalog, worksho
 
     let mut limits = vec!["Nobody has built or tested this design yet.".to_string()];
     if oswi_fabrication::made_parts(graph, catalog).any(|(_, m)| m.form != Form::Filament) {
-        limits.push("Its strength has not been calculated. Do not stand or sit on it, and add weight gradually.".into());
+        limits.push("Nobody has calculated how much it holds. Before anyone sits, stands or hangs on it, load it with more weight than the heaviest user and check for cracks, sagging or tipping.".into());
     } else if plan.is_some() {
         limits.push("Its strength has not been calculated.".into());
     }

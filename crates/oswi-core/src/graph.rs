@@ -16,6 +16,13 @@ pub struct Geometry {
     pub color: String,
 }
 
+/// Something the user buys ready-made and fits into the product.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct Bought {
+    pub search: String,
+    pub install: String,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Part {
     pub id: String,
@@ -28,6 +35,8 @@ pub struct Part {
     pub solid: Option<Solid>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub resolved: Option<Resolved>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bought: Option<Bought>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]
@@ -73,6 +82,7 @@ pub enum Patch {
     AddAssumption { text: String },
     AddComponent { catalog_id: String, name: Option<String>, position: Option<[f32; 3]> },
     AddMechanicalPart { name: String, geometry: Geometry, position: [f32; 3], rotation: [f32; 3] },
+    AddBoughtPart { name: String, geometry: Geometry, position: [f32; 3], rotation: [f32; 3], bought: Bought },
     MovePart { part_id: String, position: [f32; 3], rotation: Option<[f32; 3]> },
     RemovePart { part_id: String },
     Connect { from: PinRef, to: PinRef, color: Option<String> },
@@ -195,6 +205,7 @@ impl ProductGraph {
                     rotation: [0.0; 3],
                     solid: None,
                     resolved: None,
+                    bought: None,
                 };
                 self.parts.push(part.clone());
                 Ok(vec![EventPayload::ComponentAdded { part }])
@@ -220,6 +231,34 @@ impl ProductGraph {
                     rotation: check_vector(rotation)?,
                     solid: None,
                     resolved: None,
+                    bought: None,
+                };
+                self.parts.push(part.clone());
+                Ok(vec![EventPayload::ComponentAdded { part }])
+            }
+            Patch::AddBoughtPart { name, geometry, position, rotation, bought } => {
+                let name = check_text("name", &name)?;
+                let bought = Bought { search: check_text("search", &bought.search)?, install: check_text("install", &bought.install)? };
+                if geometry.size.iter().any(|s| !s.is_finite() || *s <= 0.0 || *s > 6_000.0) {
+                    return Err(PatchError::Invalid("each size must be between 0 and 6000 mm".into()));
+                }
+                let hex = geometry.color.strip_prefix('#').unwrap_or("");
+                if hex.len() != 6 || !hex.chars().all(|c| c.is_ascii_hexdigit()) {
+                    return Err(PatchError::Invalid("color must look like #aabbcc".into()));
+                }
+                if self.parts.len() >= MAX_PARTS {
+                    return Err(PatchError::Invalid(format!("a project is limited to {MAX_PARTS} parts")));
+                }
+                let part = Part {
+                    id: self.next_id("B"),
+                    name,
+                    catalog_id: None,
+                    custom: Some(geometry),
+                    position: check_vector(position)?,
+                    rotation: check_vector(rotation)?,
+                    solid: None,
+                    resolved: None,
+                    bought: Some(bought),
                 };
                 self.parts.push(part.clone());
                 Ok(vec![EventPayload::ComponentAdded { part }])
@@ -352,6 +391,7 @@ impl ProductGraph {
                     rotation: [0.0; 3],
                     solid: None,
                     resolved: None,
+                    bought: None,
                 };
                 Self::regenerate(catalog, &mut part, solid, &self.parameters)?;
                 part.id = self.next_id("M");

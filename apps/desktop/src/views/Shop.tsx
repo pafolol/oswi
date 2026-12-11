@@ -9,7 +9,9 @@ import { useStore } from "../lib/store";
 import type { ShopLine } from "../lib/types";
 
 function Item({ line }: { line: ShopLine }) {
-  const open = (store: string) => void useStore.getState().run("shop.open", { component: line.catalog_id, store });
+  const projectId = useStore((s) => s.snapshot!.project.id);
+  const open = (store: string) =>
+    void useStore.getState().run("shop.open", line.catalog_id ? { component: line.catalog_id, store } : { id: projectId, part: line.part_ids[0], store });
   return (
     <li className="flex flex-col rounded-3xl bg-raised p-3 shadow-float">
       <div className="relative">
@@ -25,7 +27,7 @@ function Item({ line }: { line: ShopLine }) {
         </p>
       ) : (
         <p className="mt-1 text-muted">
-          {line.catalog_id ? "No price yet" : `Make or find this one${line.size_mm ? `, about ${line.size_mm.map((v) => Math.round(v)).join(" × ")} mm` : ""}`}
+          {line.catalog_id || line.search ? "No price yet" : `Make or find this one${line.size_mm ? `, about ${line.size_mm.map((v) => Math.round(v)).join(" × ")} mm` : ""}`}
         </p>
       )}
       {line.description && <p className="mt-1 line-clamp-2 text-[12.5px] text-muted">{line.description}</p>}
@@ -141,8 +143,8 @@ function Advisor() {
 
 export default function Shop() {
   const list = useShoppingList();
-  const buy = list?.lines.filter((l) => l.catalog_id) ?? [];
-  const make = list?.lines.filter((l) => !l.catalog_id) ?? [];
+  const buy = list?.lines.filter((l) => l.catalog_id || l.search) ?? [];
+  const make = list?.lines.filter((l) => !l.catalog_id && !l.search) ?? [];
   return (
     <div className="flex h-full">
       <div className="board min-w-0 flex-1 overflow-y-auto p-5">

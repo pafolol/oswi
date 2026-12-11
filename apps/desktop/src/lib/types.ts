@@ -31,7 +31,7 @@ export interface Task {
 }
 
 export interface Primitive {
-  shape: "box" | "cylinder";
+  shape: "box" | "cylinder" | "sling";
   size: Vec3;
   position: Vec3;
   rotation: Vec3;
@@ -67,7 +67,8 @@ export interface Part {
   id: string;
   name: string;
   catalog_id: string | null;
-  custom: { shape: "box" | "cylinder"; size: Vec3; color: string } | null;
+  custom: { shape: "box" | "cylinder" | "sling"; size: Vec3; color: string } | null;
+  bought?: { search: string; install: string };
   position: Vec3;
   rotation: Vec3;
   solid?: { shape: "box" | "cylinder" | "extrusion" | "shell"; material: string };
@@ -232,6 +233,7 @@ export type Payload =
   | { type: "TaskStatusChanged"; key: string; status: TaskStatus; summary: string | null }
   | { type: "AgentStarted"; role: RoleId; provider: ProviderKind }
   | { type: "AgentMessage"; role: RoleId; text: string }
+  | { type: "QuestionAsked"; question: string; options: string[] }
   | { type: "AgentFinished"; role: RoleId; ok: boolean; error: string | null }
   | { type: "ToolCalled"; role: RoleId; call_id: string; tool: string; input: Record<string, unknown> }
   | { type: "ToolCompleted"; role: RoleId; call_id: string; ok: boolean; output: string }
@@ -302,6 +304,7 @@ export interface SystemStatus {
 
 export interface ShopLine {
   catalog_id: string | null;
+  search: string | null;
   name: string;
   description: string;
   quantity: number;
@@ -327,7 +330,7 @@ export interface ShoppingList {
 export type GuideStep =
   | { kind: "gather" | "check" | "program" | "test" | "fab"; id: string }
   | { kind: "make"; id: string; parts: string[] }
-  | { kind: "place"; id: string; part: string }
+  | { kind: "place" | "install"; id: string; part: string }
   | { kind: "wire"; id: string; wire: string; power: boolean };
 
 export interface Workshop {

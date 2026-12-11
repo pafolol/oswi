@@ -45,6 +45,7 @@ pub enum EventPayload {
     ValidationCompleted { findings: Vec<Finding> },
     FirmwareCompiled { report: CompileReport },
     ShopMessage { text: String },
+    QuestionAsked { question: String, options: Vec<String> },
     ParameterChanged { parameter: Parameter },
     PartUpdated { part: Part },
     JointAdded { joint: Joint },

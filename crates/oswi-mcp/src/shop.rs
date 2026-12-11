@@ -52,6 +52,8 @@ pub struct Store {
 #[derive(Debug, Serialize)]
 pub struct Line {
     pub catalog_id: Option<String>,
+    /// Store search words for a bought part that is not in the catalog.
+    pub search: Option<String>,
     pub name: String,
     pub description: String,
     pub quantity: usize,
@@ -96,8 +98,9 @@ pub fn shopping_list(graph: &ProductGraph, catalog: &Catalog) -> ShoppingList {
                 }
             }
         }
-        if component.is_some() {
-            for (name, _) in SEARCH {
+        if component.is_some() || part.bought.is_some() {
+            for (name, _) in SEARCH.iter().take(if component.is_some() { 3 } else { 2 }) {
+                let name = *name;
                 if !stores.iter().any(|s| s.store == name) {
                     stores.push(Store { store: name.into(), price: None });
                 }
@@ -106,7 +109,8 @@ pub fn shopping_list(graph: &ProductGraph, catalog: &Catalog) -> ShoppingList {
         lines.push(Line {
             catalog_id: component.map(|c| c.id.clone()),
             name: component.map_or_else(|| part.name.clone(), |c| c.name.clone()),
-            description: component.map(|c| c.description.clone()).unwrap_or_default(),
+            description: component.map(|c| c.description.clone()).or_else(|| part.bought.as_ref().map(|b| b.install.clone())).unwrap_or_default(),
+            search: part.bought.as_ref().map(|b| b.search.clone()),
             quantity: 1,
             part_ids: vec![part.id.clone()],
             size_mm: part.custom.as_ref().map(|g| g.size),
@@ -126,7 +130,7 @@ pub fn shopping_list(graph: &ProductGraph, catalog: &Catalog) -> ShoppingList {
         total_low: total(|l| l.price_low),
         total_high: total(|l| l.price_high),
         budget_usd: graph.budget_usd,
-        parts_without_price: lines.iter().filter(|l| l.catalog_id.is_some() && l.price_low.is_none()).count(),
+        parts_without_price: lines.iter().filter(|l| (l.catalog_id.is_some() || l.search.is_some()) && l.price_low.is_none()).count(),
         lines,
     }
 }
@@ -172,6 +176,7 @@ fn material_lines(graph: &ProductGraph, catalog: &Catalog) -> Vec<Line> {
             }
             Some(Line {
                 catalog_id: Some(id.clone()),
+                search: None,
                 name: material.name.clone(),
                 description: detail,
                 quantity: quantity as usize,
@@ -214,8 +219,11 @@ pub fn store_url(catalog: &Catalog, catalog_id: &str, store: &str) -> Option<Str
     if let Some(source) = price.and_then(|p| p.sources.iter().find(|s| s.store == store)) {
         return source.url.starts_with("https://").then(|| source.url.clone());
     }
+    search_url(price.map_or(name, |p| p.search.as_str()), store)
+}
+
+pub fn search_url(query: &str, store: &str) -> Option<String> {
     let (_, base) = SEARCH.iter().find(|(name, _)| *name == store)?;
-    let query = price.map_or(name, |p| p.search.as_str());
     let encoded: String = query
         .bytes()
         .map(|b| match b {

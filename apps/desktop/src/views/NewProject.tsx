@@ -112,7 +112,7 @@ export function NewProject() {
           {status && !status.authenticated && <p className="mt-2 text-danger">{status.help}</p>}
           <p className="mt-3 text-[12.5px] text-muted">
             {mode === "autopilot"
-              ? "Your team runs the whole plan without stopping. It can only change this project."
+              ? "Your team runs the whole plan without stopping, except to ask about something you didn’t say, like the material. It can only change this project."
               : "You approve the plan before anyone starts."}
           </p>
 

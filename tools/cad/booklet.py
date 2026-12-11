@@ -154,7 +154,12 @@ class Book:
         self.y = 0
         self.shapes = {}
         for part in job["parts"]:
-            if part.get("box"):
+            if part.get("sling"):
+                length, sag, width = part["box"]
+                curve = cq.Workplane("XY").moveTo(-length / 2, sag).threePointArc((0, 0), (length / 2, sag))
+                body = curve.lineTo(length / 2, sag + 6).threePointArc((0, 6), (-length / 2, sag + 6)).close().extrude(width).translate((0, 0, -width / 2))
+                self.shapes[part["id"]] = placed(body, {"rotation": part["rotation"], "position": part["position"]})
+            elif part.get("box"):
                 w, h, d = part["box"]
                 body = cq.Workplane("XY").box(w, h, d, centered=(True, False, True))
                 self.shapes[part["id"]] = placed(body, {"rotation": part["rotation"], "position": part["position"]})

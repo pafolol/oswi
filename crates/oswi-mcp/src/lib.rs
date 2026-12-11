@@ -23,7 +23,7 @@ use uuid::Uuid;
 
 pub use booklet::{GuideStep, booklet_job, guide_order};
 pub use build::{board_of, compile_project};
-pub use shop::{shopping_list, store_url};
+pub use shop::{shopping_list, search_url, store_url};
 pub use tools::definitions;
 
 const COMPILES_PER_SESSION: u32 = 6;

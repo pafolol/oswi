@@ -8,7 +8,7 @@ import { useStore, type Effect } from "../lib/store";
 import type { Component, Fastener, Mark, Part, Primitive, Vec3, Wire } from "../lib/types";
 import { Measures } from "./Measures";
 import { Hardware } from "./Hardware";
-import { Floor, Model, models, paint, SoftBox, Studio, useGrain } from "./scene";
+import { Floor, Model, models, paint, Sling, SoftBox, Studio, useGrain } from "./scene";
 import { Solid, type Drilled } from "./Solid";
 import { Button, Empty } from "./ui";
 
@@ -82,7 +82,13 @@ function Surface({ shape, glow, intensity, transparent, textured }: SurfaceProps
   const grain = useGrain(shape.size);
   return (
     <mesh position={shape.position.map((v) => v * SCALE) as Vec3} rotation={radians(shape.rotation)} castShadow>
-      {shape.shape === "box" ? <SoftBox size={size} /> : <cylinderGeometry args={[size[0] / 2, size[0] / 2, size[1], 48]} />}
+      {shape.shape === "box" ? (
+        <SoftBox size={size} />
+      ) : shape.shape === "sling" ? (
+        <Sling size={size} />
+      ) : (
+        <cylinderGeometry args={[size[0] / 2, size[0] / 2, size[1], 48]} />
+      )}
       <meshStandardMaterial
         color={shape.color}
         metalness={shape.metal ? 0.8 : 0.02}
@@ -94,6 +100,7 @@ function Surface({ shape, glow, intensity, transparent, textured }: SurfaceProps
         transparent={transparent}
         opacity={transparent ? 0.22 : 1}
         depthWrite={!transparent}
+        side={shape.shape === "sling" ? THREE.DoubleSide : THREE.FrontSide}
       />
     </mesh>
   );

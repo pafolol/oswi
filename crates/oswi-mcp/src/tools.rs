@@ -2,7 +2,7 @@ use crate::ToolContext;
 use anyhow::{Result, bail};
 use oswi_catalog::{Catalog, Shape};
 use oswi_core::fabrication::Solid;
-use oswi_core::graph::{Geometry, PinRef};
+use oswi_core::graph::{Bought, Geometry, PinRef};
 use oswi_core::{EventPayload, Patch, Role, TaskStatus};
 use oswi_storage::{NewTask, Origin, Store};
 use serde::Deserialize;
@@ -75,6 +75,18 @@ pub fn definitions(role: Role) -> Vec<Value> {
             "size": vec3, "position": vec3, "rotation": vec3,
             "color": { "type": "string", "description": "Hex such as #3a3f45" }
         }), &["name", "shape", "size", "position"])),
+        ("add_bought_part", "Add something the user buys ready-made and that OSWI cannot manufacture: fabric, a hammock bed, rope, metal tube, springs, a cushion, wheels, a glass panel. It shows in the 3D model, the shopping list and the build guide. Millimetres; position is the base centre. Use shape sling for hanging cloth such as a hammock bed: size is [length, how far the middle hangs below the ends, width] and position is the lowest point. Never use this for a part that can be cut from wood or 3D printed.", object(json!({
+            "name": text,
+            "shape": { "type": "string", "enum": ["box", "cylinder", "sling"] },
+            "size": vec3, "position": vec3, "rotation": vec3,
+            "color": { "type": "string", "description": "Hex such as #c8553d" },
+            "search": { "type": "string", "description": "Words to type into a store to find it, including the size." },
+            "install": { "type": "string", "description": "One or two plain sentences telling a beginner how to fit it." }
+        }), &["name", "shape", "size", "position", "search", "install"])),
+        ("ask_user", "Ask the user one question before planning, with 2 to 5 short answers to pick from. Use it when the request does not say what the product should be made of and more than one material would work. After calling it, end your turn without creating tasks; their answer arrives as the next message.", object(json!({
+            "question": text,
+            "options": { "type": "array", "items": text, "minItems": 2, "maxItems": 5 }
+        }), &["question", "options"])),
         ("move_component", "Move or rotate a part. Millimetres, Y up; rotation in degrees.", object(json!({
             "part_id": text, "position": vec3, "rotation": vec3
         }), &["part_id", "position"])),
@@ -133,6 +145,24 @@ struct AddMechanical {
     position: [f32; 3],
     rotation: Option<[f32; 3]>,
     color: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct AddBought {
+    name: String,
+    shape: Shape,
+    size: [f32; 3],
+    position: [f32; 3],
+    rotation: Option<[f32; 3]>,
+    color: Option<String>,
+    search: String,
+    install: String,
+}
+
+#[derive(Deserialize)]
+struct Question {
+    question: String,
+    options: Vec<String>,
 }
 
 #[derive(Deserialize)]
@@ -255,10 +285,23 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
                     "to": format!("{}.{}", w.to.part, w.to.pin)
                 })).collect::<Vec<_>>(),
                 "firmware_files": graph.firmware.iter().map(|f| &f.path).collect::<Vec<_>>(),
-                "tasks": tasks.iter().map(|t| json!({
+                "build_status": tasks.iter().map(|t| json!({
                     "key": t.key, "title": t.title, "role": t.role, "status": t.status, "summary": t.summary
                 })).collect::<Vec<_>>(),
             }));
+        }
+        "ask_user" => {
+            let a: Question = args(input)?;
+            let question = a.question.trim().to_owned();
+            let options: Vec<String> = a.options.iter().map(|o| o.trim().chars().take(80).collect::<String>()).filter(|o| !o.is_empty()).take(5).collect();
+            if question.is_empty() || question.len() > 300 || options.len() < 2 {
+                bail!("ask one short question with at least two answers");
+            }
+            if store.events_since(project, 0).await?.iter().any(|e| matches!(e.payload, EventPayload::QuestionAsked { .. })) {
+                bail!("you already asked the user a question in this project; decide the rest yourself and record it with add_assumption");
+            }
+            store.append(project, origin, EventPayload::QuestionAsked { question, options }).await?;
+            return Ok(json!({ "ok": true, "next": "End your turn now with one short sentence. The user's answer will arrive as the next message." }));
         }
         "get_shopping_list" => {
             return Ok(json!(crate::shop::shopping_list(&store.graph(project).await?, catalog)));
@@ -361,6 +404,16 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
                 geometry: Geometry { shape: a.shape, size: a.size, color: a.color.unwrap_or_else(|| "#8a9199".into()) },
                 position: a.position,
                 rotation: a.rotation.unwrap_or_default(),
+            }
+        }
+        "add_bought_part" => {
+            let a: AddBought = args(input)?;
+            Patch::AddBoughtPart {
+                name: a.name,
+                geometry: Geometry { shape: a.shape, size: a.size, color: a.color.unwrap_or_else(|| "#b8895a".into()) },
+                position: a.position,
+                rotation: a.rotation.unwrap_or_default(),
+                bought: Bought { search: a.search, install: a.install },
             }
         }
         "move_component" => {

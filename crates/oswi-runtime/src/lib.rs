@@ -40,7 +40,12 @@ struct ParameterValue {
 
 #[derive(Deserialize)]
 struct ShopLink {
-    component: String,
+    #[serde(default)]
+    component: Option<String>,
+    #[serde(default)]
+    id: Option<Uuid>,
+    #[serde(default)]
+    part: Option<String>,
     store: String,
 }
 
@@ -305,7 +310,15 @@ impl App {
             }
             "shop.open" => {
                 let link: ShopLink = params(input)?;
-                let url = oswi_mcp::store_url(&self.engine.catalog, &link.component, &link.store).context("there is no link for that part")?;
+                let url = match (&link.component, link.id, &link.part) {
+                    (Some(component), _, _) => oswi_mcp::store_url(&self.engine.catalog, component, &link.store),
+                    (None, Some(id), Some(part)) => {
+                        let graph = store.graph(id).await?;
+                        graph.part(part).and_then(|p| p.bought.as_ref()).and_then(|b| oswi_mcp::search_url(&b.search, &link.store))
+                    }
+                    _ => None,
+                }
+                .context("there is no link for that part")?;
                 std::process::Command::new("/usr/bin/open").arg(&url).spawn().context("could not open your browser")?;
                 json!(url)
             }

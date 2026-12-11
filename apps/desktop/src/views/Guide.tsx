@@ -165,6 +165,20 @@ function Instructions({ step, hole, onHole }: { step: Step; hole: number; onHole
         </>
       );
     }
+    case "install":
+      return (
+        <>
+          {title(`Add the ${friendly(step.part.name)}`)}
+          <p>{step.part.bought?.install}</p>
+          <p className="rounded-2xl bg-active p-3">
+            <span className="block text-[12px] text-muted">You buy this one. It’s glowing in the picture.</span>
+            {step.part.custom!.size.map((v) => Math.round(v)).join(" × ")} mm
+          </p>
+          <Button variant="secondary" onClick={() => useStore.getState().setView("shop")}>
+            Where to buy it
+          </Button>
+        </>
+      );
     case "check":
       return errors.length && !running ? (
         <>
@@ -262,6 +276,12 @@ function view(all: Step[], index: number, partIds: string[]): BuildStep {
     return { parts, lit, wires: [], wire: null, installed, hardware: { id, fasteners, focus, marks, drilling: phase === "drill" } };
   }
   const placed = all.slice(0, index + 1).flatMap((s) => (s.kind === "place" ? [s.part.id] : []));
+  if (step.kind === "install") {
+    const made = all.flatMap((s) => (s.kind === "fab" ? s.step.parts : s.kind === "place" ? [s.part.id] : []));
+    const added = all.slice(0, index + 1).flatMap((s) => (s.kind === "install" ? [s.part.id] : []));
+    const installed = all.flatMap((s) => (s.kind === "fab" && s.step.phase === "assemble" ? s.step.fasteners : []));
+    return { parts: [...new Set([...made, ...added])], lit: [step.part.id], wires: [], wire: null, installed };
+  }
   const wired = all.slice(0, index + 1).flatMap((s) => (s.kind === "wire" ? [s.wire.id] : []));
   if (step.kind === "place") return { parts: placed, lit: [step.part.id], wires: [], wire: null };
   if (step.kind === "make") return { parts: step.parts.map((p) => p.id), lit: [], wires: [], wire: null };

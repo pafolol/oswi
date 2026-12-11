@@ -4,6 +4,7 @@ export type Step =
   | { kind: "gather"; id: string }
   | { kind: "make"; id: string; parts: Part[] }
   | { kind: "place"; id: string; part: Part }
+  | { kind: "install"; id: string; part: Part }
   | { kind: "check"; id: string }
   | { kind: "wire"; id: string; wire: Wire; power: boolean }
   | { kind: "program"; id: string }
@@ -22,9 +23,10 @@ export function steps(order: GuideStep[], graph: Graph, made: FabStep[]): Step[]
       }
       case "make":
         return [{ ...s, parts: s.parts.flatMap((id) => part(id) ?? []) }];
-      case "place": {
+      case "place":
+      case "install": {
         const found = part(s.part);
-        return found ? [{ ...s, part: found }] : [];
+        return found ? [{ kind: s.kind, id: s.id, part: found }] : [];
       }
       case "wire": {
         const wire = graph.wires.find((w) => w.id === s.wire);
