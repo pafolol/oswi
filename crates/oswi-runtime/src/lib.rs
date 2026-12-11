@@ -5,7 +5,7 @@ pub use oswi_storage::Update;
 
 use anyhow::{Context, Result, bail};
 use oswi_catalog::Catalog;
-use oswi_core::{Mode, Patch, ProviderKind, Role, SharedDesign};
+use oswi_core::{Mode, Patch, ProductGraph, ProviderKind, Role, SharedDesign};
 use oswi_storage::{ManagedPostgres, Origin, Store};
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
@@ -75,26 +75,25 @@ fn params<T: DeserializeOwned>(value: Value) -> Result<T> {
     serde_json::from_value(value).context("invalid request")
 }
 
-const MAX_IMPORT_PARTS: usize = 500;
-const MAX_IMPORT_WIRES: usize = 2_000;
-const MAX_IMPORT_FIRMWARE: usize = 512 * 1024;
+const MAX_PROMPT: usize = 8_000;
 
-/// Checks a shared design is well-formed, within limits, and only uses parts this build knows.
-fn check_import(design: &SharedDesign, catalog: &Catalog) -> Result<()> {
+/// Checks a shared design is well-formed, only uses parts this build knows, and obeys the same rules as
+/// graph patches. Returns the graph to store, with its id counter moved past the ids it already has.
+fn check_import(design: &SharedDesign, catalog: &Catalog) -> Result<ProductGraph> {
     design.check().map_err(anyhow::Error::msg)?;
+    if design.prompt.trim().len() > MAX_PROMPT {
+        bail!("this design's description is too long to import");
+    }
     let graph = &design.graph;
-    if graph.parts.len() > MAX_IMPORT_PARTS || graph.wires.len() > MAX_IMPORT_WIRES {
-        bail!("this design is too big to import");
-    }
-    if graph.firmware.iter().map(|f| f.content.len()).sum::<usize>() > MAX_IMPORT_FIRMWARE {
-        bail!("this design's firmware is too big to import");
-    }
     let unknown: BTreeSet<&str> =
         graph.parts.iter().filter_map(|p| p.catalog_id.as_deref()).filter(|id| catalog.get(id).is_none()).collect();
     if !unknown.is_empty() {
         bail!("this design uses parts this version doesn't know: {}", unknown.into_iter().collect::<Vec<_>>().join(", "));
     }
-    Ok(())
+    graph.validate(catalog).map_err(|e| anyhow::anyhow!("this design can't be imported: {e}"))?;
+    let mut graph = graph.clone();
+    graph.normalize_counter();
+    Ok(graph)
 }
 
 fn project_name(prompt: &str) -> String {
@@ -162,7 +161,7 @@ impl App {
             "projects.create" => {
                 let new: CreateProject = params(input)?;
                 let prompt = new.prompt.trim();
-                if prompt.is_empty() || prompt.len() > 8_000 {
+                if prompt.is_empty() || prompt.len() > MAX_PROMPT {
                     bail!("describe the product in 1 to 8000 characters");
                 }
                 let model = new.model.as_deref().map(str::trim).filter(|m| !m.is_empty());
@@ -179,7 +178,7 @@ impl App {
             }
             "projects.import" => {
                 let import: ImportProject = params(input)?;
-                check_import(&import.design, &self.engine.catalog)?;
+                let graph = check_import(&import.design, &self.engine.catalog)?;
                 let model = import.model.as_deref().map(str::trim).filter(|m| !m.is_empty());
                 if let Some(m) = model
                     && !m.chars().all(|c| c.is_ascii_alphanumeric() || "-._:/[]".contains(c))
@@ -190,7 +189,7 @@ impl App {
                 let name = design.name.trim();
                 let prompt = Some(design.prompt.trim()).filter(|p| !p.is_empty()).unwrap_or(name);
                 let project = store
-                    .create_project_with_graph(name, prompt, import.mode, import.provider, model, design.graph.clone())
+                    .create_project_with_graph(name, prompt, import.mode, import.provider, model, graph)
                     .await?;
                 json!(project)
             }
@@ -319,16 +318,75 @@ mod tests {
         let parts = (0..501).map(|i| part(&format!("p{i}"), None)).collect();
         assert!(check_import(&design(ProductGraph { parts, ..Default::default() }), &catalog).is_err());
 
-        let pin = || PinRef { part: "a".into(), pin: "1".into() };
-        let wires = (0..2001).map(|i| Wire { id: format!("w{i}"), from: pin(), to: pin(), color: "red".into() }).collect();
-        assert!(check_import(&design(ProductGraph { wires, ..Default::default() }), &catalog).is_err());
-
         let firmware = vec![FirmwareFile { path: "main.ino".into(), content: "x".repeat(512 * 1024 + 1) }];
         assert!(check_import(&design(ProductGraph { firmware, ..Default::default() }), &catalog).is_err());
 
         let mut wrong = design(ProductGraph::default());
         wrong.format = "other".into();
         assert!(check_import(&wrong, &catalog).is_err());
+    }
+
+    #[test]
+    fn rejects_coordinates_a_patch_would_reject() {
+        let catalog = Catalog::builtin().unwrap();
+        for bad in [f32::INFINITY, f32::NAN, 1e30, -5_001.0] {
+            let mut moved = part("p1", Some("led-5mm"));
+            moved.position[0] = bad;
+            let graph = ProductGraph { parts: vec![moved], ..Default::default() };
+            assert!(check_import(&design(graph), &catalog).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn rejects_duplicate_ids_and_dangling_wires() {
+        let catalog = Catalog::builtin().unwrap();
+        let parts = vec![part("p1", None), part("p1", None)];
+        assert!(check_import(&design(ProductGraph { parts, ..Default::default() }), &catalog).is_err());
+
+        let pin = |part: &str| PinRef { part: part.into(), pin: "GND".into() };
+        let wire = |id: &str, a: &str, b: &str| Wire { id: id.into(), from: pin(a), to: pin(b), color: "#fff".into() };
+        let parts = vec![part("P1", Some("esp32-devkitc")), part("P2", Some("hc-sr04"))];
+        let ok = ProductGraph { parts: parts.clone(), wires: vec![wire("W3", "P1", "P2")], ..Default::default() };
+        assert!(check_import(&design(ok), &catalog).is_ok());
+        let dangling = ProductGraph { parts: parts.clone(), wires: vec![wire("W3", "P1", "P9")], ..Default::default() };
+        assert!(check_import(&design(dangling), &catalog).is_err());
+        let twice = vec![wire("W3", "P1", "P2"), wire("W3", "P2", "P1")];
+        assert!(check_import(&design(ProductGraph { parts, wires: twice, ..Default::default() }), &catalog).is_err());
+    }
+
+    #[test]
+    fn normalizes_a_missing_counter() {
+        let catalog = Catalog::builtin().unwrap();
+        let graph = ProductGraph { parts: vec![part("P1", None), part("M7", None)], ..Default::default() };
+        assert_eq!(graph.counter, 0);
+        let imported = check_import(&design(graph), &catalog).unwrap();
+        assert_eq!(imported.counter, 7);
+    }
+
+    #[test]
+    fn applies_the_graphs_part_and_firmware_limits() {
+        let catalog = Catalog::builtin().unwrap();
+        let parts = |n: usize| (0..n).map(|i| part(&format!("M{i}"), None)).collect();
+        assert!(check_import(&design(ProductGraph { parts: parts(200), ..Default::default() }), &catalog).is_ok());
+        assert!(check_import(&design(ProductGraph { parts: parts(201), ..Default::default() }), &catalog).is_err());
+
+        let file = |path: &str, size: usize| FirmwareFile { path: path.into(), content: "x".repeat(size) };
+        let firmware = |files| ProductGraph { firmware: files, ..Default::default() };
+        assert!(check_import(&design(firmware(vec![file("src/main.cpp", 200_000)])), &catalog).is_ok());
+        assert!(check_import(&design(firmware(vec![file("src/main.cpp", 200_001)])), &catalog).is_err());
+        for path in ["../x", "/etc/passwd", "a\\b", ""] {
+            assert!(check_import(&design(firmware(vec![file(path, 1)])), &catalog).is_err(), "{path}");
+        }
+    }
+
+    #[test]
+    fn caps_the_prompt_like_project_creation() {
+        let catalog = Catalog::builtin().unwrap();
+        let mut long = design(ProductGraph::default());
+        long.prompt = format!("  {}  ", "p".repeat(8_000));
+        assert!(check_import(&long, &catalog).is_ok());
+        long.prompt = "p".repeat(8_001);
+        assert!(check_import(&long, &catalog).is_err());
     }
 
     #[test]
