@@ -58,8 +58,8 @@ function Instructions({ step }: { step: Step }) {
     case "make":
       return (
         <>
-          {title("Make the pieces that hold it together")}
-          <p>These aren’t sold ready-made. Cut them from stiff card, thin wood or plastic, or 3D print them.</p>
+          {title("Make or find these pieces")}
+          <p>These aren’t in our shop list. Flat plates, walls and brackets you can cut from stiff card, thin wood or plastic, or 3D print. Things like switches or breadboards you buy from an electronics store.</p>
           <ul className="space-y-2">
             {step.parts.map((p) => (
               <li key={p.id} className="rounded-2xl bg-active px-3 py-2">

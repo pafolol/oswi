@@ -25,7 +25,7 @@ function Item({ line }: { line: ShopLine }) {
         </p>
       ) : (
         <p className="mt-1 text-muted">
-          {line.catalog_id ? "No price yet" : `You make this one${line.size_mm ? `, about ${line.size_mm.map((v) => Math.round(v)).join(" × ")} mm` : ""}`}
+          {line.catalog_id ? "No price yet" : `Make or find this one${line.size_mm ? `, about ${line.size_mm.map((v) => Math.round(v)).join(" × ")} mm` : ""}`}
         </p>
       )}
       {line.description && <p className="mt-1 line-clamp-2 text-[12.5px] text-muted">{line.description}</p>}
@@ -126,7 +126,7 @@ function Advisor() {
           className="selectable field-sizing-content max-h-32 flex-1 resize-none bg-transparent py-1 outline-none placeholder:text-faint"
         />
         {busy ? (
-          <Button variant="secondary" className="w-8 !px-0" onClick={() => void useStore.getState().run("shop.stop", { id: projectId })} aria-label="Stop">
+          <Button variant="secondary" className="w-8 !px-0" onClick={() => void useStore.getState().run("shop.stop", { id: projectId }).then(() => useStore.getState().refresh())} aria-label="Stop">
             <Square size={10} fill="currentColor" />
           </Button>
         ) : (
@@ -169,7 +169,7 @@ export default function Shop() {
             </ul>
             {make.length > 0 && (
               <>
-                <h2 className="mt-6 mb-3 text-[17px] font-semibold">Pieces you make yourself</h2>
+                <h2 className="mt-6 mb-3 text-[17px] font-semibold">Pieces to make or find</h2>
                 <ul className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-4">
                   {make.map((line) => (
                     <Item key={line.part_ids[0]} line={line} />
