@@ -64,4 +64,12 @@ final class PlacementMathTests: XCTestCase {
         XCTAssertEqual(PlacementMath.clampScale(2), 2)
         XCTAssertEqual(PlacementMath.clampScale(100), 30)
     }
+
+    func testScaleLabelIsAMultiplier() {
+        XCTAssertEqual(PlacementMath.scaleLabel(2.4), "×2.4")
+        XCTAssertEqual(PlacementMath.scaleLabel(1.237), "×1.2")
+        XCTAssertEqual(PlacementMath.scaleLabel(0.5), "×0.5")
+        XCTAssertEqual(PlacementMath.scaleLabel(15.04), "×15.0")
+        XCTAssertNil(PlacementMath.scaleLabel(1.04), "rounds to ×1.0, so it's real size")
+    }
 }

@@ -68,6 +68,12 @@ enum PlacementMath {
     /// Pinch and +/- stay between 10 % and 30×: past that the model vanishes or swallows the room.
     static func clampScale(_ scale: Float) -> Float { min(max(scale, 0.1), 30) }
 
+    /// "×2.4", "×0.5": scale rounded to a tenth; nil when that reads as real size (×1.0).
+    static func scaleLabel(_ scale: Float) -> String? {
+        let tenths = Int((scale * 10).rounded())
+        return tenths == 10 ? nil : "×\(tenths / 10).\(tenths % 10)"
+    }
+
     /// One tap of the + / − buttons.
     static let zoomStep: Float = 1.25
 
@@ -101,7 +107,7 @@ final class ARHud: ObservableObject {
     @Published var extents: SIMD3<Float> = .zero
     let dimLabels = DimLabelStore()
     /// Set only when the user has pinched the model away from its real size.
-    @Published var scalePercent: Int?
+    @Published var scaleLabel: String?
     /// Tiny part currently shown at ~15 cm.
     @Published var enlarged = false
     /// True from tap until the drop has settled: move/turn/scale animations would fight it.
@@ -208,7 +214,7 @@ struct ARProjectView: View {
             }
             VStack(spacing: 10) {
                 topRow
-                let scaled = hud.scalePercent != nil
+                let scaled = hud.scaleLabel != nil
                 if hud.placed, scaled || PlacementMath.isTiny(hud.extents) {
                     Button {
                         scaled ? hud.resetSize(reduceMotion: reduceMotion) : hud.toggleSize(reduceMotion: reduceMotion)
@@ -220,15 +226,14 @@ struct ARProjectView: View {
                     .buttonStyle(ARControlStyle())
                     .accessibilityHint(scaled ? "Vuelve al tamaño real" : "Agranda la pieza a unos 15 centímetros")
                 }
-                if hud.showDims, let percent = hud.scalePercent {
-                    let now = scaledSize(percent)
-                    Label("Escala \(percent) % · ahora \(now)", systemImage: "arrow.up.left.and.arrow.down.right")
+                if hud.showDims, let label = hud.scaleLabel {
+                    Label(label, systemImage: "arrow.up.left.and.arrow.down.right")
                         .font(Theme.rounded(14))
                         .monospacedDigit()
                         .foregroundStyle(Theme.ink)
                         .padding(.horizontal, 12).padding(.vertical, 7)
                         .background(Theme.butter, in: .capsule)
-                        .accessibilityLabel("Escala al \(percent) por ciento, ahora mide \(now). Las cotas y la copia transparente son del tamaño real.")
+                        .accessibilityLabel("Escala \(label.dropFirst()) veces. Las cotas y la copia transparente son del tamaño real.")
                 }
                 Spacer()
                 Text(status)
@@ -241,16 +246,10 @@ struct ARProjectView: View {
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
-            .animation(reduceMotion ? nil : .snappy, value: hud.scalePercent)
+            .animation(reduceMotion ? nil : .snappy, value: hud.scaleLabel)
             if hud.placed { zoomButtons }
         }
         .sheet(item: $shot) { ActivitySheet(image: $0.image).presentationDetents([.medium, .large]) }
-    }
-
-    /// Width × depth × height of the model as currently scaled, e.g. "16.6 × 12.7 × 2.9 cm".
-    private func scaledSize(_ percent: Int) -> String {
-        let mm = hud.extents * 1000 * Float(percent) / 100
-        return [mm.x, mm.z, mm.y].map { unit.value(Double($0)) }.joined(separator: " × ") + " " + unit.rawValue
     }
 
     private var topRow: some View {
@@ -713,9 +712,9 @@ private struct ARProjectContainer: UIViewRepresentable {
             if let pending, anchor?.isAnchored == true || Date() > pending.deadline { reveal(model, pending) }
             if !hud.locked {
                 let scale = model.scale.x
-                let percent = abs(scale - 1) > 0.02 ? Int((scale * 100).rounded()) : nil
-                if hud.scalePercent != percent {
-                    hud.scalePercent = percent
+                let label = PlacementMath.scaleLabel(scale)
+                if hud.scaleLabel != label {
+                    hud.scaleLabel = label
                     if let realBounds { Self.setTouchBox(model, bounds: realBounds, scale: scale) }
                 }
                 if hud.enlarged != (scale > 1.02) { hud.enlarged = scale > 1.02 }
@@ -723,7 +722,7 @@ private struct ARProjectContainer: UIViewRepresentable {
             dims?.isEnabled = hud.showDims
             if let sizeGhost {
                 let scale = model.scale.x
-                sizeGhost.isEnabled = !hud.locked && pending == nil && abs(scale - 1) > 0.02 // same threshold as the scale chip
+                sizeGhost.isEnabled = !hud.locked && pending == nil && hud.scaleLabel != nil // shown with the scale chip
                 if sizeGhost.isEnabled {
                     sizeGhost.orientation = model.orientation
                     let offset = PlacementMath.ghostOffset(minX: spanX.min, maxX: spanX.max, factor: scale)
