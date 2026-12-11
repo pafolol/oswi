@@ -1,0 +1,75 @@
+{
+  "id": "led-5mm",
+  "name": "5 mm LED",
+  "manufacturer": "Generic",
+  "category": "led",
+  "description": "Indicator LED. Needs a series resistor.",
+  "dimensions_mm": [
+    5,
+    9,
+    5
+  ],
+  "pins": [
+    {
+      "name": "A",
+      "kind": "passive",
+      "position": [
+        -1.27,
+        0,
+        0
+      ],
+      "required": true
+    },
+    {
+      "name": "K",
+      "kind": "passive",
+      "position": [
+        1.27,
+        0,
+        0
+      ],
+      "required": true
+    }
+  ],
+  "geometry": [
+    {
+      "shape": "cylinder",
+      "size": [
+        5,
+        7,
+        5
+      ],
+      "position": [
+        0,
+        4.5,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#e5484d"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        5.8,
+        1,
+        5.8
+      ],
+      "position": [
+        0,
+        0.8,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": "#c93c41"
+    }
+  ],
+  "verification": "unverified"
+}

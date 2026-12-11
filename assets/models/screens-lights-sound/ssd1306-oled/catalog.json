@@ -1,0 +1,115 @@
+{
+  "id": "ssd1306-oled",
+  "name": "0.96 inch SSD1306 OLED, I2C",
+  "manufacturer": "Generic",
+  "category": "display",
+  "description": "128 × 64 monochrome OLED module on the I2C bus.",
+  "dimensions_mm": [
+    27,
+    4,
+    27
+  ],
+  "pins": [
+    {
+      "name": "GND",
+      "kind": "ground",
+      "position": [
+        -3.81,
+        1.6,
+        -11.5
+      ],
+      "required": true
+    },
+    {
+      "name": "VCC",
+      "kind": "power_in",
+      "position": [
+        -1.27,
+        1.6,
+        -11.5
+      ],
+      "voltage": 3.3,
+      "max_voltage": 5.5,
+      "required": true
+    },
+    {
+      "name": "SCL",
+      "kind": "digital_in",
+      "position": [
+        1.27,
+        1.6,
+        -11.5
+      ],
+      "max_voltage": 5.5,
+      "functions": [
+        "i2c_scl"
+      ]
+    },
+    {
+      "name": "SDA",
+      "kind": "digital_io",
+      "position": [
+        3.81,
+        1.6,
+        -11.5
+      ],
+      "max_voltage": 5.5,
+      "functions": [
+        "i2c_sda"
+      ]
+    }
+  ],
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        27,
+        1.6,
+        27
+      ],
+      "position": [
+        0,
+        0.8,
+        0
+      ],
+      "color": "#1b4f9c"
+    },
+    {
+      "shape": "box",
+      "size": [
+        26,
+        1.8,
+        15
+      ],
+      "position": [
+        0,
+        2.5,
+        1
+      ],
+      "color": "#05070a"
+    },
+    {
+      "shape": "box",
+      "size": [
+        22,
+        0.2,
+        11
+      ],
+      "position": [
+        0,
+        3.5,
+        1
+      ],
+      "color": "#123a5c"
+    }
+  ],
+  "verification": "unverified",
+  "protocols": [
+    "i2c"
+  ],
+  "i2c_address": 60,
+  "supply_current_ma": 20,
+  "references": [
+    "https://cdn-shop.adafruit.com/datasheets/SSD1306.pdf"
+  ]
+}

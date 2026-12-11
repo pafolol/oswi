@@ -1,0 +1,161 @@
+{
+  "id": "led-strip",
+  "name": "Addressable RGB LED strip",
+  "manufacturer": "Generic",
+  "category": "led",
+  "description": "Five-pixel length of 5 V single-wire RGB tape, cut at both ends.",
+  "dimensions_mm": [
+    83.33,
+    1.88,
+    10
+  ],
+  "pins": [
+    {
+      "name": "5V",
+      "kind": "power_in",
+      "position": [
+        -40.415,
+        0.39,
+        -3
+      ],
+      "required": true
+    },
+    {
+      "name": "DIN",
+      "kind": "digital_in",
+      "position": [
+        -40.415,
+        0.39,
+        0
+      ],
+      "required": true
+    },
+    {
+      "name": "GND",
+      "kind": "ground",
+      "position": [
+        -40.415,
+        0.39,
+        3
+      ],
+      "required": true
+    },
+    {
+      "name": "5V_OUT",
+      "kind": "power_out",
+      "position": [
+        40.415,
+        0.39,
+        -3
+      ],
+      "required": true
+    },
+    {
+      "name": "DOUT",
+      "kind": "digital_out",
+      "position": [
+        40.415,
+        0.39,
+        0
+      ],
+      "required": true
+    },
+    {
+      "name": "GND_OUT",
+      "kind": "ground",
+      "position": [
+        40.415,
+        0.39,
+        3
+      ],
+      "required": true
+    }
+  ],
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        83.33,
+        0.34,
+        10
+      ],
+      "position": [
+        0,
+        0.17,
+        0
+      ],
+      "color": "#e3dfce"
+    },
+    {
+      "shape": "box",
+      "size": [
+        5,
+        1.54,
+        5
+      ],
+      "position": [
+        -33.332,
+        1.11,
+        0
+      ],
+      "color": "#ebe7d6"
+    },
+    {
+      "shape": "box",
+      "size": [
+        5,
+        1.54,
+        5
+      ],
+      "position": [
+        -16.666,
+        1.11,
+        0
+      ],
+      "color": "#ebe7d6"
+    },
+    {
+      "shape": "box",
+      "size": [
+        5,
+        1.54,
+        5
+      ],
+      "position": [
+        0.0,
+        1.11,
+        0
+      ],
+      "color": "#ebe7d6"
+    },
+    {
+      "shape": "box",
+      "size": [
+        5,
+        1.54,
+        5
+      ],
+      "position": [
+        16.666,
+        1.11,
+        0
+      ],
+      "color": "#ebe7d6"
+    },
+    {
+      "shape": "box",
+      "size": [
+        5,
+        1.54,
+        5
+      ],
+      "position": [
+        33.332,
+        1.11,
+        0
+      ],
+      "color": "#ebe7d6"
+    }
+  ],
+  "verification": "unverified"
+}

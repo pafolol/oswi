@@ -1,0 +1,79 @@
+{
+  "id": "buzzer",
+  "name": "5 V active buzzer",
+  "manufacturer": "Generic",
+  "category": "actuator",
+  "description": "Polarized two-lead magnetic sounder with an internal oscillator.",
+  "dimensions_mm": [
+    12,
+    12.008,
+    12
+  ],
+  "pins": [
+    {
+      "name": "+",
+      "kind": "power_in",
+      "position": [
+        -3.8,
+        0,
+        0
+      ],
+      "required": true
+    },
+    {
+      "name": "-",
+      "kind": "ground",
+      "position": [
+        3.8,
+        0,
+        0
+      ],
+      "required": true
+    }
+  ],
+  "geometry": [
+    {
+      "shape": "cylinder",
+      "size": [
+        12,
+        8,
+        12
+      ],
+      "position": [
+        0,
+        8,
+        0
+      ],
+      "color": "#24272a"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        0.54,
+        4,
+        0.54
+      ],
+      "position": [
+        -3.8,
+        2,
+        0
+      ],
+      "color": "#bfc5c9"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        0.54,
+        4,
+        0.54
+      ],
+      "position": [
+        3.8,
+        2,
+        0
+      ],
+      "color": "#bfc5c9"
+    }
+  ],
+  "verification": "unverified"
+}

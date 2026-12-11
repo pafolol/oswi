@@ -1,0 +1,135 @@
+{
+  "id": "tft-24",
+  "name": "2.4 inch SPI TFT",
+  "manufacturer": "Generic",
+  "category": "display",
+  "description": "ILI9341-compatible 320 \u00d7 240 display with a four-wire SPI interface and separate backlight supply.",
+  "dimensions_mm": [
+    68,
+    6.6,
+    50
+  ],
+  "pins": [
+    {
+      "name": "VCC",
+      "kind": "power_in",
+      "position": [
+        -10.16,
+        6.6,
+        -22.65
+      ],
+      "required": true
+    },
+    {
+      "name": "GND",
+      "kind": "ground",
+      "position": [
+        -7.62,
+        6.6,
+        -22.65
+      ],
+      "required": true
+    },
+    {
+      "name": "CS",
+      "kind": "digital_in",
+      "position": [
+        -5.08,
+        6.6,
+        -22.65
+      ],
+      "required": true
+    },
+    {
+      "name": "RESET",
+      "kind": "digital_in",
+      "position": [
+        -2.54,
+        6.6,
+        -22.65
+      ],
+      "required": true
+    },
+    {
+      "name": "DC",
+      "kind": "digital_in",
+      "position": [
+        0.0,
+        6.6,
+        -22.65
+      ],
+      "required": true
+    },
+    {
+      "name": "MOSI",
+      "kind": "digital_in",
+      "position": [
+        2.54,
+        6.6,
+        -22.65
+      ],
+      "required": true
+    },
+    {
+      "name": "SCK",
+      "kind": "digital_in",
+      "position": [
+        5.08,
+        6.6,
+        -22.65
+      ],
+      "required": true
+    },
+    {
+      "name": "LED",
+      "kind": "power_in",
+      "position": [
+        7.62,
+        6.6,
+        -22.65
+      ],
+      "required": true
+    },
+    {
+      "name": "MISO",
+      "kind": "digital_out",
+      "position": [
+        10.16,
+        6.6,
+        -22.65
+      ],
+      "required": true
+    }
+  ],
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        68,
+        1.6,
+        50
+      ],
+      "position": [
+        0,
+        0.8,
+        0
+      ],
+      "color": "#963b34"
+    },
+    {
+      "shape": "box",
+      "size": [
+        54.9,
+        2.74,
+        40.3
+      ],
+      "position": [
+        -1.9,
+        2.97,
+        2
+      ],
+      "color": "#20272b"
+    }
+  ],
+  "verification": "unverified"
+}
