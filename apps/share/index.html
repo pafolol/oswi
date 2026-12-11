@@ -64,7 +64,7 @@ nav .btn{min-height:42px;padding:0 18px;font-size:15px}
 .mac .base{height:16px;margin:0 -5%;background:linear-gradient(#e4e6ea,#9b9ea5);border-radius:0 0 22px 22px}
 .iph{aspect-ratio:1206/2622;border:8px solid #16171a;border-radius:38px;overflow:hidden;background:#fff;box-shadow:0 24px 50px #2a1f6a33;position:relative}
 .iph img{width:100%;height:100%;object-fit:cover}
-.devices .iph{position:absolute;right:0;bottom:-6%;width:24%}
+.devices .iph{position:absolute;right:0;bottom:18px;width:24%}
 
 .stats{background:var(--ink);color:#fff}
 .stats .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;padding-block:34px}
@@ -75,11 +75,12 @@ nav .btn{min-height:42px;padding:0 18px;font-size:15px}
 .roster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:40px}
 .mate{border-radius:26px;padding:22px 22px 24px;background:var(--c);color:var(--t,#16161f);display:grid;grid-template-columns:96px minmax(0,1fr);gap:4px 18px;align-items:center;box-shadow:0 6px 0 var(--d)}
 .mate .pet{width:96px;grid-row:span 2}
-.mate h3{font-size:24px}
-.mate .role{font:800 14px Nunito,sans-serif;opacity:.75}
+.mate h3{font-size:24px;align-self:end}
+.mate .role{font:800 14px Nunito,sans-serif;opacity:.75;align-self:start}
 .mate p{grid-column:1/-1;margin:12px 0 0;font-size:15.5px;line-height:1.5}
 
 .row{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,72px);align-items:center;margin-top:clamp(48px,6vw,80px)}
+.row:nth-of-type(even){grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
 .row:nth-of-type(even) .shot{order:-1}
 .who{display:flex;align-items:center;gap:12px;margin-bottom:14px}
 .who .pet{width:54px}
@@ -126,8 +127,8 @@ footer{background:var(--ink);color:#a9a6ba;font-size:14px;padding-block:24px}
 footer .wrap{display:flex;gap:12px 24px;flex-wrap:wrap;justify-content:space-between}
 
 @media(max-width:900px){.roster{grid-template-columns:repeat(2,minmax(0,1fr))}.ios .wrap,.faq .wrap{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:760px){.row{grid-template-columns:minmax(0,1fr)}.row .shot,.row:nth-of-type(even) .shot{order:-1}.stats .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}nav .links{display:none}}
-@media(max-width:560px){.roster{grid-template-columns:minmax(0,1fr)}.devices{padding-right:18%}.devices .iph{width:30%;border-width:5px;border-radius:22px}.mac .scr{border-width:6px}}
+@media(max-width:760px){.row,.row:nth-of-type(even){grid-template-columns:minmax(0,1fr)}.row .shot,.row:nth-of-type(even) .shot{order:-1}.stats .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}nav .links{display:none}}
+@media(max-width:560px){.roster{grid-template-columns:minmax(0,1fr)}.devices{padding-right:18%;margin-top:84px}.devices .iph{width:30%;border-width:5px;border-radius:22px}.mac .scr{border-width:6px}.fb{grid-template-columns:minmax(0,1fr) 60px;padding-left:20px}.fb .pet{width:60px}.ios .phone{max-width:250px}}
 @media(prefers-reduced-motion:no-preference){.hero .pets .pet{animation:hop 2.4s ease-in-out infinite;animation-delay:calc(var(--i)*.18s)}@keyframes hop{0%,70%,100%{transform:translateY(0)}80%{transform:translateY(-12px)}}}
 </style>
 </head>
