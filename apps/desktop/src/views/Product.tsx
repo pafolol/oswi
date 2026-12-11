@@ -1,6 +1,7 @@
 import { Findings } from "../components/Findings";
 import { PartCard } from "../components/PartCard";
 import { Presence } from "../components/Presence";
+import { ShareDialog } from "../components/ShareDialog";
 import Viewport from "../components/Viewport";
 import { useStore } from "../lib/store";
 
@@ -11,6 +12,7 @@ export default function Product() {
       <Viewport />
       <Presence />
       <Findings />
+      <ShareDialog />
       {part && <PartCard key={part.id} part={part} />}
     </div>
   );
