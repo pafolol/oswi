@@ -1,6 +1,9 @@
 import type { Component } from "../lib/types";
+import { illustrations } from "./partIllustrations";
 
 export function PartArt({ component, width, height }: { component: Component; width: number; height: number }) {
+  const art = illustrations[component.id];
+  if (art) return <svg width={width} height={height} viewBox="0 0 160 110" aria-hidden>{art}</svg>;
   const [w, , d] = component.dimensions_mm;
   const pad = Math.max(w, d) * 0.12;
   const shapes = [...component.geometry].sort((a, b) => a.position[1] + a.size[1] / 2 - (b.position[1] + b.size[1] / 2));
