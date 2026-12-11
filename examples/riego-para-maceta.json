@@ -1,0 +1,377 @@
+{
+  "format": "oswi.design",
+  "version": 1,
+  "name": "Riego para una maceta",
+  "prompt": "Un riego por pulsos cortos que se activa cuando una sonda capacitiva detecta tierra seca.",
+  "graph": {
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "Tras encender o reiniciar, la bomba permanece apagada hasta calibrar la sonda y enviar a en el monitor serie."
+      },
+      {
+        "id": "R2",
+        "text": "Con la bomba sumergida y el sistema armado, tres lecturas secas seguidas provocan un riego de un segundo."
+      },
+      {
+        "id": "R3",
+        "text": "En tierra húmeda la bomba se queda apagada. Envía x para desarmar y apagarla."
+      }
+    ],
+    "assumptions": [
+      "Bomba de CC de dos cables de 3–6 V. Verifica que su corriente de arranque sea admisible para tu TB6612FNG.",
+      "La bomba va en el depósito y solo la parte recubierta de la sonda entra en la tierra. La base, los conectores y el USB quedan secos.",
+      "Usa cuatro AA alcalinas para la bomba y USB para el Arduino. Los dos cables de la bomba van al canal A, incluso el marcado GND."
+    ],
+    "parts": [
+      {
+        "id": "base",
+        "name": "Base seca de plástico rígido",
+        "catalog_id": null,
+        "custom": {
+          "shape": "box",
+          "size": [
+            145,
+            4,
+            125
+          ],
+          "color": "#d9e2da"
+        },
+        "position": [
+          -26,
+          0,
+          1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "uno",
+        "name": "Arduino Uno",
+        "catalog_id": "arduino-uno-r3",
+        "custom": null,
+        "position": [
+          -54,
+          4,
+          25
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "driver",
+        "name": "Puente H de la bomba",
+        "catalog_id": "tb6612fng",
+        "custom": null,
+        "position": [
+          15,
+          4,
+          16
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "cells",
+        "name": "Portapilas de la bomba",
+        "catalog_id": "battery-4aa",
+        "custom": null,
+        "position": [
+          -53,
+          4,
+          -35
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "cap",
+        "name": "Capacitor de 100 µF y 16 V",
+        "catalog_id": "capacitor",
+        "custom": null,
+        "position": [
+          15,
+          4,
+          -2
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "probe",
+        "name": "Sonda de tierra capacitiva",
+        "catalog_id": "soil-moisture",
+        "custom": null,
+        "position": [
+          82,
+          5,
+          -33
+        ],
+        "rotation": [
+          0,
+          0,
+          -90
+        ]
+      },
+      {
+        "id": "pump",
+        "name": "Bomba sumergible de 3–6 V",
+        "catalog_id": "water-pump-mini",
+        "custom": null,
+        "position": [
+          82,
+          0,
+          35
+        ],
+        "rotation": [
+          0,
+          90,
+          0
+        ]
+      }
+    ],
+    "wires": [
+      {
+        "id": "W1",
+        "from": {
+          "part": "uno",
+          "pin": "5V"
+        },
+        "to": {
+          "part": "probe",
+          "pin": "VCC"
+        },
+        "color": "#dc2d37"
+      },
+      {
+        "id": "W2",
+        "from": {
+          "part": "uno",
+          "pin": "GND"
+        },
+        "to": {
+          "part": "probe",
+          "pin": "GND"
+        },
+        "color": "#141414"
+      },
+      {
+        "id": "W3",
+        "from": {
+          "part": "probe",
+          "pin": "AO"
+        },
+        "to": {
+          "part": "uno",
+          "pin": "A0"
+        },
+        "color": "#ebc81e"
+      },
+      {
+        "id": "W4",
+        "from": {
+          "part": "uno",
+          "pin": "5V"
+        },
+        "to": {
+          "part": "driver",
+          "pin": "VCC"
+        },
+        "color": "#dc2d37"
+      },
+      {
+        "id": "W5",
+        "from": {
+          "part": "uno",
+          "pin": "GND"
+        },
+        "to": {
+          "part": "driver",
+          "pin": "GND"
+        },
+        "color": "#141414"
+      },
+      {
+        "id": "W6",
+        "from": {
+          "part": "uno",
+          "pin": "D4"
+        },
+        "to": {
+          "part": "driver",
+          "pin": "STBY"
+        },
+        "color": "#8750dc"
+      },
+      {
+        "id": "W7",
+        "from": {
+          "part": "uno",
+          "pin": "D9"
+        },
+        "to": {
+          "part": "driver",
+          "pin": "PWMA"
+        },
+        "color": "#286ee6"
+      },
+      {
+        "id": "W8",
+        "from": {
+          "part": "uno",
+          "pin": "5V"
+        },
+        "to": {
+          "part": "driver",
+          "pin": "AIN1"
+        },
+        "color": "#dc2d37"
+      },
+      {
+        "id": "W9",
+        "from": {
+          "part": "uno",
+          "pin": "GND"
+        },
+        "to": {
+          "part": "driver",
+          "pin": "AIN2"
+        },
+        "color": "#141414"
+      },
+      {
+        "id": "W10",
+        "from": {
+          "part": "uno",
+          "pin": "GND"
+        },
+        "to": {
+          "part": "driver",
+          "pin": "BIN1"
+        },
+        "color": "#141414"
+      },
+      {
+        "id": "W11",
+        "from": {
+          "part": "uno",
+          "pin": "GND"
+        },
+        "to": {
+          "part": "driver",
+          "pin": "BIN2"
+        },
+        "color": "#141414"
+      },
+      {
+        "id": "W12",
+        "from": {
+          "part": "uno",
+          "pin": "GND"
+        },
+        "to": {
+          "part": "driver",
+          "pin": "PWMB"
+        },
+        "color": "#141414"
+      },
+      {
+        "id": "W13",
+        "from": {
+          "part": "driver",
+          "pin": "AO1"
+        },
+        "to": {
+          "part": "pump",
+          "pin": "V+"
+        },
+        "color": "#dc2d37"
+      },
+      {
+        "id": "W14",
+        "from": {
+          "part": "driver",
+          "pin": "AO2"
+        },
+        "to": {
+          "part": "pump",
+          "pin": "GND"
+        },
+        "color": "#141414"
+      },
+      {
+        "id": "W15",
+        "from": {
+          "part": "driver",
+          "pin": "VM"
+        },
+        "to": {
+          "part": "cap",
+          "pin": "+"
+        },
+        "color": "#dc2d37"
+      },
+      {
+        "id": "W16",
+        "from": {
+          "part": "driver",
+          "pin": "GND"
+        },
+        "to": {
+          "part": "cap",
+          "pin": "-"
+        },
+        "color": "#141414"
+      },
+      {
+        "id": "W17",
+        "from": {
+          "part": "cells",
+          "pin": "V+"
+        },
+        "to": {
+          "part": "driver",
+          "pin": "VM"
+        },
+        "color": "#dc2d37"
+      },
+      {
+        "id": "W18",
+        "from": {
+          "part": "cells",
+          "pin": "GND"
+        },
+        "to": {
+          "part": "driver",
+          "pin": "GND"
+        },
+        "color": "#141414"
+      }
+    ],
+    "firmware": [
+      {
+        "path": "riego_para_maceta.ino",
+        "content": "const uint8_t SENSOR = A0, STBY = 4, PUMP = 9;\nconst unsigned long SAMPLE_MS = 1000UL;\nconst unsigned long PULSE_MS = 1000UL;\nconst unsigned long REST_MS = 30UL * 60UL * 1000UL;\nconst uint8_t MAX_DOSES = 3;\n\nint dry = -1, wet = -1;\nbool armed = false, pumping = false;\nuint8_t doses = 0, drySamples = 0;\nunsigned long lastSample = 0, started = 0, stopped = 0;\n\nint readSoil() {\n  unsigned int sum = 0;\n  for (uint8_t i = 0; i < 8; ++i) sum += analogRead(SENSOR);\n  return sum / 8;\n}\n\nbool valid(int reading) {\n  return reading > 4 && reading < 1019;\n}\n\nvoid stopPump(unsigned long now) {\n  digitalWrite(PUMP, LOW);\n  digitalWrite(STBY, LOW);\n  pumping = false;\n  stopped = now;\n}\n\nvoid setup() {\n  pinMode(STBY, OUTPUT);\n  pinMode(PUMP, OUTPUT);\n  stopPump(0);\n  Serial.begin(9600);\n  Serial.println(F(\"d: dry, w: wet, a: arm, x: off\"));\n}\n\nvoid loop() {\n  const unsigned long now = millis();\n  if (Serial.available()) {\n    const char command = Serial.read();\n    if (command == 'x' || command == 'd' || command == 'w') {\n      armed = false;\n      stopPump(now);\n    }\n    if (command == 'd') dry = readSoil();\n    if (command == 'w') wet = readSoil();\n    if (command == 'a' && !armed && !pumping) {\n      armed = valid(dry) && valid(wet) && abs(dry - wet) >= 40;\n      if (armed) {\n        doses = 0;\n        drySamples = 0;\n        Serial.println(F(\"Armed\"));\n      } else {\n        Serial.println(F(\"Calibrate dry and wet soil first\"));\n      }\n    }\n  }\n\n  if (pumping && now - started >= PULSE_MS) {\n    stopPump(now);\n    if (doses >= MAX_DOSES) {\n      armed = false;\n      Serial.println(F(\"Dose limit reached\"));\n    }\n  }\n  if (now - lastSample < SAMPLE_MS) return;\n  lastSample = now;\n  const int reading = readSoil();\n  Serial.println(reading);\n  if (!valid(reading)) {\n    armed = false;\n    if (pumping) stopPump(now);\n  }\n  if (!armed || pumping || (doses > 0 && now - stopped < REST_MS)) return;\n\n  const long moisture = map(reading, dry, wet, 0, 100);\n  drySamples = moisture < 25 ? drySamples + 1 : 0;\n  if (drySamples < 3) return;\n\n  digitalWrite(STBY, HIGH);\n  digitalWrite(PUMP, HIGH);\n  pumping = true;\n  started = now;\n  drySamples = 0;\n  ++doses;\n}\n"
+      },
+      {
+        "path": "README.md",
+        "content": "1. Sujeta Arduino, driver y portapilas a una base seca. Deja el depósito por debajo de la salida de la manguera para evitar que se vacíe por sifón. Engancha la manguera a la maceta y mantén los conectores fuera del agua.\n2. Pon la bomba en agua antes de darle energía. Conecta sus dos cables a AO1 y AO2 según la guía. Arduino va por USB y el portapilas a VM. Verifica la polaridad del capacitor y colócalo cerca del driver.\n3. Carga el programa para Arduino Uno y abre el monitor serie a 9600 baudios. Con el portapilas desconectado, inserta la zona recubierta del sensor en tierra seca y envía d. Repite en tierra húmeda a la misma profundidad y envía w. Las lecturas deben diferir al menos 40 unidades.\n4. Con la sonda en la maceta, conecta las pilas y envía a para armar. Supervisa el caudal durante el primer pulso. El programa espera 30 minutos entre riegos y se desarma tras tres pulsos. Envía x para detenerlo. Si se reinicia, vuelve a calibrar.\n"
+      }
+    ]
+  }
+}

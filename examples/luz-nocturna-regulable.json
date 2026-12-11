@@ -1,0 +1,348 @@
+{
+  "format": "oswi.design",
+  "version": 1,
+  "name": "Luz nocturna regulable",
+  "prompt": "Una luz roja suave para el escritorio con tres LED y una perilla que ajusta el brillo.",
+  "graph": {
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "Con el potenciómetro en el extremo mínimo, los tres LED se apagan."
+      },
+      {
+        "id": "R2",
+        "text": "Al girar la perilla, los tres LED suben de brillo de forma gradual."
+      }
+    ],
+    "assumptions": [
+      "Usa tres LED rojos de 5 mm y una resistencia en serie de 220 Ω para cada uno.",
+      "Alimenta Arduino por USB. Usa una hilera de contactos distinta para cada unión en la miniprotoboard."
+    ],
+    "parts": [
+      {
+        "id": "base",
+        "name": "Base de plástico rígido",
+        "catalog_id": null,
+        "custom": {
+          "shape": "box",
+          "size": [
+            116,
+            3,
+            89
+          ],
+          "color": "#dde2e7"
+        },
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "uno",
+        "name": "Arduino Uno",
+        "catalog_id": "arduino-uno-r3",
+        "custom": null,
+        "position": [
+          -11,
+          3,
+          12
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "breadboard",
+        "name": "Miniprotoboard",
+        "catalog_id": "breadboard",
+        "custom": null,
+        "position": [
+          10,
+          3,
+          -23
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "dial",
+        "name": "Potenciómetro lineal de 10 kΩ",
+        "catalog_id": "potentiometer",
+        "custom": null,
+        "position": [
+          39,
+          3,
+          18
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "led1",
+        "name": "LED rojo izquierdo",
+        "catalog_id": "led-5mm",
+        "custom": null,
+        "position": [
+          -4,
+          9.5,
+          -31
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "led2",
+        "name": "LED rojo central",
+        "catalog_id": "led-5mm",
+        "custom": null,
+        "position": [
+          10,
+          9.5,
+          -31
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "led3",
+        "name": "LED rojo derecho",
+        "catalog_id": "led-5mm",
+        "custom": null,
+        "position": [
+          24,
+          9.5,
+          -31
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "r1",
+        "name": "Resistencia del LED izquierdo",
+        "catalog_id": "resistor-220",
+        "custom": null,
+        "position": [
+          -4,
+          9.5,
+          -20
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "r2",
+        "name": "Resistencia del LED central",
+        "catalog_id": "resistor-220",
+        "custom": null,
+        "position": [
+          10,
+          9.5,
+          -20
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "r3",
+        "name": "Resistencia del LED derecho",
+        "catalog_id": "resistor-220",
+        "custom": null,
+        "position": [
+          24,
+          9.5,
+          -20
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "wires": [
+      {
+        "id": "W1",
+        "from": {
+          "part": "uno",
+          "pin": "5V"
+        },
+        "to": {
+          "part": "dial",
+          "pin": "3"
+        },
+        "color": "#dc2d37"
+      },
+      {
+        "id": "W2",
+        "from": {
+          "part": "uno",
+          "pin": "GND"
+        },
+        "to": {
+          "part": "dial",
+          "pin": "1"
+        },
+        "color": "#141414"
+      },
+      {
+        "id": "W3",
+        "from": {
+          "part": "dial",
+          "pin": "2"
+        },
+        "to": {
+          "part": "uno",
+          "pin": "A0"
+        },
+        "color": "#ebc81e"
+      },
+      {
+        "id": "W4",
+        "from": {
+          "part": "uno",
+          "pin": "D3"
+        },
+        "to": {
+          "part": "r1",
+          "pin": "1"
+        },
+        "color": "#286ee6"
+      },
+      {
+        "id": "W5",
+        "from": {
+          "part": "r1",
+          "pin": "2"
+        },
+        "to": {
+          "part": "led1",
+          "pin": "A"
+        },
+        "color": "#286ee6"
+      },
+      {
+        "id": "W6",
+        "from": {
+          "part": "led1",
+          "pin": "K"
+        },
+        "to": {
+          "part": "uno",
+          "pin": "GND"
+        },
+        "color": "#141414"
+      },
+      {
+        "id": "W7",
+        "from": {
+          "part": "uno",
+          "pin": "D5"
+        },
+        "to": {
+          "part": "r2",
+          "pin": "1"
+        },
+        "color": "#1ea05a"
+      },
+      {
+        "id": "W8",
+        "from": {
+          "part": "r2",
+          "pin": "2"
+        },
+        "to": {
+          "part": "led2",
+          "pin": "A"
+        },
+        "color": "#1ea05a"
+      },
+      {
+        "id": "W9",
+        "from": {
+          "part": "led2",
+          "pin": "K"
+        },
+        "to": {
+          "part": "uno",
+          "pin": "GND"
+        },
+        "color": "#141414"
+      },
+      {
+        "id": "W10",
+        "from": {
+          "part": "uno",
+          "pin": "D6"
+        },
+        "to": {
+          "part": "r3",
+          "pin": "1"
+        },
+        "color": "#8750dc"
+      },
+      {
+        "id": "W11",
+        "from": {
+          "part": "r3",
+          "pin": "2"
+        },
+        "to": {
+          "part": "led3",
+          "pin": "A"
+        },
+        "color": "#8750dc"
+      },
+      {
+        "id": "W12",
+        "from": {
+          "part": "led3",
+          "pin": "K"
+        },
+        "to": {
+          "part": "uno",
+          "pin": "GND"
+        },
+        "color": "#141414"
+      }
+    ],
+    "firmware": [
+      {
+        "path": "luz_nocturna_regulable.ino",
+        "content": "const uint8_t DIAL = A0;\nconst uint8_t LEDS[] = {3, 5, 6};\n\nvoid setup() {\n  for (uint8_t pin : LEDS) pinMode(pin, OUTPUT);\n}\n\nvoid loop() {\n  const int reading = analogRead(DIAL);\n  const int level = map(constrain(reading, 12, 1011), 12, 1011, 0, 255);\n  const int brightness = (level * static_cast<long>(level) + 127) / 255;\n  for (uint8_t pin : LEDS) analogWrite(pin, brightness);\n  delay(10);\n}\n"
+      },
+      {
+        "path": "README.md",
+        "content": "1. Sujeta Arduino, la protoboard y el potenciómetro a la base. En la protoboard, coloca cada pata de cada LED y resistencia en una hilera apropiada. Las conexiones mostradas en la guía pueden hacerse con patas que compartan una hilera, o mediante un puente.\n2. El lado plano del encapsulado identifica el cátodo K de cada LED. Cada ánodo A va a su propia resistencia de 220 Ω y cada cátodo va a GND. El terminal central del potenciómetro va a A0.\n3. Carga el programa para Arduino Uno y gira la perilla de extremo a extremo. Si prefieres que el brillo suba en el sentido opuesto, con el USB desconectado intercambia los dos cables de los terminales externos del potenciómetro.\n"
+      }
+    ]
+  }
+}

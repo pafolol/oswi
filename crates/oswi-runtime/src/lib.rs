@@ -504,6 +504,34 @@ mod tests {
     }
 
     #[test]
+    fn bundled_examples_import_with_a_build_guide() {
+        let catalog = Catalog::builtin().unwrap();
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples");
+        let mut count = 0;
+        for entry in std::fs::read_dir(root).expect("bundled example directory") {
+            let path = entry.unwrap().path();
+            if path.extension().and_then(|ext| ext.to_str()) != Some("json") {
+                continue;
+            }
+            count += 1;
+            let name = path.display();
+            let json = std::fs::read_to_string(&path).unwrap();
+            let design: SharedDesign = serde_json::from_str(&json).unwrap_or_else(|e| panic!("{name}: {e}"));
+            let graph = check_import(&design, &catalog).unwrap_or_else(|e| panic!("{name}: {e}"));
+            let errors: Vec<_> = oswi_mcp::check_project(&graph, &catalog)
+                .into_iter()
+                .filter(|finding| finding.severity == oswi_core::Severity::Error)
+                .collect();
+            assert!(errors.is_empty(), "{name}: {errors:#?}");
+            let guide = oswi_mcp::guide_order(&graph, &catalog, &[]);
+            assert!(guide.iter().any(|step| matches!(step, oswi_mcp::GuideStep::Place { .. })), "{name}");
+            assert!(guide.iter().any(|step| matches!(step, oswi_mcp::GuideStep::Wire { .. })), "{name}");
+            assert!(guide.iter().any(|step| matches!(step, oswi_mcp::GuideStep::Program { .. })), "{name}");
+        }
+        assert!(count >= 4, "expected at least four bundled examples");
+    }
+
+    #[test]
     fn accepts_a_known_design() {
         let catalog = Catalog::builtin().unwrap();
         let graph = ProductGraph { parts: vec![part("p1", Some("led-5mm")), part("p2", None)], ..Default::default() };
