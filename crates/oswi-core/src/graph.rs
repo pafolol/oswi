@@ -1,6 +1,6 @@
 use crate::event::EventPayload;
 use crate::fabrication::{self, Axis, Joint, Parameter, Resolved, Solid, SolidShape};
-use oswi_catalog::{Catalog, Shape};
+use oswi_catalog::{Catalog, Family, Form, Shape};
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 
@@ -94,6 +94,43 @@ pub struct Motion {
     pub seconds: f32,
 }
 
+/// A kind of product. A product can be several at once (a lamp is electronics and woodwork).
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[serde(rename_all = "snake_case")]
+pub enum Category {
+    /// Furniture and other woodwork: anything with wooden sheets or boards.
+    Furniture,
+    /// Parts printed in 3D.
+    Printed,
+    /// Something that moves in use, or is built from wheels, gears and linkages.
+    Mechanism,
+    /// Has circuits, wires or firmware.
+    Electronics,
+    /// Sewn, tied or woven: fabric, webbing, rope.
+    Textile,
+    /// Cut and bolted metal tube, bar or sheet.
+    Metalwork,
+}
+
+impl Category {
+    pub const ALL: [Category; 6] =
+        [Category::Furniture, Category::Printed, Category::Mechanism, Category::Electronics, Category::Textile, Category::Metalwork];
+
+    pub fn id(self) -> &'static str {
+        match self {
+            Category::Furniture => "furniture",
+            Category::Printed => "printed",
+            Category::Mechanism => "mechanism",
+            Category::Electronics => "electronics",
+            Category::Textile => "textile",
+            Category::Metalwork => "metalwork",
+        }
+    }
+}
+
+/// Catalog component categories that are moving mechanics, not electronics.
+const MECHANICAL_COMPONENTS: [&str; 3] = ["mechanical", "caster", "wheel"];
+
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct ProductGraph {
     pub requirements: Vec<Requirement>,
@@ -111,6 +148,9 @@ pub struct ProductGraph {
     pub budget_usd: Option<f64>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub motions: Vec<Motion>,
+    /// Kinds the Chief Engineer declared. `categories()` adds the ones the content shows.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub declared_categories: Vec<Category>,
 }
 
 #[derive(Debug, Clone)]
@@ -133,6 +173,7 @@ pub enum Patch {
     SetBudget { usd: f64 },
     SetModel { part_id: String, model: String },
     SetMotion { motion: Motion },
+    SetCategories { categories: Vec<Category> },
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -210,6 +251,40 @@ impl Part {
 impl ProductGraph {
     pub fn part(&self, id: &str) -> Option<&Part> {
         self.parts.iter().find(|p| p.id == id)
+    }
+
+    /// The single source of truth for what kind of product this is: every kind the content shows
+    /// (materials used, wires or firmware, motion) plus the ones the Chief Engineer declared, in a fixed order.
+    pub fn categories(&self, catalog: &Catalog) -> Vec<Category> {
+        let mut found: HashSet<Category> = self.declared_categories.iter().copied().collect();
+        if !self.wires.is_empty() || !self.firmware.is_empty() {
+            found.insert(Category::Electronics);
+        }
+        if self.motions.iter().any(|m| m.kind != MotionKind::Swing) {
+            found.insert(Category::Mechanism);
+        }
+        for part in &self.parts {
+            if let Some(component) = part.catalog_id.as_deref().and_then(|id| catalog.get(id)) {
+                if MECHANICAL_COMPONENTS.contains(&component.category.as_str()) {
+                    found.insert(Category::Mechanism);
+                } else {
+                    found.insert(Category::Electronics);
+                }
+            }
+            if let Some(material) = part.solid.as_ref().and_then(|s| catalog.material(&s.material)) {
+                if material.form == Form::Filament {
+                    found.insert(Category::Printed);
+                } else if material.form.is_stock() {
+                    match material.family {
+                        Family::Wood => found.insert(Category::Furniture),
+                        Family::Metal => found.insert(Category::Metalwork),
+                        Family::Textile => found.insert(Category::Textile),
+                        Family::Plastic => false,
+                    };
+                }
+            }
+        }
+        Category::ALL.into_iter().filter(|c| found.contains(c)).collect()
     }
 
     fn next_id(&mut self, prefix: &str) -> String {
@@ -623,6 +698,12 @@ impl ProductGraph {
                 self.budget_usd = Some(usd);
                 Ok(vec![EventPayload::BudgetSet { usd }])
             }
+            Patch::SetCategories { categories } => {
+                let mut declared: Vec<Category> = Category::ALL.into_iter().filter(|c| categories.contains(c)).collect();
+                declared.dedup();
+                self.declared_categories = declared.clone();
+                Ok(vec![EventPayload::CategoriesSet { categories: declared }])
+            }
             Patch::RemoveJoint { joint_id } => {
                 let before = self.joints.len();
                 self.joints.retain(|j| j.id != joint_id);
@@ -878,5 +959,86 @@ mod tests {
         graph.counter = 0;
         graph.parts[0].id = format!("P{}", u32::MAX);
         assert!(graph.validate(&catalog).is_err());
+    }
+
+    fn solid(material: &str) -> Solid {
+        serde_json::from_value(serde_json::json!({
+            "shape": "box", "material": material, "size": [100, 100, 10], "position": [0, 0, 0]
+        }))
+        .unwrap()
+    }
+
+    fn made_of(catalog: &Catalog, materials: &[&str]) -> ProductGraph {
+        let mut graph = ProductGraph::default();
+        for material in materials {
+            graph.apply(catalog, Patch::AddSolid { name: (*material).into(), solid: solid(material) }).unwrap();
+        }
+        graph
+    }
+
+    #[test]
+    fn a_desk_is_furniture_only() {
+        let catalog = Catalog::builtin().unwrap();
+        let mut desk = made_of(&catalog, &["plywood-birch-18", "pine-1x4"]);
+        // Screws are hardware, not a kind of product.
+        desk.joints.clear();
+        assert_eq!(desk.categories(&catalog), vec![Category::Furniture]);
+    }
+
+    #[test]
+    fn a_printed_stand_is_printed_and_not_electronics() {
+        let catalog = Catalog::builtin().unwrap();
+        let stand = made_of(&catalog, &["filament-pla"]);
+        assert_eq!(stand.categories(&catalog), vec![Category::Printed]);
+    }
+
+    #[test]
+    fn an_esp32_gadget_is_electronics_and_its_wooden_case_makes_it_furniture_too() {
+        let (catalog, mut gadget) = setup();
+        assert_eq!(gadget.categories(&catalog), vec![Category::Electronics]);
+        gadget.apply(&catalog, Patch::AddSolid { name: "caja".into(), solid: solid("plywood-birch-12") }).unwrap();
+        gadget.apply(&catalog, Patch::Connect { from: pin("P1", "GND"), to: pin("P2", "GND"), color: None }).unwrap();
+        assert_eq!(gadget.categories(&catalog), vec![Category::Furniture, Category::Electronics]);
+    }
+
+    #[test]
+    fn a_sewn_bag_is_textile() {
+        let catalog = Catalog::builtin().unwrap();
+        let bag = made_of(&catalog, &["canvas-cotton", "webbing-25"]);
+        assert_eq!(bag.categories(&catalog), vec![Category::Textile]);
+    }
+
+    #[test]
+    fn motion_and_mechanical_components_make_a_mechanism_but_a_swing_does_not() {
+        let catalog = Catalog::builtin().unwrap();
+        let mut graph = made_of(&catalog, &["plywood-birch-18"]);
+        let part = graph.parts[0].id.clone();
+        let motion = |kind: &str| -> Motion {
+            serde_json::from_value(serde_json::json!({
+                "name": "m", "kind": kind, "parts": [part], "pivot": [0, 0, 0], "axis": "x", "amount": 30, "seconds": 2
+            }))
+            .unwrap()
+        };
+        graph.apply(&catalog, Patch::SetMotion { motion: motion("swing") }).unwrap();
+        assert_eq!(graph.categories(&catalog), vec![Category::Furniture]);
+        graph.apply(&catalog, Patch::SetMotion { motion: motion("slide") }).unwrap();
+        assert_eq!(graph.categories(&catalog), vec![Category::Furniture, Category::Mechanism]);
+    }
+
+    #[test]
+    fn the_chief_can_declare_categories_and_old_graphs_still_load() {
+        let catalog = Catalog::builtin().unwrap();
+        let mut graph = ProductGraph::default();
+        let events = graph
+            .apply(&catalog, Patch::SetCategories { categories: vec![Category::Textile, Category::Textile, Category::Furniture] })
+            .unwrap();
+        assert!(matches!(&events[0], EventPayload::CategoriesSet { categories } if categories == &[Category::Furniture, Category::Textile]));
+        assert_eq!(graph.categories(&catalog), vec![Category::Furniture, Category::Textile]);
+        graph.apply(&catalog, Patch::SetCategories { categories: vec![] }).unwrap();
+        assert!(graph.categories(&catalog).is_empty());
+        let old: ProductGraph =
+            serde_json::from_str(r#"{"requirements":[],"assumptions":[],"parts":[],"wires":[],"firmware":[]}"#).unwrap();
+        assert!(old.declared_categories.is_empty());
+        assert!(serde_json::from_str::<Category>("\"furnture\"").is_err());
     }
 }

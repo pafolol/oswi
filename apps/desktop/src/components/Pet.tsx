@@ -8,12 +8,12 @@ import plastic from "../assets/pets/plastic.webp";
 import quality from "../assets/pets/quality.webp";
 import textile from "../assets/pets/textile.webp";
 import woodworking from "../assets/pets/woodworking.webp";
-import { roles } from "../lib/roles";
+import { roles, type PetFamily } from "../lib/roles";
 import type { RoleId } from "../lib/types";
 
 export type Mood = "idle" | "working" | "waiting" | "happy" | "sleeping" | "stuck";
 
-const bodies: Record<RoleId, { src: string; face: number }> = {
+const bodies: Record<PetFamily, { src: string; face: number }> = {
   chief: { src: chief, face: 66 },
   electronics: { src: electronics, face: 65 },
   mechanical: { src: mechanical, face: 63 },
@@ -66,8 +66,8 @@ function Eyes({ mood, y }: { mood: Mood; y: number }) {
 }
 
 export function Pet({ role, mood = "idle", size }: { role: RoleId; mood?: Mood; size: number }) {
-  const { src, face } = bodies[role];
-  const delay = `${-Object.keys(bodies).indexOf(role) * 0.7}s`;
+  const { src, face } = bodies[roles[role].pet];
+  const delay = `${-Object.keys(roles).indexOf(role) * 0.7}s`;
   return (
     <span className={`pet pet-${mood} relative inline-block shrink-0`} style={{ width: size, height: size, ["--pet-delay" as string]: delay }}>
       <svg viewBox="0 0 100 100" width={size} height={size} role="img" aria-label={`Mascota de ${roles[role].short}, ${moodLabel[mood]}`} overflow="visible">

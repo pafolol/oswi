@@ -49,6 +49,11 @@ def load_pins():
         name = p["name"]
         label = name[4:] if name.startswith("GPIO") else ("GND" if name.startswith("GND") else name)
         pins.append({"name": name, "label": label, "x": x, "y": -z, "app": (x, y, z)})
+    # The flash pins on the real board: modelled and labelled, but not catalog pins (the app must not wire them).
+    for row_z, slots in ((-12.7, ((15, "D2"), (16, "D3"), (17, "CMD"))), (12.7, ((16, "D1"), (17, "D0"), (18, "CLK")))):
+        for slot, label in slots:
+            x = round((9 - slot) * PITCH, 2)
+            pins.append({"name": "_" + label, "label": label, "x": x, "y": -row_z, "app": (x, 1.6, row_z), "extra": True})
     return pins, entry
 
 

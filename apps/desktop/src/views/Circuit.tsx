@@ -1,6 +1,7 @@
 import { Controls, Handle, Position, ReactFlow, ReactFlowProvider, useReactFlow, useViewportStore, type Edge, type EdgeProps, type Node, type NodeProps } from "@xyflow/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import CircuitStage from "../components/CircuitStage";
 import { Findings } from "../components/Findings";
 import { PartArt } from "../components/PartArt";
 import { Presence } from "../components/Presence";
@@ -8,6 +9,7 @@ import { Empty } from "../components/ui";
 import { flowLabels } from "../lib/flow";
 import { analyze, pinKey, WIRE_TYPES, type NetTag, type WireType } from "../lib/nets";
 import { roles } from "../lib/roles";
+import { CHIP_HEIGHT, CHIP_WIDTH, LABEL_COLUMN, layoutPhoto, type PhotoLayout } from "../lib/pinview";
 import { partName } from "../lib/story";
 import { useStore, type Effect } from "../lib/store";
 import type { Component, Part, Pin } from "../lib/types";
@@ -26,13 +28,14 @@ type BlockData = {
   faulty: boolean;
   selected: boolean;
   effect: Effect | undefined;
+  photo?: PhotoLayout;
 };
 type WireData = { color: string; mode: "rest" | "focus" | "dim"; effect: Effect | undefined; reveal: number };
 
 const ROW = 22;
 const ART = 104;
 const HEADER = 8 + ART + 34;
-const LANE = 380;
+const LANE_GAP = 190;
 const GAP = 36;
 const PLUG = "#12131c";
 
@@ -130,6 +133,110 @@ function Block({ data }: NodeProps<Node<BlockData>>) {
   );
 }
 
+function PhotoBlock({ data }: NodeProps<Node<BlockData>>) {
+  const color = data.effect ? roles[data.effect.role].color : undefined;
+  const running = useStore((s) => s.snapshot!.running);
+  const [arriving] = useState(() => data.effect?.kind === "add" && fresh(data.effect, 900));
+  const layout = data.photo!;
+  return (
+    <motion.div
+      initial={arriving ? { scale: 0.3, opacity: 0, y: -30 } : false}
+      animate={{ scale: 1, opacity: 1, y: 0 }}
+      transition={{ type: "spring", bounce: 0.4, duration: 0.7 }}
+      className="relative rounded-2xl bg-raised shadow-float"
+      style={{ width: layout.width, height: layout.height + 34, outline: data.selected ? "2.5px solid var(--accent)" : data.faulty ? "2.5px solid var(--danger)" : "none" }}
+    >
+      <AnimatePresence>
+        {fresh(data.effect, 1500) && (
+          <motion.span
+            key={data.effect!.at}
+            className="pointer-events-none absolute inset-0 rounded-2xl"
+            style={{ border: `3px solid ${color}` }}
+            initial={{ opacity: 1, scale: 1 }}
+            animate={{ opacity: 0, scale: 1.18 }}
+            transition={{ duration: 1.3, ease: "easeOut" }}
+          />
+        )}
+      </AnimatePresence>
+      <img src={layout.url} alt="" draggable={false} className="pointer-events-none absolute select-none" style={{ left: layout.image.x, top: layout.image.y, width: layout.image.w, height: layout.image.h }} />
+      <svg className="pointer-events-none absolute inset-0" width={layout.width} height={layout.height} aria-hidden>
+        {layout.spots.map((spot) => {
+          const info = data.pins.get(pinKey({ part: data.part.id, pin: spot.pin.name }));
+          const tag = info?.tag;
+          const lit = !data.focus || (!!tag && data.focus.has(tag.net)) || !!info?.pill;
+          const wired = data.used.has(spot.pin.name);
+          const stroke = wired ? (info?.color ?? "var(--ink)") : "var(--danger)";
+          const left = spot.side === 0;
+          const ex = left ? LABEL_COLUMN - 8 : layout.image.x + layout.image.w + 8;
+          const ey = spot.chipY + CHIP_HEIGHT / 2;
+          const bend = left ? ex - 10 : ex + 10;
+          const d = `M ${spot.dot.x} ${spot.dot.y} L ${bend} ${ey} L ${ex} ${ey}`;
+          return (
+            <g key={spot.pin.name} opacity={lit ? 1 : 0.3} fill="none" strokeLinecap="round" strokeLinejoin="round">
+              <path d={d} stroke="#fff" strokeWidth={4.5} strokeOpacity={0.9} />
+              <path d={d} stroke={stroke} strokeWidth={2} />
+              <circle cx={spot.dot.x} cy={spot.dot.y} r={5} fill={stroke} stroke="#fff" strokeWidth={2} />
+              <circle cx={spot.dot.x} cy={spot.dot.y} r={1.6} fill="#fff" stroke="none" />
+            </g>
+          );
+        })}
+      </svg>
+      {layout.spots.map((spot) => (
+        <PhotoChip key={spot.pin.name} spot={spot} layout={layout} data={data} running={running} />
+      ))}
+      <p className="absolute inset-x-0 bottom-0 truncate px-3 text-center font-display font-semibold" style={{ height: 34, lineHeight: "30px" }} title={data.name}>
+        {data.name}
+      </p>
+    </motion.div>
+  );
+}
+
+function PhotoChip({ spot, layout, data, running }: { spot: PhotoLayout["spots"][number]; layout: PhotoLayout; data: BlockData; running: boolean }) {
+  const { pin } = spot;
+  const left = spot.side === 0;
+  const wired = data.used.has(pin.name);
+  const info = data.pins.get(pinKey({ part: data.part.id, pin: pin.name }));
+  const tag = info?.tag;
+  const lit = !data.focus || (!!tag && data.focus.has(tag.net)) || !!info?.pill;
+  const swatch = tag && WIRE_TYPES.find((t) => t.id === tag.type)!;
+  const x = left ? LABEL_COLUMN - 8 - CHIP_WIDTH : layout.image.x + layout.image.w + 8;
+  const stroke = wired ? (info?.color ?? "var(--ink)") : "var(--danger)";
+  return (
+    <div className="absolute" style={{ left: x, top: spot.chipY, width: CHIP_WIDTH, height: CHIP_HEIGHT, opacity: lit ? 1 : 0.35 }}>
+      {tag && swatch ? (
+        <button
+          type="button"
+          aria-pressed={data.on[tag.type]}
+          aria-label={`Cables de ${swatch.noun} (${tag.label})`}
+          title={`${pin.name}: mostrar u ocultar los cables de ${swatch.noun}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            data.toggle(tag.type);
+          }}
+          onKeyDown={(e) => e.stopPropagation()}
+          className="nodrag nopan size-full cursor-pointer truncate rounded-md px-1 text-[10.5px] font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          style={{ background: swatch.swatch, color: tag.type === "gnd" ? "var(--raised)" : "#fff" }}
+        >
+          {tag.label}
+        </button>
+      ) : (
+        <span className="flex size-full items-center justify-center truncate rounded-md bg-raised px-1 text-[11px] font-semibold text-ink" style={{ boxShadow: `inset 0 0 0 2px ${stroke}` }} title={pin.name}>
+          {pin.name}
+        </span>
+      )}
+      {info?.pill && (
+        <span
+          className="pointer-events-none absolute top-1/2 -translate-y-1/2 rounded-full bg-raised px-[7px] text-[10.5px] leading-[18px] font-semibold whitespace-nowrap text-ink"
+          style={{ [left ? "right" : "left"]: "calc(100% + 28px)", boxShadow: `0 0 0 1.5px ${info.pill.color}, 0 2px 6px #181a2e1f` }}
+        >
+          {info.pill.text}
+        </span>
+      )}
+      <Handle id={pin.name} type="source" position={left ? Position.Left : Position.Right} className="!size-2.5 !border-2 !border-raised" style={{ [left ? "left" : "right"]: 0, background: wired ? stroke : running ? "var(--faint)" : "var(--danger)" }} />
+    </div>
+  );
+}
+
 /** One layer of a wire; draws itself in when `drawing`. */
 function Layer({ d, drawing, stroke, width, opacity }: { d: string; drawing: boolean; stroke: string; width: number; opacity?: number }) {
   const props = { d, strokeWidth: width, strokeOpacity: opacity, style: { stroke } };
@@ -186,12 +293,12 @@ function CircuitWire({ sourceX, sourceY, targetX, targetY, sourcePosition, targe
   );
 }
 
-const nodeTypes = { block: Block };
+const nodeTypes = { block: Block, photo: PhotoBlock };
 const edgeTypes = { wire: CircuitWire };
 
 type Electrical = { part: Part; component: Component };
 
-function Board() {
+function Board({ look }: { look: "photo" | "schema" }) {
   const graph = useStore((s) => s.snapshot!.graph);
   const findings = useStore((s) => s.snapshot!.findings);
   const catalog = useStore((s) => s.catalog);
@@ -257,10 +364,18 @@ function Board() {
     }
     const sides = new Map<string, [Pin[], Pin[]]>();
     const height = new Map<string, number>();
+    const photos = new Map<string, PhotoLayout>();
     for (const e of electrical) {
       const left = (p: Pin) => faces.get(pinKey({ part: e.part.id, pin: p.name })) ?? laneOf.get(e.part.id)! >= 2;
       const pins = shown(e);
       const both: [Pin[], Pin[]] = [pins.filter(left), pins.filter((p) => !left(p))];
+      const photo = look === "photo" ? layoutPhoto(e.component, both) : null;
+      if (photo) {
+        photos.set(e.part.id, photo);
+        sides.set(e.part.id, photo.order);
+        height.set(e.part.id, photo.height + 34);
+        continue;
+      }
       sides.set(e.part.id, both);
       height.set(e.part.id, HEADER + ROW * Math.max(both[0].length, both[1].length) + 10);
     }
@@ -277,8 +392,14 @@ function Board() {
 
     // Within each side, order pins by where their wires go so wires don't cross; unconnected pins keep catalog order at the end.
     const pinY = new Map<string, number>();
-    const settle = (id: string) =>
+    const settle = (id: string) => {
+      const photo = photos.get(id);
+      if (photo) {
+        for (const spot of photo.spots) pinY.set(pinKey({ part: id, pin: spot.pin.name }), top.get(id)! + spot.chipY + CHIP_HEIGHT / 2);
+        return;
+      }
       sides.get(id)!.forEach((list) => list.forEach((p, i) => pinY.set(pinKey({ part: id, pin: p.name }), top.get(id)! + HEADER + i * ROW + ROW / 2)));
+    };
     electrical.forEach((e) => settle(e.part.id));
     const rank = (id: string, p: Pin) => {
       const ys = (partners.get(pinKey({ part: id, pin: p.name })) ?? []).flatMap((k) => pinY.get(k) ?? []);
@@ -287,6 +408,7 @@ function Board() {
     for (let pass = 0; pass < 3; pass++) {
       for (const e of lanes.flat()) {
         const id = e.part.id;
+        if (photos.has(id)) continue;
         sides.set(id, sides.get(id)!.map((list) => list.map((p) => ({ p, r: rank(id, p) })).sort((a, b) => (a.r === b.r ? 0 : a.r < b.r ? -1 : 1)).map((x) => x.p)) as [Pin[], Pin[]]);
         settle(id);
       }
@@ -308,14 +430,16 @@ function Board() {
     }
     const focus = focused ? new Set([...pins].flatMap(([k, i]) => (k.startsWith(`${focused}\n`) && i.tag ? [i.tag.net] : []))) : null;
 
+    const laneWidth = lanes.map((list) => Math.max(192, ...list.map((e) => photos.get(e.part.id)?.width ?? 192)));
+    const laneX = laneWidth.map((_, lane) => laneWidth.slice(0, lane).reduce((sum, w) => sum + w + LANE_GAP, 0));
     const nodes: Node<BlockData>[] = lanes.flatMap((list, lane) =>
       list.map(({ part, component }): Node<BlockData> => ({
         id: part.id,
-        type: "block",
-        position: { x: lane * LANE, y: top.get(part.id)! },
-        initialWidth: 192,
+        type: photos.has(part.id) ? "photo" : "block",
+        position: { x: laneX[lane], y: top.get(part.id)! },
+        initialWidth: photos.get(part.id)?.width ?? 192,
         initialHeight: height.get(part.id)!,
-        data: { part, name: partName(graph, part.id), component, sides: sides.get(part.id)!, used: used.get(part.id)!, pins, on, toggle, focus, faulty: faulty.has(part.id), selected: selected === part.id, effect: effects[part.id] },
+        data: { part, name: partName(graph, part.id), component, sides: sides.get(part.id)!, used: used.get(part.id)!, pins, on, toggle, focus, faulty: faulty.has(part.id), selected: selected === part.id, effect: effects[part.id], photo: photos.get(part.id) },
       })),
     );
     const counts: Record<WireType, number> = { sig: 0, mot: 0, pwr: 0, gnd: 0 };
@@ -339,7 +463,7 @@ function Board() {
     // Focused wires last so they draw on top of the grey ones.
     edges.sort((a, b) => Number(a.data!.mode === "focus") - Number(b.data!.mode === "focus"));
     return { nodes, edges, counts };
-  }, [graph, catalog, findings, selected, effects, running, on, toggle]);
+  }, [graph, catalog, findings, selected, effects, running, on, toggle, look]);
 
   useEffect(() => {
     if (!width || !nodes.length || held.current) return;
@@ -416,12 +540,45 @@ function Sweep() {
   );
 }
 
+type Look = "3d" | "photo" | "schema";
+const LOOKS: [Look, string][] = [
+  ["3d", "En 3D"],
+  ["photo", "Foto de arriba"],
+  ["schema", "Esquema"],
+];
+
 export default function Circuit() {
+  const [look, setLook] = useState<Look>("3d");
+  const [none, setNone] = useState(false);
+  const parts = useStore((s) => s.snapshot!.graph.parts);
+  const catalog = useStore((s) => s.catalog);
+  useEffect(() => setNone(!parts.some((p) => p.catalog_id && catalog[p.catalog_id]?.pins.length)), [parts, catalog]);
   return (
     <div className="board relative h-full overflow-hidden">
-      <ReactFlowProvider>
-        <Board />
-      </ReactFlowProvider>
+      {none ? (
+        <Empty title="Aún no hay circuito">Las placas, los sensores y los cables aparecen aquí a medida que se conectan.</Empty>
+      ) : look === "3d" ? (
+        <CircuitStage />
+      ) : (
+        <ReactFlowProvider>
+          <Board look={look} />
+        </ReactFlowProvider>
+      )}
+      {!none && (
+        <div role="group" aria-label="Cómo se ve el circuito" className="absolute top-14 left-3 z-10 flex gap-1 rounded-2xl bg-glass p-1.5 shadow-float backdrop-blur-xl">
+          {LOOKS.map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={look === id}
+              onClick={() => setLook(id)}
+              className="h-8 cursor-pointer rounded-xl border border-line px-3 text-[12.5px] font-semibold text-ink transition-colors not-aria-pressed:hover:bg-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-raised"
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
       <Sweep />
       <Presence />
       <Findings />

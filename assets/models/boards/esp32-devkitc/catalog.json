@@ -4,7 +4,8 @@
   "name": "ESP32-DevKitC V4",
   "manufacturer": "Espressif",
   "category": "microcontroller",
-  "description": "Placa de desarrollo ESP32 con Wi-Fi y Bluetooth, lógica de 3.3 V. Se alimenta por el pin 5V o por USB.",
+  "description": "Placa de desarrollo ESP32 con Wi-Fi y Bluetooth, l\u00f3gica de 3.3 V. Se alimenta por el pin 5V o por USB.",
+  "keywords": "ESP32-DevKitC V4. ESP32 development board with Wi-Fi and Bluetooth, 3.3 V logic, powered through its 5V pin or USB.",
   "dimensions_mm": [
     54.4,
     13,
@@ -15,7 +16,7 @@
       "name": "3V3",
       "kind": "power_out",
       "position": [
-        -17.78,
+        22.86,
         1.6,
         -12.7
       ],
@@ -25,7 +26,7 @@
       "name": "GPIO36",
       "kind": "digital_in",
       "position": [
-        -15.24,
+        17.78,
         1.6,
         -12.7
       ],
@@ -35,7 +36,7 @@
       "name": "GPIO39",
       "kind": "digital_in",
       "position": [
-        -12.7,
+        15.24,
         1.6,
         -12.7
       ],
@@ -45,7 +46,7 @@
       "name": "GPIO34",
       "kind": "digital_in",
       "position": [
-        -10.16,
+        12.7,
         1.6,
         -12.7
       ],
@@ -55,7 +56,7 @@
       "name": "GPIO35",
       "kind": "digital_in",
       "position": [
-        -7.62,
+        10.16,
         1.6,
         -12.7
       ],
@@ -65,7 +66,7 @@
       "name": "GPIO32",
       "kind": "digital_io",
       "position": [
-        -5.08,
+        7.62,
         1.6,
         -12.7
       ],
@@ -75,7 +76,7 @@
       "name": "GPIO33",
       "kind": "digital_io",
       "position": [
-        -2.54,
+        5.08,
         1.6,
         -12.7
       ],
@@ -85,7 +86,7 @@
       "name": "GPIO25",
       "kind": "digital_io",
       "position": [
-        0.0,
+        2.54,
         1.6,
         -12.7
       ],
@@ -95,7 +96,7 @@
       "name": "GPIO26",
       "kind": "digital_io",
       "position": [
-        2.54,
+        0.0,
         1.6,
         -12.7
       ],
@@ -105,7 +106,7 @@
       "name": "GPIO27",
       "kind": "digital_io",
       "position": [
-        5.08,
+        -2.54,
         1.6,
         -12.7
       ],
@@ -115,7 +116,7 @@
       "name": "GPIO14",
       "kind": "digital_io",
       "position": [
-        7.62,
+        -5.08,
         1.6,
         -12.7
       ],
@@ -125,7 +126,7 @@
       "name": "GPIO12",
       "kind": "digital_io",
       "position": [
-        10.16,
+        -7.62,
         1.6,
         -12.7
       ],
@@ -135,7 +136,7 @@
       "name": "GND",
       "kind": "ground",
       "position": [
-        12.7,
+        -10.16,
         1.6,
         -12.7
       ]
@@ -144,7 +145,7 @@
       "name": "GPIO13",
       "kind": "digital_io",
       "position": [
-        15.24,
+        -12.7,
         1.6,
         -12.7
       ],
@@ -154,7 +155,7 @@
       "name": "5V",
       "kind": "power_in",
       "position": [
-        17.78,
+        -22.86,
         1.6,
         -12.7
       ],
@@ -165,7 +166,7 @@
       "name": "GND2",
       "kind": "ground",
       "position": [
-        -17.78,
+        22.86,
         1.6,
         12.7
       ]
@@ -174,7 +175,7 @@
       "name": "GPIO23",
       "kind": "digital_io",
       "position": [
-        -15.24,
+        20.32,
         1.6,
         12.7
       ],
@@ -184,7 +185,7 @@
       "name": "GPIO22",
       "kind": "digital_io",
       "position": [
-        -12.7,
+        17.78,
         1.6,
         12.7
       ],
@@ -197,7 +198,7 @@
       "name": "GPIO1",
       "kind": "digital_io",
       "position": [
-        -10.16,
+        15.24,
         1.6,
         12.7
       ],
@@ -210,7 +211,7 @@
       "name": "GPIO3",
       "kind": "digital_io",
       "position": [
-        -7.62,
+        12.7,
         1.6,
         12.7
       ],
@@ -223,7 +224,7 @@
       "name": "GPIO21",
       "kind": "digital_io",
       "position": [
-        -5.08,
+        10.16,
         1.6,
         12.7
       ],
@@ -236,7 +237,7 @@
       "name": "GND3",
       "kind": "ground",
       "position": [
-        -2.54,
+        7.62,
         1.6,
         12.7
       ]
@@ -245,7 +246,7 @@
       "name": "GPIO19",
       "kind": "digital_io",
       "position": [
-        0.0,
+        5.08,
         1.6,
         12.7
       ],
@@ -265,7 +266,7 @@
       "name": "GPIO5",
       "kind": "digital_io",
       "position": [
-        5.08,
+        0.0,
         1.6,
         12.7
       ],
@@ -275,7 +276,7 @@
       "name": "GPIO17",
       "kind": "digital_io",
       "position": [
-        7.62,
+        -2.54,
         1.6,
         12.7
       ],
@@ -285,7 +286,7 @@
       "name": "GPIO16",
       "kind": "digital_io",
       "position": [
-        10.16,
+        -5.08,
         1.6,
         12.7
       ],
@@ -295,7 +296,7 @@
       "name": "GPIO4",
       "kind": "digital_io",
       "position": [
-        12.7,
+        -7.62,
         1.6,
         12.7
       ],
@@ -305,7 +306,7 @@
       "name": "GPIO2",
       "kind": "digital_io",
       "position": [
-        15.24,
+        -12.7,
         1.6,
         12.7
       ],
@@ -315,7 +316,27 @@
       "name": "GPIO15",
       "kind": "digital_io",
       "position": [
-        17.78,
+        -15.24,
+        1.6,
+        12.7
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "EN",
+      "kind": "digital_in",
+      "position": [
+        20.32,
+        1.6,
+        -12.7
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GPIO0",
+      "kind": "digital_io",
+      "position": [
+        -10.16,
         1.6,
         12.7
       ],

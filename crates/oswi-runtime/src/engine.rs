@@ -17,6 +17,9 @@ const MAX_ATTEMPTS: i32 = 2;
 const MAX_CORRECTION_ROUNDS: u32 = 1;
 /// How many times the finished product is compared with what the user asked for.
 const MAX_GOAL_CHECKS: u32 = 3;
+
+/// What the architect must do with the picture before judging whether the product is what was asked for.
+const RECOGNISABLE: &str = "Before judging: (a) list the 3 to 5 features that make this object recognisable as what the user asked for (for a backpack: shoulder straps attached at the back, a top opening or flap, a rounded body, a front pocket; for a hook: a curve that holds the object); (b) state which of them are visibly present in the picture and which are not; (c) a result whose main form reads as a plain block, or whose parts float or intersect wrongly, is NOT met, however many requirements are ticked. Put what the picture literally shows in `seen` when you call report_goal.";
 const AGENT_TIMEOUT: Duration = Duration::from_secs(15 * 60);
 pub const MAX_CONCURRENT_AGENTS: usize = 3;
 
@@ -331,11 +334,12 @@ impl Engine {
         let prompt = format!(
             "The engineers have finished. This is goal check {round} of {MAX_GOAL_CHECKS}. Do not ask the user anything.\n\
              The user asked for: {}\n\
-             1. Call look_at_product and study the picture as the user would. Would they immediately recognise it as what they asked for? The picture draws every bought part as a plain shape: the user sees realistic 3D models for every part that has a `model` in get_project, so never report that as missing or unverified. \
+             1. Call look_at_product (a picture from six sides) and study it as the user would. {recognise} The picture draws every bought part as a plain shape: the user sees realistic 3D models for every part that has a `model` in get_project, so never report that as missing or unverified. \
              Look for the main object not being visible, things the user already has not being drawn, parts floating in the air, in the wrong place, the wrong size or the wrong way round.\n\
              2. Call get_project and check every requirement and every answer the user gave is covered. Call get_shopping_list to check the cost against their budget (total_low is what counts; optional supplies like varnish are not part of it and need no fix), and run_design_checks for parts that collide or are not held.\n\
              {looks}3. Call report_goal. Only say it is met if it truly is. {next}",
-            project.prompt
+            project.prompt,
+            recognise = RECOGNISABLE
         );
         let resume = self.store.last_provider_session(project.id, Role::Chief, project.provider).await?;
         if let Err(error) = self.run_agent(project, Role::Chief, None, prompt, resume, cancel).await {
@@ -553,6 +557,7 @@ fn task_prompt(project: &Project, task: &Task) -> String {
 /// Who fixes design errors: the specialist for the material of the parts with errors,
 /// or of the made parts present when the errors name none. Wood, then metal, textile and plastic.
 /// Printed parts of a product with electronics are its enclosure, which the Mechanical Engineer owns.
+/// With no made parts to go by, the product's categories decide (`Role::for_design_fixes`).
 fn correction_role(graph: &oswi_core::ProductGraph, catalog: &Catalog, errors: &[Finding]) -> Role {
     let named = |id: &str| errors.iter().any(|f| f.parts.iter().any(|p| p == id));
     let mut families: Vec<Family> = oswi_fabrication::made_parts(graph, catalog).filter(|(p, _)| named(&p.id)).map(|(_, m)| m.family).collect();
@@ -562,11 +567,18 @@ fn correction_role(graph: &oswi_core::ProductGraph, catalog: &Catalog, errors: &
     [(Family::Wood, Role::Woodworking), (Family::Metal, Role::Metalworking), (Family::Textile, Role::Textile), (Family::Plastic, Role::Plastic)]
         .into_iter()
         .find(|(family, _)| families.contains(family))
-        .map_or(Role::Mechanical, |(_, role)| if role == Role::Plastic && graph.parts.iter().any(|p| p.catalog_id.is_some()) { Role::Mechanical } else { role })
+        .map_or_else(|| Role::for_design_fixes(&graph.categories(catalog)), |(_, role)| if role == Role::Plastic && graph.parts.iter().any(|p| p.catalog_id.is_some()) { Role::Mechanical } else { role })
 }
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_goal_check_demands_a_recognisability_checklist() {
+        assert!(super::RECOGNISABLE.contains("3 to 5 features"));
+        assert!(super::RECOGNISABLE.contains("NOT met"));
+        assert!(super::RECOGNISABLE.contains("`seen`"));
+    }
+
     use super::*;
 
     #[test]
@@ -592,8 +604,14 @@ mod tests {
                 rotation: [0.0; 3],
                 holes: Vec::new(),
                 fillet: None,
+                chamfer: None,
+                edges: Default::default(),
                 profile: Vec::new(),
                 wall: None,
+                path: Vec::new(),
+                smooth: false,
+                section: None,
+                sections: Vec::new(),
             };
             graph.apply(&catalog, oswi_core::Patch::AddSolid { name: (*material).into(), solid }).unwrap();
         }
@@ -621,6 +639,13 @@ mod tests {
         assert_eq!(correction_role(&graph, &catalog, &[]), Role::Plastic);
         assert_eq!(correction_role(&graph, &catalog, &[error_on(graph.parts[0].id.as_str())]), Role::Plastic);
         assert_eq!(correction_role(&oswi_core::ProductGraph::default(), &catalog, &[]), Role::Mechanical);
+    }
+
+    #[test]
+    fn corrections_without_made_parts_follow_the_product_categories() {
+        let catalog = Catalog::builtin().unwrap();
+        let graph = oswi_core::ProductGraph { declared_categories: vec![oswi_core::Category::Mechanism], ..Default::default() };
+        assert_eq!(correction_role(&graph, &catalog, &[]), Role::Mechanism);
     }
 
     #[test]

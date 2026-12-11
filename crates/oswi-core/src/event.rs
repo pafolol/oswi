@@ -1,5 +1,5 @@
 use crate::fabrication::{Joint, Parameter};
-use crate::graph::{FirmwareFile, Motion, Part, Requirement, Wire};
+use crate::graph::{Category, FirmwareFile, Motion, Part, Requirement, Wire};
 use crate::project::{Finding, ProjectStatus, Task, TaskStatus};
 use crate::role::Role;
 use chrono::{DateTime, Utc};
@@ -57,12 +57,19 @@ pub enum EventPayload {
         multiple: bool,
     },
     DesignExplained { summary: String },
-    GoalChecked { met: bool, summary: String, missing: Vec<String> },
+    GoalChecked {
+        met: bool,
+        #[serde(default)]
+        seen: String,
+        summary: String,
+        missing: Vec<String>,
+    },
     ParameterChanged { parameter: Parameter },
     PartUpdated { part: Part },
     JointAdded { joint: Joint },
     JointRemoved { joint_id: String },
     BudgetSet { usd: f64 },
+    CategoriesSet { categories: Vec<Category> },
     FilesGenerated { files: usize, ok: bool, message: String },
 }
 

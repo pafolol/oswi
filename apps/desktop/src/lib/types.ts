@@ -1,4 +1,20 @@
-export type RoleId = "chief" | "electronics" | "mechanical" | "firmware" | "quality" | "economist" | "woodworking" | "metalworking" | "textile" | "plastic";
+export type RoleId =
+  | "chief"
+  | "electronics"
+  | "mechanical"
+  | "firmware"
+  | "quality"
+  | "economist"
+  | "woodworking"
+  | "metalworking"
+  | "textile"
+  | "plastic"
+  | "mechanism"
+  | "manufacturing"
+  | "research";
+
+/// Kinds of product; a product can be several at once. Computed by the engine from the graph.
+export type Category = "furniture" | "printed" | "mechanism" | "electronics" | "textile" | "metalwork";
 export type ProviderKind = "claude_code" | "codex";
 export type Mode = "autopilot" | "collaborative";
 export type ProjectStatus = "idle" | "planning" | "awaiting_approval" | "executing" | "failed";
@@ -104,6 +120,7 @@ export interface Material {
   id: string;
   name: string;
   form: "sheet" | "board" | "filament" | "hardware" | "supply";
+  family?: "wood" | "metal" | "plastic" | "textile";
   description: string;
   color: string;
 }
@@ -179,6 +196,7 @@ export interface Fabrication {
 }
 
 export interface Files {
+  fingerprint?: string;
   files: { path: string; kind: string; part: string | null }[];
   cad: { parts: { id: string; valid: boolean; warnings: string[] }[]; overlaps: unknown[]; step_solids: number } | null;
   cad_error: string | null;
@@ -216,6 +234,7 @@ export interface Graph {
   firmware: { path: string; content: string }[];
   parameters?: Parameter[];
   joints?: Joint[];
+  declared_categories?: Category[];
 }
 
 export interface Finding {
@@ -247,7 +266,7 @@ export type Payload =
   | { type: "AgentMessage"; role: RoleId; text: string }
   | { type: "QuestionAsked"; question: string; options: string[]; details?: string[]; multiple?: boolean }
   | { type: "DesignExplained"; summary: string }
-  | { type: "GoalChecked"; met: boolean; summary: string; missing: string[] }
+  | { type: "GoalChecked"; met: boolean; summary: string; missing: string[]; seen?: string }
   | { type: "AgentFinished"; role: RoleId; ok: boolean; error: string | null }
   | { type: "ToolCalled"; role: RoleId; call_id: string; tool: string; input: Record<string, unknown> }
   | { type: "ToolCompleted"; role: RoleId; call_id: string; ok: boolean; output: string }
@@ -271,6 +290,7 @@ export type Payload =
   | { type: "JointAdded"; joint: Joint }
   | { type: "JointRemoved"; joint_id: string }
   | { type: "BudgetSet"; usd: number }
+  | { type: "CategoriesSet"; categories: Category[] }
   | { type: "FilesGenerated"; files: number; ok: boolean; message: string };
 
 export interface OswiEvent {
@@ -291,6 +311,7 @@ export type Update =
 export interface Snapshot {
   project: Project;
   graph: Graph;
+  categories?: Category[];
   tasks: Task[];
   events: OswiEvent[];
   findings: Finding[];

@@ -7,6 +7,7 @@ import { useStore } from "../lib/store";
 const about: Record<string, { label: string; icon: typeof Box }> = {
   step: { label: "Modelo 3D para programas CAD y talleres de maquinado", icon: Box },
   stl: { label: "Forma de una pieza, para imprimir en 3D o usar en CAD", icon: Layers },
+  "3mf": { label: "Pieza lista para el laminador de una impresora 3D, en milímetros", icon: Layers },
   dxf: { label: "Contorno plano para una fresadora CNC o cortadora láser", icon: PenTool },
   svg: { label: "Cómo se acomodan las piezas en cada plancha", icon: PenTool },
   csv: { label: "Hoja de cálculo", icon: FileSpreadsheet },

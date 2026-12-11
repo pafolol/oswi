@@ -1,3 +1,4 @@
+import { categoryLabel } from "../lib/project";
 import { roles, taskStatusLabel } from "../lib/roles";
 import { useStore } from "../lib/store";
 import type { Payload, ProjectStatus } from "../lib/types";
@@ -54,6 +55,8 @@ function summary(p: Payload): string {
       return `Se quitó la unión ${p.joint_id}`;
     case "BudgetSet":
       return `Presupuesto fijado en $${p.usd}`;
+    case "CategoriesSet":
+      return p.categories.length ? `Tipo de producto: ${p.categories.map((c) => categoryLabel[c]).join(", ")}` : "Se quitó el tipo de producto indicado";
     case "FilesGenerated":
       return p.message;
     case "ShopMessage":
@@ -65,7 +68,7 @@ function summary(p: Payload): string {
     case "AssumptionAdded":
       return `Suposición: ${p.text}`;
     case "GoalChecked":
-      return p.met ? `Revisado contra tu idea: ${p.summary}` : `Todavía falta: ${p.summary}`;
+      return (p.met ? `Revisado contra tu idea: ${p.summary}` : `Todavía falta: ${p.summary}`) + ((p as { seen?: string }).seen ? ` En la imagen se ve: ${(p as { seen?: string }).seen}` : "");
     case "DesignExplained":
       return `Tu equipo explicó el diseño: ${p.summary}`;
     case "QuestionAsked":

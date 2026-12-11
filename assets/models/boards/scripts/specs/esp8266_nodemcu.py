@@ -59,7 +59,7 @@ def make():
     b.fan = (-4.0, 0.0, 10.0, 6.0)
     b.notes = [
         "modelled as the narrow v2 'Amica' board (48 x 26 mm, 22.86 mm rows); the wider v3 'LoLin' clone (58 x 31 mm, 27.94 mm rows) is a different footprint",
-        "pin order is the common NodeMCU devkit v1.0 pinout from memory; RSV and the flash pins SD1/CMD/SD0/CLK are modelled and labelled but not exported as catalog pins",
+        "pin order checked against the official nodemcu/nodemcu-devkit-v1.0 pin map (github.com/nodemcu/nodemcu-devkit-v1.0); RSV and the flash pins SD1/CMD/SD0/CLK are modelled and labelled but not exported as catalog pins",
         "SD2/SD3 (GPIO9/10) are exported as digital_io although GPIO9 is unusable on most modules; VIN max_voltage 10 V is a conservative guess for the AMS1117",
         "no fqbn (esp8266 is not in the allowed list); text markings only on the module can",
     ]

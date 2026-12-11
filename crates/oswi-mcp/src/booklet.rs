@@ -443,6 +443,30 @@ mod tests {
         let _ = std::fs::remove_dir_all(folder);
     }
 
+    #[tokio::test]
+    async fn the_picture_of_a_small_product_is_a_png_with_six_views() {
+        if oswi_fabrication::find_cad_python().is_none() {
+            return;
+        }
+        let part = |id: &str, size: [f32; 3], position: [f32; 3], color: &str| json!({ "id": id, "name": id, "box": size, "color": color, "position": position, "rotation": [0, 0, 0] });
+        let parts = vec![
+            part("body", [300.0, 400.0, 120.0], [0.0, 0.0, 0.0], "#3b6ea5"),
+            part("flap", [300.0, 20.0, 130.0], [0.0, 400.0, 0.0], "#2d557f"),
+            part("strap-l", [20.0, 380.0, 12.0], [-100.0, 10.0, -66.0], "#222222"),
+            part("strap-r", [20.0, 380.0, 12.0], [100.0, 10.0, -66.0], "#222222"),
+        ];
+        let folder = std::env::temp_dir().join(format!("oswi-picture-six-{}", std::process::id()));
+        let png = oswi_fabrication::picture(json!({ "title": "Bag", "footer": "", "parts": parts }), &folder).await.unwrap();
+        let bytes = std::fs::read(&png).unwrap();
+        assert_eq!(&bytes[..8], b"\x89PNG\r\n\x1a\n");
+        let width = u32::from_be_bytes(bytes[16..20].try_into().unwrap());
+        assert!((1000..=2000).contains(&width), "width {width}");
+        if let Some(keep) = std::env::var_os("OSWI_PICTURE_COPY") {
+            std::fs::copy(&png, keep).unwrap();
+        }
+        let _ = std::fs::remove_dir_all(folder);
+    }
+
     #[test]
     fn wire_colours_are_named_in_spanish() {
         assert_eq!(colour_name("#dc2d37"), "rojo");

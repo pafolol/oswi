@@ -9,7 +9,7 @@ mod layout;
 mod steps;
 mod workshop;
 
-pub use cad::{CadReport, FileEntry, Manifest, Overlap, PartReport, booklet, booklet_key, find_cad_python, fingerprint, generate, job_parts, picture, read_manifest};
+pub use cad::{CadReport, FileEntry, Manifest, Overlap, PartReport, PatternPiece, PatternReport, PatternSheet, seam_allowance, booklet, booklet_key, find_cad_python, fingerprint, generate, job_parts, picture, read_manifest};
 pub use checks::check;
 pub use export::csv_field;
 pub use fasteners::Fastener;

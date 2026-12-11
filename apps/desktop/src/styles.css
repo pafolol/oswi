@@ -35,6 +35,9 @@
   --role-metalworking: #6b7686;
   --role-textile: #957000;
   --role-plastic: #0b7fa0;
+  --role-mechanism: #6b7a8f;
+  --role-manufacturing: #8a9a1f;
+  --role-research: #2aa4e0;
 }
 
 :root[data-theme="dark"] {
@@ -72,6 +75,9 @@
   --role-metalworking: #9aa5b8;
   --role-textile: #e0b030;
   --role-plastic: #4cc9ec;
+  --role-mechanism: #9aa8bd;
+  --role-manufacturing: #b7c83c;
+  --role-research: #5cc0f0;
 }
 
 @theme inline {

@@ -80,7 +80,7 @@ export default function App() {
       if (e.key === "k") s.toggle("paletteOpen");
       else if (e.key === "j") s.toggle("activityOpen");
       else if (e.key === "n") void s.open(null);
-      else if (s.activeId && tabsFor(s.mode, s.snapshot?.graph)[index]) s.setView(tabsFor(s.mode, s.snapshot?.graph)[index].id);
+      else if (s.activeId && tabsFor(s.mode, s.snapshot, s.materials)[index]) s.setView(tabsFor(s.mode, s.snapshot, s.materials)[index].id);
       else return;
       e.preventDefault();
     };

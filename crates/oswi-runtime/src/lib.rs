@@ -271,6 +271,7 @@ impl App {
                     "fabrication": fabrication,
                     "files": files,
                     "project": project,
+                    "categories": graph.categories(&self.engine.catalog),
                     "graph": graph,
                     "tasks": tasks,
                     "events": events,
@@ -443,6 +444,19 @@ impl App {
                 let (entry, file) = oswi_mcp::find_model(&self.engine.exports, input["key"].as_str().unwrap_or_default())?;
                 json!({ "size": entry.size, "glb": BASE64.encode(tokio::fs::read(&file).await?) })
             }
+            "part.mesh" => {
+                #[derive(Deserialize)]
+                struct ByPart {
+                    id: Uuid,
+                    part: String,
+                }
+                let by: ByPart = params(input)?;
+                let graph = store.graph(by.id).await?;
+                let folder = self.engine.exports.join(by.id.to_string());
+                let manifest = oswi_fabrication::read_manifest(&folder, &graph, &self.engine.catalog).await;
+                let (file, fingerprint) = part_mesh_file(&folder, manifest.as_ref(), &graph, &by.part)?;
+                json!({ "fingerprint": fingerprint, "glb": BASE64.encode(tokio::fs::read(&file).await?) })
+            }
             "photo.render" => {
                 let id = params::<ById>(json!({ "id": input["id"] }))?.id;
                 let scene = BASE64.decode(input["scene"].as_str().unwrap_or_default()).context("la escena llegó incompleta")?;
@@ -477,9 +491,32 @@ impl App {
     }
 }
 
+/// The CAD mesh of a made part, only when the manifest is current for this graph. The file name comes from
+/// the manifest and is checked to be a bare `.glb` name inside the project's own folder.
+fn part_mesh_file(folder: &Path, manifest: Option<&oswi_fabrication::Manifest>, graph: &ProductGraph, part: &str) -> Result<(PathBuf, String)> {
+    if graph.part(part).is_none_or(|p| p.solid.is_none()) {
+        bail!("esa pieza no se fabrica");
+    }
+    let manifest = manifest.filter(|m| !m.outdated && m.cad_error.is_none()).context("los archivos no están al día")?;
+    let entry = manifest
+        .files
+        .iter()
+        .find(|f| f.kind == "glb" && f.part.as_deref() == Some(part))
+        .context("esa pieza no tiene malla CAD")?;
+    let name = entry.path.as_str();
+    if !oswi_core::graph::is_safe_relative_path(name) || name.contains('/') || !name.ends_with(".glb") {
+        bail!("el nombre de la malla no es válido");
+    }
+    let file = folder.join(name);
+    if !file.is_file() {
+        bail!("la malla CAD ya no está");
+    }
+    Ok((file, manifest.fingerprint.clone()))
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{check_import, project_name};
+    use super::{check_import, part_mesh_file, project_name};
     use oswi_catalog::Catalog;
     use oswi_core::graph::{FirmwareFile, Part, PinRef, Wire};
     use oswi_core::{ProductGraph, SharedDesign};
@@ -529,6 +566,32 @@ mod tests {
             assert!(guide.iter().any(|step| matches!(step, oswi_mcp::GuideStep::Program { .. })), "{name}");
         }
         assert!(count >= 4, "expected at least four bundled examples");
+    }
+
+    #[test]
+    fn part_mesh_refuses_anything_but_a_current_mesh_of_a_made_part() {
+        use oswi_fabrication::{FileEntry, Manifest};
+        let folder = std::env::temp_dir().join(format!("oswi-mesh-test-{}", std::process::id()));
+        std::fs::create_dir_all(&folder).unwrap();
+        std::fs::write(folder.join("p1-strap.glb"), b"glb").unwrap();
+        let mut made = part("p1", None);
+        made.solid = Some(serde_json::from_value(serde_json::json!({ "shape": "box", "material": "m", "size": [1, 1, 1], "position": [0, 0, 0] })).unwrap());
+        let graph = ProductGraph { parts: vec![made, part("p2", None)], ..Default::default() };
+        let entry = |path: &str, part: &str| FileEntry { path: path.into(), kind: "glb".into(), part: Some(part.into()) };
+        let manifest = |files: Vec<FileEntry>, outdated: bool| Manifest { fingerprint: "f".into(), files, cad: None, cad_error: None, outdated };
+        let current = manifest(vec![entry("p1-strap.glb", "p1"), entry("../secret.glb", "p2")], false);
+
+        let (file, fingerprint) = part_mesh_file(&folder, Some(&current), &graph, "p1").unwrap();
+        assert_eq!((file, fingerprint.as_str()), (folder.join("p1-strap.glb"), "f"));
+        assert!(part_mesh_file(&folder, Some(&current), &graph, "p3").is_err(), "unknown part");
+        assert!(part_mesh_file(&folder, Some(&current), &graph, "p2").is_err(), "not a made part");
+        assert!(part_mesh_file(&folder, None, &graph, "p1").is_err(), "no manifest");
+        assert!(part_mesh_file(&folder, Some(&manifest(current.files.clone(), true)), &graph, "p1").is_err(), "outdated");
+        for bad in ["../x.glb", "/etc/passwd.glb", "a/b.glb", "p1-strap.stl", "missing.glb"] {
+            let hostile = manifest(vec![entry(bad, "p1")], false);
+            assert!(part_mesh_file(&folder, Some(&hostile), &graph, "p1").is_err(), "{bad}");
+        }
+        let _ = std::fs::remove_dir_all(&folder);
     }
 
     #[test]

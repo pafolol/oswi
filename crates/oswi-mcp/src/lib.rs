@@ -174,7 +174,7 @@ async fn handle(State(shared): State<Shared>, headers: HeaderMap, body: String) 
                 .await;
                 let content = match &seen {
                     Ok(png) => json!([
-                        { "type": "text", "text": "The product from a corner, the front and above. Labels are part ids." },
+                        { "type": "text", "text": "The product from six sides: a corner, the front, behind, the side, above and the opposite corner, with its shadow on the ground. Labels are part ids." },
                         { "type": "image", "data": BASE64.encode(png), "mimeType": "image/png" }
                     ]),
                     Err(error) => json!([{ "type": "text", "text": error.to_string() }]),

@@ -16,7 +16,7 @@ import { PhotoButton, PhotoStudio } from "./Photo";
 import { Moving } from "./Moving";
 import { Sculpted } from "./Sculpted";
 import { GadgetModel, gadgetOf } from "./Gadgets";
-import { Solid, type Drilled } from "./Solid";
+import { CadSolid, Solid, type Drilled } from "./Solid";
 import { Button, Empty } from "./ui";
 
 const SCALE = 0.01;
@@ -145,6 +145,12 @@ const PartMesh = memo(function PartMesh({ part, component, selected, faulty, xra
   const arriving = useMemo(() => effect?.kind === "add" && progressOf(effect) < 0.3, []);
   const initial = useMemo(() => target.clone().add(new THREE.Vector3(0, arriving ? 1.4 : 0, 0)), []);
   const size = component?.dimensions_mm ?? part.custom?.size ?? [20, 20, 20];
+  // The real CAD mesh exists only while the generated files match the design.
+  const project = useStore((s) => s.snapshot?.project.id);
+  const cad = useStore((s) => {
+    const files = s.snapshot?.files;
+    return files && !files.outdated && !files.cad_error && files.fingerprint && files.files.some((f) => f.kind === "glb" && f.part === part.id) ? files.fingerprint : null;
+  });
 
   useEffect(() => invalidate(), [target, effect, invalidate]);
   useFrame((_, delta) => {
@@ -204,7 +210,11 @@ const PartMesh = memo(function PartMesh({ part, component, selected, faulty, xra
     >
       <Suspense fallback={null}>
         {part.solid ? (
-          <Solid part={part} scale={SCALE} glow={glow} intensity={intensity} transparent={xray} drilled={drilled} />
+          project && cad ? (
+            <CadSolid project={project} fingerprint={cad} part={part} scale={SCALE} glow={glow} intensity={intensity} transparent={xray} drilled={drilled} />
+          ) : (
+            <Solid part={part} scale={SCALE} glow={glow} intensity={intensity} transparent={xray} drilled={drilled} />
+          )
         ) : model ? (
           <Model
             url={model}
