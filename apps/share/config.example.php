@@ -4,4 +4,7 @@
 return [
     'key' => 'change-me',
     'base_url' => 'https://oswi.pafodev.com',
+    // Lens (api/lens.php): Anthropic API key, and an optional key the iOS app must send (OSWILensKey).
+    'anthropic_key' => '',
+    'lens_key' => '',
 ];

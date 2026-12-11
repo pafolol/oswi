@@ -29,9 +29,9 @@ targets:
         UIRequiredDeviceCapabilities: [arkit]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSCameraUsageDescription: OSWI usa la cámara para mostrar proyectos en realidad aumentada y explicar componentes.
-        # Lens backend (Vercel function in apps/web/api/lens.ts). Change after deploying the site.
-        OSWILensEndpoint: https://oswi.vercel.app/api/lens
-        # Must match LENS_KEY on Vercel; empty = no key sent.
+        # Lens backend (apps/share/api/lens.php on Hostinger).
+        OSWILensEndpoint: https://oswi.pafodev.com/api/lens.php
+        # Must match 'lens_key' in apps/share/config.php; empty = no key sent.
         OSWILensKey: ""
         CFBundleURLTypes:
           - CFBundleURLName: dev.oswi.viewer

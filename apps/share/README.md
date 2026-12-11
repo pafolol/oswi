@@ -77,3 +77,10 @@ HTML page (Spanish, mobile friendly) with "Ver en AR (iPhone)" (`oswi://open?url
 The stored design as `application/json`, CORS `*`, `Cache-Control: public, max-age=300`. 404 JSON if missing.
 
 `<id>` is 8 characters `[A-Za-z0-9]`.
+
+### `POST /api/lens.php`
+
+The iOS lens ("la lupa"). Body `{"image": "<base64 JPEG>"}`, answer `{"components": [{name, what, tip, x, y}]}`.
+Needs `anthropic_key` in `config.php` (500 `lens not configured` without it). If `lens_key` is set, the app must send it
+as `x-oswi-key` (set `OSWILensKey` in `apps/ios/project.yml`). 400 bad body, 403 wrong key, 502 when the analysis fails
+(details go to the PHP error log).
