@@ -202,6 +202,18 @@ impl Store {
         provider: ProviderKind,
         model: Option<&str>,
     ) -> Result<Project> {
+        self.create_project_with_graph(name, prompt, mode, provider, model, ProductGraph::default()).await
+    }
+
+    pub async fn create_project_with_graph(
+        &self,
+        name: &str,
+        prompt: &str,
+        mode: Mode,
+        provider: ProviderKind,
+        model: Option<&str>,
+        graph: ProductGraph,
+    ) -> Result<Project> {
         let id = Uuid::new_v4();
         sqlx::query(
             "INSERT INTO projects (id, name, prompt, mode, provider, model, status, graph)
@@ -213,7 +225,7 @@ impl Store {
         .bind(mode.as_str())
         .bind(provider.as_str())
         .bind(model)
-        .bind(Json(ProductGraph::default()))
+        .bind(Json(graph))
         .execute(&self.pool)
         .await?;
         self.append(id, Origin::default(), EventPayload::ProjectCreated { name: name.into(), prompt: prompt.into() })
