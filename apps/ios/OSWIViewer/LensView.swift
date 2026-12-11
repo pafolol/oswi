@@ -8,6 +8,9 @@ struct Tip: Codable, Hashable {
     let name: String
     let what: String
     var tip: String?
+    /// How it works inside, a few short steps, and a real project that uses it (generic lens only).
+    var how: [String]?
+    var example: String?
     let x: Double
     let y: Double
 }
@@ -233,6 +236,8 @@ struct LensView: View {
 private struct TipCard: View {
     let tip: Tip
     let close: () -> Void
+    @State private var showHow = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -257,7 +262,18 @@ private struct TipCard: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Theme.butter, in: .rect(cornerRadius: 18))
             }
+            if let how = tip.how, !how.isEmpty {
+                if showHow {
+                    HowItWorks(steps: how, example: tip.example)
+                        .transition(.opacity.combined(with: .move(edge: .bottom)))
+                }
+                Button(showHow ? "Ocultar" : "Ver qué hace", systemImage: showHow ? "chevron.up" : "play.circle.fill") {
+                    withAnimation(reduceMotion ? nil : .snappy) { showHow.toggle() }
+                }
+                .buttonStyle(ToyButtonStyle(Theme.lilac, height: 48))
+            }
         }
+        .onChange(of: tip) { showHow = false }
         .overlay(alignment: .topLeading) {
             PetView(kind: .electronics, happy: true, size: 108, tilt: -6).offset(x: -4, y: -52)
         }
@@ -265,6 +281,42 @@ private struct TipCard: View {
 }
 
 /// Dots with labels; tapping one selects it (its explanation is shown by the parent).
+/// "Ver qué hace": the component's inner workings as numbered steps, plus a real use.
+private struct HowItWorks: View {
+    let steps: [String]
+    let example: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ForEach(Array(steps.enumerated()), id: \.offset) { i, step in
+                HStack(alignment: .top, spacing: 10) {
+                    Text("\(i + 1)")
+                        .font(Theme.rounded(15)).foregroundStyle(.white)
+                        .frame(width: 28, height: 28)
+                        .background(Theme.purple, in: .circle)
+                        .accessibilityHidden(true)
+                    Text(step).font(Theme.rounded(15, .bold)).foregroundStyle(Theme.ink)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityLabel("Paso \(i + 1): \(step)")
+                }
+            }
+            if let example, !example.isEmpty {
+                HStack(alignment: .top, spacing: 10) {
+                    Image(systemName: "hammer.fill").font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(Theme.purple).frame(width: 28)
+                        .accessibilityHidden(true)
+                    Text(example).font(Theme.rounded(15, .bold)).foregroundStyle(Theme.ink.opacity(0.8))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityLabel("Ejemplo: \(example)")
+                }
+                .padding(.top, 2)
+            }
+        }
+        .padding(14)
+        .background(Theme.lilac.0, in: .rect(cornerRadius: 18))
+    }
+}
+
 /// Places each label beside its dot so labels never cover each other or another dot.
 /// Greedy in the given order: right of the dot, then left, then stepping up and down until a free spot fits.
 enum LabelLayout {
@@ -435,7 +487,9 @@ private extension UIImage {
     ZStack(alignment: .bottom) {
         Color.gray
         TipCard(tip: Tip(name: "ATmega328P", what: "Es el chip que corre tu programa: 8 bits a 16 MHz.",
-                         tip: "Si se calienta mucho, algo está en corto.", x: 0.5, y: 0.5)) {}
+                         tip: "Si se calienta mucho, algo está en corto.",
+                         how: ["Lee las entradas de sus pines.", "Ejecuta tu programa, una instrucción tras otra.", "Prende o apaga sus salidas según el resultado."],
+                         example: "En un Arduino Uno es el cerebro que hace parpadear el LED.", x: 0.5, y: 0.5)) {}
             .padding(16).padding(.top, 60).background(.white)
     }
 }

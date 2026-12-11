@@ -63,10 +63,12 @@ $schema = [
                     'name' => ['type' => 'string'],
                     'what' => ['type' => 'string'],
                     'tip' => ['type' => 'string'],
+                    'how' => ['type' => 'array', 'items' => ['type' => 'string']],
+                    'example' => ['type' => 'string'],
                     'x' => ['type' => 'number'],
                     'y' => ['type' => 'number'],
                 ],
-                'required' => ['name', 'what', 'tip', 'x', 'y'],
+                'required' => ['name', 'what', 'tip', 'how', 'example', 'x', 'y'],
                 'additionalProperties' => false,
             ],
         ],
@@ -81,6 +83,8 @@ Para cada uno, máximo 8, los más relevantes:
 - name: nombre corto (ej. "ESP32", "Resistencia 220 Ω", "Sensor HC-SR04")
 - what: qué es y para qué sirve, una frase en español para alguien que está aprendiendo
 - tip: un consejo práctico o advertencia, una frase
+- how: cómo funciona por dentro, en 3 pasos cortos y concretos (qué entra, qué pasa, qué sale), sin fórmulas
+- example: un ejemplo de proyecto real donde se usa y qué hace ahí, una frase
 - x, y: centro del componente en la imagen, de 0 a 1 desde la esquina superior izquierda
 Si no estás seguro de un valor (ej. el valor de una resistencia), dilo en "what" en vez de inventarlo. Si no hay componentes, devuelve una lista vacía.
 TXT;

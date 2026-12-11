@@ -114,6 +114,7 @@
 		A1F049F4B516E7DC326BC4D4 /* nema17-stepper.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 73D167DE6C185E5E3EBF5011 /* nema17-stepper.usdz */; };
 		A52B84827109FF906820FFBF /* l298n-driver.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 8D604A776D9448A9AB2EFD2F /* l298n-driver.jpg */; };
 		A5AEEBDF2B3B13CBBD411954 /* ScanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B3E851BF7D72D21FE4417F1 /* ScanView.swift */; };
+		AA6E7062713A55DC79C4D0A0 /* TipDecodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E0C941D8C7BFB51440D5356 /* TipDecodingTests.swift */; };
 		ACA8661D3F9213FD2A12EFE5 /* keypad-4x4.usdz in Resources */ = {isa = PBXBuildFile; fileRef = E10EAE9D0E303D51E431B8E8 /* keypad-4x4.usdz */; };
 		ADB0B84B60DD9C64AC372DBE /* DimLabelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A744D720467C02ED35414BF /* DimLabelTests.swift */; };
 		AE5559ADF4A8327F2A2ABA14 /* raspberry-pi-pico-w.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 2C3A8A9CBBCC9F1B5ED45BBB /* raspberry-pi-pico-w.usdz */; };
@@ -258,6 +259,7 @@
 		55D8B7A07230EA2D4F689997 /* gps-neo6m.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "gps-neo6m.usdz"; sourceTree = "<group>"; };
 		59557FA847A77CDEA27BB632 /* mq2-gas.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "mq2-gas.usdz"; sourceTree = "<group>"; };
 		59B33243A624DAA15F3655BC /* components.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = components.json; sourceTree = "<group>"; };
+		5E0C941D8C7BFB51440D5356 /* TipDecodingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TipDecodingTests.swift; sourceTree = "<group>"; };
 		5E35D93EC0C3C1E67E6CEDC8 /* resistor-220.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "resistor-220.jpg"; sourceTree = "<group>"; };
 		5F0E1D9FADA86D292AE61CE8 /* load-cell-hx711.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "load-cell-hx711.jpg"; sourceTree = "<group>"; };
 		5F46D34BC9CF332BBCCF353A /* wheel-65mm.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "wheel-65mm.usdz"; sourceTree = "<group>"; };
@@ -585,6 +587,7 @@
 				8CE1CD3F7618D5AB69D14CED /* PartLoadingTests.swift */,
 				AD34DB70392B6AA477680855 /* PetKindTests.swift */,
 				BBDABC6B860F9D64D1127EA7 /* SharedDesignTests.swift */,
+				5E0C941D8C7BFB51440D5356 /* TipDecodingTests.swift */,
 			);
 			path = OSWIViewerTests;
 			sourceTree = "<group>";
@@ -882,6 +885,7 @@
 				CE1C9022DA5CD430CA2C58F9 /* PartLoadingTests.swift in Sources */,
 				4031ACFFD31FC079E3E8B6D2 /* PetKindTests.swift in Sources */,
 				2B10DD7DD64801413940B45B /* SharedDesignTests.swift in Sources */,
+				AA6E7062713A55DC79C4D0A0 /* TipDecodingTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
