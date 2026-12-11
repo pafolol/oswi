@@ -1,7 +1,13 @@
 // Illustrations are drawn in a 160×110 viewBox, keyed by catalog id.
 import type { JSX } from "react";
+import { boards } from "./illustrations/boards";
+import { mechanics } from "./illustrations/mechanics";
+import { sensors } from "./illustrations/sensors";
 
 export const illustrations: Record<string, JSX.Element> = {
+  ...boards,
+  ...sensors,
+  ...mechanics,
   "battery-4aa": (
     <>
       <rect x="18" y="16" width="124" height="82" rx="8" fill="#1d1f25" />
