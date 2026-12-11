@@ -5,7 +5,8 @@ import { memo, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { roles } from "../lib/roles";
 import { useStore, type Effect } from "../lib/store";
-import type { Component, Part, Primitive, Vec3, Wire } from "../lib/types";
+import type { Component, Fastener, Part, Primitive, Vec3, Wire } from "../lib/types";
+import { Hardware } from "./Hardware";
 import { Floor, Model, models, paint, SoftBox, Studio, useGrain } from "./scene";
 import { Solid } from "./Solid";
 import { Button, Empty } from "./ui";
@@ -265,13 +266,55 @@ function Wires({ wires, parts, explode, active }: { wires: Wire[]; parts: Part[]
   );
 }
 
-function Camera({ parts, request, held }: { parts: Part[]; request: number; held: React.RefObject<boolean> }) {
+const VIEW = new THREE.Vector3(0.72, 0.62, 0.75).normalize();
+
+function fromBelow(step: BuildStep | undefined) {
+  const hardware = step?.hardware;
+  const first = hardware?.fasteners[0];
+  if (!hardware || !first || hardware.drilling || first.kind !== "screw") return false;
+  return first.direction[1] * (hardware.flipped ? -1 : 1) > 0.5;
+}
+
+function closeUp(parts: Part[], step: BuildStep, flipHeight: number | null) {
+  const hardware = step.hardware;
+  if (!hardware?.fasteners.length) return null;
+  const first = hardware.fasteners[0];
+  const box = new THREE.Box3();
+  const view = new THREE.Vector3(...first.direction).negate();
+  if (hardware.drilling) {
+    const part = parts.find((p) => p.id === step.parts[0]);
+    if (!part?.custom) return null;
+    const [w, h, d] = part.custom.size;
+    const [x, y, z] = part.position;
+    box.set(new THREE.Vector3(x - w / 2, y, z - d / 2), new THREE.Vector3(x + w / 2, y + h, z + d / 2));
+    if (first.kind === "dowel" && first.through === part.id) view.negate();
+  } else {
+    if (!hardware.focus) return null;
+    box.set(new THREE.Vector3(...hardware.focus[0]), new THREE.Vector3(...hardware.focus[1]));
+  }
+  const centre = box.getCenter(new THREE.Vector3());
+  const radius = Math.max(fromBelow(step) ? 330 : 200, box.getSize(new THREE.Vector3()).length() * 0.62);
+  if (flipHeight !== null) {
+    centre.set(centre.x, flipHeight - centre.y, -centre.z);
+    view.set(view.x, -view.y, -view.z);
+  }
+  const direction = view.multiplyScalar(0.9).add(VIEW);
+  if (fromBelow(step)) direction.y = -0.75;
+  else direction.y = Math.max(direction.y, hardware.drilling && view.y < 0 ? -0.9 : 0.45);
+  return { sphere: new THREE.Sphere(centre.multiplyScalar(SCALE), radius * SCALE), direction: direction.normalize() };
+}
+
+function Camera({ parts, request, held, step, flipHeight }: { parts: Part[]; request: number; held: React.RefObject<boolean>; step?: BuildStep; flipHeight: number | null }) {
   const camera = useThree((s) => s.camera);
   const controls = useThree((s) => s.controls) as unknown as { target: THREE.Vector3; update: () => void } | null;
   const invalidate = useThree((s) => s.invalidate);
   const aspect = useThree((s) => s.size.width / Math.max(1, s.size.height));
+  const stepId = step?.hardware?.id;
   useEffect(() => {
-    if (!controls || held.current) return;
+    held.current = false;
+  }, [stepId]);
+  useEffect(() => {
+    if (!controls || (held.current && !step?.hardware)) return;
     const box = new THREE.Box3();
     const catalog = useStore.getState().catalog;
     for (const p of parts) {
@@ -281,14 +324,15 @@ function Camera({ parts, request, held }: { parts: Part[]; request: number; held
       box.expandByPoint(new THREE.Vector3(x - reach, y, z - reach).multiplyScalar(SCALE));
       box.expandByPoint(new THREE.Vector3(x + reach, y + h, z + reach).multiplyScalar(SCALE));
     }
-    const sphere = box.isEmpty() ? new THREE.Sphere(new THREE.Vector3(), 1.2) : box.getBoundingSphere(new THREE.Sphere());
+    const near = step ? closeUp(parts, step, flipHeight) : null;
+    const sphere = near?.sphere ?? (box.isEmpty() ? new THREE.Sphere(new THREE.Vector3(), 1.2) : box.getBoundingSphere(new THREE.Sphere()));
     const halfFov = THREE.MathUtils.degToRad(16);
     const distance = Math.max(2, (sphere.radius / Math.sin(halfFov) / Math.min(1, aspect)) * 0.95);
     controls.target.copy(sphere.center);
-    camera.position.copy(sphere.center).add(new THREE.Vector3(0.72, 0.62, 0.75).normalize().multiplyScalar(distance));
+    camera.position.copy(sphere.center).add((near?.direction ?? VIEW).clone().multiplyScalar(distance));
     controls.update();
     invalidate();
-  }, [parts.length, request, controls, aspect > 1, parts.map((p) => p.custom?.size.join()).join()]);
+  }, [parts.length, request, controls, aspect > 1, stepId, parts.map((p) => p.custom?.size.join()).join()]);
   return null;
 }
 
@@ -297,6 +341,7 @@ export interface BuildStep {
   lit: string[];
   wires: string[];
   wire: string | null;
+  hardware?: { id: string; fasteners: Fastener[]; focus: [Vec3, Vec3] | null; flipped: boolean; drilling: boolean };
 }
 
 export default function Viewport({ step }: { step?: BuildStep }) {
@@ -332,6 +377,7 @@ export default function Viewport({ step }: { step?: BuildStep }) {
     return { centre, reach: Math.max(1, extent / 4.5), height: Math.max(2, high[1] * SCALE * 1.2) };
   }, [parts, catalog]);
   if (!parts || !wires) return null;
+  const flipHeight = step?.hardware?.flipped ? Math.max(0, ...parts.map((p) => p.position[1] + (p.custom?.size[1] ?? 0))) : null;
 
   const tool = (on: boolean) => `w-8 !px-0 ${on ? "!bg-accent-soft !text-accent" : ""}`;
 
@@ -342,12 +388,14 @@ export default function Viewport({ step }: { step?: BuildStep }) {
         <hemisphereLight args={["#ffffff", "#9aa0b4", 0.55]} />
         <directionalLight position={[3, 6, 2]} intensity={1.5} />
         <directionalLight position={[-4, 2, -3]} intensity={0.35} />
+        {fromBelow(step) && <directionalLight position={[1, -4, 2]} intensity={1.4} />}
         <Suspense fallback={null}>
           <group scale={[bounds.reach, 1, bounds.reach]}>
-            <Floor dark={theme === "dark"} />
+            {!step?.hardware?.drilling && !fromBelow(step) && <Floor dark={theme === "dark"} />}
           </group>
         </Suspense>
         <ContactShadows
+          visible={!fromBelow(step)}
           key={`${parts.length}-${exploded}-${modelsReady}-${bounds.reach.toFixed(2)}`}
           position={[0, -0.001, 0]}
           scale={8 * bounds.reach}
@@ -358,14 +406,15 @@ export default function Viewport({ step }: { step?: BuildStep }) {
           resolution={1024}
           color="#232647"
         />
+        <group rotation={[flipHeight === null ? 0 : Math.PI, 0, 0]} position={[0, (flipHeight ?? 0) * SCALE, 0]}>
         {(step ? parts.filter((p) => step.parts.includes(p.id)) : parts).map((part) => (
           <PartMesh
             key={part.id}
             part={part}
             component={part.catalog_id ? catalog[part.catalog_id] : undefined}
-            selected={step ? step.lit.includes(part.id) : selected === part.id}
+            selected={step ? step.lit.includes(part.id) && !(fromBelow(step) && part.id === step.hardware?.fasteners[0].through) : selected === part.id}
             faulty={!step && faulty.has(part.id)}
-            xray={xray}
+            xray={xray || (fromBelow(step) && part.id === step?.hardware?.fasteners[0].through)}
             explode={explode}
             effect={effects[part.id]}
             onReady={onReady}
@@ -373,13 +422,15 @@ export default function Viewport({ step }: { step?: BuildStep }) {
             centre={bounds.centre}
           />
         ))}
+          {step?.hardware && <Hardware key={step.hardware.id} fasteners={step.hardware.fasteners} scale={SCALE} drilling={step.hardware.drilling} />}
+        </group>
         {step ? (
           <Wires wires={wires.filter((w) => step.wires.includes(w.id))} parts={parts} explode={0} active={step.wire} />
         ) : (
           showWires && <Wires wires={wires} parts={parts} explode={explode} />
         )}
-        <OrbitControls makeDefault enableDamping={false} maxPolarAngle={Math.PI / 1.9} onStart={() => (held.current = true)} />
-        <Camera parts={parts} request={fit} held={held} />
+        <OrbitControls makeDefault enableDamping={false} maxPolarAngle={step?.hardware?.drilling || fromBelow(step) ? Math.PI : Math.PI / 1.9} onStart={() => (held.current = true)} />
+        <Camera parts={parts} request={fit} held={held} step={step} flipHeight={flipHeight} />
       </Canvas>
 
       {parts.length === 0 && (

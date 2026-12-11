@@ -1,12 +1,14 @@
 mod cad;
 mod checks;
 mod export;
+mod fasteners;
 mod layout;
 mod steps;
 
 pub use cad::{CadReport, FileEntry, Manifest, Overlap, PartReport, find_cad_python, generate, read_manifest};
 pub use checks::check;
 pub use export::csv_field;
+pub use fasteners::Fastener;
 pub use layout::{CutItem, Piece, Placement, Stock, plan_stock};
 pub use steps::{Step, steps};
 

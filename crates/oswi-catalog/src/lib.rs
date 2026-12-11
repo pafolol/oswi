@@ -33,6 +33,28 @@ pub struct Material {
     pub width_mm: Option<f32>,
     #[serde(default)]
     pub length_mm: Option<f32>,
+    #[serde(default)]
+    pub drilling: Option<Drilling>,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum FastenerKind {
+    Screw,
+    Dowel,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Drilling {
+    pub kind: FastenerKind,
+    pub diameter_mm: f32,
+    pub hole_mm: f32,
+    #[serde(default)]
+    pub clearance_mm: Option<f32>,
+    #[serde(default)]
+    pub countersink_mm: Option<f32>,
+    #[serde(default)]
+    pub sources: Vec<String>,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]

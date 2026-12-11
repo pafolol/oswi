@@ -144,5 +144,6 @@ pub fn check(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
         ));
     }
     out.sort_by_key(|f| f.severity);
+    out.extend(crate::fasteners::layout(graph, catalog).findings);
     out
 }

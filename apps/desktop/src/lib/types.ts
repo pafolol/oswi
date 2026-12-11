@@ -140,6 +140,22 @@ export interface FabStep {
   lit: string[];
   safety: string | null;
   done_when: string;
+  fasteners: Fastener[];
+  focus: [Vec3, Vec3] | null;
+  flipped: boolean;
+}
+
+export interface Fastener {
+  joint: string;
+  kind: "screw" | "dowel";
+  number: number;
+  through: string;
+  into: string;
+  start: Vec3;
+  direction: Vec3;
+  length: number;
+  diameter: number;
+  depth_through: number;
 }
 
 export interface Fabrication {

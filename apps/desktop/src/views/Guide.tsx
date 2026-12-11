@@ -49,7 +49,9 @@ function Fabricate({ step }: { step: FabStep }) {
               </label>
             </li>
           ) : (
-            <li key={i}>{line}</li>
+            <li key={i} className={/^( {3}|Screw \d)/.test(line) ? "!mt-1 pl-4 text-muted" : ""}>
+              {line.trim()}
+            </li>
           ),
         )}
       </List>
@@ -220,7 +222,10 @@ function Instructions({ step }: { step: AnyStep }) {
 
 function view(all: AnyStep[], index: number, partIds: string[]): BuildStep {
   const step = all[index];
-  if (step.kind === "fab") return { parts: step.step.parts, lit: step.step.lit, wires: [], wire: null };
+  if (step.kind === "fab") {
+    const { parts, lit, fasteners, focus, flipped, phase, id } = step.step;
+    return { parts, lit, wires: [], wire: null, hardware: { id, fasteners, focus, flipped, drilling: phase === "drill" } };
+  }
   const placed = all.slice(0, index + 1).flatMap((s) => (s.kind === "place" ? [s.part.id] : []));
   const wired = all.slice(0, index + 1).flatMap((s) => (s.kind === "wire" ? [s.wire.id] : []));
   if (step.kind === "place") return { parts: placed, lit: [step.part.id], wires: [], wire: null };

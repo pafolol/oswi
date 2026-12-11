@@ -197,3 +197,65 @@ async fn generates_real_cad_files() {
     }
     let _ = std::fs::remove_dir_all(out);
 }
+
+fn hardware_of(plan: &Plan) -> Vec<Fastener> {
+    plan.steps.iter().filter(|s| s.phase == "assemble").flat_map(|s| s.fasteners.clone()).collect()
+}
+
+#[test]
+fn every_screw_stays_inside_the_two_parts_it_joins() {
+    let (catalog, graph) = desk();
+    let hardware = hardware_of(&plan(&graph, &catalog));
+    assert_eq!(hardware.len(), 12);
+    for f in &hardware {
+        let end = f.end();
+        let (low, high) = checks::bounds(graph.part(&f.into).unwrap()).unwrap();
+        assert!((0..3).all(|k| end[k] > low[k] - 0.1 && end[k] < high[k] + 0.1), "{f:?} comes out the far side");
+        let (low, high) = checks::bounds(graph.part(&f.through).unwrap()).unwrap();
+        assert!((0..3).all(|k| f.start[k] > low[k] - 0.1 && f.start[k] < high[k] + 0.1), "{f:?} starts outside");
+    }
+}
+
+#[test]
+fn widening_the_desk_moves_the_screws_and_their_measurements() {
+    let (catalog, mut graph) = desk();
+    let before = hardware_of(&plan(&graph, &catalog));
+    graph.apply(&catalog, Patch::SetParameter { name: "width".into(), label: None, value: 1600.0, min: None, max: None }).unwrap();
+    let after = hardware_of(&plan(&graph, &catalog));
+    let furthest = |list: &[Fastener]| list.iter().map(|f| f.start[0]).fold(0.0f32, f32::max);
+    assert!((furthest(&after) - furthest(&before) - 100.0).abs() < 1.0);
+}
+
+#[test]
+fn dowel_steps_say_where_to_drill_both_parts() {
+    let (catalog, mut graph) = desk();
+    for joint in &mut graph.joints {
+        joint.hardware = Some("dowel-8".into());
+    }
+    let plan = plan(&graph, &catalog);
+    let drilling: String = plan.steps.iter().filter(|s| s.phase == "drill").flat_map(|s| s.details.clone()).collect::<Vec<_>>().join("\n");
+    assert!(drilling.contains("drill dowel holes 8 mm wide"), "{drilling}");
+    assert!(drilling.contains("mm from the"));
+    assert!(plan.steps.iter().any(|s| s.title == "Drill the Left side"));
+    assert!(plan.steps.iter().any(|s| s.title == "Drill the Desktop"));
+}
+
+#[test]
+fn a_screw_that_would_be_blocked_is_driven_first() {
+    let catalog = Catalog::builtin().unwrap();
+    let mut graph = ProductGraph::default();
+    for (name, size, position) in [
+        ("Top", ["800", "18", "400"], ["0", "300", "0"]),
+        ("Under panel", ["600", "18", "300"], ["0", "200", "0"]),
+        ("Post", ["38", "82", "38"], ["350", "218", "0"]),
+        ("Upright", ["18", "100", "200"], ["0", "318", "0"]),
+    ] {
+        graph.apply(&catalog, Patch::AddSolid { name: name.into(), solid: solid(size, position) }).unwrap();
+    }
+    let ids: Vec<String> = graph.parts.iter().map(|p| p.id.clone()).collect();
+    for (a, b, hardware) in [(0, 2, "dowel-8"), (2, 1, "dowel-8"), (0, 3, "screw-wood-50")] {
+        graph.apply(&catalog, Patch::AddJoint { a: ids[a].clone(), b: ids[b].clone(), hardware: Some(hardware.into()), count: 2, glue: true }).unwrap();
+    }
+    let titles: Vec<String> = plan(&graph, &catalog).steps.iter().filter(|s| s.phase == "assemble").map(|s| s.title.clone()).collect();
+    assert_eq!(titles[0], "Attach the Upright to the Top", "{titles:?}");
+}
