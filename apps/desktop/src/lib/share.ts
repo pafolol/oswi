@@ -10,7 +10,7 @@ export async function shareDesign(project: Pick<Project, "name" | "prompt">, gra
   const design: SharedDesign = { format: FORMAT, version: VERSION, name: project.name, prompt: project.prompt, graph };
   const headers: Record<string, string> = { "content-type": "application/json" };
   if (shareKey) headers["x-oswi-key"] = shareKey;
-  const response = await fetch(`${shareUrl}/api/share`, { method: "POST", headers, body: JSON.stringify(design) }).catch(() => {
+  const response = await fetch(`${shareUrl}/api/share.php`, { method: "POST", headers, body: JSON.stringify(design) }).catch(() => {
     throw new Error("No se pudo conectar para compartir. Revisa tu conexión a internet.");
   });
   if (response.status === 403) throw new Error("La clave de compartir no es válida.");

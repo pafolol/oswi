@@ -8,6 +8,8 @@ Tiny PHP service (Apache + PHP 8, mod_rewrite) that stores shared OSWI designs a
 1. In hPanel create the subdomain `oswi.pafodev.com` (document root = its `public_html`).
 2. Upload the contents of this folder (`api/`, `data/`, `.htaccess`, `p.php`, `config.example.php`) into that `public_html`. Make sure the hidden files (`.htaccess`, `data/.htaccess`) are uploaded too.
 3. Copy `config.example.php` to `config.php` and set `key` (a long random string). Optionally change `base_url`. `config.php` is git-ignored and blocked by `.htaccess`.
+   Build the desktop app with the same value: `VITE_SHARE_KEY=<key>` (and `VITE_SHARE_URL` if the host changes) in `apps/desktop/.env.local`, or every upload gets 403.
+   The key ships inside the desktop app, so it only stops casual abuse; it is not a secret.
 4. Make `data/` writable by PHP (permissions 755; use 775 if saves fail).
 5. Check: `curl -i -X POST https://oswi.pafodev.com/api/share.php` without the key must return 403.
 

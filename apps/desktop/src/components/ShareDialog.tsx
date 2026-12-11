@@ -115,7 +115,7 @@ export function ShareDialog() {
                 <span aria-live="polite">{copied ? "Copiado" : "Copiar link"}</span>
               </Button>
             </div>
-            <p className="mt-3 text-[12.5px] text-muted">Escanéalo con OSWI en el iPhone para verlo en AR, o pega el link en OSWI escritorio.</p>
+            <p className="mt-3 text-[12.5px] text-muted">Escanéalo con OSWI en el iPhone para verlo en AR, o pega el link en OSWI escritorio. Cualquiera con el link ve el diseño y su firmware: no dejes contraseñas de WiFi en el código.</p>
           </>
         )}
       </dialog>
