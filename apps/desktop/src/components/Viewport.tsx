@@ -12,6 +12,7 @@ import { Floor, Model, models, paint, Sling, SoftBox, Studio } from "./scene";
 import { finishOfName, looks, type Finish } from "../lib/finishes";
 import { FinishMaterial } from "./Finish";
 import { Tree } from "./Tree";
+import { Sculpted } from "./Sculpted";
 import { GadgetModel, gadgetOf } from "./Gadgets";
 import { Solid, type Drilled } from "./Solid";
 import { Button, Empty } from "./ui";
@@ -174,6 +175,16 @@ const PartMesh = memo(function PartMesh({ part, component, selected, faulty, xra
     invalidate();
   }, [glow, intensity, loaded, invalidate]);
 
+  const shapes = part.custom && gadgetOf(part.name) ? (
+          <GadgetModel kind={gadgetOf(part.name)!} size={part.custom.size.map((v) => v * SCALE) as Vec3} name={part.name} />
+        ) : isTree(part) ? (
+          <Tree size={part.custom!.size} scale={SCALE} color={part.custom!.color} seed={Math.abs(Math.round(part.position[0] + part.position[2] * 3)) + 1} glow={glow} intensity={intensity} transparent={transparent} />
+        ) : (
+          primitivesOf(part, component).map((p, i) => (
+            <Surface key={i} shape={p} finish={part.custom ? finishOfName(part.name, p.shape) : p.metal ? "metal" : "plastic"} glow={glow} intensity={intensity} transparent={transparent} />
+          ))
+        );
+
   return (
     <group
       ref={group}
@@ -201,14 +212,19 @@ const PartMesh = memo(function PartMesh({ part, component, selected, faulty, xra
               onReady();
             }}
           />
-        ) : part.custom && gadgetOf(part.name) ? (
-          <GadgetModel kind={gadgetOf(part.name)!} size={part.custom.size.map((v) => v * SCALE) as Vec3} name={part.name} />
-        ) : isTree(part) ? (
-          <Tree size={part.custom!.size} scale={SCALE} color={part.custom!.color} seed={Math.abs(Math.round(part.position[0] + part.position[2] * 3)) + 1} glow={glow} intensity={intensity} transparent={transparent} />
+        ) : part.model && part.custom ? (
+          <Sculpted
+            model={part.model}
+            size={part.custom.size}
+            scale={SCALE}
+            fallback={shapes}
+            onReady={() => {
+              setLoaded(true);
+              onReady();
+            }}
+          />
         ) : (
-          primitivesOf(part, component).map((p, i) => (
-            <Surface key={i} shape={p} finish={part.custom ? finishOfName(part.name, p.shape) : p.metal ? "metal" : "plastic"} glow={glow} intensity={intensity} transparent={transparent} />
-          ))
+          shapes
         )}
       </Suspense>
       {selected &&

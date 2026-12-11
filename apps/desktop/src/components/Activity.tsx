@@ -1,11 +1,12 @@
 import { openQuestions } from "./Questions";
-import { AlertTriangle, ArrowUp, Check, ChevronDown, CircleSlash, BookOpen } from "lucide-react";
+import { AlertTriangle, ArrowUp, Check, ChevronDown, CircleSlash, BookOpen, LoaderCircle } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { roles } from "../lib/roles";
 import { sentence, type Turn } from "../lib/story";
+import { rpc } from "../lib/transport";
 import { useStore } from "../lib/store";
 import type { OswiEvent, RoleId, Task } from "../lib/types";
 import { useTurns } from "./Presence";
@@ -220,6 +221,37 @@ function Composer() {
   );
 }
 
+function BookletReady() {
+  const id = useStore((s) => s.activeId);
+  const parts = useStore((s) => JSON.stringify(s.snapshot?.graph.parts));
+  const [state, setState] = useState<"making" | "ready" | "failed">("making");
+  useEffect(() => {
+    if (!id) return;
+    let stale = false;
+    setState("making");
+    rpc("booklet.data", { id }).then(
+      () => !stale && setState("ready"),
+      () => !stale && setState("failed"),
+    );
+    return () => {
+      stale = true;
+    };
+  }, [id, parts]);
+  return (
+    <div className="flex items-center gap-3 rounded-2xl bg-raised p-3 shadow-float">
+      {state === "making" ? <LoaderCircle size={20} className="shrink-0 animate-spin text-accent" /> : <BookOpen size={20} className="shrink-0 text-accent" />}
+      <p className="min-w-0 flex-1 font-semibold">
+        {state === "making" ? "Preparando tu cuadernillo de armado…" : state === "ready" ? "Tu cuadernillo de armado está listo" : "No se pudo crear el cuadernillo"}
+      </p>
+      {state !== "making" && (
+        <Button variant="primary" onClick={() => useStore.getState().setView("booklet")}>
+          {state === "ready" ? "Abrir" : "Ver por qué"}
+        </Button>
+      )}
+    </div>
+  );
+}
+
 export function Activity() {
   const events = useStore((s) => s.snapshot!.events);
   const tasks = useStore((s) => s.snapshot!.tasks);
@@ -310,15 +342,7 @@ export function Activity() {
           ),
         )}
         {status === "awaiting_approval" && proposed.length > 0 && <Plan tasks={proposed} />}
-        {status === "idle" && graph && graph.parts.length > 0 && tasks.some((t) => t.status === "completed") && (
-          <div className="flex items-center gap-3 rounded-2xl bg-raised p-3 shadow-float">
-            <BookOpen size={20} className="shrink-0 text-accent" />
-            <p className="min-w-0 flex-1 font-semibold">Tu cuadernillo de armado está listo</p>
-            <Button variant="primary" onClick={() => useStore.getState().setView("booklet")}>
-              Abrir
-            </Button>
-          </div>
-        )}
+        {status === "idle" && graph && graph.parts.length > 0 && tasks.some((t) => t.status === "completed") && <BookletReady />}
       </div>
       <Composer />
     </aside>

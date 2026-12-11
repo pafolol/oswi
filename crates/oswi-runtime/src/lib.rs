@@ -435,6 +435,10 @@ impl App {
                 let file = self.booklet(params::<ById>(input)?.id).await?;
                 json!(BASE64.encode(tokio::fs::read(&file).await?))
             }
+            "model.data" => {
+                let (entry, file) = oswi_mcp::find_model(&self.engine.exports, input["key"].as_str().unwrap_or_default())?;
+                json!({ "size": entry.size, "glb": BASE64.encode(tokio::fs::read(&file).await?) })
+            }
             "files.reveal" => {
                 let by: ById = params(input)?;
                 let folder = self.engine.exports.join(by.id.to_string());
@@ -471,6 +475,7 @@ mod tests {
             solid: None,
             resolved: None,
             bought: None,
+            model: None,
         }
     }
 

@@ -69,6 +69,7 @@ export interface Part {
   catalog_id: string | null;
   custom: { shape: "box" | "cylinder" | "sling"; size: Vec3; color: string } | null;
   bought?: { search: string; install: string; owned?: boolean };
+  model?: string;
   position: Vec3;
   rotation: Vec3;
   solid?: { shape: "box" | "cylinder" | "extrusion" | "shell"; material: string };
@@ -245,6 +246,7 @@ export type Payload =
   | { type: "AssumptionAdded"; text: string }
   | { type: "ComponentAdded"; part: Part }
   | { type: "ComponentRemoved"; part_id: string }
+  | { type: "ModelSet"; part_id: string; model: string }
   | { type: "ComponentMoved"; part_id: string; position: Vec3; rotation: Vec3 }
   | { type: "WireConnected"; wire: Wire }
   | { type: "WireDisconnected"; wire_id: string }

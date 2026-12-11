@@ -38,6 +38,7 @@ pub enum EventPayload {
     AssumptionAdded { text: String },
     ComponentAdded { part: Part },
     ComponentRemoved { part_id: String },
+    ModelSet { part_id: String, model: String },
     ComponentMoved { part_id: String, position: [f32; 3], rotation: [f32; 3] },
     WireConnected { wire: Wire },
     WireDisconnected { wire_id: String },

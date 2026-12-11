@@ -3,6 +3,7 @@ mod cad;
 mod checks;
 mod export;
 mod fasteners;
+mod sculpt;
 mod layout;
 mod steps;
 mod workshop;
@@ -11,6 +12,7 @@ pub use cad::{CadReport, FileEntry, Manifest, Overlap, PartReport, booklet, book
 pub use checks::check;
 pub use export::csv_field;
 pub use fasteners::Fastener;
+pub use sculpt::{find_blender, sculpt};
 pub use layout::{CutItem, Piece, Placement, Stock, plan_stock};
 pub use steps::{Mark, Measure, Step, steps};
 pub use workshop::{Missing, TOOLS, Workshop};

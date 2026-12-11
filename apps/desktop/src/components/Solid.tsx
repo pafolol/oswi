@@ -57,9 +57,17 @@ function build(part: Part, scale: number, tile: number, layered: boolean, drille
   } else {
     const planar = (p: Vec3): [number, number] =>
       thin === 0 ? [-p[2] * scale, p[1] * scale] : thin === 1 ? [p[0] * scale, -p[2] * scale] : [p[0] * scale, p[1] * scale];
+    const strap = shape === "box" && part.solid!.material.includes("-flat-") && thin === 2 && sx > sy;
     const flat =
       shape === "extrusion"
         ? outline(r.profile.map(([x, y]) => [x * scale, y * scale]))
+        : strap
+          ? new THREE.Shape()
+              .moveTo(-sx / 2 + sy / 2, 0)
+              .lineTo(sx / 2 - sy / 2, 0)
+              .absarc(sx / 2 - sy / 2, sy / 2, sy / 2, -Math.PI / 2, Math.PI / 2, false)
+              .lineTo(-sx / 2 + sy / 2, sy)
+              .absarc(-sx / 2 + sy / 2, sy / 2, sy / 2, Math.PI / 2, (Math.PI * 3) / 2, false) as THREE.Shape
         : outline(
             thin === 0
               ? [[-sz / 2, 0], [sz / 2, 0], [sz / 2, sy], [-sz / 2, sy]]

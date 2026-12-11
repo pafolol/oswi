@@ -41,6 +41,9 @@ pub struct Part {
     pub resolved: Option<Resolved>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bought: Option<Bought>,
+    /// Key of a realistic model in the library, used to draw the part.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub model: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]
@@ -98,6 +101,7 @@ pub enum Patch {
     AddJoint { a: String, b: String, hardware: Option<String>, count: u32, glue: bool },
     RemoveJoint { joint_id: String },
     SetBudget { usd: f64 },
+    SetModel { part_id: String, model: String },
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -317,6 +321,7 @@ impl ProductGraph {
                     solid: None,
                     resolved: None,
                     bought: None,
+                    model: None,
                 };
                 self.parts.push(part.clone());
                 Ok(vec![EventPayload::ComponentAdded { part }])
@@ -337,6 +342,7 @@ impl ProductGraph {
                     solid: None,
                     resolved: None,
                     bought: None,
+                    model: None,
                 };
                 self.parts.push(part.clone());
                 Ok(vec![EventPayload::ComponentAdded { part }])
@@ -364,6 +370,7 @@ impl ProductGraph {
                     solid: None,
                     resolved: None,
                     bought: Some(bought),
+                    model: None,
                 };
                 self.parts.push(part.clone());
                 Ok(vec![EventPayload::ComponentAdded { part }])
@@ -388,6 +395,11 @@ impl ProductGraph {
                     resolved.position = position;
                 }
                 Ok(vec![EventPayload::ComponentMoved { part_id, position, rotation: part.rotation }])
+            }
+            Patch::SetModel { part_id, model } => {
+                let part = self.parts.iter_mut().find(|p| p.id == part_id).ok_or_else(|| PatchError::UnknownPart(part_id.clone()))?;
+                part.model = Some(model.clone());
+                Ok(vec![EventPayload::ModelSet { part_id, model }])
             }
             Patch::RemovePart { part_id } => {
                 if self.part(&part_id).is_none() {
@@ -497,6 +509,7 @@ impl ProductGraph {
                     solid: None,
                     resolved: None,
                     bought: None,
+                    model: None,
                 };
                 Self::regenerate(catalog, &mut part, solid, &self.parameters)?;
                 part.id = self.next_id("M");

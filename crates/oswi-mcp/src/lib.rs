@@ -1,8 +1,10 @@
 mod booklet;
 mod build;
+mod models;
 mod shop;
 mod tools;
 
+pub use models::find as find_model;
 use oswi_core::{EventPayload, Finding, ProductGraph};
 use oswi_fabrication::Manifest;
 use std::path::Path;
