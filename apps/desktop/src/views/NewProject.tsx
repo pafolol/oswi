@@ -1,5 +1,7 @@
 import { ArrowRight, ArrowUp, Link2, Loader2 } from "lucide-react";
-import { useId, useState } from "react";
+import { useReducedMotion } from "motion/react";
+import { useEffect, useId, useState } from "react";
+import { Pet } from "../components/Pet";
 import { Button, RoleMark, Segmented } from "../components/ui";
 import { fetchDesign } from "../lib/share";
 import { rpc } from "../lib/transport";
@@ -174,6 +176,56 @@ function OpenSharedLink(options: ProjectOptions) {
   );
 }
 
+// Timeline of the stack-and-fall toy lives in styles.css (.quartet); this is when everyone has landed.
+const LANDED_MS = 4600;
+const HAPPY_MS = 2000;
+
+/** The material pets travel together: they stack into a tower, topple over and end up in a pile. Press to replay. */
+function WorkshopQuartet() {
+  const reduced = useReducedMotion();
+  const [round, setRound] = useState(0);
+  const [happy, setHappy] = useState(false);
+
+  useEffect(() => {
+    setHappy(false);
+    if (reduced && round === 0) return;
+    const delay = reduced ? 0 : LANDED_MS;
+    const on = setTimeout(() => setHappy(true), delay);
+    const off = setTimeout(() => setHappy(false), delay + HAPPY_MS);
+    return () => {
+      clearTimeout(on);
+      clearTimeout(off);
+    };
+  }, [round, reduced]);
+
+  const mood = happy ? "happy" : "idle";
+  return (
+    <button
+      type="button"
+      aria-label="El cuarteto del taller: Carpintería, Herrería, Textil y Plástico"
+      title="Toca para que jueguen otra vez"
+      onClick={() => setRound((n) => n + 1)}
+      className="quartet cursor-pointer appearance-none bg-transparent p-0"
+    >
+      {/* Remounted on every press so the CSS animations start over. */}
+      <span key={round} className="contents">
+        <span className="q-pos q-wood">
+          <span className="q-spin"><Pet role="woodworking" size={42} mood={mood} /></span>
+        </span>
+        <span className="q-pos q-textile">
+          <span className="q-spin"><Pet role="textile" size={42} mood={mood} /></span>
+        </span>
+        <span className="q-pos q-metal">
+          <span className="q-spin"><Pet role="metalworking" size={39} mood={mood} /></span>
+        </span>
+        <span className="q-pos q-plastic">
+          <span className="q-spin"><Pet role="plastic" size={36} mood={mood} /></span>
+        </span>
+      </span>
+    </button>
+  );
+}
+
 export function NewProject() {
   const system = useStore((s) => s.system);
   const [prompt, setPrompt] = useState("");
@@ -206,20 +258,7 @@ export function NewProject() {
             {(["chief", "mechanical", "electronics", "firmware", "quality"] as const).map((role) => (
               <RoleMark key={role} role={role} size={40} />
             ))}
-            {/* The material trio always travels together, stacked as a little pyramid. */}
-            <div role="group" aria-label="El trío del taller: Carpintería, Herrería y Textil" className="trio flex flex-col items-center pl-1">
-              <div className="trio-top relative z-10 -mb-[25px] flex">
-                <RoleMark role="metalworking" size={30} />
-              </div>
-              <div className="flex">
-                <div className="trio-base trio-left flex">
-                  <RoleMark role="woodworking" size={32} />
-                </div>
-                <div className="trio-base trio-right -ml-[13px] flex">
-                  <RoleMark role="textile" size={32} />
-                </div>
-              </div>
-            </div>
+            <WorkshopQuartet />
           </div>
           <h1 className="mt-5 text-[40px] leading-[1.1] font-bold tracking-[-0.02em]">¿Qué quieres hacer?</h1>
           <p className="mx-auto mt-3 max-w-md text-[15px] text-muted">Un mueble, un gadget, una pieza impresa. Cuéntanos la idea y mira cómo tu equipo la diseña y luego te enseña a armarla.</p>

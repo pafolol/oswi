@@ -34,6 +34,7 @@
   --role-woodworking: #a86c3e;
   --role-metalworking: #6b7686;
   --role-textile: #957000;
+  --role-plastic: #0b7fa0;
 }
 
 :root[data-theme="dark"] {
@@ -70,6 +71,7 @@
   --role-woodworking: #d09a6c;
   --role-metalworking: #9aa5b8;
   --role-textile: #e0b030;
+  --role-plastic: #4cc9ec;
 }
 
 @theme inline {
@@ -332,67 +334,363 @@ button:not(:disabled) {
   }
 }
 
-/* Workshop trio: Herrería drops onto the other two, they give under the weight and stay pressed together. */
-.trio-top {
-  transform: rotate(6deg);
+/*
+ * Workshop quartet: one 5s toy. Herrería drops onto Carpintería and Textil, Plástico drops onto Herrería,
+ * the tower wobbles, then Plástico tumbles off to the right and Herrería rolls after it.
+ * Each pet is laid out at its final resting spot; keyframes start from the tower pose, so
+ * without animation (reduced motion) the fallen pile is what you see. Timeline (5000ms, 1% = 50ms):
+ *   0-9 Herrería drops   15-24 Plástico drops   34-70 wobble   70-86 Plástico topples   78-92 Herrería rolls   to 100 settle
+ * Per pet: .q-pos animates x (translate) and y (transform) with separate gravity easing, .q-spin animates rotation and squash.
+ */
+.quartet {
+  position: relative;
+  display: block;
+  flex-shrink: 0;
+  width: 132px;
+  height: 73px;
+  border-radius: 16px;
+}
+.q-pos {
+  position: absolute;
+  bottom: 0;
+  display: flex;
+}
+.q-spin {
+  display: flex;
   transform-origin: 50% 100%;
-  animation: trio-drop 0.9s cubic-bezier(0.3, 0, 0.6, 1) both;
 }
-.trio-top .pet-shadow {
-  display: none;
-}
-.trio-base {
-  transform: scale(1.04, 0.95);
-  animation: trio-impact 0.9s ease-out both;
-}
-.trio-left {
+.q-wood {
+  left: 4px;
   transform-origin: 100% 100%;
+  animation: q-base 5s linear both;
 }
-.trio-right {
+.q-textile {
+  left: 33px;
   transform-origin: 0% 100%;
+  animation: q-base 5s linear both;
 }
-@keyframes trio-drop {
-  0% {
-    transform: translateY(-46px) rotate(-3deg) scale(0.92, 1.1);
-    opacity: 0;
-  }
-  15% {
-    opacity: 1;
-  }
-  45% {
-    transform: translateY(0) rotate(6deg) scale(1.12, 0.84);
-  }
-  62% {
-    transform: translateY(-6px) rotate(8deg) scale(0.97, 1.04);
-  }
-  78% {
-    transform: translateY(0) rotate(5deg) scale(1.04, 0.96);
-  }
-  100% {
-    transform: rotate(6deg);
-  }
+.q-metal {
+  left: 66px;
+  z-index: 10;
+  animation:
+    q-metal-x 5s linear both,
+    q-metal-y 5s linear both;
 }
-@keyframes trio-impact {
+.q-metal .q-spin {
+  transform: rotate(8deg);
+  transform-origin: 50% 62%;
+  animation: q-metal-spin 5s linear both;
+}
+.q-plastic {
+  left: 93px;
+  z-index: 20;
+  animation:
+    q-plastic-x 5s linear both,
+    q-plastic-y 5s linear both;
+}
+.q-plastic .q-spin {
+  transform: rotate(-14deg);
+  transform-origin: 50% 62%;
+  animation: q-plastic-spin 5s linear both;
+}
+.q-metal .pet-shadow {
+  animation: q-shadow 5s linear both;
+}
+.q-plastic .pet-shadow {
+  animation: q-shadow-late 5s linear both;
+}
+
+/* Textile and Carpintería give under each landing, sag while the tower wobbles, then spring back. */
+@keyframes q-base {
   0%,
-  40% {
+  8.5% {
     transform: none;
   }
-  50% {
+  9.5% {
     transform: scale(1.1, 0.86);
   }
-  66% {
+  12.5% {
     transform: scale(1.01, 0.99);
   }
-  82% {
-    transform: scale(1.06, 0.93);
-  }
-  100% {
+  16%,
+  23% {
     transform: scale(1.04, 0.95);
   }
+  24.5% {
+    transform: scale(1.09, 0.9);
+  }
+  28%,
+  44% {
+    transform: scale(1.05, 0.94);
+  }
+  52% {
+    transform: scale(1.06, 0.93);
+  }
+  60% {
+    transform: scale(1.04, 0.95);
+  }
+  67% {
+    transform: scale(1.06, 0.93);
+  }
+  74%,
+  78% {
+    transform: scale(1.04, 0.95);
+  }
+  81% {
+    transform: scale(0.97, 1.06);
+  }
+  85% {
+    transform: scale(1.02, 0.98);
+  }
+  89%,
+  100% {
+    transform: none;
+  }
 }
+
+/* Herrería: tower pose is (-46px, -17px) from its resting spot. */
+@keyframes q-metal-x {
+  0%,
+  78% {
+    translate: -46px 0;
+    animation-timing-function: cubic-bezier(0.3, 0.1, 0.55, 1);
+  }
+  92%,
+  100% {
+    translate: 0 0;
+  }
+}
+@keyframes q-metal-y {
+  0% {
+    transform: translateY(-63px);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5);
+  }
+  3% {
+    opacity: 1;
+  }
+  9% {
+    transform: translateY(-17px);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+  }
+  12.5% {
+    transform: translateY(-23px);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
+  16%,
+  78% {
+    transform: translateY(-17px);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  92% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+  }
+  95% {
+    transform: translateY(-6px);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
+  98%,
+  100% {
+    transform: translateY(0);
+  }
+}
+@keyframes q-metal-spin {
+  0% {
+    transform-origin: 50% 100%;
+    transform: rotate(-3deg) scale(0.92, 1.1);
+  }
+  9% {
+    transform: rotate(4deg) scale(1.12, 0.84);
+  }
+  12.5% {
+    transform: rotate(5deg) scale(0.97, 1.04);
+  }
+  16% {
+    transform: rotate(4deg);
+  }
+  24% {
+    transform: rotate(4deg) scale(1.05, 0.93);
+  }
+  28%,
+  34% {
+    transform: rotate(4deg);
+  }
+  42% {
+    transform: rotate(1deg);
+  }
+  52% {
+    transform: rotate(6deg) scale(1.02, 0.97);
+  }
+  60% {
+    transform: rotate(1deg);
+  }
+  68% {
+    transform: rotate(7deg) scale(1.02, 0.97);
+  }
+  73% {
+    transform: rotate(5deg);
+  }
+  77% {
+    transform-origin: 50% 100%;
+    transform: rotate(-4deg) scale(0.97, 1.05);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.7, 1);
+  }
+  80% {
+    transform-origin: 50% 62%;
+  }
+  92% {
+    transform: rotate(368deg) scale(1.14, 0.82);
+  }
+  95% {
+    transform: rotate(368deg) scale(0.98, 1.03);
+  }
+  98%,
+  100% {
+    transform: rotate(368deg);
+  }
+}
+@keyframes q-shadow {
+  0%,
+  88% {
+    opacity: 0;
+  }
+  92%,
+  100% {
+    opacity: 0.16;
+  }
+}
+
+/* Plástico: tower pose is (-70px, -37px) from its resting spot. */
+@keyframes q-plastic-x {
+  0%,
+  73% {
+    translate: -70px 0;
+  }
+  86%,
+  100% {
+    translate: 0 0;
+  }
+}
+@keyframes q-plastic-y {
+  0%,
+  14% {
+    transform: translateY(-83px);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5);
+  }
+  17% {
+    opacity: 1;
+  }
+  24% {
+    transform: translateY(-37px);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+  }
+  27.5% {
+    transform: translateY(-43px);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
+  31%,
+  73% {
+    transform: translateY(-37px);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.85, 0.55);
+  }
+  86% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+  }
+  90% {
+    transform: translateY(-10px);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
+  93% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+  }
+  95.5% {
+    transform: translateY(-3px);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
+  98%,
+  100% {
+    transform: translateY(0);
+  }
+}
+@keyframes q-plastic-spin {
+  0%,
+  14% {
+    transform-origin: 50% 100%;
+    transform: rotate(-8deg);
+  }
+  24% {
+    transform: rotate(-8deg) scale(1.14, 0.82);
+  }
+  27.5% {
+    transform: rotate(-8deg) scale(0.97, 1.05);
+  }
+  31%,
+  34% {
+    transform: rotate(-8deg);
+  }
+  40% {
+    transform: rotate(5deg);
+  }
+  46% {
+    transform: rotate(-11deg);
+  }
+  52% {
+    transform: rotate(10deg);
+  }
+  58% {
+    transform: rotate(-15deg);
+  }
+  64% {
+    transform: rotate(15deg);
+  }
+  68% {
+    transform: rotate(-18deg);
+  }
+  70.5% {
+    transform-origin: 50% 100%;
+    transform: rotate(22deg);
+  }
+  73% {
+    transform-origin: 50% 62%;
+    transform: rotate(32deg);
+  }
+  86% {
+    transform: rotate(346deg) scale(1.12, 0.86);
+  }
+  90% {
+    transform: rotate(346deg) scale(0.98, 1.03);
+  }
+  93% {
+    transform: rotate(346deg) scale(1.05, 0.95);
+  }
+  96%,
+  100% {
+    transform: rotate(346deg);
+  }
+}
+@keyframes q-shadow-late {
+  0%,
+  84% {
+    opacity: 0;
+  }
+  86%,
+  100% {
+    opacity: 0.16;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .trio-top,
-  .trio-base {
+  .q-wood,
+  .q-textile,
+  .q-metal,
+  .q-plastic,
+  .q-metal .q-spin,
+  .q-plastic .q-spin,
+  .q-pos .pet-shadow {
     animation: none;
   }
 }
