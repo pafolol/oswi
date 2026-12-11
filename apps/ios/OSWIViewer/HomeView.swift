@@ -1,5 +1,4 @@
 import SwiftUI
-import VisionKit
 
 struct HomeView: View {
     let open: (URL) -> Void
@@ -7,87 +6,119 @@ struct HomeView: View {
     @State private var lens = false
     @State private var components = false
     @State private var demo: Project?
+    @State private var wobble = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private let buttonHeight: CGFloat = 78
 
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 16) {
-                Spacer()
-                Image(systemName: "cube.transparent")
-                    .font(.system(size: 72, weight: .thin))
-                    .foregroundStyle(.tint)
-                Text("OSWI").font(.largeTitle.bold())
-                Text("Escanea el QR de un proyecto para verlo en tu mesa.")
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(.secondary)
-                Spacer()
-                Button { scanning = true } label: {
-                    Label("Escanear QR", systemImage: "qrcode.viewfinder").frame(maxWidth: .infinity)
+        GeometryReader { geo in
+            // The chief shrinks on short phones; below that the screen scrolls.
+            let pet = min(270, max(150, geo.size.height - 510))
+            ScrollView {
+                VStack(spacing: 0) {
+                    header
+                    stage(pet: pet)
+                    buttons
+                    Spacer(minLength: 8)
+                    footer
                 }
-                .buttonStyle(.borderedProminent)
-                .disabled(!DataScannerViewController.isSupported)
-
-                Button { components = true } label: {
-                    Label("Componentes en 3D", systemImage: "cube").frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered)
-
-                Button { lens = true } label: {
-                    Label("Lupa de componentes", systemImage: "sparkle.magnifyingglass").frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered)
-
-                Button("Abrir demo local") { demo = ProjectLoader.demo }
-                    .font(.footnote)
+                .padding(.horizontal, 16)
+                .frame(minHeight: geo.size.height)
             }
-            .controlSize(.large)
-            .padding(24)
-            .sheet(isPresented: $scanning) {
-                QRScannerView { url in
-                    scanning = false
-                    open(url)
-                }
-                .ignoresSafeArea()
+            .scrollBounceBehavior(.basedOnSize)
+        }
+        .background(Color.white.ignoresSafeArea())
+        .preferredColorScheme(.light)
+        .fullScreenCover(isPresented: $scanning) {
+            ScanView { url in
+                scanning = false
+                open(url)
             }
-            .fullScreenCover(isPresented: $lens) { LensView() }
-            .sheet(isPresented: $components) { ComponentsView() }
-            .fullScreenCover(item: $demo) { ARProjectView(project: $0) }
+        }
+        .fullScreenCover(isPresented: $lens) { LensView() }
+        .fullScreenCover(isPresented: $components) { ComponentsView() }
+        .fullScreenCover(item: $demo) { ARProjectView(project: $0) }
+    }
+
+    private var header: some View {
+        HStack {
+            Text("OSWI").font(Theme.rounded(22)).accessibilityAddTraits(.isHeader)
+            Spacer()
+            Chip(text: "\(PetKind.allCases.count) en tu equipo")
+        }
+        .padding(.top, 8)
+    }
+
+    private func stage(pet: CGFloat) -> some View {
+        ZStack(alignment: .topLeading) {
+            ZStack {
+                Circle().fill(Theme.lavender).frame(width: pet * 1.33, height: pet * 1.33)
+                PetView(kind: .chief, happy: true, size: pet, tilt: 4)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
+            .offset(x: 20, y: 24)
+
+            Bubble(text: "¡Hola! ¿Qué armamos hoy?", size: 26)
+                .frame(maxWidth: 250, alignment: .leading)
+                .padding(.leading, 8).padding(.top, 10)
+                .rotationEffect(.degrees(wobble ? 2 : -2), anchor: .bottomLeading)
+                .onAppear {
+                    guard !reduceMotion else { return }
+                    withAnimation(.easeInOut(duration: 3).repeatForever(autoreverses: true)) { wobble = true }
+                }
+        }
+        .frame(height: pet + 56)
+        .padding(.top, 12)
+    }
+
+    private var buttons: some View {
+        VStack(spacing: 14) {
+            toy("Escanear proyecto", Theme.yellow, ink: Theme.ink, pet: .mechanical, size: 96, tilt: -10, x: -6, y: -30) {
+                scanning = true
+            }
+            toy("\(Component.all.count) piezas en 3D", Theme.lilac, ink: Theme.ink, pet: .firmware, happy: true, size: 90, tilt: 8, x: -8, y: -26) {
+                components = true
+            }
+            toy("Lupa mágica", Theme.coral, ink: .white, pet: .electronics, size: 96, tilt: -6, x: -6, y: -30) {
+                lens = true
+            }
+        }
+        .padding(.top, 14)
+    }
+
+    /// Tall toy button with a mascot peeking over its top-right edge.
+    private func toy(_ title: String, _ colors: (Color, Color), ink: Color, pet: PetKind, happy: Bool = false,
+                     size: CGFloat, tilt: Double, x: CGFloat, y: CGFloat, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(Theme.rounded(24))
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .padding(.leading, 24).padding(.trailing, 112)
+                .frame(maxWidth: .infinity, minHeight: buttonHeight, alignment: .leading)
+                .overlay(alignment: .topTrailing) {
+                    PetView(kind: pet, happy: happy, size: size, tilt: tilt).offset(x: x, y: y)
+                }
+        }
+        .buttonStyle(ToyButtonStyle(colors, ink: ink, height: buttonHeight, radius: 26))
+    }
+
+    private var footer: some View {
+        VStack(spacing: 0) {
+            HStack(alignment: .bottom, spacing: 4) {
+                PetView(kind: .quality, happy: true, size: 56)
+                PetView(kind: .economist, size: 62)
+                Text("y la pandilla te ayuda")
+                    .font(Theme.rounded(14, .bold))
+                    .foregroundStyle(Theme.muted)
+                    .padding(.leading, 8).padding(.bottom, 16)
+            }
+            Button("Abrir demo local") { demo = ProjectLoader.demo }
+                .font(Theme.rounded(13, .semibold))
+                .foregroundStyle(Theme.muted)
+                .frame(minHeight: 44)
         }
     }
 }
 
-/// VisionKit's scanner; stops at the first QR that holds a URL.
-struct QRScannerView: UIViewControllerRepresentable {
-    let found: (URL) -> Void
-
-    func makeUIViewController(context: Context) -> DataScannerViewController {
-        let vc = DataScannerViewController(
-            recognizedDataTypes: [.barcode(symbologies: [.qr])],
-            isHighlightingEnabled: true
-        )
-        vc.delegate = context.coordinator
-        try? vc.startScanning()
-        return vc
-    }
-
-    func updateUIViewController(_ vc: DataScannerViewController, context: Context) {}
-
-    func makeCoordinator() -> Coordinator { Coordinator(found: found) }
-
-    final class Coordinator: NSObject, DataScannerViewControllerDelegate {
-        let found: (URL) -> Void
-        private var done = false
-        init(found: @escaping (URL) -> Void) { self.found = found }
-
-        func dataScanner(_ scanner: DataScannerViewController, didAdd items: [RecognizedItem], allItems: [RecognizedItem]) {
-            guard !done else { return }
-            for case .barcode(let code) in items {
-                if let text = code.payloadStringValue, let url = URL(string: text) {
-                    done = true
-                    scanner.stopScanning()
-                    found(url)
-                    return
-                }
-            }
-        }
-    }
-}
+#Preview("Home") { HomeView { _ in } }

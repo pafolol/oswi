@@ -65,6 +65,16 @@ nav .btn{min-height:42px;padding:0 18px;font-size:15px}
 .iph{aspect-ratio:1206/2622;border:8px solid #16171a;border-radius:38px;overflow:hidden;background:#fff;box-shadow:0 24px 50px #2a1f6a33;position:relative}
 .iph img{width:100%;height:100%;object-fit:cover}
 .devices .iph{position:absolute;right:0;bottom:18px;width:24%}
+@media(min-width:1000px){
+  .hero{padding-block:clamp(40px,4vw,64px)}
+  .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:48px;align-items:center;text-align:left}
+  .hero .pets{justify-content:flex-start;margin-left:6px}
+  .hero .pets .pet{width:clamp(58px,5.6vw,84px)}
+  .hero h1{font-size:clamp(44px,4.6vw,66px);margin-inline:0}
+  .hero .lead{margin-inline:0;text-align:left}
+  .hero .cta{justify-content:flex-start}
+  .hero .devices{margin:0;max-width:none}
+}
 
 .stats{background:var(--ink);color:#fff}
 .stats .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;padding-block:34px}
@@ -149,6 +159,7 @@ footer .wrap{display:flex;gap:12px 24px;flex-wrap:wrap;justify-content:space-bet
 
 <header class="hero band" id="top">
   <div class="wrap">
+    <div class="copy">
     <div class="pets" aria-hidden="true">
       <span class="pet chief" style="--i:0"><img src="img/pets/chief.webp" alt=""></span>
       <span class="pet electronics" style="--i:1"><img src="img/pets/electronics.webp" alt=""></span>
@@ -165,6 +176,7 @@ footer .wrap{display:flex;gap:12px 24px;flex-wrap:wrap;justify-content:space-bet
       <a class="btn s" href="#iphone">La app de iPhone</a>
     </div>
     <p class="note">Hecho en un hackathon · macOS + iOS</p>
+    </div>
     <div class="devices">
       <div class="mac"><div class="scr"><img src="img/producto.jpg" width="1600" height="1000" alt="La app de Mac mostrando el rover autónomo en 3D con el aviso “No wiring problems found” y las tarjetas de cada mascota a la derecha."></div><div class="base"></div></div>
       <div class="iph"><img src="img/ios.jpg" width="506" height="1100" alt="La app de iPhone: Chief dice “¡Hola! ¿Qué armamos hoy?” y abajo hay botones para escanear un proyecto, ver 74 piezas en 3D y la lupa mágica."></div>

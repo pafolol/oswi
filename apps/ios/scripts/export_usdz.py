@@ -15,6 +15,7 @@ import bpy
 
 ROOT = Path(__file__).resolve().parents[3]
 MODELS = ROOT / "assets" / "models"
+PRICES = json.loads((ROOT / "assets" / "catalog" / "prices.json").read_text())["parts"]
 OUT = ROOT / "apps" / "ios" / "OSWIViewer" / "Models"
 
 
@@ -48,6 +49,15 @@ def jobs():
     yield "esp32-devkitc", MODELS / "esp32-devkitc.glb", shared["esp32-devkitc"], MODELS / "previews" / "esp32-hero.png", "boards"
 
 
+def price(part_id: str) -> dict | None:
+    """Price range for the detail sheet, from assets/catalog/prices.json."""
+    found = PRICES.get(part_id)
+    if not found:
+        return None
+    store = found["sources"][0]["store"] if found.get("sources") else None
+    return {"low": found["low"], "high": found["high"], "store": store}
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     index = []
@@ -65,6 +75,8 @@ def main() -> None:
             "category": entry.get("category", ""),
             "batch": batch,
             "description": entry.get("description", ""),
+            "dimensions_mm": entry.get("dimensions_mm"),
+            "price": price(id),
         })
         print(f"ok {batch}/{id}")
     (OUT / "components.json").write_text(json.dumps(index, indent=1, ensure_ascii=False) + "\n")
