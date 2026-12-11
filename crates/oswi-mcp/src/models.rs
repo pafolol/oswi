@@ -55,7 +55,7 @@ const BY_NAME: &[(&str, &str)] = &[
 pub fn for_name(name: &str) -> Option<&'static str> {
     let name = name.to_lowercase();
     let (_, key) = BY_NAME.iter().find(|(start, _)| name.starts_with(start))?;
-    BUILTIN.iter().any(|(k, ..)| k == key).then_some(*key)
+    BUILTIN.iter().any(|(k, _)| k == key).then_some(*key)
 }
 
 fn library(exports: &Path) -> PathBuf {
@@ -74,7 +74,7 @@ pub fn list(exports: &Path) -> Vec<Entry> {
         .filter(|f| f.path().extension().is_some_and(|e| e == "json"))
         .filter_map(|f| serde_json::from_slice::<Entry>(&std::fs::read(f.path()).ok()?).ok())
         .filter(|e| !e.key.starts_with("cat-"));
-    let ready = BUILTIN.iter().filter_map(|(_, info, _)| serde_json::from_str::<Entry>(info).ok());
+    let ready = BUILTIN.iter().filter_map(|(_, info)| serde_json::from_str::<Entry>(info).ok());
     let mut entries: Vec<Entry> = ready.chain(built).collect();
     entries.sort_by(|a, b| a.name.cmp(&b.name));
     entries
@@ -84,14 +84,9 @@ pub fn find(exports: &Path, key: &str) -> Result<(Entry, PathBuf)> {
     if !valid(key) {
         bail!("`{key}` is not a model key; use list_models");
     }
-    if let Some((_, info, glb)) = BUILTIN.iter().find(|(k, ..)| *k == key) {
-        // Written out so it is served the same way as the models agents build.
-        let file = library(exports).join(format!("{key}.glb"));
-        if std::fs::metadata(&file).map_or(true, |m| m.len() != glb.len() as u64) {
-            std::fs::create_dir_all(library(exports))?;
-            std::fs::write(&file, glb)?;
-        }
-        return Ok((serde_json::from_str(info)?, file));
+    if let Some((_, info)) = BUILTIN.iter().find(|(k, _)| *k == key) {
+        // Catalog shapes ship with the interface, so there is no file to serve from here.
+        return Ok((serde_json::from_str(info)?, PathBuf::new()));
     }
     let info = std::fs::read(library(exports).join(format!("{key}.json"))).with_context(|| format!("no model `{key}`; use list_models"))?;
     Ok((serde_json::from_slice(&info)?, library(exports).join(format!("{key}.glb"))))

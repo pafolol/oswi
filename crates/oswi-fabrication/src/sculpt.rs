@@ -11,7 +11,7 @@ use tokio::process::Command;
 const SCRIPT: &str = include_str!("../../../tools/blender/model.py");
 const PHOTO: &str = include_str!("../../../tools/blender/render.py");
 const LIMIT: Duration = Duration::from_secs(90);
-const PHOTO_LIMIT: Duration = Duration::from_secs(600);
+const PHOTO_LIMIT: Duration = Duration::from_secs(180);
 
 pub fn find_blender() -> Option<PathBuf> {
     std::env::var_os("OSWI_BLENDER")

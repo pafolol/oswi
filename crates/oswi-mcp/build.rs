@@ -17,10 +17,11 @@ fn main() {
         .unwrap_or_default();
     keys.sort();
 
-    let mut code = String::from("pub static BUILTIN: &[(&str, &str, &[u8])] = &[\n");
+    // Only the descriptions: the interface loads the shapes itself.
+    let mut code = String::from("pub static BUILTIN: &[(&str, &str)] = &[\n");
     for key in keys {
-        let path = |extension: &str| library.join(format!("{key}.{extension}")).display().to_string();
-        writeln!(code, "    ({key:?}, include_str!({:?}), include_bytes!({:?})),", path("json"), path("glb")).unwrap();
+        let info = library.join(format!("{key}.json")).display().to_string();
+        writeln!(code, "    ({key:?}, include_str!({info:?})),").unwrap();
     }
     code.push_str("];\n");
     std::fs::write(PathBuf::from(std::env::var("OUT_DIR").unwrap()).join("library.rs"), code).unwrap();

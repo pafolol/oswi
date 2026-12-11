@@ -10,7 +10,15 @@ interface Loaded {
 
 const cache = new Map<string, Promise<Loaded>>();
 
+const shapes = import.meta.glob<string>("../../../../assets/library/*.glb", { query: "?url", import: "default", eager: true });
+const infos = import.meta.glob<{ key: string; size: Vec3 }>("../../../../assets/library/*.json", { import: "default", eager: true });
+const catalog = new Map<string, Loaded>(
+  Object.entries(infos).map(([path, info]) => [info.key, { url: shapes[path.replace(/json$/, "glb")], size: info.size }]),
+);
+
 function load(key: string) {
+  const ready = catalog.get(key);
+  if (ready) return Promise.resolve(ready);
   let found = cache.get(key);
   if (!found) {
     found = rpc<{ glb: string; size: Vec3 }>("model.data", { key }).then(({ glb, size }) => {

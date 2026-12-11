@@ -83,23 +83,24 @@ function TippingCard({ stability }: { stability: NonNullable<Simulation["stabili
 }
 
 function BatteryCard({ consumers }: { consumers: Simulation["consumers"] }) {
-  const [capacity, setCapacity] = useState(2000);
+  const [capacity, setCapacity] = useState(0);
   const [typed, setTyped] = useState<Record<string, string>>({});
   const [share, setShare] = useState<Record<string, number>>({});
   const rows = consumers.map((c) => ({ ...c, ma: typed[c.id] !== undefined ? Number(typed[c.id]) || 0 : (c.milliamps ?? 0), on: share[c.id] ?? 100 }));
   const draw = rows.reduce((sum, r) => sum + (r.ma * r.on) / 100, 0);
   const missing = rows.filter((r) => r.ma === 0);
   const hours = draw > 0 ? (capacity * 0.8) / draw : 0;
+  const ready = hours > 0;
   const lasts = hours >= 48 ? `${number(hours / 24)} días` : hours >= 1 ? `${number(hours)} horas` : `${number(hours * 60, 0)} minutos`;
   const field = "h-8 w-24 rounded-lg bg-active px-2 text-right tabular-nums";
   return (
     <section className={`${card} lg:col-span-2`}>
       <h2 className="text-[19px] font-semibold">Cuánto dura la batería</h2>
       <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
-        <p className="text-[44px] leading-none font-semibold tabular-nums">{draw > 0 ? `${missing.length ? "menos de " : "unas "}${lasts}` : "Faltan datos"}</p>
+        <p className="text-[44px] leading-none font-semibold tabular-nums">{ready ? `${missing.length ? "menos de " : "unas "}${lasts}` : draw > 0 ? "¿Qué batería usas?" : "Faltan datos"}</p>
         <label className="flex items-center gap-2">
           Capacidad de tu batería
-          <input type="number" min={100} step={100} value={capacity} onChange={(e) => setCapacity(Number(e.target.value) || 0)} className={field} />
+          <input type="number" min={100} step={100} value={capacity || ""} placeholder="ej. 2000" onChange={(e) => setCapacity(Number(e.target.value) || 0)} className={field} />
           mAh
         </label>
       </div>
@@ -139,7 +140,7 @@ function BatteryCard({ consumers }: { consumers: Simulation["consumers"] }) {
       </table>
       <p className="mt-3 text-[13px] text-muted">
         {missing.length > 0 && `No hay dato de ${missing.length === 1 ? missing[0].name : `${missing.length} piezas`}: escribe lo que diga su etiqueta. `}
-        Los consumos que vienen llenos son valores típicos del catálogo, sin medir. Se cuenta el 80% de la batería.
+        Los consumos que vienen llenos son valores típicos del catálogo, sin medir. Se suman como si todo saliera directo de la batería y se cuenta el 80% de ella; la capacidad viene escrita en la etiqueta.
       </p>
     </section>
   );
