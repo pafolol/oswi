@@ -310,3 +310,20 @@ fn a_component_must_sit_inside_its_case() {
     assert!(!at(2.4, 0.0));
     assert!(at(2.4, 30.0));
 }
+
+#[test]
+fn every_measurement_leads_from_a_real_edge_to_its_hole() {
+    let (catalog, graph) = real_desk();
+    let steps = plan(&graph, &catalog).steps;
+    let marks: Vec<&Mark> = steps.iter().flat_map(|s| &s.marks).collect();
+    assert!(marks.len() > 30);
+    for mark in marks {
+        let (low, high) = checks::bounds(graph.part(&mark.part).unwrap()).unwrap();
+        assert_eq!(mark.measures.len(), 2);
+        for m in &mark.measures {
+            let apart: f32 = (0..3).map(|k| (mark.at[k] - m.from[k]).powi(2)).sum::<f32>().sqrt();
+            assert!((apart - m.mm).abs() < 0.11, "{mark:?}");
+            assert!((0..3).any(|k| (m.from[k] - low[k]).abs() < 0.01 || (m.from[k] - high[k]).abs() < 0.01), "not on an edge: {mark:?}");
+        }
+    }
+}

@@ -22,6 +22,42 @@ pub struct Step {
     pub fasteners: Vec<Fastener>,
     pub focus: Option<Box3>,
     pub closes: bool,
+    pub marks: Vec<Mark>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Measure {
+    pub from: [f32; 3],
+    pub mm: f32,
+    pub edge: &'static str,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Mark {
+    pub number: u32,
+    pub part: String,
+    pub at: [f32; 3],
+    pub bit_mm: f32,
+    pub depth_mm: Option<f32>,
+    pub measures: Vec<Measure>,
+}
+
+fn tenth(v: f32) -> f32 {
+    (v * 10.0).round() / 10.0
+}
+
+fn measures(part: &Part, point: [f32; 3], face_axis: usize) -> Vec<Measure> {
+    let Some((low, high)) = bounds(part) else { return Vec::new() };
+    (0..3)
+        .filter(|&k| k != face_axis)
+        .map(|k| {
+            let (a, b) = (point[k] - low[k], high[k] - point[k]);
+            let side = usize::from(b < a - 0.5);
+            let mut from = point;
+            from[k] = if side == 0 { low[k] } else { high[k] };
+            Measure { from, mm: tenth(if side == 0 { a } else { b }), edge: EDGES[k][side] }
+        })
+        .collect()
 }
 
 fn mm(v: f32) -> String {
@@ -58,18 +94,9 @@ fn hole_lines(part: &Part) -> Vec<String> {
 const EDGES: [[&str; 2]; 3] = [["left", "right"], ["bottom", "top"], ["back", "front"]];
 
 fn from_edges(part: &Part, point: [f32; 3], face_axis: usize) -> String {
-    let Some((low, high)) = bounds(part) else { return String::new() };
-    (0..3)
-        .filter(|&k| k != face_axis)
-        .map(|k| {
-            let (a, b) = (point[k] - low[k], high[k] - point[k]);
-            if (a - b).abs() < 1.0 {
-                format!("halfway between the {} and {}", EDGES[k][0], EDGES[k][1])
-            } else {
-                let side = usize::from(b < a);
-                format!("{} mm from the {}", mm(a.min(b).round()), EDGES[k][side])
-            }
-        })
+    measures(part, point, face_axis)
+        .iter()
+        .map(|m| format!("{} mm from the {}", mm(m.mm), m.edge))
         .collect::<Vec<_>>()
         .join(", ")
 }
@@ -87,8 +114,8 @@ fn dowel_holes(face: &str, bit: f32, depth: f32) -> String {
     format!("On the {face} face, drill dowel holes {} mm wide and {} mm deep (wrap tape on the bit to mark the depth)", mm(bit), mm((depth + 1.0).round()))
 }
 
-fn drill_lines(graph: &ProductGraph, catalog: &Catalog, part: &Part, all: &[Fastener]) -> (Vec<String>, Vec<Fastener>) {
-    let mut groups: Vec<(String, Vec<String>)> = Vec::new();
+fn drill_lines(graph: &ProductGraph, catalog: &Catalog, part: &Part, all: &[Fastener]) -> (Vec<String>, Vec<Fastener>, Vec<Mark>) {
+    let mut groups: Vec<(String, Vec<(String, Mark)>)> = Vec::new();
     let mut used = Vec::new();
     for f in all {
         let Some(drill) = catalog.material(&f.hardware).and_then(|m| m.drilling.as_ref()) else { continue };
@@ -108,18 +135,35 @@ fn drill_lines(graph: &ProductGraph, catalog: &Catalog, part: &Part, all: &[Fast
         };
         let other = if f.through == part.id { &f.into } else { &f.through };
         let other = graph.part(other).map_or(String::new(), |p| format!(" (for the {})", p.name));
-        let spot = format!("{}{other}", from_edges(part, f.meeting_point(), axis_of(f)));
+        let at = f.meeting_point();
+        let through = f.kind == FastenerKind::Screw;
+        let at = if through { f.start } else { at };
+        let mark = Mark {
+            number: 0,
+            part: part.id.clone(),
+            at,
+            bit_mm: if through { drill.clearance_mm.unwrap_or(drill.diameter_mm) } else { drill.hole_mm },
+            depth_mm: (!through).then(|| (if f.through == part.id { f.depth_through } else { f.depth_into } + 1.0).round()),
+            measures: measures(part, at, axis_of(f)),
+        };
+        let spot = (format!("{}{other}", from_edges(part, at, axis_of(f))), mark);
         used.push(f.clone());
         match groups.iter_mut().find(|g| g.0 == heading) {
             Some(g) => g.1.push(spot),
             None => groups.push((heading, vec![spot])),
         }
     }
-    let lines = groups
-        .into_iter()
-        .flat_map(|(heading, spots)| std::iter::once(format!("{heading}:")).chain(spots.into_iter().enumerate().map(|(i, s)| format!("   {}. {s}", i + 1))))
-        .collect();
-    (lines, used)
+    let mut lines = Vec::new();
+    let mut marks: Vec<Mark> = Vec::new();
+    for (heading, spots) in groups {
+        lines.push(format!("{heading}:"));
+        for (text, mut mark) in spots {
+            mark.number = marks.len() as u32 + 1;
+            lines.push(format!("   Hole {}: {text}", mark.number));
+            marks.push(mark);
+        }
+    }
+    (lines, used, marks)
 }
 
 fn seat(base: &Part, added: &Part) -> Option<String> {
@@ -206,6 +250,7 @@ pub fn steps(
             fasteners: Vec::new(),
             focus: None,
             closes: false,
+            marks: Vec::new(),
         });
     };
     let hardware_layout = fasteners::layout(graph, catalog).fasteners;
@@ -260,17 +305,17 @@ pub fn steps(
         }
     }
 
-    let mut drilled: Vec<(String, Vec<Fastener>)> = Vec::new();
+    let mut drilled: Vec<(String, Vec<Fastener>, Vec<Mark>)> = Vec::new();
     for (part, material) in &made {
         if material.form == Form::Filament {
             continue;
         }
         let mut lines = hole_lines(part);
-        let (more, used) = drill_lines(graph, catalog, part, &hardware_layout);
+        let (more, used, marks) = drill_lines(graph, catalog, part, &hardware_layout);
         lines.extend(more);
         if !lines.is_empty() {
             let title = format!("Drill the {}", part.name);
-            drilled.push((title.clone(), used));
+            drilled.push((title.clone(), used, marks));
             push(
                 "drill",
                 title,
@@ -502,8 +547,9 @@ pub fn steps(
     );
     for step in &mut out {
         if step.phase == "drill"
-            && let Some((_, fasteners)) = drilled.iter().find(|d| d.0 == step.title)
+            && let Some((_, fasteners, marks)) = drilled.iter().find(|d| d.0 == step.title)
         {
+            step.marks = marks.clone();
             if fasteners.iter().any(|f| f.kind == FastenerKind::Dowel) {
                 step.details.push("Tip: drill one side of each dowel joint from these measurements, then put dowel centre points in those holes and press the other part against them to mark it. They line up even if you measured a little off.".into());
                 step.tools.push("Dowel centre points".into());
@@ -516,6 +562,22 @@ pub fn steps(
             step.focus = around(fasteners);
             step.fasteners = fasteners.clone();
             step.closes = *closes;
+            step.marks = fasteners
+                .iter()
+                .filter(|f| f.kind == FastenerKind::Screw)
+                .filter_map(|f| {
+                    let part = graph.part(&f.through)?;
+                    let drill = catalog.material(&f.hardware)?.drilling.as_ref()?;
+                    Some(Mark {
+                        number: f.number,
+                        part: part.id.clone(),
+                        at: f.start,
+                        bit_mm: drill.clearance_mm.unwrap_or(drill.diameter_mm),
+                        depth_mm: None,
+                        measures: measures(part, f.start, axis_of(f)),
+                    })
+                })
+                .collect();
         }
     }
     out

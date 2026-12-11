@@ -25,7 +25,7 @@ function Warning({ children }: { children: ReactNode }) {
 
 type AnyStep = Step | { kind: "fab"; id: string; step: FabStep };
 
-function Fabricate({ step }: { step: FabStep }) {
+function Fabricate({ step, hole, onHole }: { step: FabStep; hole: number; onHole: (n: number) => void }) {
   const List = step.phase === "gather" ? "ul" : "ol";
   return (
     <>
@@ -40,20 +40,31 @@ function Fabricate({ step }: { step: FabStep }) {
         </p>
       )}
       <List className="space-y-2.5">
-        {step.details.map((line, i) =>
-          step.phase === "gather" ? (
-            <li key={i}>
-              <label className="flex cursor-pointer gap-3">
-                <input type="checkbox" className="mt-1 size-4 shrink-0 accent-[var(--accent)]" />
-                {line}
-              </label>
-            </li>
-          ) : (
-            <li key={i} className={/^( {3}|Screw \d)/.test(line) ? "!mt-1 pl-4 text-muted" : ""}>
-              {line.trim()}
-            </li>
-          ),
-        )}
+        {step.details.map((line, i) => {
+          const numbered = /^\s*(?:Hole|Screw) (\d+):/.exec(line);
+          if (step.phase === "gather")
+            return (
+              <li key={i}>
+                <label className="flex cursor-pointer gap-3">
+                  <input type="checkbox" className="mt-1 size-4 shrink-0 accent-[var(--accent)]" />
+                  {line}
+                </label>
+              </li>
+            );
+          if (numbered && step.marks.some((m) => m.number === Number(numbered[1])))
+            return (
+              <li key={i} className="!mt-1">
+                <button
+                  onClick={() => onHole(Number(numbered[1]))}
+                  aria-pressed={hole === Number(numbered[1])}
+                  className={`w-full rounded-xl px-3 py-1.5 text-left tabular-nums ${hole === Number(numbered[1]) ? "bg-accent-soft font-medium text-accent" : "text-muted hover:bg-active"}`}
+                >
+                  {line.trim()}
+                </button>
+              </li>
+            );
+          return <li key={i}>{line}</li>;
+        })}
       </List>
       {step.safety && <Warning>{step.safety}</Warning>}
       <p className="rounded-2xl bg-active p-3">
@@ -69,7 +80,7 @@ function Fabricate({ step }: { step: FabStep }) {
   );
 }
 
-function Instructions({ step }: { step: AnyStep }) {
+function Instructions({ step, hole, onHole }: { step: AnyStep; hole: number; onHole: (n: number) => void }) {
   const graph = useStore((s) => s.snapshot!.graph);
   const catalog = useStore((s) => s.catalog);
   const findings = useStore((s) => s.snapshot!.findings);
@@ -83,7 +94,7 @@ function Instructions({ step }: { step: AnyStep }) {
 
   switch (step.kind) {
     case "fab":
-      return <Fabricate step={step.step} />;
+      return <Fabricate step={step.step} hole={hole} onHole={onHole} />;
     case "gather":
       return (
         <>
@@ -223,8 +234,9 @@ function Instructions({ step }: { step: AnyStep }) {
 function view(all: AnyStep[], index: number, partIds: string[]): BuildStep {
   const step = all[index];
   if (step.kind === "fab") {
-    const { parts, lit, fasteners, focus, phase, id } = step.step;
-    return { parts, lit, wires: [], wire: null, hardware: { id, fasteners, focus, drilling: phase === "drill" } };
+    const { parts, lit, fasteners, focus, phase, id, marks } = step.step;
+    const installed = all.slice(0, index).flatMap((s) => (s.kind === "fab" && s.step.phase === "assemble" ? s.step.fasteners : []));
+    return { parts, lit, wires: [], wire: null, installed, hardware: { id, fasteners, focus, marks, drilling: phase === "drill" } };
   }
   const placed = all.slice(0, index + 1).flatMap((s) => (s.kind === "place" ? [s.part.id] : []));
   const wired = all.slice(0, index + 1).flatMap((s) => (s.kind === "wire" ? [s.wire.id] : []));
@@ -272,6 +284,10 @@ export default function Guide() {
     return () => window.removeEventListener("keydown", onKey);
   });
 
+  const [picked, setPicked] = useState({ step: "", hole: 1 });
+  const hole = picked.step === all[index]?.id ? picked.hole : 1;
+  const pickHole = (n: number) => setPicked({ step: all[index].id, hole: n });
+
   if (graph.parts.length === 0) return <Empty title="Your build guide isn’t ready yet">It appears once your team has chosen the parts.</Empty>;
 
   const step = all[index];
@@ -288,7 +304,7 @@ export default function Guide() {
           </div>
         </div>
         <motion.div key={step.id} initial={{ opacity: 0, x: 14 }} animate={{ opacity: 1, x: 0 }} className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4 text-[14.5px]">
-          <Instructions step={step} />
+          <Instructions step={step} hole={hole} onHole={pickHole} />
         </motion.div>
         <div className="flex gap-2 p-4">
           <Button variant="secondary" className="!h-10" disabled={index === 0} onClick={() => go(index - 1)}>
@@ -308,7 +324,7 @@ export default function Guide() {
         </div>
       </section>
       <div className="min-w-0 flex-1">
-        <Viewport step={view(all, index, graph.parts.map((p) => p.id))} />
+        <Viewport step={view(all, index, graph.parts.map((p) => p.id))} hole={hole} onHole={pickHole} />
       </div>
     </div>
   );

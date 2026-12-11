@@ -144,10 +144,21 @@ export interface FabStep {
   fasteners: Fastener[];
   focus: [Vec3, Vec3] | null;
   closes: boolean;
+  marks: Mark[];
+}
+
+export interface Mark {
+  number: number;
+  part: string;
+  at: Vec3;
+  bit_mm: number;
+  depth_mm: number | null;
+  measures: { from: Vec3; mm: number; edge: string }[];
 }
 
 export interface Fastener {
   joint: string;
+  hardware: string;
   kind: "screw" | "dowel";
   number: number;
   through: string;

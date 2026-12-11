@@ -72,7 +72,7 @@ fn spread(low: f32, high: f32, count: u32) -> Vec<f32> {
         return vec![low + length / 2.0];
     }
     let margin = (length * 0.15).clamp((length / 4.0).min(12.0), 50.0);
-    (0..count).map(|i| low + margin + (length - 2.0 * margin) * i as f32 / (count - 1) as f32).collect()
+    (0..count).map(|i| low + (margin + (length - 2.0 * margin) * i as f32 / (count - 1) as f32).round()).collect()
 }
 
 fn gap_between(a: &Fastener, b: &Fastener) -> f32 {

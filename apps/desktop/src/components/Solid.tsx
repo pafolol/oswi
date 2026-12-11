@@ -4,7 +4,8 @@ import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { surfaces, textureSet } from "../lib/textures";
-import type { Part, Vec3 } from "../lib/types";
+import type { Fastener, Part, Vec3 } from "../lib/types";
+import { Bore, sinkRadius } from "./Hardware";
 
 const AXES = { x: 0, y: 1, z: 2 } as const;
 
@@ -12,7 +13,24 @@ function outline(points: [number, number][]) {
   return new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y)));
 }
 
-function build(part: Part, scale: number, tile: number, layered: boolean): { geometry: THREE.BufferGeometry; thin: number } {
+export interface Drilled {
+  fastener: Fastener;
+  screw: boolean;
+}
+
+const localise = (part: Part, p: Vec3) => p.map((v, i) => v - part.position[i]) as Vec3;
+
+function thinAxis(size: number[]) {
+  return size.indexOf(Math.min(...size));
+}
+
+function cuts(part: Part, drilled: Drilled[]) {
+  if (part.solid?.shape !== "box" || part.rotation.some((r) => r !== 0) || !part.resolved) return [];
+  const thin = thinAxis(part.resolved.size);
+  return drilled.filter((d) => d.fastener.direction[thin] !== 0);
+}
+
+function build(part: Part, scale: number, tile: number, layered: boolean, drilled: Drilled[]): { geometry: THREE.BufferGeometry; thin: number } {
   const { shape } = part.solid!;
   const r = part.resolved!;
   const [sx, sy, sz] = r.size.map((v) => v * scale);
@@ -51,6 +69,10 @@ function build(part: Part, scale: number, tile: number, layered: boolean): { geo
       if (AXES[hole.axis] !== thin || hole.depth !== null) continue;
       const [x, y] = planar(hole.position);
       flat.holes.push(new THREE.Path().absarc(x, y, (hole.diameter / 2) * scale, 0, Math.PI * 2, true));
+    }
+    for (const { fastener } of drilled) {
+      const [x, y] = planar(localise(part, fastener.start));
+      flat.holes.push(new THREE.Path().absarc(x, y, sinkRadius(fastener.hardware) * scale, 0, Math.PI * 2, true));
     }
     const depth = size[thin];
     const bevel = Math.min(0.9 * scale, depth * 0.15);
@@ -116,13 +138,16 @@ function useMaps(name: string) {
   }, [maps, anisotropy]);
 }
 
-export function Solid({ part, scale, glow, intensity, transparent }: { part: Part; scale: number; glow: string; intensity: number; transparent: boolean }) {
+const NONE: Drilled[] = [];
+
+export function Solid({ part, scale, glow, intensity, transparent, drilled = NONE }: { part: Part; scale: number; glow: string; intensity: number; transparent: boolean; drilled?: Drilled[] }) {
   const surface = surfaces[part.solid!.material] ?? { face: "plastic-dark", edge: "plastic-dark", mm: 200 };
   const face = useMaps(surface.face);
   const edge = useMaps(surface.edge);
   const invalidate = useThree((s) => s.invalidate);
-  const shapeKey = JSON.stringify([part.solid, part.resolved?.size, part.resolved?.holes, part.resolved?.profile]);
-  const { geometry } = useMemo(() => build(part, scale, surface.mm * scale, surface.edge === "ply-edge"), [shapeKey, scale]);
+  const bores = cuts(part, drilled);
+  const shapeKey = JSON.stringify([part.solid, part.resolved?.size, part.resolved?.holes, part.resolved?.profile, bores.map((b) => localise(part, b.fastener.start))]);
+  const { geometry } = useMemo(() => build(part, scale, surface.mm * scale, surface.edge === "ply-edge", bores), [shapeKey, scale]);
   useEffect(() => {
     invalidate();
     return () => geometry.dispose();
@@ -150,6 +175,9 @@ export function Solid({ part, scale, glow, intensity, transparent }: { part: Par
           />
         ))}
       </mesh>
+      {bores.map(({ fastener, screw }) => (
+        <Bore key={`${fastener.joint}-${fastener.start.join()}`} fastener={fastener} at={localise(part, fastener.start)} scale={scale} screw={screw && !transparent} />
+      ))}
       {marks.map((hole, i) => (
         <mesh
           key={i}

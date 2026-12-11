@@ -11,7 +11,7 @@ pub use checks::check;
 pub use export::csv_field;
 pub use fasteners::Fastener;
 pub use layout::{CutItem, Piece, Placement, Stock, plan_stock};
-pub use steps::{Step, steps};
+pub use steps::{Mark, Measure, Step, steps};
 
 use oswi_catalog::{Catalog, Form, Material};
 use oswi_core::graph::Part;
