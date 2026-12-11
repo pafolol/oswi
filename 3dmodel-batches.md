@@ -4,6 +4,8 @@ Detailed 3D models for the OSWI component catalog. One batch per category.
 
 Token and time figures are rough estimates scaled from the first model (ESP32-DevKitC: about 145k tokens, 15 minutes).
 
+Actual usage reported by Codex was far lower than estimated: about 59k tokens for all of batch 2 and 70k for all of batch 3. The estimates for the batches still waiting are probably high.
+
 Models marked **in app** already exist in the catalog and only need a 3D model. The rest also need catalog data (pins and size), which starts out unverified.
 
 ## Overview
