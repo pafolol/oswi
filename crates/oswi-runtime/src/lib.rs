@@ -237,7 +237,15 @@ impl App {
                 if self.engine.is_running(set.id) {
                     bail!("wait for your team to finish before changing dimensions");
                 }
-                let patch = Patch::SetParameter { name: set.name, label: None, value: set.value, min: None, max: None };
+                let graph = store.graph(set.id).await?;
+                let parameter = graph.parameters.iter().find(|p| p.name == set.name).context("there is no such dimension")?;
+                let patch = Patch::SetParameter {
+                    min: parameter.min.map(|m| m.min(set.value)),
+                    max: parameter.max.map(|m| m.max(set.value)),
+                    name: set.name,
+                    label: None,
+                    value: set.value,
+                };
                 store.apply_patch(&self.engine.catalog, set.id, Origin::default(), patch).await?;
                 json!(null)
             }

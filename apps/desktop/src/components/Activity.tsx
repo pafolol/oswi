@@ -247,7 +247,7 @@ export function Activity() {
           ) : item.kind === "checks" ? (
             <button key={item.seq} type="button" onClick={() => useStore.getState().setView("circuit")} className="flex w-full items-center justify-center gap-2 py-1 text-muted hover:text-ink">
               {item.errors ? <AlertTriangle size={15} className="text-danger" /> : <Check size={15} className="text-ok" />}
-              {item.errors ? `Wiring rules found ${plural(item.errors, "problem")}` : "Wiring rules: no problems found"}
+              {item.errors ? `Checks found ${plural(item.errors, "problem")}` : "Automatic checks: no problems found"}
             </button>
           ) : (
             <div key={item.seq} className="rounded-2xl bg-raised p-3 shadow-float ring-2 ring-warn">

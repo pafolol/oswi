@@ -1,4 +1,4 @@
-export type RoleId = "chief" | "electronics" | "mechanical" | "firmware" | "quality" | "economist";
+export type RoleId = "chief" | "electronics" | "mechanical" | "firmware" | "quality" | "economist" | "woodworking";
 export type ProviderKind = "claude_code" | "codex";
 export type Mode = "autopilot" | "collaborative";
 export type ProjectStatus = "idle" | "planning" | "awaiting_approval" | "executing" | "failed";
@@ -70,6 +70,89 @@ export interface Part {
   custom: { shape: "box" | "cylinder"; size: Vec3; color: string } | null;
   position: Vec3;
   rotation: Vec3;
+  solid?: { shape: "box" | "cylinder" | "extrusion"; material: string };
+  resolved?: {
+    size: Vec3;
+    position: Vec3;
+    holes: { axis: "x" | "y" | "z"; position: Vec3; diameter: number; depth: number | null; purpose: string }[];
+    fillet: number | null;
+    profile: [number, number][];
+  };
+}
+
+export interface Parameter {
+  name: string;
+  label: string;
+  value: number;
+  min: number | null;
+  max: number | null;
+}
+
+export interface Joint {
+  id: string;
+  a: string;
+  b: string;
+  hardware: string | null;
+  count: number;
+  glue: boolean;
+}
+
+export interface Material {
+  id: string;
+  name: string;
+  form: "sheet" | "board" | "filament" | "hardware" | "supply";
+  description: string;
+  color: string;
+}
+
+export interface CutItem {
+  label: string;
+  material: string;
+  material_name: string;
+  quantity: number;
+  length_mm: number;
+  width_mm: number;
+  thickness_mm: number;
+  holes: number;
+  name: string;
+  parts: string[];
+}
+
+export interface Stock {
+  material: string;
+  name: string;
+  form: Material["form"];
+  length_mm: number;
+  width_mm: number;
+  pieces: { placements: { part: string; label: string; x: number; y: number; length: number; width: number }[] }[];
+  used_percent: number;
+  too_big: string[];
+  grams: number | null;
+}
+
+export interface FabStep {
+  id: string;
+  phase: string;
+  title: string;
+  details: string[];
+  tools: string[];
+  parts: string[];
+  lit: string[];
+  safety: string | null;
+  done_when: string;
+}
+
+export interface Fabrication {
+  cuts: CutItem[];
+  stock: Stock[];
+  steps: FabStep[];
+}
+
+export interface Files {
+  files: { path: string; kind: string; part: string | null }[];
+  cad: { parts: { id: string; valid: boolean; warnings: string[] }[]; overlaps: unknown[]; step_solids: number } | null;
+  cad_error: string | null;
+  outdated: boolean;
 }
 
 export interface PinRef {
@@ -90,6 +173,8 @@ export interface Graph {
   parts: Part[];
   wires: Wire[];
   firmware: { path: string; content: string }[];
+  parameters?: Parameter[];
+  joints?: Joint[];
 }
 
 export interface Finding {
@@ -134,7 +219,12 @@ export type Payload =
   | { type: "FirmwareUpdated"; file: { path: string; content: string } }
   | { type: "ValidationCompleted"; findings: Finding[] }
   | { type: "FirmwareCompiled"; report: CompileReport }
-  | { type: "ShopMessage"; text: string };
+  | { type: "ShopMessage"; text: string }
+  | { type: "ParameterChanged"; parameter: Parameter }
+  | { type: "PartUpdated"; part: Part }
+  | { type: "JointAdded"; joint: Joint }
+  | { type: "JointRemoved"; joint_id: string }
+  | { type: "FilesGenerated"; files: number; ok: boolean; message: string };
 
 export interface OswiEvent {
   seq: number;
@@ -159,6 +249,8 @@ export interface Snapshot {
   findings: Finding[];
   running: boolean;
   advisorBusy: boolean;
+  fabrication: Fabrication | null;
+  files: Files | null;
 }
 
 export interface ProviderStatus {
@@ -189,6 +281,7 @@ export interface ShopLine {
   price_seen_in_a_store: boolean;
   pinout_unverified: boolean;
   stores: { store: string; price: number | null }[];
+  material: boolean;
 }
 
 export interface ShoppingList {

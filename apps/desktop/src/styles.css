@@ -31,6 +31,7 @@
   --role-firmware: #2478f0;
   --role-quality: #0ca678;
   --role-economist: #d6428f;
+  --role-woodworking: #a86c3e;
 }
 
 :root[data-theme="dark"] {
@@ -64,6 +65,7 @@
   --role-firmware: #5c9dff;
   --role-quality: #34cc9d;
   --role-economist: #f472b6;
+  --role-woodworking: #d09a6c;
 }
 
 @theme inline {

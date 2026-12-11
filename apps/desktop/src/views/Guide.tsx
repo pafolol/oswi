@@ -5,8 +5,10 @@ import { PartPicture } from "../components/PartPicture";
 import { Button, Empty } from "../components/ui";
 import Viewport, { type BuildStep } from "../components/Viewport";
 import { colorName, friendly, steps, type Step } from "../lib/guide";
+import { kinds } from "../lib/project";
 import { useStore } from "../lib/store";
 import { plainFinding } from "../lib/story";
+import type { FabStep } from "../lib/types";
 
 function Pin({ children }: { children: ReactNode }) {
   return <span className="rounded-md bg-active px-1.5 py-0.5 font-semibold">{children}</span>;
@@ -21,7 +23,51 @@ function Warning({ children }: { children: ReactNode }) {
   );
 }
 
-function Instructions({ step }: { step: Step }) {
+type AnyStep = Step | { kind: "fab"; id: string; step: FabStep };
+
+function Fabricate({ step }: { step: FabStep }) {
+  const List = step.phase === "gather" ? "ul" : "ol";
+  return (
+    <>
+      <h2 className="text-[21px] leading-tight font-semibold">{step.title}</h2>
+      {step.tools.length > 0 && (
+        <p className="flex flex-wrap gap-1.5">
+          {step.tools.map((t) => (
+            <span key={t} className="rounded-full bg-active px-2.5 py-0.5 text-[12.5px]">
+              {t}
+            </span>
+          ))}
+        </p>
+      )}
+      <List className="space-y-2.5">
+        {step.details.map((line, i) =>
+          step.phase === "gather" ? (
+            <li key={i}>
+              <label className="flex cursor-pointer gap-3">
+                <input type="checkbox" className="mt-1 size-4 shrink-0 accent-[var(--accent)]" />
+                {line}
+              </label>
+            </li>
+          ) : (
+            <li key={i}>{line}</li>
+          ),
+        )}
+      </List>
+      {step.safety && <Warning>{step.safety}</Warning>}
+      <p className="rounded-2xl bg-active p-3">
+        <span className="block text-[12px] text-muted">You’re done when</span>
+        {step.done_when}
+      </p>
+      {step.phase === "gather" && (
+        <Button variant="secondary" onClick={() => useStore.getState().setView("shop")}>
+          Where to buy them
+        </Button>
+      )}
+    </>
+  );
+}
+
+function Instructions({ step }: { step: AnyStep }) {
   const graph = useStore((s) => s.snapshot!.graph);
   const catalog = useStore((s) => s.catalog);
   const findings = useStore((s) => s.snapshot!.findings);
@@ -34,6 +80,8 @@ function Instructions({ step }: { step: Step }) {
   const title = (text: string) => <h2 className="text-[21px] leading-tight font-semibold">{text}</h2>;
 
   switch (step.kind) {
+    case "fab":
+      return <Fabricate step={step.step} />;
     case "gather":
       return (
         <>
@@ -170,8 +218,9 @@ function Instructions({ step }: { step: Step }) {
   }
 }
 
-function view(all: Step[], index: number, partIds: string[]): BuildStep {
+function view(all: AnyStep[], index: number, partIds: string[]): BuildStep {
   const step = all[index];
+  if (step.kind === "fab") return { parts: step.step.parts, lit: step.step.lit, wires: [], wire: null };
   const placed = all.slice(0, index + 1).flatMap((s) => (s.kind === "place" ? [s.part.id] : []));
   const wired = all.slice(0, index + 1).flatMap((s) => (s.kind === "wire" ? [s.wire.id] : []));
   if (step.kind === "place") return { parts: placed, lit: [step.part.id], wires: [], wire: null };
@@ -185,7 +234,12 @@ export default function Guide() {
   const graph = useStore((s) => s.snapshot!.graph);
   const running = useStore((s) => s.snapshot!.running);
   const catalog = useStore((s) => s.catalog);
-  const all = useMemo(() => steps(graph, catalog), [graph, catalog]);
+  const fabrication = useStore((s) => s.snapshot!.fabrication);
+  const all = useMemo<AnyStep[]>(() => {
+    const made = (fabrication?.steps ?? []).map((step) => ({ kind: "fab" as const, id: step.id, step }));
+    if (made.length && !kinds(graph).electronic) return made;
+    return [...made, ...steps({ ...graph, parts: graph.parts.filter((p) => !p.solid) }, catalog)];
+  }, [graph, catalog, fabrication]);
   const key = `oswi.guide.${projectId}`;
   const [saved, setSaved] = useState(() => localStorage.getItem(key));
   const index = Math.max(0, all.findIndex((s) => s.id === saved));

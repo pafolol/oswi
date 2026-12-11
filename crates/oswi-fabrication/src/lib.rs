@@ -49,6 +49,14 @@ pub fn plan(graph: &ProductGraph, catalog: &Catalog) -> Plan {
             *hardware.entry(id.as_str()).or_default() += joint.count;
         }
     }
+    let grommets = made_parts(graph, catalog)
+        .filter_map(|(p, _)| p.resolved.as_ref())
+        .flat_map(|r| &r.holes)
+        .filter(|h| h.depth.is_none() && (55.0..=65.0).contains(&h.diameter) && h.purpose.to_ascii_lowercase().contains("grommet"))
+        .count() as u32;
+    if grommets > 0 {
+        *hardware.entry("grommet-60").or_default() += grommets;
+    }
     let wooden = made_parts(graph, catalog).any(|(_, m)| matches!(m.form, Form::Sheet | Form::Board));
     let mut supplies: Vec<&str> = Vec::new();
     if wooden {

@@ -7,16 +7,17 @@ import { useStore } from "../lib/store";
 export function Findings() {
   const findings = useStore((s) => s.snapshot!.findings);
   const wires = useStore((s) => s.snapshot!.graph.wires.length);
+  const made = useStore((s) => s.snapshot!.fabrication !== null);
   const running = useStore((s) => s.snapshot!.running);
   const [open, setOpen] = useState(false);
-  if (!wires || running) return null;
+  if ((!wires && !made) || running) return null;
   const problems = findings.filter((f) => f.severity !== "info");
   const bad = problems.some((f) => f.severity === "error");
   return (
     <div className="absolute top-3 right-3 z-10 flex max-h-[70%] w-80 flex-col items-end">
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex h-9 items-center gap-2 rounded-full bg-glass pr-4 pl-3 font-medium shadow-float backdrop-blur-xl">
         {problems.length ? <AlertTriangle size={16} className={bad ? "text-danger" : "text-warn"} /> : <Check size={16} className="text-ok" />}
-        {problems.length ? `${problems.length} ${problems.length === 1 ? "thing" : "things"} to look at` : "No wiring problems found"}
+        {problems.length ? `${problems.length} ${problems.length === 1 ? "thing" : "things"} to look at` : "No problems found"}
       </button>
       <AnimatePresence>
         {open && (
@@ -27,7 +28,8 @@ export function Findings() {
                 <span className="block text-muted">{plainFinding(f.suggestion)}</span>
               </button>
             ))}
-            <p className="px-3 py-2 text-[12px] text-muted">These are wiring rule checks on unverified part data. Nothing has been simulated or tested on real hardware.</p>
+            <p className="px-3 py-2 text-[12px] text-muted">{made ? "These check sizes, fit and joints. Strength is not calculated. " : ""}
+              {wires ? "Wiring checks use unverified part data. " : ""}Nothing has been simulated or tested for real.</p>
           </motion.div>
         )}
       </AnimatePresence>

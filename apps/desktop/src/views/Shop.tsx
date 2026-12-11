@@ -156,7 +156,7 @@ export default function Shop() {
               <header className="mb-4">
                 <h1 className="text-[28px] leading-tight font-semibold">{priceRange(list.total_low, list.total_high)}</h1>
                 <p className="max-w-xl text-muted">
-                  For the parts below, without shipping, tax, wires or tools.
+                  For everything below, without shipping, tax or tools.
                   {list.prices_checked_on && ` Prices were looked up on ${list.prices_checked_on} and change often, so check the store.`}
                   {list.parts_without_price > 0 && ` ${list.parts_without_price} of them have no price yet.`}
                 </p>
@@ -164,7 +164,7 @@ export default function Shop() {
             )}
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-4">
               {buy.map((line) => (
-                <Item key={line.part_ids[0]} line={line} />
+                <Item key={line.catalog_id ?? line.part_ids[0]} line={line} />
               ))}
             </ul>
             {make.length > 0 && (
@@ -172,7 +172,7 @@ export default function Shop() {
                 <h2 className="mt-6 mb-3 text-[17px] font-semibold">Pieces to make or find</h2>
                 <ul className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-4">
                   {make.map((line) => (
-                    <Item key={line.part_ids[0]} line={line} />
+                    <Item key={line.catalog_id ?? line.part_ids[0]} line={line} />
                   ))}
                 </ul>
               </>

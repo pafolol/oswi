@@ -8,7 +8,7 @@ import { Button } from "../components/ui";
 import { roles, taskStatusLabel } from "../lib/roles";
 import { useStore } from "../lib/store";
 import { sentence } from "../lib/story";
-import { member, team } from "../lib/team";
+import { member, teamFor } from "../lib/team";
 import type { RoleId, Task, TaskStatus } from "../lib/types";
 
 const PLAN = "plan";
@@ -170,7 +170,7 @@ export default function Team() {
   const turns = useTurns();
   const since = useStore((s) => s.snapshot!.events.findLast((e) => e.payload.type === "UserMessage")?.seq ?? 0);
   const [selected, setSelected] = useState<string | null>(null);
-  const members = team.map((role) => member(role, turns, tasks, status, running, since));
+  const members = teamFor(tasks).map((role) => member(role, turns, tasks, status, running, since));
 
   const { nodes, edges, focus } = useMemo(() => {
     const visible = tasks.filter((t) => !(t.status === "cancelled" && t.attempts === 0));

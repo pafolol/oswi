@@ -53,12 +53,12 @@ export function NewProject() {
       <div className="studio min-h-0 flex-1 overflow-y-auto rounded-3xl shadow-float">
         <div className="mx-auto w-full max-w-3xl px-8 pt-[9vh] pb-12 text-center">
           <div className="flex justify-center -space-x-1.5">
-            {(["chief", "electronics", "mechanical", "firmware", "quality"] as const).map((role) => (
+            {(["chief", "woodworking", "mechanical", "electronics", "firmware", "quality"] as const).map((role) => (
               <RoleMark key={role} role={role} size={40} />
             ))}
           </div>
           <h1 className="mt-5 text-[40px] leading-[1.1] font-bold tracking-[-0.02em]">What do you want to make?</h1>
-          <p className="mx-auto mt-3 max-w-md text-[15px] text-muted">Describe it. Your team will design it, wire it and program it while you watch.</p>
+          <p className="mx-auto mt-3 max-w-md text-[15px] text-muted">Furniture, a gadget, a printed part. Describe it and watch your team design it, then show you how to build it.</p>
 
           <div className="mt-8 rounded-3xl bg-raised text-left shadow-float focus-within:ring-2 focus-within:ring-accent">
             <textarea
@@ -71,7 +71,7 @@ export function NewProject() {
               rows={4}
               maxLength={8000}
               aria-label="Product description"
-              placeholder="A wearable that reads signs aloud, with parts costing under $100…"
+              placeholder="A wooden desk 140 cm wide with a monitor shelf, for under $150…"
               data-bare
               className="selectable block w-full resize-none bg-transparent px-5 pt-4 text-[16px] leading-relaxed outline-none placeholder:text-faint"
             />

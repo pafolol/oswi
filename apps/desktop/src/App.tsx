@@ -16,6 +16,8 @@ const Team = lazy(() => import("./views/Team"));
 const Firmware = lazy(() => import("./views/Firmware"));
 const Guide = lazy(() => import("./views/Guide"));
 const Shop = lazy(() => import("./views/Shop"));
+const CutList = lazy(() => import("./views/CutList"));
+const Files = lazy(() => import("./views/Files"));
 
 function CentralView() {
   const view = useStore((s) => s.view);
@@ -36,6 +38,10 @@ function CentralView() {
       return <Components />;
     case "history":
       return <HistoryView />;
+    case "cuts":
+      return <CutList />;
+    case "files":
+      return <Files />;
   }
 }
 
@@ -66,7 +72,7 @@ export default function App() {
       if (e.key === "k") s.toggle("paletteOpen");
       else if (e.key === "j") s.toggle("activityOpen");
       else if (e.key === "n") void s.open(null);
-      else if (s.activeId && tabsFor[s.mode][index]) s.setView(tabsFor[s.mode][index].id);
+      else if (s.activeId && tabsFor(s.mode, s.snapshot?.graph)[index]) s.setView(tabsFor(s.mode, s.snapshot?.graph)[index].id);
       else return;
       e.preventDefault();
     };

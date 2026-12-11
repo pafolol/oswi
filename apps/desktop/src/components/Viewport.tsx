@@ -7,6 +7,7 @@ import { roles } from "../lib/roles";
 import { useStore, type Effect } from "../lib/store";
 import type { Component, Part, Primitive, Vec3, Wire } from "../lib/types";
 import { Floor, Model, models, paint, SoftBox, Studio, useGrain } from "./scene";
+import { Solid } from "./Solid";
 import { Button, Empty } from "./ui";
 
 const SCALE = 0.01;
@@ -45,8 +46,13 @@ function primitivesOf(part: Part, component: Component | undefined): Primitive[]
   return [{ shape, size, color, position: [0, size[1] / 2, 0], rotation: [0, 0, 0] }];
 }
 
-function displayPosition(part: Part, explode: number): Vec3 {
+function displayPosition(part: Part, explode: number, centre?: Vec3): Vec3 {
   const [x, y, z] = part.position;
+  if (part.solid && centre) {
+    const middle = y + (part.custom?.size[1] ?? 0) / 2;
+    const spread = explode * 0.45;
+    return [x + (x - centre[0]) * spread, y + Math.max(0, (middle - centre[1]) * spread) + explode * 20, z + (z - centre[2]) * spread * 1.4];
+  }
   const lift = part.custom ? 0 : explode * (55 + Math.max(0, y));
   return [x * (1 + explode * 0.35), y + lift, z * (1 + explode * 0.35)];
 }
@@ -101,16 +107,17 @@ interface PartProps {
   effect: Effect | undefined;
   onReady: () => void;
   labelled: boolean;
+  centre: Vec3;
 }
 
-const PartMesh = memo(function PartMesh({ part, component, selected, faulty, xray, explode, effect, onReady, labelled }: PartProps) {
+const PartMesh = memo(function PartMesh({ part, component, selected, faulty, xray, explode, effect, onReady, labelled, centre }: PartProps) {
   const group = useRef<THREE.Group>(null);
   const [hovered, setHovered] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const lit = useRef(false);
   const model = component ? models[component.id] : undefined;
   const invalidate = useThree((s) => s.invalidate);
-  const target = useMemo(() => new THREE.Vector3(...displayPosition(part, explode)).multiplyScalar(SCALE), [part, explode]);
+  const target = useMemo(() => new THREE.Vector3(...displayPosition(part, explode, centre)).multiplyScalar(SCALE), [part, explode, centre]);
   const arriving = useMemo(() => effect?.kind === "add" && progressOf(effect) < 0.3, []);
   const initial = useMemo(() => target.clone().add(new THREE.Vector3(0, arriving ? 1.4 : 0, 0)), []);
   const size = component?.dimensions_mm ?? part.custom?.size ?? [20, 20, 20];
@@ -138,7 +145,7 @@ const PartMesh = memo(function PartMesh({ part, component, selected, faulty, xra
   });
 
   const glow = selected ? "#4b47e5" : faulty ? "#dc3b4b" : hovered ? "#8c89ff" : "#000000";
-  const intensity = selected ? 0.55 : faulty ? 0.5 : hovered ? 0.35 : 0;
+  const intensity = (selected ? 0.55 : faulty ? 0.5 : hovered ? 0.35 : 0) * (part.solid ? 0.45 : 1);
   const transparent = xray && part.custom !== null;
 
   useEffect(() => {
@@ -162,7 +169,9 @@ const PartMesh = memo(function PartMesh({ part, component, selected, faulty, xra
       onPointerOut={() => setHovered(false)}
     >
       <Suspense fallback={null}>
-        {model ? (
+        {part.solid ? (
+          <Solid part={part} scale={SCALE} glow={glow} intensity={intensity} transparent={xray} />
+        ) : model ? (
           <Model
             url={model}
             scale={SCALE}
@@ -279,7 +288,7 @@ function Camera({ parts, request, held }: { parts: Part[]; request: number; held
     camera.position.copy(sphere.center).add(new THREE.Vector3(0.72, 0.62, 0.75).normalize().multiplyScalar(distance));
     controls.update();
     invalidate();
-  }, [parts.length, request, controls, aspect > 1]);
+  }, [parts.length, request, controls, aspect > 1, parts.map((p) => p.custom?.size.join()).join()]);
   return null;
 }
 
@@ -308,6 +317,20 @@ export default function Viewport({ step }: { step?: BuildStep }) {
   const running = useStore((s) => s.snapshot?.running ?? false);
   const faulty = useMemo(() => new Set(running ? [] : findings?.filter((f) => f.severity === "error").flatMap((f) => f.parts)), [findings, running]);
   const explode = exploded ? 1 : 0;
+  const bounds = useMemo(() => {
+    const low = [Infinity, 0, Infinity];
+    const high = [-Infinity, 0, -Infinity];
+    for (const p of parts ?? []) {
+      const [w, h, d] = p.custom?.size ?? (p.catalog_id ? catalog[p.catalog_id]?.dimensions_mm : undefined) ?? [20, 20, 20];
+      const [x, y, z] = p.position;
+      [x - w / 2, y, z - d / 2].forEach((value, i) => (low[i] = Math.min(low[i], value)));
+      [x + w / 2, y + h, z + d / 2].forEach((value, i) => (high[i] = Math.max(high[i], value)));
+    }
+    if (!parts?.length) return { centre: [0, 0, 0] as Vec3, reach: 1, height: 2 };
+    const centre = low.map((v, i) => (v + high[i]) / 2) as Vec3;
+    const extent = Math.max(high[0] - low[0], high[2] - low[2]) * SCALE;
+    return { centre, reach: Math.max(1, extent / 4.5), height: Math.max(2, high[1] * SCALE * 1.2) };
+  }, [parts, catalog]);
   if (!parts || !wires) return null;
 
   const tool = (on: boolean) => `w-8 !px-0 ${on ? "!bg-accent-soft !text-accent" : ""}`;
@@ -320,9 +343,21 @@ export default function Viewport({ step }: { step?: BuildStep }) {
         <directionalLight position={[3, 6, 2]} intensity={1.5} />
         <directionalLight position={[-4, 2, -3]} intensity={0.35} />
         <Suspense fallback={null}>
-          <Floor dark={theme === "dark"} />
+          <group scale={[bounds.reach, 1, bounds.reach]}>
+            <Floor dark={theme === "dark"} />
+          </group>
         </Suspense>
-        <ContactShadows key={`${parts.length}-${exploded}-${modelsReady}`} position={[0, -0.001, 0]} scale={8} blur={2.2} opacity={0.36} far={2} frames={2} resolution={1024} color="#232647" />
+        <ContactShadows
+          key={`${parts.length}-${exploded}-${modelsReady}-${bounds.reach.toFixed(2)}`}
+          position={[0, -0.001, 0]}
+          scale={8 * bounds.reach}
+          blur={2.2}
+          opacity={0.36}
+          far={bounds.height}
+          frames={2}
+          resolution={1024}
+          color="#232647"
+        />
         {(step ? parts.filter((p) => step.parts.includes(p.id)) : parts).map((part) => (
           <PartMesh
             key={part.id}
@@ -335,6 +370,7 @@ export default function Viewport({ step }: { step?: BuildStep }) {
             effect={effects[part.id]}
             onReady={onReady}
             labelled={!step}
+            centre={bounds.centre}
           />
         ))}
         {step ? (
@@ -353,9 +389,11 @@ export default function Viewport({ step }: { step?: BuildStep }) {
       )}
 
       <div className={`absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1 rounded-full bg-glass p-1 shadow-float backdrop-blur-xl ${step ? "[&>button:not(:last-child)]:hidden" : ""}`}>
-        <Button onClick={() => setShowWires(!showWires)} className={tool(showWires)} aria-pressed={showWires} title="Wires" aria-label="Show wires">
-          <Cable size={16} />
-        </Button>
+        {wires.length > 0 && (
+          <Button onClick={() => setShowWires(!showWires)} className={tool(showWires)} aria-pressed={showWires} title="Wires" aria-label="Show wires">
+            <Cable size={16} />
+          </Button>
+        )}
         <Button onClick={() => setXray(!xray)} className={tool(xray)} aria-pressed={xray} title="See inside" aria-label="See inside">
           <ScanEye size={16} />
         </Button>

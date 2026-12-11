@@ -160,6 +160,23 @@ pub fn steps(
     let volume = |id: &str| {
         graph.part(id).and_then(|p| p.resolved.as_ref()).map_or(0.0, |r| r.size.iter().product::<f32>())
     };
+    if graph.joints.len() > 1 {
+        push(
+            "dry_run",
+            "Do a dry run without glue".into(),
+            vec![
+                "Hold or clamp all the pieces together in the order of the next steps, with no glue or screws.".into(),
+                "Check that everything fits and that you can still reach each screw. If a later part blocks a screw, put that screw in first.".into(),
+                "Take it apart again. Glue sets quickly, so keep the pieces in order.".into(),
+            ],
+            tools(&["Clamps or a helper"]),
+            &all,
+            &[],
+            None,
+            "Every piece fits without forcing it.",
+        );
+    }
+
     let mut placed: Vec<String> = Vec::new();
     let mut remaining: Vec<_> = graph.joints.iter().collect();
     while !remaining.is_empty() {
@@ -185,10 +202,15 @@ pub fn steps(
         details.push(format!("Hold the {} against the {} and check that the corner is square.", name(added), name(base)));
         let mut used = tools(&["Square", "Clamps or a helper"]);
         if let Some(hardware) = joint.hardware.as_deref().and_then(|id| catalog.material(id)) {
-            details.push(format!("Fasten with {} × {}, spaced evenly, at least 30 mm in from each end.", joint.count, hardware.name));
+            details.push(format!("Use {} × {}, spaced evenly along where the parts touch, away from the very ends.", joint.count, hardware.name));
             if hardware.id.starts_with("screw") || hardware.id == "confirmat-50" {
                 details.push("Drill a thinner pilot hole first so the wood does not split.".into());
+                details.push("Drive each screw from the side you will not see, through one part into the other.".into());
                 used.extend(tools(&["Drill", "Screwdriver bit"]));
+            } else if hardware.id == "dowel-8" {
+                details.push("Before gluing, drill matching 8 mm holes in both parts, centred on the thinner one. Wrap tape on the bit so you stop before it breaks through.".into());
+                details.push("A dowelling jig or dowel centre points make the two sets of holes line up.".into());
+                used.extend(tools(&["Drill", "8 mm drill bit", "Dowelling jig or centre points"]));
             }
         }
         if !placed.contains(added) {
