@@ -1,0 +1,67 @@
+{
+  "id": "battery-9v",
+  "name": "9 V alkaline battery",
+  "manufacturer": "Generic",
+  "category": "power_source",
+  "description": "Upright PP3 alkaline battery with polarized snap terminals.",
+  "dimensions_mm": [
+    26.5,
+    48.5,
+    17.5
+  ],
+  "pins": [
+    {
+      "name": "+",
+      "kind": "power_out",
+      "position": [
+        -6.35,
+        48.5,
+        0
+      ],
+      "voltage": 9
+    },
+    {
+      "name": "-",
+      "kind": "ground",
+      "position": [
+        6.35,
+        48.5,
+        0
+      ]
+    }
+  ],
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        26.5,
+        45.2,
+        17.5
+      ],
+      "position": [
+        0,
+        22.6,
+        0
+      ],
+      "color": "#263c48"
+    },
+    {
+      "shape": "box",
+      "size": [
+        20,
+        2,
+        9
+      ],
+      "position": [
+        0,
+        46.2,
+        0
+      ],
+      "color": "#b6b9bf"
+    }
+  ],
+  "verification": "unverified",
+  "references": [
+    "https://data.energizer.com/pdfs/522.pdf"
+  ]
+}

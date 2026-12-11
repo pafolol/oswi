@@ -1,0 +1,130 @@
+{
+  "id": "battery-4aa",
+  "name": "4 × AA battery holder",
+  "manufacturer": "Generic",
+  "category": "power_source",
+  "description": "Holds four AA cells in series, about 6 V with alkaline cells.",
+  "dimensions_mm": [
+    62,
+    18,
+    58
+  ],
+  "pins": [
+    {
+      "name": "V+",
+      "kind": "power_out",
+      "position": [
+        31,
+        6,
+        -5
+      ],
+      "voltage": 6.0
+    },
+    {
+      "name": "GND",
+      "kind": "ground",
+      "position": [
+        31,
+        6,
+        5
+      ]
+    }
+  ],
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        62,
+        10,
+        58
+      ],
+      "position": [
+        0,
+        5,
+        0
+      ],
+      "color": "#17181a"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        14.5,
+        50,
+        14.5
+      ],
+      "position": [
+        -22,
+        11,
+        0
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "color": "#8f9499",
+      "metal": true
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        14.5,
+        50,
+        14.5
+      ],
+      "position": [
+        -7.4,
+        11,
+        0
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "color": "#8f9499",
+      "metal": true
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        14.5,
+        50,
+        14.5
+      ],
+      "position": [
+        7.4,
+        11,
+        0
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "color": "#8f9499",
+      "metal": true
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        14.5,
+        50,
+        14.5
+      ],
+      "position": [
+        22,
+        11,
+        0
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "color": "#8f9499",
+      "metal": true
+    }
+  ],
+  "verification": "unverified"
+}

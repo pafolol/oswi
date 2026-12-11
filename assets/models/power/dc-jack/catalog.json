@@ -1,0 +1,72 @@
+{
+  "id": "dc-jack",
+  "name": "5.5 × 2.1 mm switched DC jack",
+  "manufacturer": "Generic",
+  "category": "connector",
+  "description": "Right-angle through-hole barrel receptacle with three solder tails.",
+  "dimensions_mm": [
+    14.5,
+    14,
+    9
+  ],
+  "pins": [
+    {
+      "name": "CENTER",
+      "kind": "passive",
+      "position": [
+        5,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "SLEEVE",
+      "kind": "passive",
+      "position": [
+        -1,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "SWITCH",
+      "kind": "passive",
+      "position": [
+        2,
+        0,
+        4
+      ]
+    }
+  ],
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        14.5,
+        10.5,
+        9
+      ],
+      "position": [
+        0,
+        8.75,
+        0
+      ],
+      "color": "#282a2a"
+    },
+    {
+      "shape": "box",
+      "size": [
+        1,
+        3.5,
+        2
+      ],
+      "position": [
+        5,
+        1.75,
+        0
+      ],
+      "color": "#b3b6b7"
+    }
+  ],
+  "verification": "unverified"
+}

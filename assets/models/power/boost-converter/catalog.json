@@ -1,0 +1,98 @@
+{
+  "id": "boost-converter",
+  "name": "Adjustable MT3608 boost converter",
+  "manufacturer": "Generic",
+  "category": "regulator",
+  "description": "Adjustable step-up module with a multi-turn trimmer and solder connections.",
+  "dimensions_mm": [
+    36,
+    12,
+    17
+  ],
+  "pins": [
+    {
+      "name": "VIN+",
+      "kind": "power_in",
+      "position": [
+        -16,
+        1.6,
+        -5.5
+      ]
+    },
+    {
+      "name": "VIN-",
+      "kind": "ground",
+      "position": [
+        -16,
+        1.6,
+        5.5
+      ]
+    },
+    {
+      "name": "VOUT+",
+      "kind": "power_out",
+      "position": [
+        16,
+        1.6,
+        -5.5
+      ]
+    },
+    {
+      "name": "VOUT-",
+      "kind": "ground",
+      "position": [
+        16,
+        1.6,
+        5.5
+      ]
+    }
+  ],
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        36,
+        1.5,
+        17
+      ],
+      "position": [
+        0,
+        0.75,
+        0
+      ],
+      "color": "#185a99"
+    },
+    {
+      "shape": "box",
+      "size": [
+        10,
+        9.5,
+        5
+      ],
+      "position": [
+        -6,
+        6.25,
+        0
+      ],
+      "color": "#166cb0"
+    },
+    {
+      "shape": "box",
+      "size": [
+        7,
+        4,
+        7
+      ],
+      "position": [
+        7,
+        3.5,
+        0
+      ],
+      "color": "#373a3c"
+    }
+  ],
+  "verification": "unverified",
+  "references": [
+    "https://uploads.envistiamall.com/repository/assets/Envistia_Mall_MT3608_Boost_Converter_EM-POWER-0009.pdf"
+  ]
+}
