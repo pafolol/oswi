@@ -31,6 +31,8 @@ function summary(p: Payload): string {
       return `Updated ${p.file.path}`;
     case "ValidationCompleted":
       return `Checks finished with ${p.findings.length} findings`;
+    case "ShopMessage":
+      return `You asked about shopping: ${p.text}`;
     case "FirmwareCompiled":
       return p.report.ok ? "Program compiled" : "Program did not compile";
     case "RequirementAdded":

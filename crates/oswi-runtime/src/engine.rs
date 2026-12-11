@@ -27,6 +27,7 @@ pub struct Engine {
     pub builds: PathBuf,
     runs: Arc<Mutex<HashMap<Uuid, CancellationToken>>>,
     approvals: Arc<Mutex<HashMap<Uuid, oneshot::Sender<bool>>>>,
+    chats: Arc<Mutex<HashMap<Uuid, CancellationToken>>>,
     slots: Arc<Semaphore>,
 }
 
@@ -63,6 +64,7 @@ impl Engine {
             builds,
             runs: Default::default(),
             approvals: Default::default(),
+            chats: Default::default(),
             slots: Arc::new(Semaphore::new(MAX_CONCURRENT_AGENTS)),
         })
     }
@@ -119,6 +121,49 @@ impl Engine {
         match project.mode {
             Mode::Autopilot => self.execute(project, cancel).await,
             Mode::Collaborative => self.store.set_status(project.id, ProjectStatus::AwaitingApproval).await,
+        }
+    }
+
+    pub fn is_chatting(&self, project: Uuid) -> bool {
+        self.chats.lock().map(|c| c.contains_key(&project)).unwrap_or(false)
+    }
+
+    pub async fn ask_advisor(&self, project_id: Uuid, text: String) -> Result<()> {
+        let project = self.store.project(project_id).await?;
+        let cancel = CancellationToken::new();
+        {
+            let mut chats = self.chats.lock().map_err(|_| anyhow::anyhow!("chat registry poisoned"))?;
+            if chats.contains_key(&project_id) {
+                bail!("wait for the answer to your last question");
+            }
+            chats.insert(project_id, cancel.clone());
+        }
+        let engine = self.clone();
+        let appended = self.store.append(project_id, Origin::default(), EventPayload::ShopMessage { text: text.clone() }).await;
+        if let Err(error) = appended {
+            self.end_chat(project_id);
+            return Err(error);
+        }
+        tokio::spawn(async move {
+            let result = async {
+                let resume = engine.store.last_provider_session(project.id, Role::Economist, project.provider).await?;
+                let question = format!("{text}\n\n(Read the shopping list again with get_shopping_list before answering.)");
+                engine.run_agent(&project, Role::Economist, None, question, resume, cancel).await
+            }
+            .await;
+            if let Err(error) = result {
+                tracing::warn!(%error, "advisor chat failed");
+            }
+            engine.end_chat(project_id);
+        });
+        Ok(())
+    }
+
+    pub fn end_chat(&self, project: Uuid) {
+        if let Ok(mut chats) = self.chats.lock()
+            && let Some(token) = chats.remove(&project)
+        {
+            token.cancel();
         }
     }
 
@@ -408,6 +453,9 @@ impl Engine {
     pub fn cancel_all(&self) {
         if let Ok(runs) = self.runs.lock() {
             runs.values().for_each(CancellationToken::cancel);
+        }
+        if let Ok(chats) = self.chats.lock() {
+            chats.values().for_each(CancellationToken::cancel);
         }
     }
 }

@@ -1,4 +1,4 @@
-export type RoleId = "chief" | "electronics" | "mechanical" | "firmware" | "quality";
+export type RoleId = "chief" | "electronics" | "mechanical" | "firmware" | "quality" | "economist";
 export type ProviderKind = "claude_code" | "codex";
 export type Mode = "autopilot" | "collaborative";
 export type ProjectStatus = "idle" | "planning" | "awaiting_approval" | "executing" | "failed";
@@ -133,7 +133,8 @@ export type Payload =
   | { type: "WireDisconnected"; wire_id: string }
   | { type: "FirmwareUpdated"; file: { path: string; content: string } }
   | { type: "ValidationCompleted"; findings: Finding[] }
-  | { type: "FirmwareCompiled"; report: CompileReport };
+  | { type: "FirmwareCompiled"; report: CompileReport }
+  | { type: "ShopMessage"; text: string };
 
 export interface OswiEvent {
   seq: number;
@@ -157,6 +158,7 @@ export interface Snapshot {
   events: OswiEvent[];
   findings: Finding[];
   running: boolean;
+  advisorBusy: boolean;
 }
 
 export interface ProviderStatus {
@@ -173,4 +175,26 @@ export interface SystemStatus {
   database: "managed" | "external";
   dataDir: string;
   maxConcurrentAgents: number;
+}
+
+export interface ShopLine {
+  catalog_id: string | null;
+  name: string;
+  description: string;
+  quantity: number;
+  part_ids: string[];
+  size_mm: Vec3 | null;
+  price_low: number | null;
+  price_high: number | null;
+  price_seen_in_a_store: boolean;
+  pinout_unverified: boolean;
+  stores: { store: string; price: number | null }[];
+}
+
+export interface ShoppingList {
+  prices_checked_on: string;
+  total_low: number;
+  total_high: number;
+  parts_without_price: number;
+  lines: ShopLine[];
 }

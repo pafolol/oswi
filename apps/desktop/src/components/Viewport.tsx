@@ -100,9 +100,10 @@ interface PartProps {
   explode: number;
   effect: Effect | undefined;
   onReady: () => void;
+  labelled: boolean;
 }
 
-const PartMesh = memo(function PartMesh({ part, component, selected, faulty, xray, explode, effect, onReady }: PartProps) {
+const PartMesh = memo(function PartMesh({ part, component, selected, faulty, xray, explode, effect, onReady, labelled }: PartProps) {
   const group = useRef<THREE.Group>(null);
   const [hovered, setHovered] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -182,7 +183,7 @@ const PartMesh = memo(function PartMesh({ part, component, selected, faulty, xra
           </mesh>
         ))}
       {effect && <Halo key={effect.at} effect={effect} radius={Math.min(0.45, Math.max(0.09, (Math.max(size[0], size[2]) / 2) * SCALE * 1.1))} />}
-      {(hovered || selected) && (
+      {labelled && (hovered || selected) && (
         <Html position={[0, (size[1] + 14) * SCALE, 0]} center zIndexRange={[10, 0]}>
           <div className="pointer-events-none rounded-full bg-raised px-3 py-1 font-medium whitespace-nowrap text-ink shadow-float">{part.name}</div>
         </Html>
@@ -191,7 +192,7 @@ const PartMesh = memo(function PartMesh({ part, component, selected, faulty, xra
   );
 });
 
-function WireLine({ points, color, related, effect }: { points: THREE.Vector3[]; color: string; related: boolean; effect: Effect | undefined }) {
+function WireLine({ points, color, related, width, effect }: { points: THREE.Vector3[]; color: string; related: boolean; width?: number; effect: Effect | undefined }) {
   const [t, setT] = useState(() => progressOf(effect));
   const invalidate = useThree((s) => s.invalidate);
   useEffect(() => {
@@ -208,7 +209,7 @@ function WireLine({ points, color, related, effect }: { points: THREE.Vector3[];
   const tip = shown[shown.length - 1];
   return (
     <>
-      <Line key={shown.length} points={shown} color={color} lineWidth={t < 1 ? 4 : related ? 2.4 : 1.2} transparent opacity={related ? 1 : 0.18} />
+      <Line key={shown.length} points={shown} color={color} lineWidth={width ?? (t < 1 ? 4 : related ? 2.4 : 1.2)} transparent opacity={related ? 1 : 0.18} />
       {t < 1 && effect && (
         <mesh position={tip} renderOrder={6}>
           <sphereGeometry args={[0.035, 16, 16]} />
@@ -219,7 +220,7 @@ function WireLine({ points, color, related, effect }: { points: THREE.Vector3[];
   );
 }
 
-function Wires({ wires, parts, explode }: { wires: Wire[]; parts: Part[]; explode: number }) {
+function Wires({ wires, parts, explode, active }: { wires: Wire[]; parts: Part[]; explode: number; active?: string | null }) {
   const catalog = useStore((s) => s.catalog);
   const selected = useStore((s) => s.selectedPart);
   const effects = useStore((s) => s.effects);
@@ -237,8 +238,19 @@ function Wires({ wires, parts, explode }: { wires: Wire[]; parts: Part[]; explod
         const middle = a.clone().add(b).multiplyScalar(0.5);
         middle.y = Math.max(a.y, b.y) + 0.12 + a.distanceTo(b) * 0.22;
         const points = new THREE.QuadraticBezierCurve3(a, middle, b).getPoints(32);
-        const related = !selected || wire.from.part === selected || wire.to.part === selected;
-        return <WireLine key={wire.id} points={points} color={wire.color} related={related} effect={effects[wire.id]} />;
+        const related = active !== undefined ? !active || wire.id === active : !selected || wire.from.part === selected || wire.to.part === selected;
+        return (
+          <group key={wire.id}>
+            <WireLine points={points} color={wire.color} related={related} width={wire.id === active ? 6 : undefined} effect={effects[wire.id]} />
+            {wire.id === active &&
+              [a, b].map((end, i) => (
+                <mesh key={i} position={end} renderOrder={7}>
+                  <sphereGeometry args={[0.028, 20, 20]} />
+                  <meshBasicMaterial color="#f6b400" depthTest={false} />
+                </mesh>
+              ))}
+          </group>
+        );
       })}
     </>
   );
@@ -271,7 +283,14 @@ function Camera({ parts, request, held }: { parts: Part[]; request: number; held
   return null;
 }
 
-export default function Viewport() {
+export interface BuildStep {
+  parts: string[];
+  lit: string[];
+  wires: string[];
+  wire: string | null;
+}
+
+export default function Viewport({ step }: { step?: BuildStep }) {
   const parts = useStore((s) => s.snapshot?.graph.parts);
   const wires = useStore((s) => s.snapshot?.graph.wires);
   const findings = useStore((s) => s.snapshot?.findings);
@@ -304,20 +323,25 @@ export default function Viewport() {
           <Floor dark={theme === "dark"} />
         </Suspense>
         <ContactShadows key={`${parts.length}-${exploded}-${modelsReady}`} position={[0, -0.001, 0]} scale={8} blur={2.2} opacity={0.36} far={2} frames={2} resolution={1024} color="#232647" />
-        {parts.map((part) => (
+        {(step ? parts.filter((p) => step.parts.includes(p.id)) : parts).map((part) => (
           <PartMesh
             key={part.id}
             part={part}
             component={part.catalog_id ? catalog[part.catalog_id] : undefined}
-            selected={selected === part.id}
-            faulty={faulty.has(part.id)}
+            selected={step ? step.lit.includes(part.id) : selected === part.id}
+            faulty={!step && faulty.has(part.id)}
             xray={xray}
             explode={explode}
             effect={effects[part.id]}
             onReady={onReady}
+            labelled={!step}
           />
         ))}
-        {showWires && <Wires wires={wires} parts={parts} explode={explode} />}
+        {step ? (
+          <Wires wires={wires.filter((w) => step.wires.includes(w.id))} parts={parts} explode={0} active={step.wire} />
+        ) : (
+          showWires && <Wires wires={wires} parts={parts} explode={explode} />
+        )}
         <OrbitControls makeDefault enableDamping={false} maxPolarAngle={Math.PI / 1.9} onStart={() => (held.current = true)} />
         <Camera parts={parts} request={fit} held={held} />
       </Canvas>
@@ -328,7 +352,7 @@ export default function Viewport() {
         </div>
       )}
 
-      <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1 rounded-full bg-glass p-1 shadow-float backdrop-blur-xl">
+      <div className={`absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1 rounded-full bg-glass p-1 shadow-float backdrop-blur-xl ${step ? "[&>button:not(:last-child)]:hidden" : ""}`}>
         <Button onClick={() => setShowWires(!showWires)} className={tool(showWires)} aria-pressed={showWires} title="Wires" aria-label="Show wires">
           <Cable size={16} />
         </Button>

@@ -1,9 +1,9 @@
 import { Command } from "cmdk";
 import { History, Package } from "lucide-react";
 import { useStore } from "../lib/store";
-import { tabs } from "./TopBar";
+import { allTabs } from "./TopBar";
 
-const places = [...tabs, { id: "components" as const, label: "Parts library", icon: Package }, { id: "history" as const, label: "History", icon: History }];
+const places = [...allTabs, { id: "components" as const, label: "Parts library", icon: Package }, { id: "history" as const, label: "History", icon: History }];
 
 export function CommandPalette() {
   const open = useStore((s) => s.paletteOpen);

@@ -3,7 +3,7 @@ import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import { lazy, Suspense, useEffect } from "react";
 import { Activity } from "./components/Activity";
 import { CommandPalette } from "./components/CommandPalette";
-import { tabs, TopBar } from "./components/TopBar";
+import { tabsFor, TopBar } from "./components/TopBar";
 import { Button, Empty } from "./components/ui";
 import { useStore } from "./lib/store";
 import { Components } from "./views/Components";
@@ -14,12 +14,18 @@ const Product = lazy(() => import("./views/Product"));
 const Circuit = lazy(() => import("./views/Circuit"));
 const Team = lazy(() => import("./views/Team"));
 const Firmware = lazy(() => import("./views/Firmware"));
+const Guide = lazy(() => import("./views/Guide"));
+const Shop = lazy(() => import("./views/Shop"));
 
 function CentralView() {
   const view = useStore((s) => s.view);
   switch (view) {
     case "product":
       return <Product />;
+    case "guide":
+      return <Guide />;
+    case "shop":
+      return <Shop />;
     case "circuit":
       return <Circuit />;
     case "team":
@@ -40,7 +46,7 @@ export default function App() {
   const activeId = useStore((s) => s.activeId);
   const loaded = useStore((s) => s.snapshot !== null);
   const view = useStore((s) => s.view);
-  const activityOpen = useStore((s) => s.activityOpen);
+  const activityOpen = useStore((s) => s.activityOpen && s.view !== "shop");
   const theme = useStore((s) => s.theme);
 
   useEffect(() => {
@@ -60,7 +66,7 @@ export default function App() {
       if (e.key === "k") s.toggle("paletteOpen");
       else if (e.key === "j") s.toggle("activityOpen");
       else if (e.key === "n") void s.open(null);
-      else if (s.activeId && tabs[index]) s.setView(tabs[index].id);
+      else if (s.activeId && tabsFor[s.mode][index]) s.setView(tabsFor[s.mode][index].id);
       else return;
       e.preventDefault();
     };

@@ -2,7 +2,10 @@ import { create } from "zustand";
 import { rpc, subscribe } from "./transport";
 import type { Component, OswiEvent, Project, RoleId, Snapshot, SystemStatus, Update } from "./types";
 
-export type View = "product" | "circuit" | "team" | "code" | "components" | "history";
+export type View = "product" | "guide" | "shop" | "circuit" | "team" | "code" | "components" | "history";
+export type Mode = "simple" | "advanced";
+
+const simpleViews: View[] = ["product", "guide", "shop"];
 export type Theme = "light" | "dark";
 
 export interface Effect {
@@ -27,6 +30,7 @@ interface State {
   activityOpen: boolean;
   paletteOpen: boolean;
   theme: Theme;
+  mode: Mode;
   boot: () => Promise<() => void>;
   open: (id: string | null) => Promise<void>;
   refresh: () => Promise<void>;
@@ -36,6 +40,7 @@ interface State {
   select: (part: string | null) => void;
   toggle: (key: "activityOpen" | "paletteOpen") => void;
   setTheme: (theme: Theme) => void;
+  setMode: (mode: Mode) => void;
   dismissError: () => void;
 }
 
@@ -85,6 +90,12 @@ function reduce(snapshot: Snapshot, event: OswiEvent): Snapshot {
       break;
     case "ValidationCompleted":
       next.findings = p.findings;
+      break;
+    case "ShopMessage":
+      next.advisorBusy = true;
+      break;
+    case "AgentFinished":
+      if (p.role === "economist") next.advisorBusy = false;
       break;
   }
   return next;
@@ -176,6 +187,7 @@ export const useStore = create<State>((set, get) => {
     activityOpen: true,
     paletteOpen: false,
     theme: initialTheme(),
+    mode: (localStorage.getItem("oswi.mode") as Mode | null) ?? "simple",
 
     boot: async () => {
       const stop = subscribe(apply);
@@ -232,12 +244,19 @@ export const useStore = create<State>((set, get) => {
       }
     },
 
-    setView: (view) => set({ view }),
+    setView: (view) => {
+      if (get().mode === "simple" && ["circuit", "team", "code"].includes(view)) get().setMode("advanced");
+      set({ view });
+    },
     select: (selectedPart) => set({ selectedPart }),
     toggle: (key) => set((s) => ({ [key]: !s[key] }) as Partial<State>),
     setTheme: (theme) => {
       localStorage.setItem("oswi.appearance", theme);
       set({ theme });
+    },
+    setMode: (mode) => {
+      localStorage.setItem("oswi.mode", mode);
+      set((s) => ({ mode, view: mode === "simple" && !simpleViews.includes(s.view) ? "product" : s.view }));
     },
     dismissError: () => set({ error: null }),
   };

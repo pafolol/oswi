@@ -1,4 +1,5 @@
 import chief from "../assets/pets/chief.webp";
+import economist from "../assets/pets/economist.webp";
 import electronics from "../assets/pets/electronics.webp";
 import firmware from "../assets/pets/firmware.webp";
 import mechanical from "../assets/pets/mechanical.webp";
@@ -14,6 +15,7 @@ const bodies: Record<RoleId, { src: string; face: number }> = {
   mechanical: { src: mechanical, face: 63 },
   firmware: { src: firmware, face: 63 },
   quality: { src: quality, face: 64 },
+  economist: { src: economist, face: 62 },
 };
 
 const ink = "#14142b";

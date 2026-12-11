@@ -1,0 +1,623 @@
+{
+  "checked": "2026-12-10",
+  "parts": {
+    "esp32-devkitc": {
+      "low": 8,
+      "high": 12,
+      "search": "ESP32 DevKitC V4 board",
+      "sources": [
+        {
+          "store": "DigiKey",
+          "price": 10.0,
+          "url": "https://www.digikey.com/en/products/detail/espressif-systems/ESP32-DEVKITC-32E/12091810"
+        }
+      ]
+    },
+    "arduino-uno-r3": {
+      "low": 25,
+      "high": 30,
+      "search": "Arduino Uno R3 official board",
+      "sources": [
+        {
+          "store": "SparkFun",
+          "price": 27.6,
+          "url": "https://www.sparkfun.com/arduino-uno-r3.html"
+        }
+      ]
+    },
+    "hc-sr04": {
+      "low": 1.95,
+      "high": 5.25,
+      "search": "HC-SR04 ultrasonic distance sensor",
+      "sources": [
+        {
+          "store": "ProtoSupplies",
+          "price": 1.95,
+          "url": "https://protosupplies.com/product/hc-sr04-ultrasonic-range-finder-module/"
+        },
+        {
+          "store": "Adafruit",
+          "price": 3.95,
+          "url": "https://www.adafruit.com/product/3942"
+        },
+        {
+          "store": "SparkFun",
+          "price": 5.25,
+          "url": "https://www.sparkfun.com/ultrasonic-distance-sensor-hc-sr04.html"
+        }
+      ]
+    },
+    "tb6612fng": {
+      "low": 4.95,
+      "high": 7,
+      "search": "TB6612FNG motor driver board",
+      "sources": [
+        {
+          "store": "Pololu",
+          "price": 4.95,
+          "url": "https://www.pololu.com/product/713"
+        },
+        {
+          "store": "Adafruit",
+          "price": 6.95,
+          "url": "https://www.adafruit.com/product/2448"
+        }
+      ]
+    },
+    "tt-gear-motor": {
+      "low": 1,
+      "high": 3,
+      "search": "TT gear motor yellow DC",
+      "sources": [
+        {
+          "store": "Adafruit",
+          "price": 2.95,
+          "url": "https://www.adafruit.com/product/3777"
+        }
+      ]
+    },
+    "wheel-65mm": {
+      "low": 1,
+      "high": 2,
+      "search": "65mm robot wheel for TT motor",
+      "sources": [
+        {
+          "store": "Adafruit",
+          "price": 1.95,
+          "url": "https://www.adafruit.com/product/4205"
+        }
+      ]
+    },
+    "caster-ball": {
+      "low": 1.5,
+      "high": 5.5,
+      "search": "robot ball caster",
+      "sources": [
+        {
+          "store": "Pololu",
+          "price": 5.49,
+          "url": "https://www.pololu.com/product/954"
+        }
+      ]
+    },
+    "sg90-servo": {
+      "low": 1.69,
+      "high": 4,
+      "search": "SG90 micro servo 9g",
+      "sources": [
+        {
+          "store": "Waveshare",
+          "price": 1.69,
+          "url": "https://www.waveshare.com/SG90-Servo.htm"
+        },
+        {
+          "store": "ProtoSupplies",
+          "price": 3.59,
+          "url": "https://protosupplies.com/product/servo-motor-micro-sg90/"
+        }
+      ]
+    },
+    "battery-4aa": {
+      "low": 1.5,
+      "high": 3,
+      "search": "4 AA battery holder with wires",
+      "sources": [
+        {
+          "store": "SparkFun",
+          "price": 2.25,
+          "url": "https://www.sparkfun.com/battery-holder-4xaa-square.html"
+        },
+        {
+          "store": "Adafruit",
+          "price": 2.95,
+          "url": "https://www.adafruit.com/product/3859"
+        }
+      ]
+    },
+    "buck-5v": {
+      "low": 3,
+      "high": 14,
+      "search": "5V step down buck converter module",
+      "sources": [
+        {
+          "store": "Pololu",
+          "price": 8.95,
+          "url": "https://www.pololu.com/product/2843"
+        },
+        {
+          "store": "Pololu",
+          "price": 13.95,
+          "url": "https://www.pololu.com/product/2831"
+        }
+      ]
+    },
+    "ssd1306-oled": {
+      "low": 3,
+      "high": 8,
+      "search": "0.96 inch OLED display I2C SSD1306",
+      "sources": [
+        {
+          "store": "ProtoSupplies",
+          "price": 3.49,
+          "url": "https://protosupplies.com/product/oled-0-96-128x64-i2c-blue-display/"
+        }
+      ]
+    },
+    "mpu6050": {
+      "low": 2.5,
+      "high": 5,
+      "search": "GY-521 MPU-6050 module",
+      "sources": [
+        {
+          "store": "ProtoSupplies",
+          "price": 3.95,
+          "url": "https://protosupplies.com/product/mpu-6050-gy-521-3-axis-accel-gryo-sensor-module/"
+        }
+      ]
+    },
+    "led-5mm": {
+      "low": 0.05,
+      "high": 0.5,
+      "search": "5mm LED assorted pack",
+      "sources": [
+        {
+          "store": "SparkFun",
+          "price": 0.5,
+          "url": "https://www.sparkfun.com/led-basic-red-5mm.html"
+        }
+      ]
+    },
+    "resistor-220": {
+      "low": 0.02,
+      "high": 0.3,
+      "search": "220 ohm resistor 1/4W",
+      "sources": [
+        {
+          "store": "SparkFun",
+          "price": 0.3,
+          "url": "https://www.sparkfun.com/resistor-220-ohm-1-4th-watt-pth.html"
+        }
+      ]
+    },
+    "resistor-1k": {
+      "low": 0.02,
+      "high": 0.15,
+      "search": "1k ohm resistor 1/4W",
+      "sources": [
+        {
+          "store": "DigiKey",
+          "price": 0.1,
+          "url": "https://www.digikey.com/en/products/detail/yageo/CFR-25JB-52-1K/96"
+        }
+      ]
+    },
+    "resistor-2k": {
+      "low": 0.02,
+      "high": 0.15,
+      "search": "2k ohm resistor 1/4W",
+      "sources": [
+        {
+          "store": "DigiKey",
+          "price": 0.11,
+          "url": "https://www.digikey.com/en/products/detail/yageo/CFR-25JB-52-2K/649"
+        }
+      ]
+    },
+    "push-button": {
+      "low": 0.1,
+      "high": 0.5,
+      "search": "6mm tactile push button",
+      "sources": [
+        {
+          "store": "SparkFun",
+          "price": 0.5,
+          "url": "https://www.sparkfun.com/mini-pushbutton-switch.html"
+        }
+      ]
+    },
+    "bme280": {
+      "low": 5,
+      "high": 15,
+      "search": "BME280 sensor module",
+      "sources": [
+        {
+          "store": "Adafruit",
+          "price": 14.95,
+          "url": "https://www.adafruit.com/product/2652"
+        }
+      ]
+    },
+    "dht22": {
+      "low": 4,
+      "high": 10,
+      "search": "DHT22 temperature humidity sensor",
+      "sources": [
+        {
+          "store": "Waveshare",
+          "price": 9.99,
+          "url": "https://www.waveshare.com/dht22-temperature-humidity-sensor.htm"
+        }
+      ]
+    },
+    "ds18b20": {
+      "low": 1.5,
+      "high": 4,
+      "search": "DS18B20 temperature sensor",
+      "sources": [
+        {
+          "store": "Adafruit",
+          "price": 3.95,
+          "url": "https://www.adafruit.com/product/374"
+        }
+      ]
+    },
+    "gps-neo6m": {
+      "low": 8,
+      "high": 15,
+      "search": "NEO-6M GPS module with antenna",
+      "sources": [
+        {
+          "store": "ProtoSupplies",
+          "price": 10.95,
+          "url": "https://protosupplies.com/product/neo-6m-gps-module/"
+        }
+      ]
+    },
+    "light-ldr-module": {
+      "low": 1,
+      "high": 3,
+      "search": "LM393 photoresistor light sensor module",
+      "sources": []
+    },
+    "line-follower-tcrt5000": {
+      "low": 1,
+      "high": 3,
+      "search": "TCRT5000 line follower sensor module",
+      "sources": []
+    },
+    "load-cell-hx711": {
+      "low": 2,
+      "high": 5,
+      "search": "HX711 load cell amplifier",
+      "sources": [
+        {
+          "store": "SparkFun",
+          "price": 4.95,
+          "url": "https://www.sparkfun.com/sparkfun-load-cell-amplifier-hx711.html"
+        }
+      ]
+    },
+    "microphone-max4466": {
+      "low": 3,
+      "high": 7,
+      "search": "MAX4466 microphone amplifier module",
+      "sources": [
+        {
+          "store": "Adafruit",
+          "price": 6.95,
+          "url": "https://www.adafruit.com/product/1063"
+        }
+      ]
+    },
+    "mq2-gas": {
+      "low": 2,
+      "high": 5,
+      "search": "MQ-2 gas sensor module",
+      "sources": []
+    },
+    "pir-hc-sr501": {
+      "low": 1.5,
+      "high": 3,
+      "search": "HC-SR501 PIR motion sensor",
+      "sources": [
+        {
+          "store": "ProtoSupplies",
+          "price": 2.49,
+          "url": "https://protosupplies.com/product/hc-sr501-pir-motion-sensing-module/"
+        }
+      ]
+    },
+    "rfid-rc522": {
+      "low": 2.5,
+      "high": 10,
+      "search": "RC522 RFID reader kit",
+      "sources": [
+        {
+          "store": "ProtoSupplies",
+          "price": 2.59,
+          "url": "https://protosupplies.com/product/mfrc522-rfid-reader-key-card-and-key-ring/"
+        },
+        {
+          "store": "DigiKey",
+          "price": 9.56,
+          "url": "https://www.digikey.com/en/products/detail/sunfounder/CN0090/18668629"
+        }
+      ]
+    },
+    "soil-moisture": {
+      "low": 1.95,
+      "high": 5,
+      "search": "capacitive soil moisture sensor v1.2",
+      "sources": [
+        {
+          "store": "ProtoSupplies",
+          "price": 1.95,
+          "url": "https://protosupplies.com/product/capacitive-soil-moisture-sensor-module/"
+        }
+      ]
+    },
+    "vl53l0x": {
+      "low": 4,
+      "high": 15,
+      "search": "VL53L0X distance sensor module",
+      "sources": [
+        {
+          "store": "Adafruit",
+          "price": 14.95,
+          "url": "https://www.adafruit.com/product/3317"
+        }
+      ]
+    },
+    "a4988-driver": {
+      "low": 2,
+      "high": 9,
+      "search": "A4988 stepper motor driver",
+      "sources": [
+        {
+          "store": "Pololu",
+          "price": 8.95,
+          "url": "https://www.pololu.com/product/1182"
+        }
+      ]
+    },
+    "fan-30mm": {
+      "low": 3,
+      "high": 10.5,
+      "search": "30mm 5V cooling fan 30x30x10",
+      "sources": [
+        {
+          "store": "DigiKey",
+          "price": 10.44,
+          "url": "https://www.digikey.com/en/products/detail/nidec-components/F310R-05LC/1165517"
+        }
+      ]
+    },
+    "l298n-driver": {
+      "low": 3,
+      "high": 8,
+      "search": "L298N motor driver module",
+      "sources": [
+        {
+          "store": "ProtoSupplies",
+          "price": 3.95,
+          "url": "https://protosupplies.com/product/l298n-dual-h-bridge-motor-control-module/"
+        }
+      ]
+    },
+    "mg996r-servo": {
+      "low": 4.99,
+      "high": 12,
+      "search": "MG996R metal gear servo",
+      "sources": [
+        {
+          "store": "Waveshare",
+          "price": 4.99,
+          "url": "https://www.waveshare.com/MG996R-Servo.htm"
+        }
+      ]
+    },
+    "n20-gear-motor": {
+      "low": 4,
+      "high": 13,
+      "search": "N20 micro gear motor 6V",
+      "sources": [
+        {
+          "store": "Adafruit",
+          "price": 12.5,
+          "url": "https://www.adafruit.com/product/4638"
+        }
+      ]
+    },
+    "nema17-stepper": {
+      "low": 10,
+      "high": 15,
+      "search": "NEMA 17 stepper motor",
+      "sources": [
+        {
+          "store": "Adafruit",
+          "price": 14.0,
+          "url": "https://www.adafruit.com/product/324"
+        }
+      ]
+    },
+    "solenoid-12v": {
+      "low": 4,
+      "high": 8,
+      "search": "12V push pull solenoid",
+      "sources": [
+        {
+          "store": "Adafruit",
+          "price": 7.5,
+          "url": "https://www.adafruit.com/product/412"
+        }
+      ]
+    },
+    "stepper-28byj48": {
+      "low": 2,
+      "high": 5,
+      "search": "28BYJ-48 5V stepper motor",
+      "sources": [
+        {
+          "store": "Adafruit",
+          "price": 4.95,
+          "url": "https://www.adafruit.com/product/858"
+        }
+      ]
+    },
+    "water-pump-mini": {
+      "low": 2,
+      "high": 5,
+      "search": "mini submersible water pump DC",
+      "sources": [
+        {
+          "store": "Adafruit",
+          "price": 2.95,
+          "url": "https://www.adafruit.com/product/4546"
+        }
+      ]
+    },
+    "arduino-mega-2560": {
+      "low": 20,
+      "high": 52,
+      "search": "Arduino Mega 2560 Rev3 board",
+      "sources": [
+        {
+          "store": "SparkFun",
+          "price": 49.95,
+          "url": "https://www.sparkfun.com/arduino-mega-2560-r3.html"
+        }
+      ]
+    },
+    "arduino-nano": {
+      "low": 22,
+      "high": 27,
+      "search": "Arduino Nano official board",
+      "sources": [
+        {
+          "store": "DigiKey",
+          "price": 25.7,
+          "url": "https://www.digikey.com/en/products/detail/arduino/A000005/2638989"
+        }
+      ]
+    },
+    "esp32-c3-mini": {
+      "low": 8,
+      "high": 11,
+      "search": "ESP32-C3-DevKitM-1 board",
+      "sources": [
+        {
+          "store": "DigiKey",
+          "price": 8.0,
+          "url": "https://www.digikey.com/en/products/detail/espressif-systems/ESP32-C3-DEVKITM-1-N4X/25587617"
+        }
+      ]
+    },
+    "esp32-s3-devkitc": {
+      "low": 15,
+      "high": 20,
+      "search": "ESP32-S3-DevKitC-1 board",
+      "sources": [
+        {
+          "store": "DigiKey",
+          "price": 16.36,
+          "url": "https://www.digikey.com/en/products/detail/espressif-systems/ESP32-S3-DEVKITC-1-N32R16V/26658348"
+        },
+        {
+          "store": "Adafruit",
+          "price": 19.95,
+          "url": "https://www.adafruit.com/product/5364"
+        }
+      ]
+    },
+    "esp8266-nodemcu": {
+      "low": 4,
+      "high": 9,
+      "search": "NodeMCU ESP8266 ESP-12E board",
+      "sources": [
+        {
+          "store": "ProtoSupplies",
+          "price": 6.95,
+          "url": "https://protosupplies.com/product/esp8266-nodemcu-v1-0-esp-12e-wifi-module/"
+        }
+      ]
+    },
+    "raspberry-pi-5": {
+      "low": 77.5,
+      "high": 130,
+      "search": "Raspberry Pi 5 board",
+      "sources": [
+        {
+          "store": "PiShop.us",
+          "price": 77.5,
+          "url": "https://www.pishop.us/product/raspberry-pi-5-2gb/"
+        },
+        {
+          "store": "Adafruit",
+          "price": 90.0,
+          "url": "https://www.adafruit.com/product/6007"
+        }
+      ]
+    },
+    "raspberry-pi-pico-w": {
+      "low": 4.95,
+      "high": 8,
+      "search": "Raspberry Pi Pico W",
+      "sources": [
+        {
+          "store": "SparkFun",
+          "price": 4.95,
+          "url": "https://www.sparkfun.com/raspberry-pi-pico-w.html"
+        },
+        {
+          "store": "PiShop.us",
+          "price": 6.0,
+          "url": "https://www.pishop.us/product/raspberry-pi-pico-w/"
+        }
+      ]
+    },
+    "raspberry-pi-zero-2w": {
+      "low": 15,
+      "high": 20,
+      "search": "Raspberry Pi Zero 2 W",
+      "sources": [
+        {
+          "store": "PiShop.us",
+          "price": 17.25,
+          "url": "https://www.pishop.us/product/raspberry-pi-zero-2-w/"
+        },
+        {
+          "store": "SparkFun",
+          "price": 19.0,
+          "url": "https://www.sparkfun.com/raspberry-pi-zero-2-w.html"
+        },
+        {
+          "store": "Adafruit",
+          "price": 19.05,
+          "url": "https://www.adafruit.com/product/5291"
+        }
+      ]
+    },
+    "teensy-4-0": {
+      "low": 23.8,
+      "high": 27,
+      "search": "Teensy 4.0 board",
+      "sources": [
+        {
+          "store": "SparkFun",
+          "price": 23.8,
+          "url": "https://www.sparkfun.com/teensy-4-0.html"
+        }
+      ]
+    }
+  }
+}

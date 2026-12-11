@@ -54,7 +54,7 @@ macOS pauses rendering while the window is fully hidden, so the conversation and
 ## Known limitations
 
 - All 17 catalog components are unverified. Dimensions and pinouts have not been checked against datasheets.
-- The ESP32-DevKitC has a detailed model (`assets/models/`); every other component is still boxes and cylinders. None of it is manufacturing geometry. The model shows the catalog's 15 pins per side, while the real DevKitC V4 has 19.
+- Boards, sensors, motors and drivers have detailed models (`assets/models/`); the other components are still boxes and cylinders. None of it is manufacturing geometry. The model shows the catalog's 15 pins per side, while the real DevKitC V4 has 19.
 - Electrical checks do not cover current limits, pull-ups or reset wiring. Passing them does not mean a circuit is safe.
 - A program that compiles has not been run, in simulation or on hardware.
 - The compiler runs under `sandbox-exec` with network access blocked and the home folder unreadable except the Arduino folders. `sandbox-exec` is deprecated by Apple.
@@ -63,3 +63,11 @@ macOS pauses rendering while the window is fully hidden, so the conversation and
 - PostgreSQL must be installed on the machine (`brew install postgresql@16`).
 - Codex runs with a read-only sandbox and with shell, browser, computer-use, plugins, hooks and your other MCP servers disabled. This depends on Codex feature flag names and should be rechecked after Codex upgrades.
 - The orchestrator's scheduling loop has no automated tests.
+
+## Simple mode, build guide and shop
+
+- Simple mode (the default) shows Product, Build guide and Shop. Advanced adds Circuit, Team and Code.
+- The build guide is generated from the product graph, with no model involved. It cannot flash a board.
+- Shop prices are per-unit ranges in `assets/catalog/prices.json`, looked up on 2026-12-10 and not live. Three sensors are estimates only. Store buttons without a price open that store's search.
+- The Money Advisor is a read-only agent. It cannot change the design or buy anything.
+- The Arduino Uno pin positions in the catalog do not match a real Uno's layout. Pin names are right.

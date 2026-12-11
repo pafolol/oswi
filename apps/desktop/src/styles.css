@@ -30,6 +30,7 @@
   --role-mechanical: #e99700;
   --role-firmware: #2478f0;
   --role-quality: #0ca678;
+  --role-economist: #d6428f;
 }
 
 :root[data-theme="dark"] {
@@ -62,6 +63,7 @@
   --role-mechanical: #ffb52e;
   --role-firmware: #5c9dff;
   --role-quality: #34cc9d;
+  --role-economist: #f472b6;
 }
 
 @theme inline {

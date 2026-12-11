@@ -31,6 +31,12 @@ struct CreateProject {
 }
 
 #[derive(Deserialize)]
+struct ShopLink {
+    component: String,
+    store: String,
+}
+
+#[derive(Deserialize)]
 struct ById {
     id: Uuid,
 }
@@ -150,6 +156,7 @@ impl App {
                     "events": events,
                     "findings": findings,
                     "running": self.engine.is_running(by.id),
+                    "advisorBusy": self.engine.is_chatting(by.id),
                 })
             }
             "projects.send" => {
@@ -187,6 +194,29 @@ impl App {
                 }
                 let report = oswi_mcp::compile_project(store, &self.engine.catalog, &self.engine.builds, by.id, Origin::default()).await?;
                 json!(report)
+            }
+            "shop.list" => {
+                let graph = store.graph(params::<ById>(input)?.id).await?;
+                json!(oswi_mcp::shopping_list(&graph, &self.engine.catalog))
+            }
+            "shop.ask" => {
+                let message: Message = params(input)?;
+                let text = message.text.trim();
+                if text.is_empty() || text.len() > 2_000 {
+                    bail!("write a question of 1 to 2000 characters");
+                }
+                self.engine.ask_advisor(message.id, text.to_owned()).await?;
+                json!(null)
+            }
+            "shop.stop" => {
+                self.engine.end_chat(params::<ById>(input)?.id);
+                json!(null)
+            }
+            "shop.open" => {
+                let link: ShopLink = params(input)?;
+                let url = oswi_mcp::store_url(&self.engine.catalog, &link.component, &link.store).context("there is no link for that part")?;
+                std::process::Command::new("/usr/bin/open").arg(&url).spawn().context("could not open your browser")?;
+                json!(url)
             }
             "checks.run" => {
                 self.engine.run_checks(params::<ById>(input)?.id).await?;

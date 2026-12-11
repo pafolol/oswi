@@ -17,6 +17,7 @@ pub fn definitions(role: Role) -> Vec<Value> {
     let vec3 = json!({ "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 });
     let all = [
         ("get_project", "Read the requirements, parts, wires, firmware file list and tasks of the project.", object(json!({}), &[])),
+        ("get_shopping_list", "List what has to be bought for this project, with quantities, approximate price ranges and which stores sell each part.", object(json!({}), &[])),
         ("search_components", "Search the component catalog. Returns ids, dimensions and exact pin names. An empty query lists everything.", object(json!({ "query": text }), &[])),
         ("add_requirement", "Record one product requirement.", object(json!({ "text": text }), &["text"])),
         ("add_assumption", "Record one assumption or limitation the user should know about.", object(json!({ "text": text }), &["text"])),
@@ -159,6 +160,9 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
                 })).collect::<Vec<_>>(),
             }));
         }
+        "get_shopping_list" => {
+            return Ok(json!(crate::shop::shopping_list(&store.graph(project).await?, catalog)));
+        }
         "search_components" => {
             let search: Search = args(input)?;
             let found: Vec<Value> = catalog
@@ -196,7 +200,7 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
         }
         "create_task" => {
             let new: CreateTask = args(input)?;
-            let Some(role) = Role::parse(&new.role).filter(|r| *r != Role::Chief) else {
+            let Some(role) = Role::parse(&new.role).filter(|r| r.is_engineer()) else {
                 bail!("role must be electronics, mechanical, firmware or quality");
             };
             if store.tasks(project).await?.iter().filter(|t| t.status == TaskStatus::Proposed).count() >= 8 {

@@ -1,4 +1,4 @@
-import { CircuitBoard, Code2, Compass, PencilRuler, ShieldCheck, type LucideIcon } from "lucide-react";
+import { CircuitBoard, Code2, Compass, PencilRuler, PiggyBank, ShieldCheck, type LucideIcon } from "lucide-react";
 import type { RoleId, TaskStatus } from "./types";
 
 export const roles: Record<RoleId, { title: string; short: string; color: string; hex: string; icon: LucideIcon }> = {
@@ -7,6 +7,7 @@ export const roles: Record<RoleId, { title: string; short: string; color: string
   mechanical: { title: "Mechanical Engineer", short: "Mechanical", color: "var(--role-mechanical)", hex: "#e99700", icon: PencilRuler },
   firmware: { title: "Firmware Engineer", short: "Firmware", color: "var(--role-firmware)", hex: "#2478f0", icon: Code2 },
   quality: { title: "Quality Engineer", short: "Quality", color: "var(--role-quality)", hex: "#0ca678", icon: ShieldCheck },
+  economist: { title: "Money Advisor", short: "Money", color: "var(--role-economist)", hex: "#d6428f", icon: PiggyBank },
 };
 
 export const taskStatusLabel: Record<TaskStatus, string> = {

@@ -43,6 +43,7 @@ pub enum EventPayload {
     FirmwareUpdated { file: FirmwareFile },
     ValidationCompleted { findings: Vec<Finding> },
     FirmwareCompiled { report: CompileReport },
+    ShopMessage { text: String },
 }
 
 impl EventPayload {

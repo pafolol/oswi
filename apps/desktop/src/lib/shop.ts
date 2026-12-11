@@ -1,0 +1,29 @@
+import { useEffect, useState } from "react";
+import { rpc } from "./transport";
+import { useStore } from "./store";
+import type { ShoppingList } from "./types";
+
+const pictures = import.meta.glob<string>("../assets/parts/*.webp", { query: "?url", import: "default", eager: true });
+
+export const picture = (catalogId: string | null): string | undefined => (catalogId ? pictures[`../assets/parts/${catalogId}.webp`] : undefined);
+
+export function useShoppingList(): ShoppingList | null {
+  const id = useStore((s) => s.activeId);
+  const parts = useStore((s) => s.snapshot!.graph.parts);
+  const [list, setList] = useState<ShoppingList | null>(null);
+  const signature = parts.map((p) => p.id).join();
+  useEffect(() => {
+    let current = true;
+    rpc<ShoppingList>("shop.list", { id })
+      .then((result) => current && setList(result))
+      .catch((error) => useStore.setState({ error: String(error instanceof Error ? error.message : error) }));
+    return () => {
+      current = false;
+    };
+  }, [id, signature]);
+  return list;
+}
+
+const dollars = (value: number) => (value < 10 ? `$${value.toFixed(2).replace(/\.00$/, "")}` : `$${Math.round(value)}`);
+
+export const priceRange = (low: number, high: number) => (dollars(low) === dollars(high) ? `About ${dollars(low)}` : `${dollars(low)} – ${dollars(high)}`);

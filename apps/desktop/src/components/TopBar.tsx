@@ -1,15 +1,20 @@
-import { Box, ChevronDown, CircuitBoard, Code2, Moon, PanelRight, Plus, Search, Square, Sun, Users } from "lucide-react";
+import { Box, ChevronDown, CircuitBoard, Code2, ListChecks, Moon, PanelRight, Plus, Search, ShoppingBag, Square, Sun, Users } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
-import { useStore, type View } from "../lib/store";
+import { useStore, type Mode, type View } from "../lib/store";
 import { Button, Segmented, StatusDot } from "./ui";
 
-export const tabs: { id: View; label: string; icon: typeof Box }[] = [
-  { id: "product", label: "Product", icon: Box },
-  { id: "circuit", label: "Circuit", icon: CircuitBoard },
-  { id: "team", label: "Team", icon: Users },
-  { id: "code", label: "Code", icon: Code2 },
-];
+type Tab = { id: View; label: string; icon: typeof Box };
+
+const product: Tab = { id: "product", label: "Product", icon: Box };
+const shop: Tab = { id: "shop", label: "Shop", icon: ShoppingBag };
+
+export const tabsFor: Record<Mode, Tab[]> = {
+  simple: [product, { id: "guide", label: "Build guide", icon: ListChecks }, shop],
+  advanced: [product, { id: "circuit", label: "Circuit", icon: CircuitBoard }, { id: "team", label: "Team", icon: Users }, { id: "code", label: "Code", icon: Code2 }, shop],
+};
+
+export const allTabs: Tab[] = [...tabsFor.simple, ...tabsFor.advanced.slice(1, -1)];
 
 function ProjectMenu() {
   const projects = useStore((s) => s.projects);
@@ -59,7 +64,8 @@ export function TopBar() {
   const theme = useStore((s) => s.theme);
   const activeId = useStore((s) => s.activeId);
   const running = useStore((s) => s.snapshot?.running ?? false);
-  const { setView, setTheme, toggle, run } = useStore.getState();
+  const mode = useStore((s) => s.mode);
+  const { setView, setMode, setTheme, toggle, run } = useStore.getState();
   return (
     <header data-tauri-drag-region className="grid h-14 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-3 pr-3 pl-[84px]">
       <div data-tauri-drag-region className="flex min-w-0 items-center">
@@ -69,7 +75,7 @@ export function TopBar() {
         <Segmented<View>
           value={view}
           onChange={setView}
-          options={tabs.map((t) => ({
+          options={tabsFor[mode].map((t) => ({
             id: t.id,
             label: (
               <span className="flex items-center gap-1.5">
@@ -86,6 +92,18 @@ export function TopBar() {
           <Button variant="secondary" onClick={() => void run("projects.cancel", { id: activeId })}>
             <Square size={10} fill="currentColor" /> Stop
           </Button>
+        )}
+        {activeId && (
+          <span className="mr-1 text-[12px]">
+            <Segmented<Mode>
+              value={mode}
+              onChange={setMode}
+              options={[
+                { id: "simple", label: "Simple" },
+                { id: "advanced", label: "Advanced" },
+              ]}
+            />
+          </span>
         )}
         <Button onClick={() => toggle("paletteOpen")} aria-label="Search" title="Search  ⌘K">
           <Search size={16} />

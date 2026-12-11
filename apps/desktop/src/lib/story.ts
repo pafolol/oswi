@@ -14,6 +14,8 @@ export const plainFinding = (message: string) => message.replace(/\s*\((?:[PM]\d
 export function sentence(tool: string, input: Record<string, unknown>, graph: Graph, catalog: Catalog): string {
   const text = (key: string) => String(input?.[key] ?? "");
   switch (tool) {
+    case "get_shopping_list":
+      return "Checking your shopping list";
     case "get_project":
       return "Reading the project";
     case "search_components":
@@ -74,6 +76,7 @@ export function turns(events: OswiEvent[], graph: Graph, catalog: Catalog, runni
     if (!id) continue;
     const p = event.payload;
     if (p.type === "AgentStarted") {
+      if (p.role === "economist") continue;
       map.set(id, {
         session: id,
         role: p.role,

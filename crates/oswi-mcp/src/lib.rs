@@ -1,4 +1,5 @@
 mod build;
+mod shop;
 mod tools;
 
 use anyhow::Result;
@@ -17,6 +18,7 @@ use std::sync::{Arc, Mutex, RwLock};
 use uuid::Uuid;
 
 pub use build::compile_project;
+pub use shop::{shopping_list, store_url};
 pub use tools::definitions;
 
 const COMPILES_PER_SESSION: u32 = 6;
