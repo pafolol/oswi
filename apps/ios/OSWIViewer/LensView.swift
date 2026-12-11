@@ -261,38 +261,96 @@ private struct TipCard: View {
 }
 
 /// Dots with labels; tapping one selects it (its explanation is shown by the parent).
+/// Places each label beside its dot so labels never cover each other or another dot.
+/// Greedy in the given order: right of the dot, then left, then stepping up and down until a free spot fits.
+enum LabelLayout {
+    static let dotRadius: CGFloat = 10
+
+    static func place(points: [CGPoint], sizes: [CGSize], in bounds: CGSize) -> [CGRect] {
+        let area = CGRect(origin: .zero, size: bounds).insetBy(dx: 6, dy: 6)
+        let dots = points.map { CGRect(x: $0.x - dotRadius, y: $0.y - dotRadius, width: dotRadius * 2, height: dotRadius * 2) }
+        var placed: [CGRect] = []
+        for (p, size) in zip(points, sizes) {
+            // side: 1 right of the dot, -1 left, 0 centred on it (used above or below). Slid sideways to stay on screen.
+            func rect(side: CGFloat, dy: CGFloat) -> CGRect {
+                let x = side > 0 ? p.x + dotRadius + 2 : side < 0 ? p.x - dotRadius - 2 - size.width : p.x - size.width / 2
+                let r = CGRect(x: x, y: p.y - size.height / 2 + dy, width: size.width, height: size.height)
+                return r.offsetBy(dx: min(max(area.minX - r.minX, 0), area.maxX - r.maxX), dy: 0)
+            }
+            func free(_ r: CGRect) -> Bool {
+                area.contains(r) && !placed.contains { $0.insetBy(dx: -3, dy: -3).intersects(r) }
+                    && !dots.contains { $0.intersects(r) }
+            }
+            var chosen: CGRect?
+            search: for step in 0..<20 {
+                // 0, -1, +1, -2, +2 … label heights away from the dot's row
+                let dy = CGFloat((step + 1) / 2) * (size.height + 6) * (step % 2 == 0 ? 1 : -1)
+                for side: CGFloat in [1, -1, 0] where free(rect(side: side, dy: dy)) {
+                    chosen = rect(side: side, dy: dy)
+                    break search
+                }
+            }
+            // Nowhere free (very crowded): keep it next to its dot.
+            placed.append(chosen ?? rect(side: p.x < bounds.width / 2 ? 1 : -1, dy: 0))
+        }
+        return placed
+    }
+
+    static func labelSize(_ name: String) -> CGSize {
+        let font = UIFont.systemFont(ofSize: 14, weight: .heavy)
+        let rounded = font.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: 14) } ?? font
+        let width = (name as NSString).size(withAttributes: [.font: rounded]).width
+        return CGSize(width: min(ceil(width) + 24, 220), height: 30)
+    }
+}
+
 struct TipsOverlay: View {
     let tips: [ScreenTip]
     @Binding var selected: Int?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        ZStack(alignment: .topLeading) {
-            Color.clear
-            ForEach(tips) { item in
-                let isSelected = selected == item.id
-                Button { selected = isSelected ? nil : item.id } label: {
-                    HStack(spacing: 6) {
-                        Circle().fill(isSelected ? Color(hex: 0xFFD84D) : Theme.purple).frame(width: 14, height: 14)
-                            .overlay(Circle().stroke(.white, lineWidth: 2))
+        GeometryReader { geo in
+            let rects = LabelLayout.place(points: tips.map(\.point), sizes: tips.map { LabelLayout.labelSize($0.tip.name) }, in: geo.size)
+            ZStack(alignment: .topLeading) {
+                Color.clear
+                // Leader lines first, so dots and labels sit on top of them.
+                Path { path in
+                    for (item, rect) in zip(tips, rects) {
+                        let end = CGPoint(x: min(max(item.point.x, rect.minX), rect.maxX), y: min(max(item.point.y, rect.minY), rect.maxY))
+                        path.move(to: item.point)
+                        path.addLine(to: end)
+                    }
+                }
+                .stroke(.white.opacity(0.9), lineWidth: 2)
+                .shadow(color: .black.opacity(0.25), radius: 1)
+                .allowsHitTesting(false)
+
+                ForEach(Array(zip(tips, rects)), id: \.0.id) { item, rect in
+                    let isSelected = selected == item.id
+                    let toggle = { selected = isSelected ? nil : item.id }
+                    Circle().fill(isSelected ? Color(hex: 0xFFD84D) : Theme.purple).frame(width: 14, height: 14)
+                        .overlay(Circle().stroke(.white, lineWidth: 2))
+                        .frame(width: 44, height: 44).contentShape(.circle)
+                        .onTapGesture(perform: toggle)
+                        .accessibilityHidden(true)
+                        .position(item.point)
+                    Button(action: toggle) {
                         Text(item.tip.name).font(Theme.rounded(14)).lineLimit(1)
                             .foregroundStyle(isSelected ? .white : Theme.ink)
+                            .frame(width: rect.width - 24)
+                            .padding(.horizontal, 12).frame(height: rect.height)
+                            .background(isSelected ? Theme.purple : Color.white.opacity(0.92), in: .rect(cornerRadius: 15))
+                            .background(isSelected ? Theme.purpleShadow : .clear, in: RoundedRectangle(cornerRadius: 15).offset(y: 4))
+                            .frame(minHeight: 44)
+                            .contentShape(.rect)
                     }
-                    .padding(.leading, 6).padding(.trailing, 12).padding(.vertical, 6)
-                    .background(isSelected ? Theme.purple : Color.white.opacity(0.92), in: .rect(cornerRadius: 16))
-                    .background(isSelected ? Theme.purpleShadow : .clear, in: RoundedRectangle(cornerRadius: 16).offset(y: 5))
-                    .frame(minHeight: 44)
-                    .contentShape(.rect)
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
+                    .animation(reduceMotion ? nil : .snappy, value: selected)
+                    .position(x: rect.midX, y: rect.midY)
+                    .zIndex(isSelected ? 1 : 0)
                 }
-                .buttonStyle(.plain)
-                .fixedSize()
-                .accessibilityAddTraits(isSelected ? .isSelected : [])
-                .animation(reduceMotion ? nil : .snappy, value: selected)
-                // Zero-size anchor so labels near the edge never resize the overlay; the dot sits on the point.
-                .offset(x: -13)
-                .frame(width: 0, height: 0, alignment: .leading)
-                .position(item.point)
-                .zIndex(isSelected ? 1 : 0)
             }
         }
     }

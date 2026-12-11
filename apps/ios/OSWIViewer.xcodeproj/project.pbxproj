@@ -76,6 +76,7 @@
 		6C4829406D66571547934195 /* esp32-devkitc.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 0C602941F5906AA0F4ED170A /* esp32-devkitc.usdz */; };
 		6EC50EFCE1C03C3609E89E8F /* transistor.jpg in Resources */ = {isa = PBXBuildFile; fileRef = ED01452623EC5C20D755A345 /* transistor.jpg */; };
 		71310AE108E67F753914751B /* battery-9v.usdz in Resources */ = {isa = PBXBuildFile; fileRef = 347EA1EFDFD33EBD86CFCCD3 /* battery-9v.usdz */; };
+		71774EA68FD422BAB73E6DF7 /* LabelLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C000D72DB1355095C11A0EB4 /* LabelLayoutTests.swift */; };
 		74054F689803A1EB5AADA945 /* arduino-mega-2560.usdz in Resources */ = {isa = PBXBuildFile; fileRef = B85BAB1209DFE727DA0C209C /* arduino-mega-2560.usdz */; };
 		769718B201A78F48C9F59F89 /* esp32-c3-mini.jpg in Resources */ = {isa = PBXBuildFile; fileRef = CFB215B252C9104F20EBA3D4 /* esp32-c3-mini.jpg */; };
 		7720C60FB34A4C97CBE1553B /* resistor-1k.usdz in Resources */ = {isa = PBXBuildFile; fileRef = B9A256ED1D74F50E51EE1147 /* resistor-1k.usdz */; };
@@ -327,6 +328,7 @@
 		BBF0BD63EFCAA98EA63FB036 /* servo-bracket.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "servo-bracket.usdz"; sourceTree = "<group>"; };
 		BC183D454C11A16A05FB1280 /* arduino-uno-r3.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "arduino-uno-r3.jpg"; sourceTree = "<group>"; };
 		BE63F665B7D4293E89BAC7DE /* solenoid-12v.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "solenoid-12v.usdz"; sourceTree = "<group>"; };
+		C000D72DB1355095C11A0EB4 /* LabelLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LabelLayoutTests.swift; sourceTree = "<group>"; };
 		C1AB2DC35EDB4170EEF274C7 /* battery-9v.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "battery-9v.jpg"; sourceTree = "<group>"; };
 		C1F33F433433156A78C7DEFF /* rfid-rc522.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = "rfid-rc522.usdz"; sourceTree = "<group>"; };
 		C3373408A8452FA76A3E1806 /* joystick.usdz */ = {isa = PBXFileReference; lastKnownFileType = file.usdz; path = joystick.usdz; sourceTree = "<group>"; };
@@ -578,6 +580,7 @@
 			isa = PBXGroup;
 			children = (
 				9A744D720467C02ED35414BF /* DimLabelTests.swift */,
+				C000D72DB1355095C11A0EB4 /* LabelLayoutTests.swift */,
 				92010AD801C4264405BB08B8 /* ModelCacheTests.swift */,
 				8CE1CD3F7618D5AB69D14CED /* PartLoadingTests.swift */,
 				AD34DB70392B6AA477680855 /* PetKindTests.swift */,
@@ -874,6 +877,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				ADB0B84B60DD9C64AC372DBE /* DimLabelTests.swift in Sources */,
+				71774EA68FD422BAB73E6DF7 /* LabelLayoutTests.swift in Sources */,
 				8B3406E5DA6593F2BD60C5A2 /* ModelCacheTests.swift in Sources */,
 				CE1C9022DA5CD430CA2C58F9 /* PartLoadingTests.swift in Sources */,
 				4031ACFFD31FC079E3E8B6D2 /* PetKindTests.swift in Sources */,
