@@ -21,7 +21,8 @@ const NAMES: [RegExp, Finish][] = [
   [/cuerda|cord[oó]n|soga|mecate|bungee|rope|twine/, "rope"],
   [/^(el |tu |mi )?([aá]rbol|tronco|tree|trunk)/, "bark"],
   [/hamaca|hammock|tela|lona|coj[ií]n|funda|colch|mochila|bolsa|cortina|canvas|fabric|cushion/, "fabric"],
-  [/madera|tabla|wood|plank/, "wood"],
+  [/madera|tabla|\bmesas?\b|puerta|\bsilla|estante|repisa|poste|escritorio|\bcama\b|wood|plank|table\b|door|shelf|chair|desk|\bpost\b/, "wood"],
+  [/\bpared|\bmuro|\btecho|concreto|cemento|\bpiso\b|\bsuelo\b|piedra|\bviga|wall|ceiling|concrete|stone/, "ground"],
   [/acr[ií]lico|vidrio|cristal|glass|acrylic/, "clear"],
 ];
 
