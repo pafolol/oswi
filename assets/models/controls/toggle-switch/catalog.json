@@ -1,0 +1,89 @@
+{
+  "id": "toggle-switch",
+  "name": "Miniature toggle switch",
+  "manufacturer": "Generic",
+  "category": "switch",
+  "description": "Maintained SPDT panel switch with solder eyes.",
+  "dimensions_mm": [
+    9.9,
+    29.294,
+    13.2
+  ],
+  "pins": [
+    {
+      "name": "1",
+      "kind": "passive",
+      "position": [
+        0,
+        0,
+        4.5
+      ],
+      "required": true
+    },
+    {
+      "name": "COM",
+      "kind": "passive",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "required": true
+    },
+    {
+      "name": "3",
+      "kind": "passive",
+      "position": [
+        0,
+        0,
+        -4.5
+      ],
+      "required": true
+    }
+  ],
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        8.4,
+        8.1,
+        13.2
+      ],
+      "position": [
+        0,
+        7.95,
+        0
+      ],
+      "color": "#95633c"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        6,
+        6,
+        6
+      ],
+      "position": [
+        0,
+        15,
+        0
+      ],
+      "color": "#a7a8a6"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        3.1,
+        11,
+        3.1
+      ],
+      "position": [
+        0,
+        23.5,
+        1.6
+      ],
+      "color": "#b4b6b7"
+    }
+  ],
+  "verification": "unverified"
+}

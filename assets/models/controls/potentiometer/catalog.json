@@ -1,0 +1,89 @@
+{
+  "id": "potentiometer",
+  "name": "10 k\u03a9 linear potentiometer",
+  "manufacturer": "Generic",
+  "category": "switch",
+  "description": "Single-gang linear panel potentiometer. Terminal 2 is the wiper.",
+  "dimensions_mm": [
+    16,
+    24,
+    23
+  ],
+  "pins": [
+    {
+      "name": "1",
+      "kind": "passive",
+      "position": [
+        -5,
+        6.84,
+        10.72
+      ],
+      "required": true
+    },
+    {
+      "name": "2",
+      "kind": "passive",
+      "position": [
+        0,
+        6.84,
+        10.72
+      ],
+      "required": true
+    },
+    {
+      "name": "3",
+      "kind": "passive",
+      "position": [
+        5,
+        6.84,
+        10.72
+      ],
+      "required": true
+    }
+  ],
+  "geometry": [
+    {
+      "shape": "cylinder",
+      "size": [
+        16,
+        7.8,
+        16
+      ],
+      "position": [
+        0,
+        3.9,
+        -3.5
+      ],
+      "color": "#9d9fa1"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        6,
+        16.2,
+        6
+      ],
+      "position": [
+        0,
+        15.9,
+        -3.5
+      ],
+      "color": "#c3a36a"
+    },
+    {
+      "shape": "box",
+      "size": [
+        12.8,
+        1.3,
+        7.4
+      ],
+      "position": [
+        0,
+        6.6,
+        3.5
+      ],
+      "color": "#a26e46"
+    }
+  ],
+  "verification": "unverified"
+}
