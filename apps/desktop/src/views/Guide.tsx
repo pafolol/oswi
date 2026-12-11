@@ -1,11 +1,11 @@
 import { AlertTriangle, ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { motion } from "motion/react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { BookletButton } from "../components/BookletButton";
 import { PartPicture } from "../components/PartPicture";
 import { Button, Empty } from "../components/ui";
 import Viewport, { type BuildStep } from "../components/Viewport";
 import { colorName, friendly, steps, type Step } from "../lib/guide";
-import { kinds } from "../lib/project";
 import { useStore } from "../lib/store";
 import { plainFinding } from "../lib/story";
 import type { FabStep } from "../lib/types";
@@ -22,8 +22,6 @@ function Warning({ children }: { children: ReactNode }) {
     </div>
   );
 }
-
-type AnyStep = Step | { kind: "fab"; id: string; step: FabStep };
 
 function Fabricate({ step, hole, onHole }: { step: FabStep; hole: number; onHole: (n: number) => void }) {
   const List = step.phase === "gather" ? "ul" : "ol";
@@ -80,7 +78,7 @@ function Fabricate({ step, hole, onHole }: { step: FabStep; hole: number; onHole
   );
 }
 
-function Instructions({ step, hole, onHole }: { step: AnyStep; hole: number; onHole: (n: number) => void }) {
+function Instructions({ step, hole, onHole }: { step: Step; hole: number; onHole: (n: number) => void }) {
   const graph = useStore((s) => s.snapshot!.graph);
   const catalog = useStore((s) => s.catalog);
   const findings = useStore((s) => s.snapshot!.findings);
@@ -231,7 +229,7 @@ function Instructions({ step, hole, onHole }: { step: AnyStep; hole: number; onH
   }
 }
 
-function view(all: AnyStep[], index: number, partIds: string[]): BuildStep {
+function view(all: Step[], index: number, partIds: string[]): BuildStep {
   const step = all[index];
   if (step.kind === "fab") {
     const { parts, lit, fasteners, focus, phase, id, marks } = step.step;
@@ -250,21 +248,9 @@ export default function Guide() {
   const projectId = useStore((s) => s.snapshot!.project.id);
   const graph = useStore((s) => s.snapshot!.graph);
   const running = useStore((s) => s.snapshot!.running);
-  const catalog = useStore((s) => s.catalog);
   const fabrication = useStore((s) => s.snapshot!.fabrication);
-  const all = useMemo<AnyStep[]>(() => {
-    const made = (fabrication?.steps ?? []).map((step) => ({ kind: "fab" as const, id: step.id, step }));
-    if (made.length && !kinds(graph).electronic) return made;
-    const wired = steps({ ...graph, parts: graph.parts.filter((p) => !p.solid) }, catalog);
-    if (!made.length) return wired;
-    const first = made.filter((s) => ["gather", "print", "cut", "drill", "sand", "dry_run"].includes(s.step.phase));
-    const mounting = made.filter((s) => s.step.phase === "assemble" && !s.step.closes);
-    const closing = made.filter((s) => (s.step.phase === "assemble" && s.step.closes) || s.step.phase === "finish");
-    const gather = wired.filter((s) => s.kind === "gather");
-    const last = wired.filter((s) => s.kind === "test");
-    const middle = wired.filter((s) => s.kind !== "gather" && s.kind !== "test");
-    return [...gather, ...first, ...mounting, ...middle, ...closing, ...last];
-  }, [graph, catalog, fabrication]);
+  const order = useStore((s) => s.snapshot!.guide);
+  const all = useMemo(() => steps(order, graph, fabrication?.steps ?? []), [order, graph, fabrication]);
   const key = `oswi.guide.${projectId}`;
   const [saved, setSaved] = useState(() => localStorage.getItem(key));
   const index = Math.max(0, all.findIndex((s) => s.id === saved));
@@ -295,10 +281,13 @@ export default function Guide() {
     <div className="flex h-full">
       <section className="flex w-[340px] shrink-0 flex-col border-r border-line bg-raised">
         <div className="px-5 pt-4">
-          <p className="text-muted">
-            Step {index + 1} of {all.length}
-            {running && ", still changing while your team works"}
-          </p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-muted">
+              Step {index + 1} of {all.length}
+              {running && ", still changing while your team works"}
+            </p>
+            <BookletButton disabled={running} />
+          </div>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-active">
             <motion.div className="h-full rounded-full bg-accent" animate={{ width: `${((index + 1) / all.length) * 100}%` }} />
           </div>

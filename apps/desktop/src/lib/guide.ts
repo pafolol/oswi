@@ -1,4 +1,4 @@
-import type { Component, Graph, Part, Wire } from "./types";
+import type { FabStep, GuideStep, Graph, Part, Wire } from "./types";
 
 export type Step =
   | { kind: "gather"; id: string }
@@ -7,28 +7,33 @@ export type Step =
   | { kind: "check"; id: string }
   | { kind: "wire"; id: string; wire: Wire; power: boolean }
   | { kind: "program"; id: string }
-  | { kind: "test"; id: string };
+  | { kind: "test"; id: string }
+  | { kind: "fab"; id: string; step: FabStep };
 
 export const friendly = (name: string) => name.replace(/\s*\([^)]*\)/g, "").trim();
 
-export function steps(graph: Graph, catalog: Record<string, Component>): Step[] {
-  const category = (id: string) => {
-    const part = graph.parts.find((p) => p.id === id);
-    return part?.catalog_id ? catalog[part.catalog_id]?.category : undefined;
-  };
-  const powered = (w: Wire) => [w.from.part, w.to.part].some((id) => category(id) === "power_source");
-  const made = graph.parts.filter((p) => p.custom);
-  const placed = [...graph.parts].sort((a, b) => Number(!a.custom) - Number(!b.custom) || a.position[1] - b.position[1]);
-  const wires = [...graph.wires].sort((a, b) => Number(powered(a)) - Number(powered(b)));
-  return [
-    { kind: "gather", id: "gather" },
-    ...(made.length ? [{ kind: "make" as const, id: "make", parts: made }] : []),
-    ...placed.map((part) => ({ kind: "place" as const, id: `place-${part.id}`, part })),
-    ...(wires.length ? [{ kind: "check" as const, id: "check" }] : []),
-    ...wires.map((wire) => ({ kind: "wire" as const, id: `wire-${wire.id}`, wire, power: powered(wire) })),
-    ...(graph.firmware.length ? [{ kind: "program" as const, id: "program" }] : []),
-    { kind: "test", id: "test" },
-  ];
+export function steps(order: GuideStep[], graph: Graph, made: FabStep[]): Step[] {
+  const part = (id: string) => graph.parts.find((p) => p.id === id);
+  return order.flatMap((s): Step[] => {
+    switch (s.kind) {
+      case "fab": {
+        const step = made.find((m) => m.id === s.id);
+        return step ? [{ kind: "fab", id: s.id, step }] : [];
+      }
+      case "make":
+        return [{ ...s, parts: s.parts.flatMap((id) => part(id) ?? []) }];
+      case "place": {
+        const found = part(s.part);
+        return found ? [{ ...s, part: found }] : [];
+      }
+      case "wire": {
+        const wire = graph.wires.find((w) => w.id === s.wire);
+        return wire ? [{ ...s, wire }] : [];
+      }
+      default:
+        return [{ kind: s.kind, id: s.id }];
+    }
+  });
 }
 
 const palette: [string, number, number, number][] = [

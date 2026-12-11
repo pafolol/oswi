@@ -5,6 +5,7 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
+chrono.workspace = true
 oswi-core.workspace = true
 oswi-catalog.workspace = true
 oswi-electronics.workspace = true

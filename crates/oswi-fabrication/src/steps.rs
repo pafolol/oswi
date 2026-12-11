@@ -23,6 +23,7 @@ pub struct Step {
     pub focus: Option<Box3>,
     pub closes: bool,
     pub marks: Vec<Mark>,
+    pub slide: Option<[f32; 3]>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -66,6 +67,19 @@ fn mm(v: f32) -> String {
 
 fn tools(list: &[&str]) -> Vec<String> {
     list.iter().map(|t| t.to_string()).collect()
+}
+
+fn drill_tools(diameters: &[f32], countersunk: bool) -> Vec<String> {
+    let mut sizes = diameters.to_vec();
+    sizes.sort_by(f32::total_cmp);
+    sizes.dedup();
+    let mut list = vec!["Drill".to_string()];
+    list.extend(sizes.iter().map(|d| format!("{} mm drill bit", mm(*d))));
+    if countersunk {
+        list.push("Countersink bit".into());
+    }
+    list.extend(tools(&["Tape measure", "Pencil"]));
+    list
 }
 
 fn hole_lines(part: &Part) -> Vec<String> {
@@ -251,6 +265,7 @@ pub fn steps(
             focus: None,
             closes: false,
             marks: Vec::new(),
+            slide: None,
         });
     };
     let hardware_layout = fasteners::layout(graph, catalog).fasteners;
@@ -313,6 +328,10 @@ pub fn steps(
         let mut lines = hole_lines(part);
         let (more, used, marks) = drill_lines(graph, catalog, part, &hardware_layout);
         lines.extend(more);
+        let drilled_holes: Vec<f32> = part.resolved.iter().flat_map(|r| &r.holes).map(|h| h.diameter).chain(marks.iter().map(|m| m.bit_mm)).collect();
+        let countersunk = used.iter().any(|f| {
+            f.kind == FastenerKind::Screw && f.through == part.id && catalog.material(&f.hardware).and_then(|m| m.drilling.as_ref()).is_some_and(|d| d.countersink_mm.is_some())
+        });
         if !lines.is_empty() {
             let title = format!("Drill the {}", part.name);
             drilled.push((title.clone(), used, marks));
@@ -320,7 +339,7 @@ pub fn steps(
                 "drill",
                 title,
                 lines,
-                tools(&["Drill", "Drill bits", "Countersink bit", "Tape measure", "Pencil"]),
+                drill_tools(&drilled_holes, countersunk),
                 std::slice::from_ref(&part.id),
                 std::slice::from_ref(&part.id),
                 Some("Put scrap wood underneath and wear eye protection."),
@@ -374,7 +393,7 @@ pub fn steps(
         .filter_map(|(p, _)| bounds(p))
         .map(|(_, high)| high[1])
         .reduce(f32::max);
-    let mut assembled: Vec<(String, Vec<Fastener>, bool)> = Vec::new();
+    let mut assembled: Vec<(String, Vec<Fastener>, bool, Option<[f32; 3]>)> = Vec::new();
     for join in assembly::plan(graph, &hardware_layout) {
         let Join { moving, fixed, joints, slide, awkward } = &join;
         let moving_name = group_name(graph, moving);
@@ -505,7 +524,8 @@ pub fn steps(
             title.push_str(" again");
         }
         let closes = case_top.is_some_and(|top| moving.iter().filter_map(|id| graph.part(id).and_then(bounds)).all(|(_, high)| high[1] >= top - 1.0));
-        assembled.push((title.clone(), here, closes));
+        let away = slide.map(|(axis, sign)| std::array::from_fn(|k| if k == axis { sign } else { 0.0 }));
+        assembled.push((title.clone(), here, closes, away));
         let shown: Vec<String> = fixed.iter().chain(moving).cloned().collect();
         push(
             "assemble",
@@ -557,8 +577,9 @@ pub fn steps(
             step.fasteners = fasteners.clone();
         }
         if step.phase == "assemble"
-            && let Some((_, fasteners, closes)) = assembled.iter().find(|a| a.0 == step.title)
+            && let Some((_, fasteners, closes, slide)) = assembled.iter().find(|a| a.0 == step.title)
         {
+            step.slide = *slide;
             step.focus = around(fasteners);
             step.fasteners = fasteners.clone();
             step.closes = *closes;

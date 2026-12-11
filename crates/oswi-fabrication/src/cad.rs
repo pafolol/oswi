@@ -15,6 +15,7 @@ use tokio::process::Command;
 use tokio::sync::Semaphore;
 
 const WORKER: &str = include_str!("../../../tools/cad/worker.py");
+const BOOKLET: &str = include_str!("../../../tools/cad/booklet.py");
 const LIMIT: Duration = Duration::from_secs(180);
 static ONE_AT_A_TIME: Semaphore = Semaphore::const_new(1);
 
@@ -78,7 +79,7 @@ fn slug(text: &str) -> String {
     joined.chars().take(40).collect()
 }
 
-fn job_parts(graph: &ProductGraph, catalog: &Catalog) -> Vec<Value> {
+pub fn job_parts(graph: &ProductGraph, catalog: &Catalog) -> Vec<Value> {
     made_parts(graph, catalog)
         .filter_map(|(part, material)| {
             let solid = part.solid.as_ref()?;
@@ -158,16 +159,37 @@ impl Drop for KillGroup {
 }
 
 async fn run_worker(parts: Vec<Value>, out: &Path) -> Result<CadReport> {
+    let line = run_python("worker.py", json!({ "out_dir": out, "parts": parts }), out).await?;
+    Ok(serde_json::from_str(&line)?)
+}
+
+pub async fn booklet(mut job: Value, out: &Path) -> Result<PathBuf> {
+    let _turn = ONE_AT_A_TIME.acquire().await?;
+    tokio::fs::create_dir_all(out).await?;
+    let out = tokio::fs::canonicalize(out).await?;
+    job["out_dir"] = json!(out);
+    run_python("booklet.py", job, &out).await.map_err(|error| {
+        if format!("{error:#}").contains("No module named 'reportlab'") {
+            anyhow::anyhow!("The booklet needs one more library. Run tools/cad/setup.sh again.")
+        } else {
+            error
+        }
+    })?;
+    Ok(out.join("booklet.pdf"))
+}
+
+async fn run_python(script: &str, input: Value, out: &Path) -> Result<String> {
     let python = find_cad_python().context("The CAD engine is not installed. Run tools/cad/setup.sh once.")?;
     let venv = python.parent().and_then(Path::parent).context("unexpected CAD engine location")?;
     let interpreter = tokio::fs::canonicalize(&python).await?;
     let runtime = interpreter.parent().and_then(Path::parent).context("unexpected Python location")?;
     let scratch = out.join(".work");
     tokio::fs::create_dir_all(&scratch).await?;
-    let worker = scratch.join("worker.py");
+    let worker = scratch.join(script);
     let job = scratch.join("job.json");
-    tokio::fs::write(&worker, WORKER).await?;
-    tokio::fs::write(&job, serde_json::to_vec(&json!({ "out_dir": out, "parts": parts }))?).await?;
+    tokio::fs::write(scratch.join("worker.py"), WORKER).await?;
+    tokio::fs::write(scratch.join("booklet.py"), BOOKLET).await?;
+    tokio::fs::write(&job, serde_json::to_vec(&input)?).await?;
 
     let home = home()?;
     let child = Command::new("/usr/bin/sandbox-exec")
@@ -200,7 +222,7 @@ async fn run_worker(parts: Vec<Value>, out: &Path) -> Result<CadReport> {
     }
     let text = String::from_utf8_lossy(&output.stdout);
     let line = text.lines().rev().find(|l| l.starts_with('{')).context("the CAD engine returned nothing")?;
-    Ok(serde_json::from_str(line)?)
+    Ok(line.to_owned())
 }
 
 pub async fn generate(graph: &ProductGraph, catalog: &Catalog, out: &Path, extra: &[(&str, &str, String)]) -> Result<Manifest> {

@@ -165,7 +165,10 @@ impl App {
                     findings.extend(manifest.findings(&graph));
                     findings.sort_by_key(|f| f.severity);
                 }
+                let steps = fabrication.as_ref().map(|p| p.steps.as_slice()).unwrap_or_default();
+                let guide = oswi_mcp::guide_order(&graph, &self.engine.catalog, steps);
                 json!({
+                    "guide": guide,
                     "fabrication": fabrication,
                     "files": files,
                     "project": project,
@@ -259,6 +262,19 @@ impl App {
                     bail!("wait for your team to finish before building files");
                 }
                 json!(oswi_mcp::generate_files(store, &self.engine.catalog, &self.engine.exports, by.id, Origin::default()).await?)
+            }
+            "booklet.open" => {
+                let quiet = input.get("quiet").and_then(Value::as_bool).unwrap_or(false);
+                let by: ById = params(input)?;
+                let (project, graph, _, _) = store.snapshot(by.id).await?;
+                let today = chrono::Local::now().format("%Y-%m-%d").to_string();
+                let job = oswi_mcp::booklet_job(&project.name, &graph, &self.engine.catalog, &today);
+                let folder = self.engine.exports.join(format!("{}-booklet", by.id));
+                let file = oswi_fabrication::booklet(job, &folder).await?;
+                if !quiet {
+                    std::process::Command::new("/usr/bin/open").arg(&file).spawn().context("could not open the booklet")?;
+                }
+                json!(file.display().to_string())
             }
             "files.reveal" => {
                 let by: ById = params(input)?;

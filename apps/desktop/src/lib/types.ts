@@ -278,6 +278,7 @@ export interface Snapshot {
   findings: Finding[];
   running: boolean;
   advisorBusy: boolean;
+  guide: GuideStep[];
   fabrication: Fabrication | null;
   files: Files | null;
 }
@@ -321,3 +322,9 @@ export interface ShoppingList {
   parts_without_price: number;
   lines: ShopLine[];
 }
+
+export type GuideStep =
+  | { kind: "gather" | "check" | "program" | "test" | "fab"; id: string }
+  | { kind: "make"; id: string; parts: string[] }
+  | { kind: "place"; id: string; part: string }
+  | { kind: "wire"; id: string; wire: string; power: boolean };

@@ -1,3 +1,4 @@
+mod booklet;
 mod build;
 mod shop;
 mod tools;
@@ -20,6 +21,7 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex, RwLock};
 use uuid::Uuid;
 
+pub use booklet::{GuideStep, booklet_job, guide_order};
 pub use build::compile_project;
 pub use shop::{shopping_list, store_url};
 pub use tools::definitions;
