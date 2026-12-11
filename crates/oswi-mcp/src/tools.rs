@@ -129,9 +129,11 @@ pub fn definitions(role: Role) -> Vec<Value> {
             "part_id": text, "position": vec3, "rotation": vec3
         }), &["part_id", "position"])),
         ("remove_component", "Remove a part and its wires.", object(json!({ "part_id": text }), &["part_id"])),
-        ("connect_pins", "Wire two pins together.", object(json!({
-            "from_part": text, "from_pin": text, "to_part": text, "to_pin": text
-        }), &["from_part", "from_pin", "to_part", "to_pin"])),
+        ("connect_pins", "Add wires, each joining two pins. Send every wire you need in one call.", object(json!({
+            "wires": { "type": "array", "minItems": 1, "items": object(json!({
+                "from_part": text, "from_pin": text, "to_part": text, "to_pin": text
+            }), &["from_part", "from_pin", "to_part", "to_pin"]) }
+        }), &["wires"])),
         ("disconnect_wire", "Remove a wire by id.", object(json!({ "wire_id": text }), &["wire_id"])),
         ("run_electrical_checks", "Run deterministic electrical rule checks on the current wiring.", object(json!({}), &[])),
         ("write_firmware_file", "Create or replace a firmware source file.", object(json!({ "path": text, "content": text }), &["path", "content"])),
@@ -330,6 +332,27 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
     }
     let project = context.project_id;
     let origin = Origin { session_id: Some(context.session_id), task_key: context.task_key.as_deref() };
+    // One call per wire costs the agent one model turn each, so wires come as a list.
+    if name == "connect_pins"
+        && let Some(wires) = input.get("wires")
+    {
+        // Models sometimes send the list as a JSON string.
+        let wires: Vec<Value> = match wires {
+            Value::String(text) => serde_json::from_str(text)?,
+            other => serde_json::from_value(other.clone())?,
+        };
+        if wires.is_empty() {
+            bail!("`wires` is empty: list at least one wire");
+        }
+        let mut results = Vec::new();
+        for wire in wires {
+            results.push(match Box::pin(call(store, catalog, context, name, wire.clone())).await {
+                Ok(result) => result,
+                Err(error) => json!({ "error": format!("{error:#}") }),
+            });
+        }
+        return Ok(json!(results));
+    }
     let patch = match name {
         "list_models" => return Ok(json!(crate::models::list(&context.exports))),
         "use_model" => {
@@ -584,4 +607,45 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
         _ => None,
     });
     Ok(result.unwrap_or_else(|| json!({ "ok": true })))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use oswi_core::{Mode, ProviderKind};
+    use oswi_storage::ManagedPostgres;
+
+    #[tokio::test]
+    async fn connect_pins_adds_every_wire_in_one_call() {
+        let root = std::env::temp_dir().join(format!("oswi-test-{}", uuid::Uuid::new_v4().simple()));
+        let postgres = ManagedPostgres::new(&root).unwrap();
+        let store = Store::connect(postgres.start().await.unwrap()).await.unwrap();
+        let catalog = Catalog::builtin().unwrap();
+        let project = store.create_project("Luz", "LED", Mode::Autopilot, ProviderKind::ClaudeCode, None).await.unwrap();
+        let context = ToolContext { project_id: project.id, session_id: uuid::Uuid::new_v4(), role: Role::Electronics, task_key: None, exports: root.clone() };
+        let add = |id: &str| json!({ "catalog_id": id });
+        let board = call(&store, &catalog, &context, "add_component", add("arduino-uno-r3")).await.unwrap()["part_id"].as_str().unwrap().to_owned();
+        let led = call(&store, &catalog, &context, "add_component", add("led-5mm")).await.unwrap()["part_id"].as_str().unwrap().to_owned();
+
+        let wires = json!({ "wires": [
+            { "from_part": board, "from_pin": "D9", "to_part": led, "to_pin": "A" },
+            { "from_part": board, "from_pin": "NOPE", "to_part": led, "to_pin": "K" },
+            { "from_part": board, "from_pin": "GND", "to_part": led, "to_pin": "K" },
+        ] });
+        let results = call(&store, &catalog, &context, "connect_pins", wires).await.unwrap();
+        let results = results.as_array().unwrap();
+        assert!(results[0]["wire_id"].is_string());
+        assert!(results[1]["error"].is_string(), "a bad pin fails alone");
+        assert!(results[2]["wire_id"].is_string());
+        assert_eq!(store.graph(project.id).await.unwrap().wires.len(), 2);
+        assert!(call(&store, &catalog, &context, "connect_pins", json!({ "wires": [] })).await.is_err());
+        let as_text = json!({ "wires": json!([{ "from_part": board, "from_pin": "D8", "to_part": led, "to_pin": "A" }]).to_string() });
+        assert!(call(&store, &catalog, &context, "connect_pins", as_text).await.unwrap()[0]["wire_id"].is_string());
+
+        let single = json!({ "from_part": board, "from_pin": "D10", "to_part": led, "to_pin": "A" });
+        assert!(call(&store, &catalog, &context, "connect_pins", single).await.unwrap()["wire_id"].is_string());
+
+        postgres.stop().await.unwrap();
+        let _ = std::fs::remove_dir_all(root);
+    }
 }

@@ -196,6 +196,15 @@ async fn generates_real_cad_files() {
     for file in ["assembly.step", "cut-list.csv", "cut-layout.svg", "build-guide.md"] {
         assert!(std::fs::metadata(out.join(file)).unwrap().len() > 100, "{file}");
     }
+
+    let started = std::time::Instant::now();
+    let again = generate(&graph, &catalog, &out, &[]).await.unwrap();
+    eprintln!("unchanged design regenerated in {:?}", started.elapsed());
+    assert_eq!(again.cad.unwrap().step_solids, 4, "an unchanged design reuses its CAD report");
+    assert!(std::fs::metadata(out.join("assembly.step")).unwrap().len() > 100, "and keeps its CAD files");
+    std::fs::remove_file(out.join("assembly.step")).unwrap();
+    generate(&graph, &catalog, &out, &[]).await.unwrap();
+    assert!(out.join("assembly.step").is_file(), "a missing CAD file is built again");
     let _ = std::fs::remove_dir_all(out);
 }
 

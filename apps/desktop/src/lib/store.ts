@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { rpc, subscribe } from "./transport";
 import type { Component, Material, OswiEvent, Project, RoleId, Snapshot, SystemStatus, Update } from "./types";
+import { wiresOf } from "./story";
 
 export type View = "product" | "guide" | "shop" | "circuit" | "team" | "code" | "components" | "history" | "cuts" | "files" | "booklet" | "simulate";
 export type Mode = "simple" | "advanced";
@@ -149,10 +150,31 @@ function effectsOf(event: OswiEvent, effects: Record<string, Effect>): Record<st
   if (p.type === "PartUpdated") return { ...effects, [p.part.id]: { at, role, kind: "touch" } };
   if (p.type === "ComponentMoved") return { ...effects, [p.part_id]: { at, role, kind: "touch" } };
   if (p.type === "ToolCalled") {
-    const ids = [p.input?.part_id, p.input?.from_part, p.input?.to_part].filter((x): x is string => typeof x === "string");
+    const wires = wiresOf(p.input);
+    const ids = [p.input?.part_id, ...wires.flatMap((w) => [w.from_part, w.to_part])].filter(
+      (x): x is string => typeof x === "string",
+    );
     if (ids.length) return { ...effects, ...Object.fromEntries(ids.map((id) => [id, { at, role, kind: "touch" as const }])) };
   }
   return effects;
+}
+
+/** Returns `next`, but with every part that equals the same part of `prev` replaced by `prev`'s, so
+ *  components selecting unchanged data do not re-render when a fresh snapshot arrives. */
+export function share<T>(prev: T, next: T): T {
+  if (Object.is(prev, next)) return prev;
+  if (typeof prev !== "object" || typeof next !== "object" || prev === null || next === null) return next;
+  if (Array.isArray(prev) !== Array.isArray(next)) return next;
+  const a = prev as Record<string, unknown>;
+  const b = next as Record<string, unknown>;
+  const keys = Object.keys(b);
+  let same = keys.length === Object.keys(a).length;
+  const out: Record<string, unknown> = Array.isArray(next) ? ([] as unknown as Record<string, unknown>) : {};
+  for (const key of keys) {
+    out[key] = share(a[key], b[key]);
+    if (out[key] !== a[key]) same = false;
+  }
+  return same ? prev : (out as T);
 }
 
 let refreshTimer: ReturnType<typeof setTimeout> | undefined;
@@ -258,7 +280,7 @@ export const useStore = create<State>((set, get) => {
         if (get().activeId !== id) return;
         const current = get().snapshot;
         const stale = current && (current.events.at(-1)?.seq ?? 0) > (snapshot.events.at(-1)?.seq ?? 0);
-        if (!stale) set({ snapshot });
+        if (!stale) set({ snapshot: current ? share(current, snapshot) : snapshot });
         else scheduleRefresh();
       } catch (error) {
         set({ error: String(error instanceof Error ? error.message : error) });

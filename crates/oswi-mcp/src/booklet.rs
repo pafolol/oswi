@@ -298,7 +298,17 @@ fn hardware(catalog: &Catalog, plan: &Plan) -> Vec<Value> {
 /// A picture of the product as it stands, as PNG bytes.
 pub async fn product_picture(graph: &ProductGraph, catalog: &Catalog, folder: &std::path::Path) -> anyhow::Result<Vec<u8>> {
     let job = json!({ "title": "Product", "footer": "", "parts": model_parts(graph, catalog) });
+    // The architect looks again after each round; an unchanged product needs no new drawing.
+    let key = oswi_fabrication::booklet_key(&job);
+    let (png, seen) = (folder.join("picture.png"), folder.join("picture.key"));
+    if tokio::fs::read_to_string(&seen).await.is_ok_and(|k| k == key)
+        && let Ok(bytes) = tokio::fs::read(&png).await
+    {
+        return Ok(bytes);
+    }
+    let _ = tokio::fs::remove_file(&seen).await;
     let png = oswi_fabrication::picture(job, folder).await?;
+    tokio::fs::write(&seen, &key).await?;
     Ok(tokio::fs::read(png).await?)
 }
 
@@ -400,6 +410,37 @@ mod tests {
         assert!(job["summary"][0].as_str().unwrap().starts_with("0 pasos. Total estimado: $"));
         assert_eq!(job["limits"][0], "Nadie ha construido ni probado este diseño todavía.");
         assert!(job["footer"].as_str().unwrap().ends_with("impreso el 2026-01-01"));
+    }
+
+    #[tokio::test]
+    async fn an_unchanged_product_is_not_drawn_again() {
+        if oswi_fabrication::find_cad_python().is_none() {
+            return;
+        }
+        let catalog = Catalog::builtin().unwrap();
+        let mut graph = ProductGraph::default();
+        graph.parts.push(Part {
+            id: "p1".into(),
+            name: "LED".into(),
+            catalog_id: Some("led-5mm".into()),
+            custom: None,
+            position: [0.0; 3],
+            rotation: [0.0; 3],
+            solid: None,
+            resolved: None,
+            bought: None,
+            model: None,
+        });
+        let folder = std::env::temp_dir().join(format!("oswi-picture-{}", std::process::id()));
+        let first = product_picture(&graph, &catalog, &folder).await.unwrap();
+        let started = std::time::Instant::now();
+        assert_eq!(product_picture(&graph, &catalog, &folder).await.unwrap(), first);
+        eprintln!("unchanged product drawn again in {:?}", started.elapsed());
+        let key = std::fs::read_to_string(folder.join("picture.key")).unwrap();
+        graph.parts[0].position = [10.0, 0.0, 0.0];
+        assert!(!product_picture(&graph, &catalog, &folder).await.unwrap().is_empty());
+        assert_ne!(std::fs::read_to_string(folder.join("picture.key")).unwrap(), key, "a changed product is drawn again");
+        let _ = std::fs::remove_dir_all(folder);
     }
 
     #[test]

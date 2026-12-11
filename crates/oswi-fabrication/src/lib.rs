@@ -13,7 +13,7 @@ pub use cad::{CadReport, FileEntry, Manifest, Overlap, PartReport, booklet, book
 pub use checks::check;
 pub use export::csv_field;
 pub use fasteners::Fastener;
-pub use sculpt::{find_blender, photograph, sculpt};
+pub use sculpt::{SCRIPT as MODEL_SCRIPT, find_blender, photograph, sculpt};
 pub use layout::{CutItem, Piece, Placement, Stock, plan_stock};
 pub use steps::{Mark, Measure, Step, steps};
 pub use simulate::{Simulation, simulate};

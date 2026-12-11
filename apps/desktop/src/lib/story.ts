@@ -1,5 +1,19 @@
 import type { Component, Graph, OswiEvent, RoleId } from "./types";
 
+/** The wires of a connect_pins call: a list, a list sent as JSON text, or one wire. */
+export function wiresOf(input: Record<string, unknown> | undefined): { from_part?: unknown; to_part?: unknown }[] {
+  let wires = input?.wires;
+  if (typeof wires === "string") {
+    try {
+      wires = JSON.parse(wires);
+    } catch {
+      wires = [];
+    }
+  }
+  if (Array.isArray(wires)) return wires.filter((w) => typeof w === "object" && w !== null);
+  return input?.from_part ? [input] : [];
+}
+
 type Catalog = Record<string, Component>;
 
 const clean = (name: string) => name.replace(/\s*\([^)]*\)/g, "").trim();
@@ -60,8 +74,11 @@ export function sentence(tool: string, input: Record<string, unknown>, graph: Gr
       return `Colocando ${partName(graph, input.part_id)}`;
     case "remove_component":
       return `Quitando ${partName(graph, input.part_id)}`;
-    case "connect_pins":
-      return `Conectando ${partName(graph, input.from_part)} con ${partName(graph, input.to_part)}`;
+    case "connect_pins": {
+      const wires = wiresOf(input);
+      if (wires.length > 1) return `Conectando ${wires.length} cables`;
+      return `Conectando ${partName(graph, wires[0]?.from_part)} con ${partName(graph, wires[0]?.to_part)}`;
+    }
     case "disconnect_wire":
       return "Cambiando el recorrido de un cable";
     case "run_electrical_checks":

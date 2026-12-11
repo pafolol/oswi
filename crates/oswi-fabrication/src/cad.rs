@@ -105,7 +105,7 @@ pub fn job_parts(graph: &ProductGraph, catalog: &Catalog) -> Vec<Value> {
 pub fn fingerprint(graph: &ProductGraph, catalog: &Catalog) -> String {
     let mut hasher = DefaultHasher::new();
     let materials: Vec<_> = made_parts(graph, catalog).map(|(p, m)| (&p.id, &p.name, &m.id)).collect();
-    serde_json::to_string(&(job_parts(graph, catalog), materials, &graph.joints)).unwrap_or_default().hash(&mut hasher);
+    (WORKER, serde_json::to_string(&(job_parts(graph, catalog), materials, &graph.joints)).unwrap_or_default()).hash(&mut hasher);
     format!("{:016x}", hasher.finish())
 }
 
@@ -261,13 +261,24 @@ pub async fn generate(graph: &ProductGraph, catalog: &Catalog, out: &Path, extra
         bail!("todavía no hay piezas que fabricar");
     }
     let _turn = ONE_AT_A_TIME.acquire().await?;
-    let _ = tokio::fs::remove_dir_all(out).await;
+    // The CAD run only depends on what the fingerprint hashes: reuse its files when nothing changed.
+    let reused = read_manifest(out, graph, catalog)
+        .await
+        .filter(|m| !m.outdated && m.cad_error.is_none())
+        .and_then(|m| m.cad)
+        .filter(|cad| cad.files.iter().all(|f| out.join(&f.path).is_file()));
+    if reused.is_none() {
+        let _ = tokio::fs::remove_dir_all(out).await;
+    }
     tokio::fs::create_dir_all(out).await?;
     let out = tokio::fs::canonicalize(out).await?;
 
-    let (cad, cad_error) = match run_worker(parts, &out).await {
-        Ok(report) => (Some(report), None),
-        Err(error) => (None, Some(format!("{error:#}"))),
+    let (cad, cad_error) = match reused {
+        Some(report) => (Some(report), None),
+        None => match run_worker(parts, &out).await {
+            Ok(report) => (Some(report), None),
+            Err(error) => (None, Some(format!("{error:#}"))),
+        },
     };
     let mut files = cad.as_ref().map_or_else(Vec::new, |c| c.files.clone());
     let plan = crate::plan(graph, catalog);
