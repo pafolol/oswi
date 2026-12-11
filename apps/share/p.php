@@ -63,12 +63,14 @@ small{opacity:.6}
 .btn{display:block;box-sizing:border-box;width:100%;margin:.5rem 0;padding:.8rem 1rem;border:1px solid #8886;border-radius:10px;background:transparent;color:inherit;font:inherit;text-align:center;text-decoration:none;cursor:pointer}
 .btn.primary{background:#2563eb;border-color:#2563eb;color:#fff}
 .hint{font-size:.9rem;opacity:.75;margin:.2rem 0 .6rem}
+.view{display:block;width:100%;height:min(55vh,520px);margin:1rem 0;border:1px solid #8886;border-radius:14px;background:#8881}
 </style>
 </head>
 <body>
 <small>OSWI · diseño compartido</small>
 <h1><?= h($d['name'] ?? 'Diseño') ?></h1>
 <?php if (($d['prompt'] ?? '') !== ''): ?><p class="prompt"><?= h($d['prompt']) ?></p><?php endif; ?>
+<iframe class="view" src="/viewer/?id=<?= h($id) ?>" title="Vista 3D del diseño" loading="lazy" allow="fullscreen"></iframe>
 
 <h2>Piezas (<?= count($parts) ?>)</h2>
 <ul>

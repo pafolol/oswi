@@ -11,3 +11,4 @@ apps/desktop/src-tauri/gen/
 __pycache__/
 apps/share/config.php
 apps/share/data/*.json
+apps/share/viewer/
