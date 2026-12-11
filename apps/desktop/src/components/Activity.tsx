@@ -1,3 +1,4 @@
+import { openQuestions } from "./Questions";
 import { AlertTriangle, ArrowUp, Check, ChevronDown, CircleSlash } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
@@ -149,25 +150,12 @@ function Plan({ tasks }: { tasks: Task[] }) {
   );
 }
 
-function Question({ question, options, open }: { question: string; options: string[]; open: boolean }) {
-  const projectId = useStore((s) => s.snapshot!.project.id);
-  const running = useStore((s) => s.snapshot!.running);
+function Question({ count }: { count: number }) {
   return (
-    <div className={`rounded-2xl bg-raised p-4 shadow-float ${open ? "ring-2 ring-accent" : ""}`}>
-      <h2 className="text-[15px] leading-snug font-semibold">{question}</h2>
-      {open && (
-        <>
-          <div className="mt-3 flex flex-col gap-2">
-            {options.map((option) => (
-              <Button key={option} variant="secondary" className="!h-auto min-h-9 !justify-start py-1.5 text-left" disabled={running} onClick={() => void useStore.getState().run("projects.send", { id: projectId, text: option })}>
-                {option}
-              </Button>
-            ))}
-          </div>
-          <p className="mt-2 text-[12.5px] text-muted">Or type your own answer below.</p>
-        </>
-      )}
-    </div>
+    <button type="button" onClick={() => useStore.setState({ hiddenPrompt: 0 })} className="w-full rounded-2xl bg-raised p-3 text-left shadow-float ring-2 ring-accent">
+      <span className="block font-semibold">{count === 1 ? "Your team has a question" : `Your team has ${count} questions`}</span>
+      <span className="text-accent">Answer</span>
+    </button>
   );
 }
 
@@ -176,7 +164,7 @@ type Item =
   | { kind: "turn"; seq: number; turn: Turn }
   | { kind: "approval"; seq: number; id: string; role: RoleId; tool: string; input: unknown; resolved: boolean | null }
   | { kind: "checks"; seq: number; errors: number }
-  | { kind: "question"; seq: number; question: string; options: string[]; open: boolean };
+  | { kind: "question"; seq: number; count: number };
 
 function build(events: OswiEvent[], turns: Turn[]): Item[] {
   const items: Item[] = turns.map((turn) => ({ kind: "turn", seq: turn.startSeq, turn }));
@@ -185,12 +173,12 @@ function build(events: OswiEvent[], turns: Turn[]): Item[] {
   for (const e of events) {
     const p = e.payload;
     if (p.type === "UserMessage") items.push({ kind: "user", seq: e.seq, text: p.text });
-    if (p.type === "QuestionAsked")
-      items.push({ kind: "question", seq: e.seq, question: p.question, options: p.options, open: !events.some((o) => o.seq > e.seq && o.payload.type === "UserMessage") });
     if (p.type === "ApprovalRequested")
       items.push({ kind: "approval", seq: e.seq, id: p.approval_id, role: p.role, tool: p.tool, input: p.input, resolved: resolved.get(p.approval_id) ?? null });
     if (p.type === "ValidationCompleted") items.push({ kind: "checks", seq: e.seq, errors: p.findings.filter((f) => f.severity === "error").length });
   }
+  const waiting = openQuestions(events);
+  if (waiting.length > 0) items.push({ kind: "question", seq: waiting[0].seq, count: waiting.length });
   items.sort((a, b) => a.seq - b.seq);
   const changed = events.findLast((e) => ["ComponentAdded", "ComponentRemoved", "WireConnected", "WireDisconnected"].includes(e.payload.type))?.seq ?? 0;
   const latest = items.findLast((x) => x.kind === "checks")?.seq;
@@ -271,7 +259,7 @@ export function Activity() {
               defaultOpen={item.turn.session === lastChief && status !== "executing" && tasks.every((t) => t.status === "proposed" || t.status === "cancelled")}
             />
           ) : item.kind === "question" ? (
-            <Question key={item.seq} question={item.question} options={item.options} open={item.open} />
+            <Question key={item.seq} count={item.count} />
           ) : item.kind === "checks" ? (
             <button key={item.seq} type="button" onClick={() => useStore.getState().setView("circuit")} className="flex w-full items-center justify-center gap-2 py-1 text-muted hover:text-ink">
               {item.errors ? <AlertTriangle size={15} className="text-danger" /> : <Check size={15} className="text-ok" />}

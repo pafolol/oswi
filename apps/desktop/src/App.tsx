@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import { lazy, Suspense, useEffect } from "react";
+import { Waiting } from "./components/Questions";
 import { Activity } from "./components/Activity";
 import { CommandPalette } from "./components/CommandPalette";
 import { tabsFor, TopBar } from "./components/TopBar";
@@ -103,6 +104,7 @@ export default function App() {
                   <CentralView />
                 </motion.div>
               </Suspense>
+              <Waiting />
             </motion.main>
             <AnimatePresence initial={false}>
               {activityOpen && (

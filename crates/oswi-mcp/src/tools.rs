@@ -83,10 +83,17 @@ pub fn definitions(role: Role) -> Vec<Value> {
             "search": { "type": "string", "description": "Words to type into a store to find it, including the size." },
             "install": { "type": "string", "description": "One or two plain sentences telling a beginner how to fit it." }
         }), &["name", "shape", "size", "position", "search", "install"])),
-        ("ask_user", "Ask the user one question before planning, with 2 to 5 short answers to pick from. Use it when the request does not say what the product should be made of and more than one material would work. After calling it, end your turn without creating tasks; their answer arrives as the next message.", object(json!({
-            "question": text,
-            "options": { "type": "array", "items": text, "minItems": 2, "maxItems": 5 }
-        }), &["question", "options"])),
+        ("ask_user", "Ask the user up to 4 design questions before planning. They see them one at a time as big buttons, and can also type their own answer. After calling it, end your turn without creating tasks; the answers arrive as the next message. You can ask again, up to 3 rounds, if something important is still unclear.", object(json!({
+            "questions": { "type": "array", "minItems": 1, "maxItems": 4, "items": object(json!({
+                "question": { "type": "string", "description": "One short question in the user's language." },
+                "options": { "type": "array", "minItems": 2, "maxItems": 4, "items": object(json!({
+                    "label": { "type": "string", "description": "A few words." },
+                    "detail": { "type": "string", "description": "One short sentence saying what this choice means for the user." }
+                }), &["label", "detail"]), "description": "Put the one you recommend first." },
+                "multiple": { "type": "boolean", "description": "True when several answers can be picked together." }
+            }), &["question", "options"]) }
+        }), &["questions"])),
+        ("explain_design", "Tell the user, in plain words and their language, what you are about to design, before creating any task: what it is, how it works, what they will make, what they will buy and what they already have to provide. 3 to 6 short lines, each starting with \"- \". No jargon.", object(json!({ "summary": text }), &["summary"])),
         ("move_component", "Move or rotate a part. Millimetres, Y up; rotation in degrees.", object(json!({
             "part_id": text, "position": vec3, "rotation": vec3
         }), &["part_id", "position"])),
@@ -160,9 +167,28 @@ struct AddBought {
 }
 
 #[derive(Deserialize)]
+struct Questions {
+    questions: Vec<Question>,
+}
+
+#[derive(Deserialize)]
 struct Question {
     question: String,
-    options: Vec<String>,
+    options: Vec<Choice>,
+    #[serde(default)]
+    multiple: bool,
+}
+
+#[derive(Deserialize)]
+struct Choice {
+    label: String,
+    #[serde(default)]
+    detail: String,
+}
+
+#[derive(Deserialize)]
+struct Summary {
+    summary: String,
 }
 
 #[derive(Deserialize)]
@@ -291,17 +317,49 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
             }));
         }
         "ask_user" => {
-            let a: Question = args(input)?;
-            let question = a.question.trim().to_owned();
-            let options: Vec<String> = a.options.iter().map(|o| o.trim().chars().take(80).collect::<String>()).filter(|o| !o.is_empty()).take(5).collect();
-            if question.is_empty() || question.len() > 300 || options.len() < 2 {
-                bail!("ask one short question with at least two answers");
+            let a: Questions = args(input)?;
+            let short = |text: &str, limit: usize| text.trim().chars().take(limit).collect::<String>();
+            let mut asked = Vec::new();
+            for q in a.questions.into_iter().take(4) {
+                let question = short(&q.question, 300);
+                let choices: Vec<(String, String)> =
+                    q.options.iter().map(|o| (short(&o.label, 80), short(&o.detail, 200))).filter(|o| !o.0.is_empty()).take(4).collect();
+                if question.is_empty() || choices.len() < 2 {
+                    bail!("every question needs a text and at least two options");
+                }
+                let (options, details) = choices.into_iter().unzip();
+                asked.push(EventPayload::QuestionAsked { question, options, details, multiple: q.multiple });
             }
-            if store.events_since(project, 0).await?.iter().any(|e| matches!(e.payload, EventPayload::QuestionAsked { .. })) {
-                bail!("you already asked the user a question in this project; decide the rest yourself and record it with add_assumption");
+            if asked.is_empty() {
+                bail!("ask at least one question");
             }
-            store.append(project, origin, EventPayload::QuestionAsked { question, options }).await?;
-            return Ok(json!({ "ok": true, "next": "End your turn now with one short sentence. The user's answer will arrive as the next message." }));
+            let mut rounds = 0;
+            let mut in_round = false;
+            for event in store.events_since(project, 0).await? {
+                match event.payload {
+                    EventPayload::QuestionAsked { .. } if !in_round => {
+                        rounds += 1;
+                        in_round = true;
+                    }
+                    EventPayload::UserMessage { .. } => in_round = false,
+                    _ => {}
+                }
+            }
+            if rounds >= 3 && !in_round {
+                bail!("you have already asked three rounds of questions; decide the rest yourself and say what you decided in explain_design");
+            }
+            for payload in asked {
+                store.append(project, origin, payload).await?;
+            }
+            return Ok(json!({ "ok": true, "next": "End your turn now with one short sentence. The answers will arrive as the next message." }));
+        }
+        "explain_design" => {
+            let summary = args::<Summary>(input)?.summary.trim().chars().take(1_500).collect::<String>();
+            if summary.is_empty() {
+                bail!("say what you are going to design");
+            }
+            store.append(project, origin, EventPayload::DesignExplained { summary }).await?;
+            return Ok(json!({ "ok": true }));
         }
         "get_shopping_list" => {
             return Ok(json!(crate::shop::shopping_list(&store.graph(project).await?, catalog)));
@@ -359,6 +417,14 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
             let Some(role) = Role::parse(&new.role).filter(|r| r.is_engineer()) else {
                 bail!("that role cannot be given tasks");
             };
+            let explained = store.events_since(project, 0).await?.iter().rev().find_map(|e| match e.payload {
+                EventPayload::DesignExplained { .. } => Some(true),
+                EventPayload::UserMessage { .. } => Some(false),
+                _ => None,
+            });
+            if explained != Some(true) {
+                bail!("call explain_design first, so the user knows what you are going to make");
+            }
             if store.tasks(project).await?.iter().filter(|t| t.status == TaskStatus::Proposed).count() >= 8 {
                 bail!("a plan is limited to 8 tasks");
             }

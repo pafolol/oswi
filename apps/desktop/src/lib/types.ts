@@ -233,7 +233,8 @@ export type Payload =
   | { type: "TaskStatusChanged"; key: string; status: TaskStatus; summary: string | null }
   | { type: "AgentStarted"; role: RoleId; provider: ProviderKind }
   | { type: "AgentMessage"; role: RoleId; text: string }
-  | { type: "QuestionAsked"; question: string; options: string[] }
+  | { type: "QuestionAsked"; question: string; options: string[]; details?: string[]; multiple?: boolean }
+  | { type: "DesignExplained"; summary: string }
   | { type: "AgentFinished"; role: RoleId; ok: boolean; error: string | null }
   | { type: "ToolCalled"; role: RoleId; call_id: string; tool: string; input: Record<string, unknown> }
   | { type: "ToolCompleted"; role: RoleId; call_id: string; ok: boolean; output: string }

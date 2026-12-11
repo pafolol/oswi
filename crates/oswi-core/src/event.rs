@@ -45,7 +45,16 @@ pub enum EventPayload {
     ValidationCompleted { findings: Vec<Finding> },
     FirmwareCompiled { report: CompileReport },
     ShopMessage { text: String },
-    QuestionAsked { question: String, options: Vec<String> },
+    QuestionAsked {
+        question: String,
+        options: Vec<String>,
+        /// One short explanation per option, in the same order.
+        #[serde(default)]
+        details: Vec<String>,
+        #[serde(default)]
+        multiple: bool,
+    },
+    DesignExplained { summary: String },
     ParameterChanged { parameter: Parameter },
     PartUpdated { part: Part },
     JointAdded { joint: Joint },

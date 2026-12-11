@@ -39,6 +39,8 @@ interface State {
   refreshProjects: () => Promise<void>;
   run: (method: string, params: Record<string, unknown>) => Promise<boolean>;
   setView: (view: View) => void;
+  /** The question or proposal card the user closed to look at the product. */
+  hiddenPrompt: number;
   select: (part: string | null) => void;
   toggle: (key: "activityOpen" | "paletteOpen" | "workshopOpen") => void;
   setTheme: (theme: Theme) => void;
@@ -278,6 +280,7 @@ export const useStore = create<State>((set, get) => {
       }
     },
 
+    hiddenPrompt: 0,
     setView: (view) => {
       if (get().mode === "simple" && ["circuit", "team", "code", "files"].includes(view)) get().setMode("advanced");
       set({ view });
