@@ -1,0 +1,58 @@
+{
+  "id": "transistor",
+  "name": "2N3904 NPN transistor",
+  "manufacturer": "Generic",
+  "category": "transistor",
+  "description": "TO-92 package, E-B-C left to right facing the marking with leads down.",
+  "dimensions_mm": [
+    4.9,
+    10.5,
+    3.703
+  ],
+  "pins": [
+    {
+      "name": "E",
+      "kind": "passive",
+      "position": [
+        -1.27,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "B",
+      "kind": "passive",
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "C",
+      "kind": "passive",
+      "position": [
+        1.27,
+        0,
+        0
+      ]
+    }
+  ],
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        4.9,
+        4.5,
+        3.7
+      ],
+      "position": [
+        0,
+        8.25,
+        0
+      ],
+      "color": "#252627"
+    }
+  ],
+  "verification": "unverified"
+}

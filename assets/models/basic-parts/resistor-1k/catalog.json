@@ -1,0 +1,133 @@
+{
+  "id": "resistor-1k",
+  "name": "1 kΩ resistor",
+  "manufacturer": "Generic",
+  "category": "resistor",
+  "description": "Quarter-watt axial resistor, usable as the upper leg of a voltage divider.",
+  "dimensions_mm": [
+    10,
+    2.5,
+    2.5
+  ],
+  "pins": [
+    {
+      "name": "1",
+      "kind": "passive",
+      "position": [
+        -5,
+        1.25,
+        0
+      ],
+      "required": true
+    },
+    {
+      "name": "2",
+      "kind": "passive",
+      "position": [
+        5,
+        1.25,
+        0
+      ],
+      "required": true
+    }
+  ],
+  "geometry": [
+    {
+      "shape": "cylinder",
+      "size": [
+        2.5,
+        6.5,
+        2.5
+      ],
+      "position": [
+        0,
+        1.25,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        90
+      ],
+      "color": "#d8c29a"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        2.6,
+        0.7,
+        2.6
+      ],
+      "position": [
+        -1.8,
+        1.25,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        90
+      ],
+      "color": "#6d4326"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        2.6,
+        0.7,
+        2.6
+      ],
+      "position": [
+        -0.5,
+        1.25,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        90
+      ],
+      "color": "#111111"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        2.6,
+        0.7,
+        2.6
+      ],
+      "position": [
+        0.8,
+        1.25,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        90
+      ],
+      "color": "#c0392b"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        0.6,
+        10,
+        0.6
+      ],
+      "position": [
+        0,
+        1.25,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        90
+      ],
+      "color": "#b4b8bd",
+      "metal": true
+    }
+  ],
+  "verification": "unverified"
+}

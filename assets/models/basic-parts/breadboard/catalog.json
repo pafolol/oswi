@@ -1,0 +1,1561 @@
+{
+  "id": "breadboard",
+  "name": "170-point mini breadboard",
+  "manufacturer": "Generic",
+  "category": "prototyping",
+  "description": "Two terminal strips. Each group A–E or F–J at one number is internally connected.",
+  "dimensions_mm": [
+    46,
+    6.503,
+    35
+  ],
+  "pins": [
+    {
+      "name": "E1",
+      "kind": "passive",
+      "position": [
+        -20.32,
+        5.2,
+        3.81
+      ]
+    },
+    {
+      "name": "E2",
+      "kind": "passive",
+      "position": [
+        -17.78,
+        5.2,
+        3.81
+      ]
+    },
+    {
+      "name": "E3",
+      "kind": "passive",
+      "position": [
+        -15.24,
+        5.2,
+        3.81
+      ]
+    },
+    {
+      "name": "E4",
+      "kind": "passive",
+      "position": [
+        -12.7,
+        5.2,
+        3.81
+      ]
+    },
+    {
+      "name": "E5",
+      "kind": "passive",
+      "position": [
+        -10.16,
+        5.2,
+        3.81
+      ]
+    },
+    {
+      "name": "E6",
+      "kind": "passive",
+      "position": [
+        -7.62,
+        5.2,
+        3.81
+      ]
+    },
+    {
+      "name": "E7",
+      "kind": "passive",
+      "position": [
+        -5.08,
+        5.2,
+        3.81
+      ]
+    },
+    {
+      "name": "E8",
+      "kind": "passive",
+      "position": [
+        -2.54,
+        5.2,
+        3.81
+      ]
+    },
+    {
+      "name": "E9",
+      "kind": "passive",
+      "position": [
+        0.0,
+        5.2,
+        3.81
+      ]
+    },
+    {
+      "name": "E10",
+      "kind": "passive",
+      "position": [
+        2.54,
+        5.2,
+        3.81
+      ]
+    },
+    {
+      "name": "E11",
+      "kind": "passive",
+      "position": [
+        5.08,
+        5.2,
+        3.81
+      ]
+    },
+    {
+      "name": "E12",
+      "kind": "passive",
+      "position": [
+        7.62,
+        5.2,
+        3.81
+      ]
+    },
+    {
+      "name": "E13",
+      "kind": "passive",
+      "position": [
+        10.16,
+        5.2,
+        3.81
+      ]
+    },
+    {
+      "name": "E14",
+      "kind": "passive",
+      "position": [
+        12.7,
+        5.2,
+        3.81
+      ]
+    },
+    {
+      "name": "E15",
+      "kind": "passive",
+      "position": [
+        15.24,
+        5.2,
+        3.81
+      ]
+    },
+    {
+      "name": "E16",
+      "kind": "passive",
+      "position": [
+        17.78,
+        5.2,
+        3.81
+      ]
+    },
+    {
+      "name": "E17",
+      "kind": "passive",
+      "position": [
+        20.32,
+        5.2,
+        3.81
+      ]
+    },
+    {
+      "name": "D1",
+      "kind": "passive",
+      "position": [
+        -20.32,
+        5.2,
+        6.35
+      ]
+    },
+    {
+      "name": "D2",
+      "kind": "passive",
+      "position": [
+        -17.78,
+        5.2,
+        6.35
+      ]
+    },
+    {
+      "name": "D3",
+      "kind": "passive",
+      "position": [
+        -15.24,
+        5.2,
+        6.35
+      ]
+    },
+    {
+      "name": "D4",
+      "kind": "passive",
+      "position": [
+        -12.7,
+        5.2,
+        6.35
+      ]
+    },
+    {
+      "name": "D5",
+      "kind": "passive",
+      "position": [
+        -10.16,
+        5.2,
+        6.35
+      ]
+    },
+    {
+      "name": "D6",
+      "kind": "passive",
+      "position": [
+        -7.62,
+        5.2,
+        6.35
+      ]
+    },
+    {
+      "name": "D7",
+      "kind": "passive",
+      "position": [
+        -5.08,
+        5.2,
+        6.35
+      ]
+    },
+    {
+      "name": "D8",
+      "kind": "passive",
+      "position": [
+        -2.54,
+        5.2,
+        6.35
+      ]
+    },
+    {
+      "name": "D9",
+      "kind": "passive",
+      "position": [
+        0.0,
+        5.2,
+        6.35
+      ]
+    },
+    {
+      "name": "D10",
+      "kind": "passive",
+      "position": [
+        2.54,
+        5.2,
+        6.35
+      ]
+    },
+    {
+      "name": "D11",
+      "kind": "passive",
+      "position": [
+        5.08,
+        5.2,
+        6.35
+      ]
+    },
+    {
+      "name": "D12",
+      "kind": "passive",
+      "position": [
+        7.62,
+        5.2,
+        6.35
+      ]
+    },
+    {
+      "name": "D13",
+      "kind": "passive",
+      "position": [
+        10.16,
+        5.2,
+        6.35
+      ]
+    },
+    {
+      "name": "D14",
+      "kind": "passive",
+      "position": [
+        12.7,
+        5.2,
+        6.35
+      ]
+    },
+    {
+      "name": "D15",
+      "kind": "passive",
+      "position": [
+        15.24,
+        5.2,
+        6.35
+      ]
+    },
+    {
+      "name": "D16",
+      "kind": "passive",
+      "position": [
+        17.78,
+        5.2,
+        6.35
+      ]
+    },
+    {
+      "name": "D17",
+      "kind": "passive",
+      "position": [
+        20.32,
+        5.2,
+        6.35
+      ]
+    },
+    {
+      "name": "C1",
+      "kind": "passive",
+      "position": [
+        -20.32,
+        5.2,
+        8.89
+      ]
+    },
+    {
+      "name": "C2",
+      "kind": "passive",
+      "position": [
+        -17.78,
+        5.2,
+        8.89
+      ]
+    },
+    {
+      "name": "C3",
+      "kind": "passive",
+      "position": [
+        -15.24,
+        5.2,
+        8.89
+      ]
+    },
+    {
+      "name": "C4",
+      "kind": "passive",
+      "position": [
+        -12.7,
+        5.2,
+        8.89
+      ]
+    },
+    {
+      "name": "C5",
+      "kind": "passive",
+      "position": [
+        -10.16,
+        5.2,
+        8.89
+      ]
+    },
+    {
+      "name": "C6",
+      "kind": "passive",
+      "position": [
+        -7.62,
+        5.2,
+        8.89
+      ]
+    },
+    {
+      "name": "C7",
+      "kind": "passive",
+      "position": [
+        -5.08,
+        5.2,
+        8.89
+      ]
+    },
+    {
+      "name": "C8",
+      "kind": "passive",
+      "position": [
+        -2.54,
+        5.2,
+        8.89
+      ]
+    },
+    {
+      "name": "C9",
+      "kind": "passive",
+      "position": [
+        0.0,
+        5.2,
+        8.89
+      ]
+    },
+    {
+      "name": "C10",
+      "kind": "passive",
+      "position": [
+        2.54,
+        5.2,
+        8.89
+      ]
+    },
+    {
+      "name": "C11",
+      "kind": "passive",
+      "position": [
+        5.08,
+        5.2,
+        8.89
+      ]
+    },
+    {
+      "name": "C12",
+      "kind": "passive",
+      "position": [
+        7.62,
+        5.2,
+        8.89
+      ]
+    },
+    {
+      "name": "C13",
+      "kind": "passive",
+      "position": [
+        10.16,
+        5.2,
+        8.89
+      ]
+    },
+    {
+      "name": "C14",
+      "kind": "passive",
+      "position": [
+        12.7,
+        5.2,
+        8.89
+      ]
+    },
+    {
+      "name": "C15",
+      "kind": "passive",
+      "position": [
+        15.24,
+        5.2,
+        8.89
+      ]
+    },
+    {
+      "name": "C16",
+      "kind": "passive",
+      "position": [
+        17.78,
+        5.2,
+        8.89
+      ]
+    },
+    {
+      "name": "C17",
+      "kind": "passive",
+      "position": [
+        20.32,
+        5.2,
+        8.89
+      ]
+    },
+    {
+      "name": "B1",
+      "kind": "passive",
+      "position": [
+        -20.32,
+        5.2,
+        11.43
+      ]
+    },
+    {
+      "name": "B2",
+      "kind": "passive",
+      "position": [
+        -17.78,
+        5.2,
+        11.43
+      ]
+    },
+    {
+      "name": "B3",
+      "kind": "passive",
+      "position": [
+        -15.24,
+        5.2,
+        11.43
+      ]
+    },
+    {
+      "name": "B4",
+      "kind": "passive",
+      "position": [
+        -12.7,
+        5.2,
+        11.43
+      ]
+    },
+    {
+      "name": "B5",
+      "kind": "passive",
+      "position": [
+        -10.16,
+        5.2,
+        11.43
+      ]
+    },
+    {
+      "name": "B6",
+      "kind": "passive",
+      "position": [
+        -7.62,
+        5.2,
+        11.43
+      ]
+    },
+    {
+      "name": "B7",
+      "kind": "passive",
+      "position": [
+        -5.08,
+        5.2,
+        11.43
+      ]
+    },
+    {
+      "name": "B8",
+      "kind": "passive",
+      "position": [
+        -2.54,
+        5.2,
+        11.43
+      ]
+    },
+    {
+      "name": "B9",
+      "kind": "passive",
+      "position": [
+        0.0,
+        5.2,
+        11.43
+      ]
+    },
+    {
+      "name": "B10",
+      "kind": "passive",
+      "position": [
+        2.54,
+        5.2,
+        11.43
+      ]
+    },
+    {
+      "name": "B11",
+      "kind": "passive",
+      "position": [
+        5.08,
+        5.2,
+        11.43
+      ]
+    },
+    {
+      "name": "B12",
+      "kind": "passive",
+      "position": [
+        7.62,
+        5.2,
+        11.43
+      ]
+    },
+    {
+      "name": "B13",
+      "kind": "passive",
+      "position": [
+        10.16,
+        5.2,
+        11.43
+      ]
+    },
+    {
+      "name": "B14",
+      "kind": "passive",
+      "position": [
+        12.7,
+        5.2,
+        11.43
+      ]
+    },
+    {
+      "name": "B15",
+      "kind": "passive",
+      "position": [
+        15.24,
+        5.2,
+        11.43
+      ]
+    },
+    {
+      "name": "B16",
+      "kind": "passive",
+      "position": [
+        17.78,
+        5.2,
+        11.43
+      ]
+    },
+    {
+      "name": "B17",
+      "kind": "passive",
+      "position": [
+        20.32,
+        5.2,
+        11.43
+      ]
+    },
+    {
+      "name": "A1",
+      "kind": "passive",
+      "position": [
+        -20.32,
+        5.2,
+        13.97
+      ]
+    },
+    {
+      "name": "A2",
+      "kind": "passive",
+      "position": [
+        -17.78,
+        5.2,
+        13.97
+      ]
+    },
+    {
+      "name": "A3",
+      "kind": "passive",
+      "position": [
+        -15.24,
+        5.2,
+        13.97
+      ]
+    },
+    {
+      "name": "A4",
+      "kind": "passive",
+      "position": [
+        -12.7,
+        5.2,
+        13.97
+      ]
+    },
+    {
+      "name": "A5",
+      "kind": "passive",
+      "position": [
+        -10.16,
+        5.2,
+        13.97
+      ]
+    },
+    {
+      "name": "A6",
+      "kind": "passive",
+      "position": [
+        -7.62,
+        5.2,
+        13.97
+      ]
+    },
+    {
+      "name": "A7",
+      "kind": "passive",
+      "position": [
+        -5.08,
+        5.2,
+        13.97
+      ]
+    },
+    {
+      "name": "A8",
+      "kind": "passive",
+      "position": [
+        -2.54,
+        5.2,
+        13.97
+      ]
+    },
+    {
+      "name": "A9",
+      "kind": "passive",
+      "position": [
+        0.0,
+        5.2,
+        13.97
+      ]
+    },
+    {
+      "name": "A10",
+      "kind": "passive",
+      "position": [
+        2.54,
+        5.2,
+        13.97
+      ]
+    },
+    {
+      "name": "A11",
+      "kind": "passive",
+      "position": [
+        5.08,
+        5.2,
+        13.97
+      ]
+    },
+    {
+      "name": "A12",
+      "kind": "passive",
+      "position": [
+        7.62,
+        5.2,
+        13.97
+      ]
+    },
+    {
+      "name": "A13",
+      "kind": "passive",
+      "position": [
+        10.16,
+        5.2,
+        13.97
+      ]
+    },
+    {
+      "name": "A14",
+      "kind": "passive",
+      "position": [
+        12.7,
+        5.2,
+        13.97
+      ]
+    },
+    {
+      "name": "A15",
+      "kind": "passive",
+      "position": [
+        15.24,
+        5.2,
+        13.97
+      ]
+    },
+    {
+      "name": "A16",
+      "kind": "passive",
+      "position": [
+        17.78,
+        5.2,
+        13.97
+      ]
+    },
+    {
+      "name": "A17",
+      "kind": "passive",
+      "position": [
+        20.32,
+        5.2,
+        13.97
+      ]
+    },
+    {
+      "name": "F1",
+      "kind": "passive",
+      "position": [
+        -20.32,
+        5.2,
+        -3.81
+      ]
+    },
+    {
+      "name": "F2",
+      "kind": "passive",
+      "position": [
+        -17.78,
+        5.2,
+        -3.81
+      ]
+    },
+    {
+      "name": "F3",
+      "kind": "passive",
+      "position": [
+        -15.24,
+        5.2,
+        -3.81
+      ]
+    },
+    {
+      "name": "F4",
+      "kind": "passive",
+      "position": [
+        -12.7,
+        5.2,
+        -3.81
+      ]
+    },
+    {
+      "name": "F5",
+      "kind": "passive",
+      "position": [
+        -10.16,
+        5.2,
+        -3.81
+      ]
+    },
+    {
+      "name": "F6",
+      "kind": "passive",
+      "position": [
+        -7.62,
+        5.2,
+        -3.81
+      ]
+    },
+    {
+      "name": "F7",
+      "kind": "passive",
+      "position": [
+        -5.08,
+        5.2,
+        -3.81
+      ]
+    },
+    {
+      "name": "F8",
+      "kind": "passive",
+      "position": [
+        -2.54,
+        5.2,
+        -3.81
+      ]
+    },
+    {
+      "name": "F9",
+      "kind": "passive",
+      "position": [
+        0.0,
+        5.2,
+        -3.81
+      ]
+    },
+    {
+      "name": "F10",
+      "kind": "passive",
+      "position": [
+        2.54,
+        5.2,
+        -3.81
+      ]
+    },
+    {
+      "name": "F11",
+      "kind": "passive",
+      "position": [
+        5.08,
+        5.2,
+        -3.81
+      ]
+    },
+    {
+      "name": "F12",
+      "kind": "passive",
+      "position": [
+        7.62,
+        5.2,
+        -3.81
+      ]
+    },
+    {
+      "name": "F13",
+      "kind": "passive",
+      "position": [
+        10.16,
+        5.2,
+        -3.81
+      ]
+    },
+    {
+      "name": "F14",
+      "kind": "passive",
+      "position": [
+        12.7,
+        5.2,
+        -3.81
+      ]
+    },
+    {
+      "name": "F15",
+      "kind": "passive",
+      "position": [
+        15.24,
+        5.2,
+        -3.81
+      ]
+    },
+    {
+      "name": "F16",
+      "kind": "passive",
+      "position": [
+        17.78,
+        5.2,
+        -3.81
+      ]
+    },
+    {
+      "name": "F17",
+      "kind": "passive",
+      "position": [
+        20.32,
+        5.2,
+        -3.81
+      ]
+    },
+    {
+      "name": "G1",
+      "kind": "passive",
+      "position": [
+        -20.32,
+        5.2,
+        -6.35
+      ]
+    },
+    {
+      "name": "G2",
+      "kind": "passive",
+      "position": [
+        -17.78,
+        5.2,
+        -6.35
+      ]
+    },
+    {
+      "name": "G3",
+      "kind": "passive",
+      "position": [
+        -15.24,
+        5.2,
+        -6.35
+      ]
+    },
+    {
+      "name": "G4",
+      "kind": "passive",
+      "position": [
+        -12.7,
+        5.2,
+        -6.35
+      ]
+    },
+    {
+      "name": "G5",
+      "kind": "passive",
+      "position": [
+        -10.16,
+        5.2,
+        -6.35
+      ]
+    },
+    {
+      "name": "G6",
+      "kind": "passive",
+      "position": [
+        -7.62,
+        5.2,
+        -6.35
+      ]
+    },
+    {
+      "name": "G7",
+      "kind": "passive",
+      "position": [
+        -5.08,
+        5.2,
+        -6.35
+      ]
+    },
+    {
+      "name": "G8",
+      "kind": "passive",
+      "position": [
+        -2.54,
+        5.2,
+        -6.35
+      ]
+    },
+    {
+      "name": "G9",
+      "kind": "passive",
+      "position": [
+        0.0,
+        5.2,
+        -6.35
+      ]
+    },
+    {
+      "name": "G10",
+      "kind": "passive",
+      "position": [
+        2.54,
+        5.2,
+        -6.35
+      ]
+    },
+    {
+      "name": "G11",
+      "kind": "passive",
+      "position": [
+        5.08,
+        5.2,
+        -6.35
+      ]
+    },
+    {
+      "name": "G12",
+      "kind": "passive",
+      "position": [
+        7.62,
+        5.2,
+        -6.35
+      ]
+    },
+    {
+      "name": "G13",
+      "kind": "passive",
+      "position": [
+        10.16,
+        5.2,
+        -6.35
+      ]
+    },
+    {
+      "name": "G14",
+      "kind": "passive",
+      "position": [
+        12.7,
+        5.2,
+        -6.35
+      ]
+    },
+    {
+      "name": "G15",
+      "kind": "passive",
+      "position": [
+        15.24,
+        5.2,
+        -6.35
+      ]
+    },
+    {
+      "name": "G16",
+      "kind": "passive",
+      "position": [
+        17.78,
+        5.2,
+        -6.35
+      ]
+    },
+    {
+      "name": "G17",
+      "kind": "passive",
+      "position": [
+        20.32,
+        5.2,
+        -6.35
+      ]
+    },
+    {
+      "name": "H1",
+      "kind": "passive",
+      "position": [
+        -20.32,
+        5.2,
+        -8.89
+      ]
+    },
+    {
+      "name": "H2",
+      "kind": "passive",
+      "position": [
+        -17.78,
+        5.2,
+        -8.89
+      ]
+    },
+    {
+      "name": "H3",
+      "kind": "passive",
+      "position": [
+        -15.24,
+        5.2,
+        -8.89
+      ]
+    },
+    {
+      "name": "H4",
+      "kind": "passive",
+      "position": [
+        -12.7,
+        5.2,
+        -8.89
+      ]
+    },
+    {
+      "name": "H5",
+      "kind": "passive",
+      "position": [
+        -10.16,
+        5.2,
+        -8.89
+      ]
+    },
+    {
+      "name": "H6",
+      "kind": "passive",
+      "position": [
+        -7.62,
+        5.2,
+        -8.89
+      ]
+    },
+    {
+      "name": "H7",
+      "kind": "passive",
+      "position": [
+        -5.08,
+        5.2,
+        -8.89
+      ]
+    },
+    {
+      "name": "H8",
+      "kind": "passive",
+      "position": [
+        -2.54,
+        5.2,
+        -8.89
+      ]
+    },
+    {
+      "name": "H9",
+      "kind": "passive",
+      "position": [
+        0.0,
+        5.2,
+        -8.89
+      ]
+    },
+    {
+      "name": "H10",
+      "kind": "passive",
+      "position": [
+        2.54,
+        5.2,
+        -8.89
+      ]
+    },
+    {
+      "name": "H11",
+      "kind": "passive",
+      "position": [
+        5.08,
+        5.2,
+        -8.89
+      ]
+    },
+    {
+      "name": "H12",
+      "kind": "passive",
+      "position": [
+        7.62,
+        5.2,
+        -8.89
+      ]
+    },
+    {
+      "name": "H13",
+      "kind": "passive",
+      "position": [
+        10.16,
+        5.2,
+        -8.89
+      ]
+    },
+    {
+      "name": "H14",
+      "kind": "passive",
+      "position": [
+        12.7,
+        5.2,
+        -8.89
+      ]
+    },
+    {
+      "name": "H15",
+      "kind": "passive",
+      "position": [
+        15.24,
+        5.2,
+        -8.89
+      ]
+    },
+    {
+      "name": "H16",
+      "kind": "passive",
+      "position": [
+        17.78,
+        5.2,
+        -8.89
+      ]
+    },
+    {
+      "name": "H17",
+      "kind": "passive",
+      "position": [
+        20.32,
+        5.2,
+        -8.89
+      ]
+    },
+    {
+      "name": "I1",
+      "kind": "passive",
+      "position": [
+        -20.32,
+        5.2,
+        -11.43
+      ]
+    },
+    {
+      "name": "I2",
+      "kind": "passive",
+      "position": [
+        -17.78,
+        5.2,
+        -11.43
+      ]
+    },
+    {
+      "name": "I3",
+      "kind": "passive",
+      "position": [
+        -15.24,
+        5.2,
+        -11.43
+      ]
+    },
+    {
+      "name": "I4",
+      "kind": "passive",
+      "position": [
+        -12.7,
+        5.2,
+        -11.43
+      ]
+    },
+    {
+      "name": "I5",
+      "kind": "passive",
+      "position": [
+        -10.16,
+        5.2,
+        -11.43
+      ]
+    },
+    {
+      "name": "I6",
+      "kind": "passive",
+      "position": [
+        -7.62,
+        5.2,
+        -11.43
+      ]
+    },
+    {
+      "name": "I7",
+      "kind": "passive",
+      "position": [
+        -5.08,
+        5.2,
+        -11.43
+      ]
+    },
+    {
+      "name": "I8",
+      "kind": "passive",
+      "position": [
+        -2.54,
+        5.2,
+        -11.43
+      ]
+    },
+    {
+      "name": "I9",
+      "kind": "passive",
+      "position": [
+        0.0,
+        5.2,
+        -11.43
+      ]
+    },
+    {
+      "name": "I10",
+      "kind": "passive",
+      "position": [
+        2.54,
+        5.2,
+        -11.43
+      ]
+    },
+    {
+      "name": "I11",
+      "kind": "passive",
+      "position": [
+        5.08,
+        5.2,
+        -11.43
+      ]
+    },
+    {
+      "name": "I12",
+      "kind": "passive",
+      "position": [
+        7.62,
+        5.2,
+        -11.43
+      ]
+    },
+    {
+      "name": "I13",
+      "kind": "passive",
+      "position": [
+        10.16,
+        5.2,
+        -11.43
+      ]
+    },
+    {
+      "name": "I14",
+      "kind": "passive",
+      "position": [
+        12.7,
+        5.2,
+        -11.43
+      ]
+    },
+    {
+      "name": "I15",
+      "kind": "passive",
+      "position": [
+        15.24,
+        5.2,
+        -11.43
+      ]
+    },
+    {
+      "name": "I16",
+      "kind": "passive",
+      "position": [
+        17.78,
+        5.2,
+        -11.43
+      ]
+    },
+    {
+      "name": "I17",
+      "kind": "passive",
+      "position": [
+        20.32,
+        5.2,
+        -11.43
+      ]
+    },
+    {
+      "name": "J1",
+      "kind": "passive",
+      "position": [
+        -20.32,
+        5.2,
+        -13.97
+      ]
+    },
+    {
+      "name": "J2",
+      "kind": "passive",
+      "position": [
+        -17.78,
+        5.2,
+        -13.97
+      ]
+    },
+    {
+      "name": "J3",
+      "kind": "passive",
+      "position": [
+        -15.24,
+        5.2,
+        -13.97
+      ]
+    },
+    {
+      "name": "J4",
+      "kind": "passive",
+      "position": [
+        -12.7,
+        5.2,
+        -13.97
+      ]
+    },
+    {
+      "name": "J5",
+      "kind": "passive",
+      "position": [
+        -10.16,
+        5.2,
+        -13.97
+      ]
+    },
+    {
+      "name": "J6",
+      "kind": "passive",
+      "position": [
+        -7.62,
+        5.2,
+        -13.97
+      ]
+    },
+    {
+      "name": "J7",
+      "kind": "passive",
+      "position": [
+        -5.08,
+        5.2,
+        -13.97
+      ]
+    },
+    {
+      "name": "J8",
+      "kind": "passive",
+      "position": [
+        -2.54,
+        5.2,
+        -13.97
+      ]
+    },
+    {
+      "name": "J9",
+      "kind": "passive",
+      "position": [
+        0.0,
+        5.2,
+        -13.97
+      ]
+    },
+    {
+      "name": "J10",
+      "kind": "passive",
+      "position": [
+        2.54,
+        5.2,
+        -13.97
+      ]
+    },
+    {
+      "name": "J11",
+      "kind": "passive",
+      "position": [
+        5.08,
+        5.2,
+        -13.97
+      ]
+    },
+    {
+      "name": "J12",
+      "kind": "passive",
+      "position": [
+        7.62,
+        5.2,
+        -13.97
+      ]
+    },
+    {
+      "name": "J13",
+      "kind": "passive",
+      "position": [
+        10.16,
+        5.2,
+        -13.97
+      ]
+    },
+    {
+      "name": "J14",
+      "kind": "passive",
+      "position": [
+        12.7,
+        5.2,
+        -13.97
+      ]
+    },
+    {
+      "name": "J15",
+      "kind": "passive",
+      "position": [
+        15.24,
+        5.2,
+        -13.97
+      ]
+    },
+    {
+      "name": "J16",
+      "kind": "passive",
+      "position": [
+        17.78,
+        5.2,
+        -13.97
+      ]
+    },
+    {
+      "name": "J17",
+      "kind": "passive",
+      "position": [
+        20.32,
+        5.2,
+        -13.97
+      ]
+    }
+  ],
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        46,
+        6.5,
+        35
+      ],
+      "position": [
+        0,
+        3.25,
+        0
+      ],
+      "color": "#edeae0"
+    }
+  ],
+  "verification": "unverified"
+}
