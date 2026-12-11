@@ -202,17 +202,19 @@ export function NewProject() {
     <div className="flex min-h-0 flex-1 flex-col px-3 pb-3">
       <div className="studio min-h-0 flex-1 overflow-y-auto rounded-3xl shadow-float">
         <div className="mx-auto w-full max-w-3xl px-8 pt-[9vh] pb-12 text-center">
-          <div className="flex items-end justify-center gap-4">
-            <div className="flex -space-x-1.5">
-              {(["chief", "mechanical", "electronics", "firmware", "quality"] as const).map((role) => (
-                <RoleMark key={role} role={role} size={40} />
-              ))}
-            </div>
-            {/* The material trio always travels together. */}
-            <div role="group" className="flex -space-x-2.5 rounded-full bg-active px-2 pt-1" aria-label="El trío del taller: Carpintería, Herrería y Textil">
-              {(["woodworking", "metalworking", "textile"] as const).map((role) => (
-                <RoleMark key={role} role={role} size={40} />
-              ))}
+          <div className="flex items-end justify-center -space-x-1.5">
+            {(["chief", "mechanical", "electronics", "firmware", "quality"] as const).map((role) => (
+              <RoleMark key={role} role={role} size={40} />
+            ))}
+            {/* The material trio always travels together, stacked as a little pyramid. */}
+            <div role="group" aria-label="El trío del taller: Carpintería, Herrería y Textil" className="flex flex-col items-center pl-1.5">
+              <div className="relative z-10 -mb-[22px]">
+                <RoleMark role="metalworking" size={36} />
+              </div>
+              <div className="flex -space-x-1.5">
+                <RoleMark role="woodworking" size={40} />
+                <RoleMark role="textile" size={40} />
+              </div>
             </div>
           </div>
           <h1 className="mt-5 text-[40px] leading-[1.1] font-bold tracking-[-0.02em]">¿Qué quieres hacer?</h1>
