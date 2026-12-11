@@ -9,6 +9,9 @@ const models = Object.entries(infos)
   .map(([path, info]) => ({ ...info, picture: pictures[path.replace(/json$/, "jpg")] }))
   .sort((a, b) => a.name.localeCompare(b.name, "es"));
 
+/** The catalog descriptions also tell the modeller how to build each thing; only the thing's name is shown. */
+const shortName = (name: string) => name.split(/[,:]| con | de pie| acostad| mirando| color | en PCB/)[0];
+
 function Models({ query }: { query: string }) {
   const found = models.filter((m) => m.name.toLowerCase().includes(query));
   return (
@@ -18,7 +21,7 @@ function Models({ query }: { query: string }) {
           <li key={m.key} className="overflow-hidden rounded-3xl bg-raised shadow-float">
             <img src={m.picture} alt="" loading="lazy" className="aspect-square w-full object-cover" />
             <div className="selectable px-4 py-3">
-              <p className="leading-snug font-medium">{m.name.split(/[,:]/)[0]}</p>
+              <p className="leading-snug font-medium">{shortName(m.name)}</p>
               <p className="mt-0.5 text-[12px] text-muted tabular-nums">{m.size.map((v) => Math.round(v)).join(" × ")} mm</p>
             </div>
           </li>
