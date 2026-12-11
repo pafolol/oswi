@@ -1,0 +1,285 @@
+{
+  "id": "neopixel-ring",
+  "name": "12-pixel addressable RGB ring",
+  "manufacturer": "Generic",
+  "category": "led",
+  "description": "Circular chain of twelve 5050 RGB LEDs with serial data input and output.",
+  "dimensions_mm": [
+    37,
+    3.12,
+    37
+  ],
+  "pins": [
+    {
+      "name": "5V",
+      "kind": "power_in",
+      "position": [
+        14.4889,
+        1.62,
+        -3.8823
+      ],
+      "required": true
+    },
+    {
+      "name": "DIN",
+      "kind": "digital_in",
+      "position": [
+        -3.8823,
+        1.62,
+        -14.4889
+      ],
+      "required": true
+    },
+    {
+      "name": "GND",
+      "kind": "ground",
+      "position": [
+        -14.4889,
+        1.62,
+        3.8823
+      ],
+      "required": true
+    },
+    {
+      "name": "DOUT",
+      "kind": "digital_out",
+      "position": [
+        3.8823,
+        1.62,
+        14.4889
+      ],
+      "required": true
+    }
+  ],
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        7.9,
+        1.58,
+        7.6
+      ],
+      "position": [
+        15.0,
+        0.79,
+        -0.0
+      ],
+      "color": "#292d2c",
+      "rotation": [
+        0,
+        -90.0,
+        0
+      ]
+    },
+    {
+      "shape": "box",
+      "size": [
+        7.9,
+        1.58,
+        7.6
+      ],
+      "position": [
+        12.99,
+        0.79,
+        -7.5
+      ],
+      "color": "#292d2c",
+      "rotation": [
+        0,
+        -60.0,
+        0
+      ]
+    },
+    {
+      "shape": "box",
+      "size": [
+        7.9,
+        1.58,
+        7.6
+      ],
+      "position": [
+        7.5,
+        0.79,
+        -12.99
+      ],
+      "color": "#292d2c",
+      "rotation": [
+        0,
+        -30.0,
+        0
+      ]
+    },
+    {
+      "shape": "box",
+      "size": [
+        7.9,
+        1.58,
+        7.6
+      ],
+      "position": [
+        0.0,
+        0.79,
+        -15.0
+      ],
+      "color": "#292d2c",
+      "rotation": [
+        0,
+        -0.0,
+        0
+      ]
+    },
+    {
+      "shape": "box",
+      "size": [
+        7.9,
+        1.58,
+        7.6
+      ],
+      "position": [
+        -7.5,
+        0.79,
+        -12.99
+      ],
+      "color": "#292d2c",
+      "rotation": [
+        0,
+        30.0,
+        0
+      ]
+    },
+    {
+      "shape": "box",
+      "size": [
+        7.9,
+        1.58,
+        7.6
+      ],
+      "position": [
+        -12.99,
+        0.79,
+        -7.5
+      ],
+      "color": "#292d2c",
+      "rotation": [
+        0,
+        60.0,
+        0
+      ]
+    },
+    {
+      "shape": "box",
+      "size": [
+        7.9,
+        1.58,
+        7.6
+      ],
+      "position": [
+        -15.0,
+        0.79,
+        -0.0
+      ],
+      "color": "#292d2c",
+      "rotation": [
+        0,
+        90.0,
+        0
+      ]
+    },
+    {
+      "shape": "box",
+      "size": [
+        7.9,
+        1.58,
+        7.6
+      ],
+      "position": [
+        -12.99,
+        0.79,
+        7.5
+      ],
+      "color": "#292d2c",
+      "rotation": [
+        0,
+        120.0,
+        0
+      ]
+    },
+    {
+      "shape": "box",
+      "size": [
+        7.9,
+        1.58,
+        7.6
+      ],
+      "position": [
+        -7.5,
+        0.79,
+        12.99
+      ],
+      "color": "#292d2c",
+      "rotation": [
+        0,
+        150.0,
+        0
+      ]
+    },
+    {
+      "shape": "box",
+      "size": [
+        7.9,
+        1.58,
+        7.6
+      ],
+      "position": [
+        -0.0,
+        0.79,
+        15.0
+      ],
+      "color": "#292d2c",
+      "rotation": [
+        0,
+        180.0,
+        0
+      ]
+    },
+    {
+      "shape": "box",
+      "size": [
+        7.9,
+        1.58,
+        7.6
+      ],
+      "position": [
+        7.5,
+        0.79,
+        12.99
+      ],
+      "color": "#292d2c",
+      "rotation": [
+        0,
+        210.0,
+        0
+      ]
+    },
+    {
+      "shape": "box",
+      "size": [
+        7.9,
+        1.58,
+        7.6
+      ],
+      "position": [
+        12.99,
+        0.79,
+        7.5
+      ],
+      "color": "#292d2c",
+      "rotation": [
+        0,
+        240.0,
+        0
+      ]
+    }
+  ],
+  "verification": "unverified"
+}

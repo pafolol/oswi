@@ -1,0 +1,205 @@
+{
+  "id": "lcd-1602",
+  "name": "16 \u00d7 2 character LCD",
+  "manufacturer": "Generic",
+  "category": "display",
+  "description": "Parallel HD44780-compatible STN display with LED backlight.",
+  "dimensions_mm": [
+    80,
+    8.6,
+    36
+  ],
+  "pins": [
+    {
+      "name": "VSS",
+      "kind": "ground",
+      "position": [
+        -32.5,
+        1.64,
+        -16.22
+      ],
+      "required": true
+    },
+    {
+      "name": "VDD",
+      "kind": "power_in",
+      "position": [
+        -29.96,
+        1.64,
+        -16.22
+      ],
+      "required": true
+    },
+    {
+      "name": "VO",
+      "kind": "analog_in",
+      "position": [
+        -27.42,
+        1.64,
+        -16.22
+      ],
+      "required": true
+    },
+    {
+      "name": "RS",
+      "kind": "digital_in",
+      "position": [
+        -24.88,
+        1.64,
+        -16.22
+      ],
+      "required": true
+    },
+    {
+      "name": "RW",
+      "kind": "digital_in",
+      "position": [
+        -22.34,
+        1.64,
+        -16.22
+      ],
+      "required": true
+    },
+    {
+      "name": "E",
+      "kind": "digital_in",
+      "position": [
+        -19.8,
+        1.64,
+        -16.22
+      ],
+      "required": true
+    },
+    {
+      "name": "D0",
+      "kind": "digital_io",
+      "position": [
+        -17.26,
+        1.64,
+        -16.22
+      ],
+      "required": true
+    },
+    {
+      "name": "D1",
+      "kind": "digital_io",
+      "position": [
+        -14.72,
+        1.64,
+        -16.22
+      ],
+      "required": true
+    },
+    {
+      "name": "D2",
+      "kind": "digital_io",
+      "position": [
+        -12.18,
+        1.64,
+        -16.22
+      ],
+      "required": true
+    },
+    {
+      "name": "D3",
+      "kind": "digital_io",
+      "position": [
+        -9.64,
+        1.64,
+        -16.22
+      ],
+      "required": true
+    },
+    {
+      "name": "D4",
+      "kind": "digital_io",
+      "position": [
+        -7.1,
+        1.64,
+        -16.22
+      ],
+      "required": true
+    },
+    {
+      "name": "D5",
+      "kind": "digital_io",
+      "position": [
+        -4.56,
+        1.64,
+        -16.22
+      ],
+      "required": true
+    },
+    {
+      "name": "D6",
+      "kind": "digital_io",
+      "position": [
+        -2.02,
+        1.64,
+        -16.22
+      ],
+      "required": true
+    },
+    {
+      "name": "D7",
+      "kind": "digital_io",
+      "position": [
+        0.52,
+        1.64,
+        -16.22
+      ],
+      "required": true
+    },
+    {
+      "name": "A",
+      "kind": "power_in",
+      "position": [
+        3.06,
+        1.64,
+        -16.22
+      ],
+      "required": true
+    },
+    {
+      "name": "K",
+      "kind": "ground",
+      "position": [
+        5.6,
+        1.64,
+        -16.22
+      ],
+      "required": true
+    }
+  ],
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        80,
+        1.6,
+        36
+      ],
+      "position": [
+        0,
+        0.8,
+        0
+      ],
+      "color": "#225849"
+    },
+    {
+      "shape": "box",
+      "size": [
+        71.2,
+        7,
+        24.6
+      ],
+      "position": [
+        0,
+        5.1,
+        1
+      ],
+      "color": "#222626"
+    }
+  ],
+  "verification": "unverified"
+}

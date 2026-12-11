@@ -1,0 +1,65 @@
+{
+  "id": "speaker",
+  "name": "40 mm miniature loudspeaker",
+  "manufacturer": "Generic",
+  "category": "actuator",
+  "description": "Moving-coil 8 ohm speaker with paper cone, ferrite magnet and two solder eyes.",
+  "dimensions_mm": [
+    40,
+    14.32,
+    40
+  ],
+  "pins": [
+    {
+      "name": "+",
+      "kind": "passive",
+      "position": [
+        -4.5,
+        9.34,
+        17.16
+      ],
+      "required": true
+    },
+    {
+      "name": "-",
+      "kind": "passive",
+      "position": [
+        4.5,
+        9.34,
+        17.16
+      ],
+      "required": true
+    }
+  ],
+  "geometry": [
+    {
+      "shape": "cylinder",
+      "size": [
+        20.8,
+        6,
+        20.8
+      ],
+      "position": [
+        0,
+        3,
+        0
+      ],
+      "color": "#4a4948"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        37.6,
+        3,
+        37.6
+      ],
+      "position": [
+        0,
+        12.8,
+        0
+      ],
+      "color": "#343635"
+    }
+  ],
+  "verification": "unverified"
+}
