@@ -1,9 +1,9 @@
 {
   "id": "motor-bracket",
-  "name": "Gearmotor L bracket",
+  "name": "Soporte en L para motorreductor",
   "manufacturer": "Generic",
   "category": "mechanical",
-  "description": "Right-angle steel face mount with two adjustable chassis slots.",
+  "description": "Soporte de acero en ángulo recto para montar el motor, con dos ranuras ajustables para el chasis.",
   "dimensions_mm": [
     24,
     25,

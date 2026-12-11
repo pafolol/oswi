@@ -3,7 +3,7 @@ import { History, Package } from "lucide-react";
 import { useStore } from "../lib/store";
 import { allTabs } from "./TopBar";
 
-const places = [...allTabs, { id: "components" as const, label: "Parts library", icon: Package }, { id: "history" as const, label: "History", icon: History }];
+const places = [...allTabs, { id: "components" as const, label: "Biblioteca de piezas", icon: Package }, { id: "history" as const, label: "Historial", icon: History }];
 
 export function CommandPalette() {
   const open = useStore((s) => s.paletteOpen);
@@ -22,15 +22,15 @@ export function CommandPalette() {
     <Command.Dialog
       open={open}
       onOpenChange={() => toggle("paletteOpen")}
-      label="Search"
+      label="Buscar"
       overlayClassName="fixed inset-0 z-40 bg-black/25"
       contentClassName="fixed top-[16vh] left-1/2 z-50 w-[520px] max-w-[90vw] -translate-x-1/2 overflow-hidden rounded-2xl bg-raised shadow-float"
     >
-      <Command.Input placeholder="Go anywhere" className="h-12 w-full border-b border-line bg-transparent px-5 text-[15px] outline-none" />
+      <Command.Input placeholder="Ir a cualquier lugar" className="h-12 w-full border-b border-line bg-transparent px-5 text-[15px] outline-none" />
       <Command.List className="max-h-80 overflow-y-auto p-2">
-        <Command.Empty className="p-4 text-center text-muted">Nothing matches.</Command.Empty>
+        <Command.Empty className="p-4 text-center text-muted">No hay resultados.</Command.Empty>
         {activeId && (
-          <Command.Group heading="Go to" className={group}>
+          <Command.Group heading="Ir a" className={group}>
             {places.map((v) => (
               <Command.Item key={v.id} className={item} onSelect={run(() => setView(v.id))}>
                 <v.icon size={15} className="text-muted" /> {v.label}
@@ -38,21 +38,21 @@ export function CommandPalette() {
             ))}
           </Command.Group>
         )}
-        <Command.Group heading="Do" className={group}>
+        <Command.Group heading="Acciones" className={group}>
           <Command.Item className={item} onSelect={run(() => void useStore.getState().open(null))}>
-            New product
+            Nuevo producto
           </Command.Item>
           {activeId && (
             <Command.Item className={item} onSelect={run(() => void useStore.getState().run("checks.run", { id: activeId }))}>
-              Test the circuit
+              Probar el circuito
             </Command.Item>
           )}
           <Command.Item className={item} onSelect={run(() => setTheme(theme === "dark" ? "light" : "dark"))}>
-            Use {theme === "dark" ? "light" : "dark"} appearance
+            Usar apariencia {theme === "dark" ? "clara" : "oscura"}
           </Command.Item>
         </Command.Group>
         {projects.length > 0 && (
-          <Command.Group heading="Products" className={group}>
+          <Command.Group heading="Productos" className={group}>
             {projects.map((p) => (
               <Command.Item key={p.id} value={`${p.name} ${p.id}`} className={item} onSelect={run(() => void useStore.getState().open(p.id))}>
                 {p.name}

@@ -9,15 +9,15 @@ export const isDesktop = isTauri();
 
 export async function rpc<T>(method: string, params: Record<string, unknown> = {}): Promise<T> {
   if (isDesktop) return invoke<T>("rpc", { method, params });
-  if (!devUrl || !devToken) throw new Error("The OSWI backend is not connected. Open the desktop app.");
+  if (!devUrl || !devToken) throw new Error("OSWI no está conectado. Abre la app de escritorio.");
   const response = await fetch(`${devUrl}/rpc`, {
     method: "POST",
     headers: { "content-type": "application/json", "x-oswi-token": devToken },
     body: JSON.stringify({ method, params }),
   }).catch(() => {
-    throw new Error("The OSWI backend is not running.");
+    throw new Error("OSWI no está funcionando.");
   });
-  if (!response.ok) throw new Error(`The backend refused the request (${response.status}).`);
+  if (!response.ok) throw new Error(`OSWI rechazó la solicitud (error ${response.status}).`);
   const body = await response.json();
   if (body.error) throw new Error(body.error);
   return body.result as T;

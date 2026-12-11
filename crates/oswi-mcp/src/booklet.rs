@@ -105,18 +105,18 @@ fn friendly(name: &str) -> String {
 
 fn colour_name(color: &str) -> String {
     const PALETTE: [(&str, i32, i32, i32); 12] = [
-        ("black", 20, 20, 20),
-        ("white", 240, 240, 240),
-        ("grey", 130, 130, 130),
-        ("red", 220, 45, 55),
-        ("orange", 240, 140, 30),
-        ("yellow", 235, 200, 30),
-        ("green", 30, 160, 90),
-        ("teal", 20, 180, 170),
-        ("blue", 40, 110, 230),
-        ("purple", 135, 80, 220),
-        ("pink", 230, 80, 160),
-        ("brown", 130, 85, 45),
+        ("negro", 20, 20, 20),
+        ("blanco", 240, 240, 240),
+        ("gris", 130, 130, 130),
+        ("rojo", 220, 45, 55),
+        ("naranja", 240, 140, 30),
+        ("amarillo", 235, 200, 30),
+        ("verde", 30, 160, 90),
+        ("turquesa", 20, 180, 170),
+        ("azul", 40, 110, 230),
+        ("morado", 135, 80, 220),
+        ("rosa", 230, 80, 160),
+        ("café", 130, 85, 45),
     ];
     let hex = color.trim_start_matches('#');
     let Some(n) = (hex.len() == 6).then(|| i32::from_str_radix(hex, 16).ok()).flatten() else { return color.to_string() };
@@ -140,7 +140,7 @@ fn page(kind: &str, title: impl Into<String>, lines: Vec<String>) -> Value {
 fn pages(graph: &ProductGraph, catalog: &Catalog, plan: Option<&Plan>) -> Vec<Value> {
     let fabrication = plan.map(|p| p.steps.as_slice()).unwrap_or_default();
     let order = guide_order(graph, catalog, fabrication);
-    let name = |id: &str| graph.part(id).map_or_else(|| "part".to_string(), |p| friendly(&p.name));
+    let name = |id: &str| graph.part(id).map_or_else(|| "pieza".to_string(), |p| friendly(&p.name));
     let everything: Vec<&str> = graph.parts.iter().map(|p| p.id.as_str()).collect();
     let errors: Vec<String> = check_project(graph, catalog).into_iter().filter(|f| f.severity == Severity::Error).map(|f| f.message).collect();
     let mut placed: Vec<String> = Vec::new();
@@ -160,7 +160,7 @@ fn pages(graph: &ProductGraph, catalog: &Catalog, plan: Option<&Plan>) -> Vec<Va
                     "fasteners": if s.phase == "assemble" { json!(s.fasteners) } else { json!([]) },
                 })
             }
-            GuideStep::Gather { .. } => page("gather", "Get your electronic parts together", graph.parts.iter().filter(|p| p.solid.is_none()).map(|p| friendly(&p.name)).collect()),
+            GuideStep::Gather { .. } => page("gather", "Reúne tus piezas electrónicas", graph.parts.iter().filter(|p| p.solid.is_none()).map(|p| friendly(&p.name)).collect()),
             GuideStep::Make { parts, .. } => {
                 let lines = parts
                     .iter()
@@ -169,11 +169,11 @@ fn pages(graph: &ProductGraph, catalog: &Catalog, plan: Option<&Plan>) -> Vec<Va
                         Some(format!("{}: {} × {} × {} mm", name(id), number(size[0]), number(size[1]), number(size[2])))
                     })
                     .collect();
-                page("make", "Make or find these pieces", lines)
+                page("make", "Fabrica o consigue estas piezas", lines)
             }
             GuideStep::Place { part, .. } => {
                 placed.push(part.clone());
-                let mut value = page("place", format!("Put the {} in place", name(part)), vec!["It goes where it is highlighted in the picture. Tape or glue holds it well enough for a first build.".into()]);
+                let mut value = page("place", format!("Coloca {} en su lugar", name(part)), vec!["Va donde está resaltada en la imagen. Con cinta o pegamento aguanta bien para una primera versión.".into()]);
                 let inside: Vec<&str> = graph.parts.iter().filter(|p| p.solid.as_ref().is_some()).map(|p| p.id.as_str()).chain(placed.iter().map(String::as_str)).collect();
                 value["show"] = json!(inside);
                 value["lit"] = json!([part]);
@@ -181,7 +181,7 @@ fn pages(graph: &ProductGraph, catalog: &Catalog, plan: Option<&Plan>) -> Vec<Va
             }
             GuideStep::Install { part, .. } => {
                 let note = graph.part(part).and_then(|p| p.bought.as_ref()).map(|b| b.install.clone()).unwrap_or_default();
-                let mut value = page("install", format!("Add the {}", name(part)), vec![note]);
+                let mut value = page("install", format!("Agrega {}", name(part)), vec![note]);
                 placed.push(part.clone());
                 let shown: Vec<&str> = graph.parts.iter().filter(|p| p.solid.is_some()).map(|p| p.id.as_str()).chain(placed.iter().map(String::as_str)).collect();
                 value["show"] = json!(shown);
@@ -189,29 +189,29 @@ fn pages(graph: &ProductGraph, catalog: &Catalog, plan: Option<&Plan>) -> Vec<Va
                 value
             }
             GuideStep::Check { .. } if !errors.is_empty() => {
-                let mut value = page("check", "Stop: fix these before wiring", errors.clone());
-                value["safety"] = json!("Wiring it like this could break parts.");
+                let mut value = page("check", "Alto: arregla esto antes de cablear", errors.clone());
+                value["safety"] = json!("Cablearlo así podría dañar piezas.");
                 value
             }
             GuideStep::Check { .. } => page(
                 "check",
-                "Time to connect the wires",
-                vec!["Do one wire at a time and keep the power off until the very end.".into(), "The automatic wiring rules found no problems. That is not the same as having tested it for real.".into()],
+                "Hora de conectar los cables",
+                vec!["Conecta un cable a la vez y mantén todo apagado hasta el final.".into(), "Las reglas automáticas de cableado no encontraron problemas. Eso no es lo mismo que haberlo probado de verdad.".into()],
             ),
             GuideStep::Wire { .. } => {
-                let mut rows = vec![json!(["Step", "From", "To", "Wire colour"])];
+                let mut rows = vec![json!(["Paso", "Desde", "Hasta", "Color del cable"])];
                 let mut colours = Vec::new();
                 while let Some(GuideStep::Wire { wire, power, .. }) = order.get(index) {
                     if let Some(w) = graph.wires.iter().find(|w| &w.id == wire) {
                         let colour = colour_name(&w.color);
-                        let colour = if *power { format!("{colour} (power)") } else { colour };
+                        let colour = if *power { format!("{colour} (alimentación)") } else { colour };
                         rows.push(json!([(index + 1).to_string(), format!("{}, pin {}", name(&w.from.part), w.from.pin), format!("{}, pin {}", name(&w.to.part), w.to.pin), colour]));
                         colours.push(hex_or_grey(&w.color));
                     }
                     index += 1;
                 }
                 index -= 1;
-                let mut value = page("wiring", "Connect the wires", vec!["Tick off each row as you go. Leave the batteries out until every wire is on.".into()]);
+                let mut value = page("wiring", "Conecta los cables", vec!["Marca cada fila a medida que avances. Deja las baterías fuera hasta que estén todos los cables.".into()]);
                 value["show"] = json!(everything);
                 value["table"] = json!(rows);
                 value["colours"] = json!(colours);
@@ -221,21 +221,21 @@ fn pages(graph: &ProductGraph, catalog: &Catalog, plan: Option<&Plan>) -> Vec<Va
             GuideStep::Program { .. } => {
                 let mut value = page(
                     "program",
-                    "Give it its program",
-                    vec!["Plug the board into your computer with a USB cable, open this step in the OSWI build guide and press Upload.".into(), "The program starts running as soon as it is uploaded.".into()],
+                    "Dale su programa",
+                    vec!["Conecta la placa a tu computadora con un cable USB, abre este paso en la guía de armado de OSWI y presiona Cargar.".into(), "El programa empieza a funcionar apenas se carga.".into()],
                 );
                 if graph.parts.iter().any(|p| category(graph, catalog, &p.id) == Some("power_source")) {
-                    value["safety"] = json!("Take the batteries out before you plug in the USB cable, so two power supplies never feed the board at once.");
+                    value["safety"] = json!("Saca las baterías antes de conectar el cable USB, para que nunca haya dos fuentes de alimentación en la placa a la vez.");
                 }
                 value
             }
             GuideStep::Test { .. } => {
-                let mut lines = vec!["Check your wires once more, then add power. If anything gets hot or smells odd, unplug it straight away.".to_string()];
+                let mut lines = vec!["Revisa tus cables una vez más y luego dale energía. Si algo se calienta o huele raro, desconéctalo de inmediato.".to_string()];
                 if !graph.requirements.is_empty() {
-                    lines.push("It should do this:".into());
+                    lines.push("Debería hacer esto:".into());
                     lines.extend(graph.requirements.iter().map(|r| format!("   [  ] {}", r.text)));
                 }
-                page("test", "Switch it on and try it", lines)
+                page("test", "Enciéndelo y pruébalo", lines)
             }
         };
         value["number"] = if index + 1 > number_of { json!(format!("{number_of}-{}", index + 1)) } else { json!(number_of.to_string()) };
@@ -280,13 +280,13 @@ fn hardware(catalog: &Catalog, plan: &Plan) -> Vec<Value> {
                 FastenerKind::Screw => (
                     "screw",
                     format!(
-                        "Pilot hole {} mm. Hole through the first piece {} mm.",
+                        "Agujero guía de {} mm. Agujero pasante en la primera pieza de {} mm.",
                         number(drill.hole_mm),
                         number(drill.clearance_mm.unwrap_or(drill.diameter_mm))
                     ),
                 ),
-                FastenerKind::Dowel => ("dowel", format!("Hole {} mm.", number(drill.hole_mm))),
-                FastenerKind::Bolt => ("bolt", format!("Hole {} mm through both pieces.", number(drill.hole_mm))),
+                FastenerKind::Dowel => ("dowel", format!("Agujero de {} mm.", number(drill.hole_mm))),
+                FastenerKind::Bolt => ("bolt", format!("Agujero de {} mm que atraviesa ambas piezas.", number(drill.hole_mm))),
             };
             Some(json!({
                 "kind": kind, "name": material.name, "quantity": quantity, "length_mm": length,
@@ -304,57 +304,57 @@ pub fn booklet_job(title: &str, graph: &ProductGraph, catalog: &Catalog, worksho
     let dimensions: Vec<Value> = graph.parameters.iter().map(|p| json!([p.label, format!("{} mm", number(p.value))])).collect();
     let sizes = graph.parameters.iter().take(2).map(|p| format!("{} {} mm", p.label.to_lowercase(), number(p.value))).collect::<Vec<_>>().join(", ");
     let version = oswi_fabrication::fingerprint(graph, catalog);
-    let footer = [title.to_string(), sizes, format!("design {}", &version[..8.min(version.len())]), format!("printed {today}")]
+    let footer = [title.to_string(), sizes, format!("diseño {}", &version[..8.min(version.len())]), format!("impreso el {today}")]
         .into_iter()
         .filter(|s| !s.is_empty())
         .collect::<Vec<_>>()
         .join("  |  ");
 
-    let money = |low: f64, high: f64| if (high - low).abs() < 0.01 { format!("${low:.2}") } else { format!("${low:.2} to ${high:.2}") };
+    let money = |low: f64, high: f64| if (high - low).abs() < 0.01 { format!("${low:.2}") } else { format!("${low:.2} a ${high:.2}") };
     let rows: Vec<Value> = shop
         .lines
         .iter()
         .map(|l| {
             let price = match (l.price_low, l.price_high) {
                 (Some(low), Some(high)) => money(low * l.quantity as f64, high * l.quantity as f64),
-                _ => "no price".into(),
+                _ => "sin precio".into(),
             };
             let what = match &l.search {
-                Some(search) => format!("{}. Search a store for: {search}", l.name),
+                Some(search) => format!("{}. Busca en una tienda: {search}", l.name),
                 None if l.material => format!("{}. {}", l.name, l.description),
                 None => l.name.clone(),
             };
             json!([l.quantity.to_string(), what, price])
         })
         .collect();
-    let total = format!("Estimated total: {}", money(shop.total_low, shop.total_high));
-    let mut note = format!("Prices are estimates in US dollars, checked on {}. Tax and shipping not included.", shop.prices_checked_on);
+    let total = format!("Total estimado: {}", money(shop.total_low, shop.total_high));
+    let mut note = format!("Los precios son estimados en dólares estadounidenses, revisados el {}. No incluyen impuestos ni envío.", shop.prices_checked_on);
     if shop.parts_without_price > 0 {
-        note.push_str(&format!(" {} item(s) have no price and are not in the total.", shop.parts_without_price));
+        note.push_str(&format!(" {} artículo(s) no tienen precio y no están en el total.", shop.parts_without_price));
     }
     if let Some(budget) = shop.budget_usd {
         note.push_str(&if shop.total_high > budget {
-            format!(" This can go over your budget of ${budget:.0}.")
+            format!(" Esto podría pasarse de tu presupuesto de ${budget:.0}.")
         } else {
-            format!(" This fits your budget of ${budget:.0}.")
+            format!(" Esto cabe en tu presupuesto de ${budget:.0}.")
         });
     }
 
-    let mut limits = vec!["Nobody has built or tested this design yet.".to_string()];
+    let mut limits = vec!["Nadie ha construido ni probado este diseño todavía.".to_string()];
     if oswi_fabrication::made_parts(graph, catalog).any(|(_, m)| m.form != Form::Filament) {
-        limits.push("Nobody has calculated how much it holds. Before anyone sits, stands or hangs on it, load it with more weight than the heaviest user and check for cracks, sagging or tipping.".into());
+        limits.push("Nadie ha calculado cuánto aguanta. Antes de que alguien se siente, se pare o se cuelgue, cárgalo con más peso que el del usuario más pesado y revisa que no haya grietas, hundimientos ni riesgo de volcarse.".into());
     } else if plan.is_some() {
-        limits.push("Its strength has not been calculated.".into());
+        limits.push("No se ha calculado su resistencia.".into());
     }
     if !graph.wires.is_empty() {
-        limits.push("The wiring was checked by automatic rules, not on real hardware.".into());
+        limits.push("El cableado se revisó con reglas automáticas, no con hardware real.".into());
     }
     if graph.parts.iter().any(|p| p.catalog_id.as_deref().is_some_and(|id| id.contains("18650"))) {
-        limits.push("Use protected 18650 cells only. Never short them, and charge them in a proper charger.".into());
+        limits.push("Usa solo celdas 18650 con protección. Nunca las pongas en cortocircuito y cárgalas en un cargador adecuado.".into());
     }
     let missing = workshop.missing(plan.as_ref().map(|p| p.steps.as_slice()).unwrap_or_default());
-    limits.extend(missing.iter().map(|m| format!("Buy or borrow: {}. {}", m.name.to_lowercase(), m.instead)));
-    limits.extend(findings.iter().filter(|f| f.severity != Severity::Info).map(|f| format!("Unfixed {}: {}", if f.severity == Severity::Error { "problem" } else { "warning" }, f.message)));
+    limits.extend(missing.iter().map(|m| format!("Compra o pide prestado: {}. {}", m.name.to_lowercase(), m.instead)));
+    limits.extend(findings.iter().filter(|f| f.severity != Severity::Info).map(|f| format!("Sin resolver ({}): {}", if f.severity == Severity::Error { "problema" } else { "advertencia" }, f.message)));
 
     let steps = pages(graph, catalog, plan.as_ref());
     let total_steps = guide_order(graph, catalog, plan.as_ref().map(|p| p.steps.as_slice()).unwrap_or_default()).len();
@@ -373,11 +373,32 @@ pub fn booklet_job(title: &str, graph: &ProductGraph, catalog: &Catalog, worksho
         "footer": footer,
         "parts": model_parts(graph, catalog),
         "dimensions": dimensions,
-        "summary": [format!("{total_steps} steps. {total}.")],
+        "summary": [format!("{total_steps} pasos. {total}.")],
         "limits": limits,
         "hardware": plan.as_ref().map(|p| hardware(catalog, p)).unwrap_or_default(),
         "steps": steps,
         "shopping": { "rows": rows, "total": total, "note": note },
         "cuts": cuts,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_booklet_text_the_backend_writes_is_in_spanish() {
+        let catalog = Catalog::builtin().unwrap();
+        let workshop = Workshop::load(std::path::Path::new("/nonexistent/workshop.json"));
+        let job = booklet_job("Robot", &ProductGraph::default(), &catalog, &workshop, "2026-01-01");
+        assert!(job["summary"][0].as_str().unwrap().starts_with("0 pasos. Total estimado: $"));
+        assert_eq!(job["limits"][0], "Nadie ha construido ni probado este diseño todavía.");
+        assert!(job["footer"].as_str().unwrap().ends_with("impreso el 2026-01-01"));
+    }
+
+    #[test]
+    fn wire_colours_are_named_in_spanish() {
+        assert_eq!(colour_name("#dc2d37"), "rojo");
+        assert_eq!(colour_name("#141414"), "negro");
+    }
 }

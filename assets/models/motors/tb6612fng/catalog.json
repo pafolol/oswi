@@ -1,9 +1,9 @@
 {
   "id": "tb6612fng",
-  "name": "TB6612FNG dual motor driver breakout",
+  "name": "Driver de motores doble TB6612FNG",
   "manufacturer": "Generic",
   "category": "motor_driver",
-  "description": "Dual H-bridge for two DC motors. VM powers the motors, VCC powers the logic.",
+  "description": "Doble puente H para dos motores de corriente continua. VM alimenta los motores y VCC alimenta la lógica.",
   "dimensions_mm": [
     20.3,
     4,

@@ -1,6 +1,7 @@
 name: OSWIViewer
 options:
   bundleIdPrefix: dev.oswi
+  developmentLanguage: es
   deploymentTarget:
     iOS: "18.0"
 settings:
@@ -22,6 +23,7 @@ targets:
     info:
       path: OSWIViewer/Info.plist
       properties:
+        CFBundleDevelopmentRegion: es
         CFBundleDisplayName: OSWI
         UILaunchScreen: {}
         UIRequiredDeviceCapabilities: [arkit]

@@ -1,9 +1,9 @@
 {
   "id": "mg996r-servo",
-  "name": "MG996R metal-gear servo",
+  "name": "Servo MG996R con engranajes metálicos",
   "manufacturer": "Generic",
   "category": "servo",
-  "description": "Standard-size metal-gear RC servo with a splined output and three-wire PWM lead.",
+  "description": "Servo RC de tamaño estándar con engranajes de metal, eje estriado y cable PWM de tres hilos.",
   "dimensions_mm": [
     54.5,
     42.9,

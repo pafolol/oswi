@@ -64,8 +64,8 @@ fn through_walls(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
                 out.push(finding(
                     "component_in_wall",
                     Severity::Error,
-                    format!("{} runs into the wall of {}.", part.name, case.name),
-                    "Move it fully inside the case, or make the case bigger. The inside floor is one wall thickness above the bottom of the case.",
+                    format!("{} choca con la pared de {}.", part.name, case.name),
+                    "Muévela por completo adentro de la caja, o haz la caja más grande. El piso de adentro está a un grosor de pared por encima de la base de la caja.",
                     vec![part.id.clone(), case.id.clone()],
                 ));
             }
@@ -87,8 +87,8 @@ pub fn check(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
             (Form::Sheet, Some(t), _) if (thickness - t).abs() > 0.6 => out.push(finding(
                 "wrong_thickness",
                 Severity::Error,
-                format!("{} is {thickness} mm thick, but {} is {t} mm.", part.name, material.name),
-                "Make one of its sizes match the sheet thickness, or choose another material.",
+                format!("{} tiene {thickness} mm de grosor, pero {} tiene {t} mm.", part.name, material.name),
+                "Haz que una de sus medidas coincida con el grosor del tablero, o elige otro material.",
                 vec![part.id.clone()],
             )),
             (Form::Board, Some(t), Some(w)) => {
@@ -100,8 +100,8 @@ pub fn check(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
                     out.push(finding(
                         "wrong_section",
                         Severity::Error,
-                        format!("{} is {} × {} mm across, but {} is {} × {} mm.", part.name, section[0], section[1], material.name, stock[0], stock[1]),
-                        "Use the board's own cross-section, or cut it from a sheet.",
+                        format!("{} mide {} × {} mm de sección, pero {} mide {} × {} mm.", part.name, section[0], section[1], material.name, stock[0], stock[1]),
+                        "Usa la sección propia de la tabla, o córtala de un tablero.",
                         vec![part.id.clone()],
                     ));
                 }
@@ -116,8 +116,8 @@ pub fn check(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
             out.push(finding(
                 "bigger_than_stock",
                 Severity::Error,
-                format!("{name} does not fit on one piece of {} ({} × {} mm).", stock.name, stock.length_mm, stock.width_mm),
-                "Make it smaller or split it into two parts.",
+                format!("{name} no cabe en una pieza de {} ({} × {} mm).", stock.name, stock.length_mm, stock.width_mm),
+                "Hazla más pequeña o divídela en dos piezas.",
                 vec![id.clone()],
             ));
         }
@@ -131,8 +131,8 @@ pub fn check(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
                 out.push(finding(
                     "parts_overlap",
                     Severity::Error,
-                    format!("{} and {} occupy the same space (by {:.0} mm).", a.name, b.name, depth.max(1.0)),
-                    "Move or shorten one of them so they only touch.",
+                    format!("{} y {} ocupan el mismo espacio (por {:.0} mm).", a.name, b.name, depth.max(1.0)),
+                    "Mueve o acorta una de las dos para que solo se toquen.",
                     vec![a.id.clone(), b.id.clone()],
                 ));
             }
@@ -147,8 +147,8 @@ pub fn check(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
             out.push(finding(
                 "joint_gap",
                 Severity::Error,
-                format!("{} and {} are joined but sit {:.0} mm apart.", a.name, b.name, gap),
-                "Move them so their faces touch, or remove the joint.",
+                format!("{} y {} están unidas pero quedan a {:.0} mm de distancia.", a.name, b.name, gap),
+                "Muévelas para que sus caras se toquen, o quita la unión.",
                 vec![a.id.clone(), b.id.clone()],
             ));
         }
@@ -160,8 +160,8 @@ pub fn check(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
                 out.push(finding(
                     "not_joined",
                     Severity::Warning,
-                    format!("Nothing holds {} to the rest.", part.name),
-                    "Add a joint, or say in the notes that it is meant to be loose.",
+                    format!("Nada sujeta {} al resto.", part.name),
+                    "Agrega una unión, o anota que está pensada para quedar suelta.",
                     vec![part.id.clone()],
                 ));
             }
@@ -172,8 +172,8 @@ pub fn check(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
         out.push(finding(
             "strength_not_calculated",
             Severity::Info,
-            "Strength is not calculated. Nobody has checked how much weight this can hold, how much it sags or whether it can tip over.".into(),
-            "Load it gradually the first time, and ask someone experienced before it carries people or anything heavy.",
+            "No se calculó qué tanto aguanta. Nadie ha revisado cuánto peso puede sostener, cuánto se dobla ni si se puede volcar.".into(),
+            "Cárgalo poco a poco la primera vez, y pregunta a alguien con experiencia antes de que sostenga personas o algo pesado.",
             Vec::new(),
         ));
     }

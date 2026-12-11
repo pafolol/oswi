@@ -1,9 +1,9 @@
 {
   "id": "sg90-servo",
-  "name": "SG90 micro servo",
+  "name": "Micro servo SG90",
   "manufacturer": "Tower Pro",
   "category": "servo",
-  "description": "9 g hobby servo with a three-wire connector, nominally 5 V.",
+  "description": "Servo de hobby de 9 g con conector de tres cables, de 5 V nominales.",
   "dimensions_mm": [
     22.8,
     29,

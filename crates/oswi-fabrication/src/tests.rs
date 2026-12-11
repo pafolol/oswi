@@ -235,10 +235,10 @@ fn dowel_steps_say_where_to_drill_both_parts() {
     }
     let plan = plan(&graph, &catalog);
     let drilling: String = plan.steps.iter().filter(|s| s.phase == "drill").flat_map(|s| s.details.clone()).collect::<Vec<_>>().join("\n");
-    assert!(drilling.contains("drill dowel holes 8 mm wide"), "{drilling}");
-    assert!(drilling.contains("mm from the"));
-    assert!(plan.steps.iter().any(|s| s.title == "Drill the Left side"));
-    assert!(plan.steps.iter().any(|s| s.title == "Drill the Desktop"));
+    assert!(drilling.contains("agujeros para tarugos de 8 mm"), "{drilling}");
+    assert!(drilling.contains("mm del borde"));
+    assert!(plan.steps.iter().any(|s| s.title == "Haz los agujeros de Left side"));
+    assert!(plan.steps.iter().any(|s| s.title == "Haz los agujeros de Desktop"));
 }
 
 fn real_desk() -> (Catalog, ProductGraph) {
@@ -336,9 +336,9 @@ fn the_workshop_flags_what_the_user_cannot_do() {
     let basic = Workshop { configured: true, tools: vec!["drill".into(), "saw".into()], ..Workshop::default() };
     assert!(basic.check(&graph, &catalog).iter().any(|f| f.rule == "dowels_without_clamps"));
     let missing: Vec<String> = basic.missing(&plan.steps).into_iter().map(|m| m.name).collect();
-    assert!(missing.contains(&"Countersink bit".to_string()) && missing.contains(&"Hole saw".to_string()), "{missing:?}");
-    assert!(!missing.contains(&"Drill".to_string()) && !missing.contains(&"Saw".to_string()), "{missing:?}");
-    assert!(basic.describe().unwrap().contains("Use screws, not dowels"));
+    assert!(missing.contains(&"Broca avellanadora".to_string()) && missing.contains(&"Sierra de copa".to_string()), "{missing:?}");
+    assert!(!missing.contains(&"Taladro".to_string()) && !missing.contains(&"Sierra".to_string()), "{missing:?}");
+    assert!(basic.describe().unwrap().contains("Usa tornillos, no tarugos"));
     assert!(Workshop::default().check(&graph, &catalog).is_empty() && Workshop::default().missing(&plan.steps).is_empty());
 }
 
@@ -370,10 +370,10 @@ fn a_bolted_metal_frame_is_not_described_as_woodwork() {
     assert!(findings.iter().all(|f| f.severity != Severity::Error), "{findings:?}");
     let plan = plan(&graph, &catalog);
     let text = serde_json::to_string(&plan.steps).unwrap().to_lowercase();
-    for expected in ["hacksaw", "spanner", "bolt 1:", "6.6 mm"] {
+    for expected in ["sierra para metal", "llave de tuercas", "perno 1:", "6.6 mm"] {
         assert!(text.contains(expected), "missing {expected}: {text}");
     }
-    for wrong in ["wood", "sand", "pilot", "screw"] {
+    for wrong in ["madera", "lija", "agujeros guía", "tornillo"] {
         assert!(!text.contains(wrong), "mentions {wrong}: {text}");
     }
     assert!(plan.supplies.iter().all(|s| s.material != "sandpaper" && s.material != "wood-glue"));
@@ -391,11 +391,70 @@ fn a_fabric_bag_is_cut_hemmed_and_sewn() {
 
     let plan = plan(&graph, &catalog);
     let text = serde_json::to_string(&plan.steps).unwrap().to_lowercase();
-    for expected in ["fabric scissors", "hem the front", "sew them together"] {
+    for expected in ["tijeras para tela", "dobladillo de front", "cose las dos piezas"] {
         assert!(text.contains(expected), "missing {expected}: {text}");
     }
-    for wrong in ["wood", "drill", "saw\"", "screw"] {
+    for wrong in ["madera", "taladr", "sierra\"", "tornillo"] {
         assert!(!text.contains(wrong), "mentions {wrong}: {text}");
     }
     assert!(plan.supplies.iter().any(|s| s.material == "thread-heavy"));
+}
+
+#[test]
+fn a_spanish_grommet_hole_adds_the_grommet() {
+    let (catalog, mut graph) = desk();
+    let grommets = |graph: &ProductGraph| plan(graph, &catalog).hardware.iter().find(|h| h.material == "grommet-60").map(|h| h.quantity);
+    graph.parts[0].resolved.as_mut().unwrap().holes[0].purpose = "Agujero para PASACABLES".into();
+    assert_eq!(grommets(&graph), Some(1));
+    graph.parts[0].resolved.as_mut().unwrap().holes[0].purpose = "Cable grommet".into();
+    assert_eq!(grommets(&graph), Some(1));
+    graph.parts[0].resolved.as_mut().unwrap().holes[0].purpose = "cables".into();
+    assert_eq!(grommets(&graph), None);
+}
+
+#[test]
+fn guide_sentences_read_in_spanish_with_the_material_names() {
+    let (catalog, graph) = real_desk();
+    let plan = plan(&graph, &catalog);
+    let text: String = plan.steps.iter().flat_map(|s| s.details.iter().map(String::as_str)).collect::<Vec<_>>().join("\n");
+    assert!(text.contains("de tabla de pino, 19 × 89 mm"), "{text}");
+    assert!(text.contains("de triplay de pino lijado, 18 mm"), "{text}");
+    assert!(text.contains("tornillos para madera, 50 mm"), "{text}");
+    assert!(plan.hardware.iter().any(|h| h.name == "Tarugos de madera, 8 mm"));
+    assert!(plan.supplies.iter().any(|s| s.name == "Marcadores de centro para tarugos, 8 mm"));
+}
+
+#[test]
+fn a_material_that_starts_with_an_acronym_keeps_its_capitals_mid_sentence() {
+    let catalog = Catalog::builtin().unwrap();
+    let mut graph: ProductGraph = serde_json::from_str(include_str!("../testdata/dowelled-desk.json")).unwrap();
+    for part in &mut graph.parts {
+        if let Some(solid) = part.solid.as_mut().filter(|s| s.material == "plywood-pine-18") {
+            solid.material = "mdf-18".into();
+        }
+    }
+    let plan = plan(&graph, &catalog);
+    assert!(plan.steps.iter().flat_map(|s| &s.details).any(|d| d.contains("de MDF, 18 mm")));
+}
+
+#[test]
+fn built_groups_are_listed_without_a_double_and() {
+    let (catalog, graph) = real_desk();
+    let details: Vec<String> = plan(&graph, &catalog).steps.iter().filter(|s| s.phase == "assemble").flat_map(|s| s.details.clone()).collect();
+    assert!(
+        details.contains(&"Usa lo que ya armaste: Front right leg, Back right leg y Right side rail; sección de Rear stretcher panel (5 piezas).".to_string()),
+        "{details:?}"
+    );
+    assert!(details.iter().filter(|d| d.starts_with("Usa lo que ya armaste")).all(|d| d.matches(" y ").count() <= 2), "{details:?}");
+}
+
+#[test]
+fn hardware_wording_does_not_assume_a_gender() {
+    let (catalog, mut graph) = real_desk();
+    graph.joints[0].hardware = Some("bracket-corner".into());
+    graph.joints[0].count = 2;
+    let all: Vec<String> = plan(&graph, &catalog).steps.iter().flat_map(|s| s.details.clone()).collect();
+    let line = all.iter().find(|d| d.starts_with("Únelas con")).unwrap_or_else(|| panic!("{all:?}"));
+    assert!(line.starts_with("Únelas con 2 × ") && line.ends_with(" donde se juntan las dos piezas."), "{line}");
+    assert!(!line.contains("colocad"), "{line}");
 }

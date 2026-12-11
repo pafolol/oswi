@@ -31,14 +31,14 @@ impl SharedDesign {
     /// Rejects files that aren't a design this build understands.
     pub fn check(&self) -> Result<(), String> {
         if self.format != SHARE_FORMAT {
-            return Err("this link is not an OSWI design".into());
+            return Err("este enlace no es un diseño de OSWI".into());
         }
         if self.version > SHARE_VERSION {
-            return Err("this design was made with a newer OSWI; update the app to open it".into());
+            return Err("este diseño se hizo con una versión más nueva de OSWI; actualiza la app para abrirlo".into());
         }
         let name = self.name.trim();
         if name.is_empty() || name.len() > 200 {
-            return Err("the design needs a name of 1 to 200 characters".into());
+            return Err("el diseño necesita un nombre de 1 a 200 caracteres".into());
         }
         Ok(())
     }
@@ -58,7 +58,7 @@ mod tests {
 
         let mut other = back.clone();
         other.format = "something".into();
-        assert!(other.check().is_err());
+        assert_eq!(other.check().unwrap_err(), "este enlace no es un diseño de OSWI");
 
         let mut newer = back.clone();
         newer.version = SHARE_VERSION + 1;

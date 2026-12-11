@@ -1,9 +1,9 @@
 {
   "id": "relay-module",
-  "name": "Single-channel relay module",
+  "name": "Módulo de relé de un canal",
   "manufacturer": "Generic",
   "category": "switch",
-  "description": "5 V SPDT relay breakout with a logic input and three screw-clamp contacts.",
+  "description": "Módulo de relé SPDT de 5 V con entrada lógica y tres contactos de borne de tornillo.",
   "dimensions_mm": [
     50,
     16.66,

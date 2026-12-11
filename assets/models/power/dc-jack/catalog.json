@@ -1,9 +1,9 @@
 {
   "id": "dc-jack",
-  "name": "5.5 × 2.1 mm switched DC jack",
+  "name": "Jack de alimentación CC de 5.5 × 2.1 mm con interruptor",
   "manufacturer": "Generic",
   "category": "connector",
-  "description": "Right-angle through-hole barrel receptacle with three solder tails.",
+  "description": "Conector hembra de barril en ángulo recto, para montar en orificios, con tres terminales para soldar.",
   "dimensions_mm": [
     14.5,
     14,

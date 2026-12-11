@@ -1,9 +1,9 @@
 {
   "id": "servo-bracket",
-  "name": "Servo U bracket",
+  "name": "Soporte en U para servo",
   "manufacturer": "Generic",
   "category": "mechanical",
-  "description": "Bent aluminum yoke with horn mounting holes and a chassis bolt pattern.",
+  "description": "Soporte de aluminio doblado en U, con agujeros para el brazo del servo y un patrón de tornillos para el chasis.",
   "dimensions_mm": [
     34,
     28,

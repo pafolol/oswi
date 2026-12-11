@@ -39,18 +39,18 @@ export function steps(order: GuideStep[], graph: Graph, made: FabStep[]): Step[]
 }
 
 const palette: [string, number, number, number][] = [
-  ["black", 20, 20, 20],
-  ["white", 240, 240, 240],
-  ["grey", 130, 130, 130],
-  ["red", 220, 45, 55],
-  ["orange", 240, 140, 30],
-  ["yellow", 235, 200, 30],
-  ["green", 30, 160, 90],
-  ["teal", 20, 180, 170],
-  ["blue", 40, 110, 230],
-  ["purple", 135, 80, 220],
-  ["pink", 230, 80, 160],
-  ["brown", 130, 85, 45],
+  ["negro", 20, 20, 20],
+  ["blanco", 240, 240, 240],
+  ["gris", 130, 130, 130],
+  ["rojo", 220, 45, 55],
+  ["naranja", 240, 140, 30],
+  ["amarillo", 235, 200, 30],
+  ["verde", 30, 160, 90],
+  ["turquesa", 20, 180, 170],
+  ["azul", 40, 110, 230],
+  ["morado", 135, 80, 220],
+  ["rosa", 230, 80, 160],
+  ["café", 130, 85, 45],
 ];
 
 export function colorName(color: string): string {

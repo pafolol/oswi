@@ -1,9 +1,9 @@
 {
   "id": "tp4056-charger",
-  "name": "TP4056 protected USB-C charger",
+  "name": "Cargador USB-C TP4056 con protección",
   "manufacturer": "Generic",
   "category": "regulator",
-  "description": "Single-cell charger with USB-C input, battery pads and protected load pads.",
+  "description": "Cargador de una sola celda con entrada USB-C, pads para la batería y pads protegidos para la carga.",
   "dimensions_mm": [
     28,
     4.8,

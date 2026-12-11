@@ -22,19 +22,19 @@ function Item({ line }: { line: ShopLine }) {
       {line.price_low !== null && line.price_high !== null ? (
         <p className="mt-1">
           <span className="font-display text-[19px] font-semibold">{priceRange(line.price_low, line.price_high)}</span>
-          <span className="text-muted">{line.quantity > 1 ? " each" : ""}</span>
-          {!line.price_seen_in_a_store && <span className="block text-[11.5px] text-muted">Our estimate</span>}
+          <span className="text-muted">{line.quantity > 1 ? " c/u" : ""}</span>
+          {!line.price_seen_in_a_store && <span className="block text-[11.5px] text-muted">Nuestro estimado</span>}
         </p>
       ) : (
         <p className="mt-1 text-muted">
-          {line.catalog_id || line.search ? "No price yet" : `Make or find this one${line.size_mm ? `, about ${line.size_mm.map((v) => Math.round(v)).join(" × ")} mm` : ""}`}
+          {line.catalog_id || line.search ? "Sin precio todavía" : `Hazla o búscala${line.size_mm ? `, de unos ${line.size_mm.map((v) => Math.round(v)).join(" × ")} mm` : ""}`}
         </p>
       )}
       {line.description && <p className="mt-1 line-clamp-2 text-[12.5px] text-muted">{line.description}</p>}
       {line.stores.length > 0 && (
         <div className="mt-auto flex flex-wrap gap-1.5 pt-3">
           {line.stores.map((s) => (
-            <Button key={s.store} variant="secondary" className="!h-7 !px-2.5 text-[12px]" onClick={() => open(s.store)} title={s.price === null ? `Search ${s.store}` : `Open at ${s.store}`}>
+            <Button key={s.store} variant="secondary" className="!h-7 !px-2.5 text-[12px]" onClick={() => open(s.store)} title={s.price === null ? `Buscar en ${s.store}` : `Abrir en ${s.store}`}>
               {s.store}
               {s.price !== null && <span className="text-muted">${s.price.toFixed(2)}</span>}
               <ExternalLink size={11} />
@@ -46,7 +46,7 @@ function Item({ line }: { line: ShopLine }) {
   );
 }
 
-const ideas = ["How much will this cost me?", "What is each part for?", "Can I make it cheaper?"];
+const ideas = ["¿Cuánto me va a costar?", "¿Para qué sirve cada pieza?", "¿Puedo hacerlo más barato?"];
 
 type Message = { seq: number; from: "you" | "advisor"; text: string };
 
@@ -62,7 +62,7 @@ function Advisor() {
     if (p.type === "ShopMessage") return [{ seq: e.seq, from: "you", text: p.text }];
     if (p.type === "AgentMessage" && p.role === "economist") return [{ seq: e.seq, from: "advisor", text: p.text }];
     if (p.type === "AgentFinished" && p.role === "economist" && !p.ok && p.error !== "cancelled")
-      return [{ seq: e.seq, from: "advisor", text: `I couldn’t answer that: ${p.error ?? "something went wrong"}` }];
+      return [{ seq: e.seq, from: "advisor", text: `No pude responder eso: ${p.error ?? "algo salió mal"}` }];
     return [];
   });
 
@@ -80,8 +80,8 @@ function Advisor() {
       <div className="flex items-center gap-3 px-4 pt-3">
         <Pet role="economist" mood={busy ? "working" : messages.length ? "happy" : "idle"} size={76} />
         <div>
-          <h2 className="text-[17px] font-semibold">Money advisor</h2>
-          <p className="text-muted">{busy ? "Thinking about it…" : "Ask me about parts and prices"}</p>
+          <h2 className="text-[17px] font-semibold">Asesor de compras</h2>
+          <p className="text-muted">{busy ? "Déjame pensarlo…" : "Pregúntame por piezas y precios"}</p>
         </div>
       </div>
       <div ref={chat} className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3">
@@ -107,7 +107,7 @@ function Advisor() {
         )}
         {busy && (
           <div className="w-fit max-w-[94%] rounded-2xl rounded-bl-md bg-active px-3.5 py-2">
-            {streaming ? <Prose text={streaming} /> : <span className="text-muted">Looking at your list…</span>}
+            {streaming ? <Prose text={streaming} /> : <span className="text-muted">Revisando tu lista…</span>}
           </div>
         )}
       </div>
@@ -122,17 +122,17 @@ function Advisor() {
             }
           }}
           rows={1}
-          aria-label="Ask the money advisor"
-          placeholder="Ask a question"
+          aria-label="Preguntarle al asesor de compras"
+          placeholder="Haz una pregunta"
           data-bare
           className="selectable field-sizing-content max-h-32 flex-1 resize-none bg-transparent py-1 outline-none placeholder:text-faint"
         />
         {busy ? (
-          <Button variant="secondary" className="w-8 !px-0" onClick={() => void useStore.getState().run("shop.stop", { id: projectId }).then(() => useStore.getState().refresh())} aria-label="Stop">
+          <Button variant="secondary" className="w-8 !px-0" onClick={() => void useStore.getState().run("shop.stop", { id: projectId }).then(() => useStore.getState().refresh())} aria-label="Detener">
             <Square size={10} fill="currentColor" />
           </Button>
         ) : (
-          <Button variant="primary" className="w-8 !px-0" disabled={!text.trim()} onClick={() => void ask(text)} aria-label="Send">
+          <Button variant="primary" className="w-8 !px-0" disabled={!text.trim()} onClick={() => void ask(text)} aria-label="Enviar">
             <ArrowUp size={16} />
           </Button>
         )}
@@ -149,9 +149,9 @@ export default function Shop() {
     <div className="flex h-full">
       <div className="board min-w-0 flex-1 overflow-y-auto p-5">
         {!list ? (
-          <Empty title="Making your list" />
+          <Empty title="Armando tu lista" />
         ) : list.lines.length === 0 ? (
-          <Empty title="Nothing to buy yet">Parts show up here as your team adds them.</Empty>
+          <Empty title="Aún no hay nada que comprar">Las piezas aparecen aquí a medida que tu equipo las agrega.</Empty>
         ) : (
           <>
             {list.total_high > 0 && (
@@ -160,16 +160,16 @@ export default function Shop() {
                 {list.budget_usd !== null && (
                   <p className={`mt-0.5 font-semibold ${list.total_low > list.budget_usd ? "text-danger" : list.total_high > list.budget_usd ? "text-warn" : "text-ok"}`}>
                     {list.total_low > list.budget_usd
-                      ? `Over your $${list.budget_usd} budget`
+                      ? `Te pasas de tu presupuesto de $${list.budget_usd}`
                       : list.total_high > list.budget_usd
-                        ? `Might go over your $${list.budget_usd} budget, depending on where you buy`
-                        : `Within your $${list.budget_usd} budget`}
+                        ? `Podrías pasarte de tu presupuesto de $${list.budget_usd}, según dónde compres`
+                        : `Dentro de tu presupuesto de $${list.budget_usd}`}
                   </p>
                 )}
                 <p className="max-w-xl text-muted">
-                  For everything below, without shipping, tax or tools.
-                  {list.prices_checked_on && ` Prices were looked up on ${list.prices_checked_on} and change often, so check the store.`}
-                  {list.parts_without_price > 0 && ` ${list.parts_without_price} of them have no price yet.`}
+                  Por todo lo de abajo, sin envío, impuestos ni herramientas.
+                  {list.prices_checked_on && ` Los precios se consultaron el ${list.prices_checked_on} y cambian seguido, así que confirma en la tienda.`}
+                  {list.parts_without_price > 0 && ` ${list.parts_without_price === 1 ? "1 no tiene precio todavía." : `${list.parts_without_price} no tienen precio todavía.`}`}
                 </p>
               </header>
             )}
@@ -180,7 +180,7 @@ export default function Shop() {
             </ul>
             {make.length > 0 && (
               <>
-                <h2 className="mt-6 mb-3 text-[17px] font-semibold">Pieces to make or find</h2>
+                <h2 className="mt-6 mb-3 text-[17px] font-semibold">Piezas para hacer o buscar</h2>
                 <ul className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-4">
                   {make.map((line) => (
                     <Item key={line.catalog_id ?? line.part_ids[0]} line={line} />

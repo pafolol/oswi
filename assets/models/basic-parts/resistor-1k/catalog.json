@@ -1,9 +1,9 @@
 {
   "id": "resistor-1k",
-  "name": "1 kΩ resistor",
+  "name": "Resistencia de 1 kΩ",
   "manufacturer": "Generic",
   "category": "resistor",
-  "description": "Quarter-watt axial resistor, usable as the upper leg of a voltage divider.",
+  "description": "Resistencia axial de un cuarto de watt, útil como la parte de arriba de un divisor de voltaje.",
   "dimensions_mm": [
     10,
     2.5,

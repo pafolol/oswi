@@ -11,7 +11,7 @@ import type { OswiEvent, RoleId, Task } from "../lib/types";
 import { useTurns } from "./Presence";
 import { Button, RoleMark } from "./ui";
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 export const Prose = memo(function Prose({ text }: { text: string }) {
   return (
@@ -25,15 +25,15 @@ export const Prose = memo(function Prose({ text }: { text: string }) {
 
 function made(turn: Turn): string {
   const done = [
-    turn.parts.length && `added ${plural(turn.parts.length, "part")}`,
-    turn.wires && `made ${plural(turn.wires, "connection")}`,
-    !turn.parts.length && turn.moves && `arranged ${plural(turn.moves, "part")}`,
-    turn.files && "wrote the program",
-    turn.compiled === true && "compiled it",
-    turn.compiled === false && "found it doesn’t compile yet",
+    turn.parts.length && `agregó ${plural(turn.parts.length, "pieza", "piezas")}`,
+    turn.wires && `hizo ${plural(turn.wires, "conexión", "conexiones")}`,
+    !turn.parts.length && turn.moves && `acomodó ${plural(turn.moves, "pieza", "piezas")}`,
+    turn.files && "escribió el programa",
+    turn.compiled === true && "lo compiló",
+    turn.compiled === false && "vio que todavía no compila",
   ].filter(Boolean) as string[];
   if (!done.length) return "";
-  const text = done.length > 1 ? `${done.slice(0, -1).join(", ")} and ${done.at(-1)}` : done[0];
+  const text = done.length > 1 ? `${done.slice(0, -1).join(", ")} ${/^i|^hi(?!e)/.test(done.at(-1)!) ? "e" : "y"} ${done.at(-1)}` : done[0];
   return text[0].toUpperCase() + text.slice(1);
 }
 
@@ -87,13 +87,13 @@ function TurnCard({ turn, title, defaultOpen }: { turn: Turn; title: string | nu
               </motion.button>
             ))}
           </AnimatePresence>
-          {turn.parts.length > 6 && <span className="py-0.5 text-[12px] text-muted">+{turn.parts.length - 6} more</span>}
+          {turn.parts.length > 6 && <span className="py-0.5 text-[12px] text-muted">+{turn.parts.length - 6} más</span>}
         </div>
       )}
 
       {turn.done && turn.failed && (
         <p className={`selectable mt-2 break-words ${turn.error === "cancelled" ? "text-muted" : "text-danger"}`}>
-          {turn.error === "cancelled" ? "You stopped this one." : (turn.error ?? "Stopped before finishing.")}
+          {turn.error === "cancelled" ? "Detuviste esta tarea." : (turn.error ?? "Se detuvo antes de terminar.")}
         </p>
       )}
 
@@ -103,7 +103,7 @@ function TurnCard({ turn, title, defaultOpen }: { turn: Turn; title: string | nu
           {turn.report && (
             <>
               <button type="button" onClick={() => setOpen(!expanded)} aria-expanded={expanded} className="mt-1 flex items-center gap-1 font-medium text-accent">
-                {expanded ? "Hide notes" : "Read notes"}
+                {expanded ? "Ocultar notas" : "Ver notas"}
                 <ChevronDown size={14} className={`transition-transform ${expanded ? "rotate-180" : ""}`} />
               </button>
               <AnimatePresence initial={false}>
@@ -128,7 +128,7 @@ function Plan({ tasks }: { tasks: Task[] }) {
   const { run } = useStore.getState();
   return (
     <div className="rounded-2xl bg-raised p-4 shadow-float">
-      <h2 className="text-[16px] font-semibold">Here’s the plan</h2>
+      <h2 className="text-[16px] font-semibold">Este es el plan</h2>
       <ol className="mt-3 space-y-3">
         {tasks.map((t, i) => (
           <motion.li key={t.key} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.08 }} className="flex gap-3">
@@ -141,9 +141,9 @@ function Plan({ tasks }: { tasks: Task[] }) {
         ))}
       </ol>
       <div className="mt-4 flex justify-end gap-2">
-        <Button onClick={() => void run("projects.cancel", { id: projectId })}>Discard</Button>
+        <Button onClick={() => void run("projects.cancel", { id: projectId })}>Descartar</Button>
         <Button variant="primary" onClick={() => void run("projects.approve", { id: projectId })}>
-          Approve and start
+          Aprobar y empezar
         </Button>
       </div>
     </div>
@@ -153,8 +153,8 @@ function Plan({ tasks }: { tasks: Task[] }) {
 function Question({ count }: { count: number }) {
   return (
     <button type="button" onClick={() => useStore.setState({ hiddenPrompt: 0 })} className="w-full rounded-2xl bg-raised p-3 text-left shadow-float ring-2 ring-accent">
-      <span className="block font-semibold">{count === 1 ? "Your team has a question" : `Your team has ${count} questions`}</span>
-      <span className="text-accent">Answer</span>
+      <span className="block font-semibold">{count === 1 ? "Tu equipo tiene una pregunta" : `Tu equipo tiene ${count} preguntas`}</span>
+      <span className="text-accent">Responder</span>
     </button>
   );
 }
@@ -206,12 +206,12 @@ function Composer() {
           }
         }}
         rows={1}
-        aria-label="Describe a change"
-        placeholder={running ? "Your team is working…" : asked ? "Type your answer" : "What should change?"}
+        aria-label="Describe un cambio"
+        placeholder={running ? "Tu equipo está trabajando…" : asked ? "Escribe tu respuesta" : "¿Qué cambiamos?"}
         data-bare
         className="selectable field-sizing-content max-h-40 flex-1 resize-none bg-transparent py-1 outline-none placeholder:text-faint"
       />
-      <Button variant="primary" className="w-8 !px-0" disabled={!text.trim() || running} onClick={() => void send()} aria-label="Send">
+      <Button variant="primary" className="w-8 !px-0" disabled={!text.trim() || running} onClick={() => void send()} aria-label="Enviar">
         <ArrowUp size={16} />
       </Button>
     </div>
@@ -255,7 +255,7 @@ export function Activity() {
             <TurnCard
               key={item.turn.session}
               turn={item.turn}
-              title={tasks.find((t) => t.key === item.turn.task)?.title ?? (item.turn.role === "chief" ? "Planning" : null)}
+              title={tasks.find((t) => t.key === item.turn.task)?.title ?? (item.turn.role === "chief" ? "Planeando" : null)}
               defaultOpen={item.turn.session === lastChief && status !== "executing" && tasks.every((t) => t.status === "proposed" || t.status === "cancelled")}
             />
           ) : item.kind === "question" ? (
@@ -263,31 +263,31 @@ export function Activity() {
           ) : item.kind === "checks" ? (
             <button key={item.seq} type="button" onClick={() => useStore.getState().setView("circuit")} className="flex w-full items-center justify-center gap-2 py-1 text-muted hover:text-ink">
               {item.errors ? <AlertTriangle size={15} className="text-danger" /> : <Check size={15} className="text-ok" />}
-              {item.errors ? `Checks found ${plural(item.errors, "problem")}` : "Automatic checks passed. They don’t test strength or real hardware"}
+              {item.errors ? `Las revisiones encontraron ${plural(item.errors, "problema", "problemas")}` : "Las revisiones automáticas pasaron. No prueban la resistencia ni el hardware real"}
             </button>
           ) : (
             <div key={item.seq} className="rounded-2xl bg-raised p-3 shadow-float ring-2 ring-warn">
-              <p className="font-semibold">{roles[item.role].short} needs your permission</p>
+              <p className="font-semibold">{roles[item.role].short} necesita tu permiso</p>
               <p className="mt-0.5 text-muted">
-                {sentence(item.tool.replace(/^mcp__oswi__/, ""), (item.input ?? {}) as Record<string, unknown>, graph, catalog) === "Working"
-                  ? `It wants to use “${item.tool}”.`
+                {sentence(item.tool.replace(/^mcp__oswi__/, ""), (item.input ?? {}) as Record<string, unknown>, graph, catalog) === "Trabajando"
+                  ? `Quiere usar “${item.tool}”.`
                   : sentence(item.tool.replace(/^mcp__oswi__/, ""), (item.input ?? {}) as Record<string, unknown>, graph, catalog)}
               </p>
               <details className="mt-1 text-[12px] text-muted">
-                <summary className="cursor-pointer">Exact request</summary>
+                <summary className="cursor-pointer">Solicitud exacta</summary>
                 <pre className="selectable mt-1 max-h-32 overflow-auto whitespace-pre-wrap">{JSON.stringify(item.input, null, 2)}</pre>
               </details>
               {item.resolved === null ? (
                 <div className="mt-2 flex justify-end gap-2">
                   <Button variant="secondary" onClick={() => void useStore.getState().run("approvals.resolve", { id: item.id, approved: false })}>
-                    Deny
+                    Denegar
                   </Button>
                   <Button variant="primary" onClick={() => void useStore.getState().run("approvals.resolve", { id: item.id, approved: true })}>
-                    Allow once
+                    Permitir una vez
                   </Button>
                 </div>
               ) : (
-                <p className="mt-1 text-muted">{item.resolved ? "Allowed" : "Denied"}</p>
+                <p className="mt-1 text-muted">{item.resolved ? "Permitido" : "Denegado"}</p>
               )}
             </div>
           ),

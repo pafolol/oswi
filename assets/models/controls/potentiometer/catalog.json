@@ -1,9 +1,9 @@
 {
   "id": "potentiometer",
-  "name": "10 k\u03a9 linear potentiometer",
+  "name": "Potenciómetro lineal de 10 kΩ",
   "manufacturer": "Generic",
   "category": "switch",
-  "description": "Single-gang linear panel potentiometer. Terminal 2 is the wiper.",
+  "description": "Potenciómetro lineal simple para panel. El terminal 2 es el cursor.",
   "dimensions_mm": [
     16,
     24,

@@ -1,9 +1,9 @@
 {
   "id": "speaker",
-  "name": "40 mm miniature loudspeaker",
+  "name": "Bocina en miniatura de 40 mm",
   "manufacturer": "Generic",
   "category": "actuator",
-  "description": "Moving-coil 8 ohm speaker with paper cone, ferrite magnet and two solder eyes.",
+  "description": "Parlante de bobina móvil de 8 ohm con cono de papel, imán de ferrita y dos ojales para soldar.",
   "dimensions_mm": [
     40,
     14.32,

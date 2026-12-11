@@ -1,9 +1,9 @@
 {
   "id": "l298n-driver",
-  "name": "L298N dual H-bridge module",
+  "name": "Módulo doble puente H L298N",
   "manufacturer": "Generic",
   "category": "motor_driver",
-  "description": "Dual H-bridge module with onboard 5 V regulator, screw terminals and independent channel enables.",
+  "description": "Módulo de doble puente H con regulador de 5 V integrado, bornes de tornillo y habilitación independiente por canal.",
   "dimensions_mm": [
     43,
     26,

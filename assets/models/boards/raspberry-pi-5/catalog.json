@@ -3,7 +3,7 @@
   "name": "Raspberry Pi 5",
   "manufacturer": "Raspberry Pi",
   "category": "microcontroller",
-  "description": "Quad-core Linux single-board computer with a 40-pin 3.3 V GPIO header, powered through USB-C (5 V, up to 5 A).",
+  "description": "Computadora de una sola placa con Linux y cuatro núcleos, con conector GPIO de 40 pines a 3.3 V. Se alimenta por USB-C (5 V, hasta 5 A).",
   "dimensions_mm": [
     85.0,
     19.8,

@@ -1,9 +1,9 @@
 {
   "id": "tt-gear-motor",
-  "name": "TT gear motor",
+  "name": "Motor TT con reductora",
   "manufacturer": "Generic",
   "category": "motor",
-  "description": "Yellow plastic DC gear motor, typically 3 to 6 V, with a double-D output shaft.",
+  "description": "Motorreductor de corriente continua de plástico amarillo, normalmente de 3 a 6 V, con eje de doble cara plana.",
   "dimensions_mm": [
     70,
     22.5,

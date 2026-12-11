@@ -26,6 +26,7 @@ LINE = HexColor("#c9ccd8")
 NEW = HexColor("#2f46d8")
 HARDWARE = HexColor("#e07a10")
 PANEL = HexColor("#f3f4f8")
+TIPS = ("Consejo:", "Tip:")
 ISO = (0.72, 0.62, 0.75)
 UNDER = (0.6, -0.72, 0.62)
 COLOURS = {
@@ -36,7 +37,7 @@ COLOURS = {
 
 
 def plain(text):
-    swaps = {"⌀": "Ø", "→": "->", "≈": "about ", "−": "-", "≤": "up to ", "≥": "at least "}
+    swaps = {"⌀": "Ø", "→": "->", "≈": "aprox. ", "−": "-", "≤": "hasta ", "≥": "al menos "}
     for old, new in swaps.items():
         text = text.replace(old, new)
     return text.encode("cp1252", "replace").decode("cp1252")
@@ -179,7 +180,7 @@ class Book:
         c.setFillColor(SOFT)
         c.setFont("Helvetica", 7.5)
         c.drawString(MARGIN, 8 * mm, plain(self.job["footer"])[:140])
-        c.drawRightString(PAGE_W - MARGIN, 8 * mm, f"Page {self.page}")
+        c.drawRightString(PAGE_W - MARGIN, 8 * mm, f"Página {self.page}")
         self.y = PAGE_H - MARGIN
 
     def heading(self, text, step=None):
@@ -328,11 +329,11 @@ class Book:
             self.c.setLineWidth(0.8)
             for a, b in zip(zigzag, zigzag[1:]):
                 self.c.line(*a, *b)
-        names = ["left", "bottom", "back"], ["right", "top", "front"]
+        names = ["izquierda", "inferior", "trasera"], ["derecha", "superior", "frontal"]
         side = names[1 if sign > 0 else 0][axis]
         self.c.setFont("Helvetica-Bold", 9)
         self.c.setFillColor(SOFT)
-        self.c.drawString(MARGIN, self.y - 10, f"Looking straight at the {side} face" + (" (only the end with holes is shown)" if cut is not None else ""))
+        self.c.drawString(MARGIN, self.y - 10, f"Vista de frente de la cara {side}" + (" (solo se muestra el extremo con agujeros)" if cut is not None else ""))
         low = (min(p[0] for p in corners), min(p[1] for p in corners))
         taken = [frame.at(view.flat(m["at"])) for m in marks]
         for index, mark in enumerate(marks):
@@ -375,16 +376,16 @@ class Book:
 def cover(book):
     job = book.job
     book.start()
-    book.text("OSWI build booklet", 10, SOFT, True)
+    book.text("Cuadernillo de armado OSWI", 10, SOFT, True)
     book.y -= 6
     book.text(job["title"], 26, INK, True, gap=10)
     book.drawing([p["id"] for p in job["parts"]], [], 105 * mm, View(ISO))
     if job["dimensions"]:
-        book.table([["Dimension", "Size"]] + job["dimensions"], [90 * mm, 40 * mm])
+        book.table([["Dimensión", "Tamaño"]] + job["dimensions"], [90 * mm, 40 * mm])
     for line in job["summary"]:
         book.text(line, 10)
     book.y -= 4
-    book.text("Before you start", 11, INK, True)
+    book.text("Antes de empezar", 11, INK, True)
     for line in job["limits"]:
         book.text(line, 9, indent=12, bullet="•")
 
@@ -394,8 +395,8 @@ def hardware_page(book):
     if not items:
         return
     book.start()
-    book.heading("Screws and dowels, actual size")
-    book.text("Print this page at 100% (no “fit to page”). Check the bar below measures exactly 100 mm, then lay your hardware on the drawings to match them.", 9, SOFT)
+    book.heading("Tornillos y tarugos, tamaño real")
+    book.text("Imprime esta página al 100% (sin “ajustar a la página”). Revisa que la barra de abajo mida exactamente 100 mm y luego pon tus tornillos y tarugos sobre los dibujos para compararlos.", 9, SOFT)
     y = book.y - 14
     c = book.c
     c.setStrokeColor(INK)
@@ -505,7 +506,7 @@ def step_page(book, index, step):
     if step["kind"] in ("assemble", "cut", "sew", "print", "install", "place"):
         parts_box(book, step)
     if step["tools"]:
-        book.text("You need: " + ", ".join(step["tools"]), 9, SOFT)
+        book.text("Necesitas: " + ", ".join(step["tools"]), 9, SOFT)
     kind = step["kind"]
     if kind == "drill" and step["marks"]:
         faces = {}
@@ -519,21 +520,21 @@ def step_page(book, index, step):
             sign = 1 if mark["at"][axis] >= middle[axis] else -1
             faces.setdefault((mark["part"], axis, sign), []).append(mark)
         for line in step["lines"]:
-            if not line.startswith(" ") and not line.startswith("Tip:"):
+            if not line.startswith(" ") and not line.startswith(TIPS):
                 book.text(line.rstrip(":") + ".", 9.5, gap=2)
         book.y -= 4
         busy = max((len(m) for m in faces.values()), default=0) > 8
         each = (95 if busy else 62) * mm if len(faces) < 3 else 48 * mm
         for (part, axis, sign), marks in faces.items():
             book.face(part, axis, sign, marks, each)
-        rows = [["Hole", "Where to put the centre", "Drill", "Depth"]]
+        rows = [["Agujero", "Dónde poner el centro", "Broca", "Profundidad"]]
         for mark in step["marks"]:
-            where = ", ".join(f"{number(m['mm'])} mm from the {m['edge']}" for m in mark["measures"])
-            depth = "through" if mark["depth_mm"] is None else f"{number(mark['depth_mm'])} mm"
+            where = ", ".join(f"a {number(m['mm'])} mm del {m['edge']}" for m in mark["measures"])
+            depth = "de lado a lado" if mark["depth_mm"] is None else f"{number(mark['depth_mm'])} mm"
             rows.append([mark["number"], where, f"Ø {number(mark['bit_mm'])} mm", depth])
-        book.table(rows, [14 * mm, 112 * mm, 26 * mm, 26 * mm])
+        book.table(rows, [18 * mm, 108 * mm, 26 * mm, 26 * mm])
         for line in step["lines"]:
-            if line.startswith("Tip:"):
+            if line.startswith(TIPS):
                 book.text(line, 9, SOFT)
     else:
         if kind == "wiring":
@@ -548,7 +549,7 @@ def step_page(book, index, step):
                 fasteners = [{**f, "start": [f["start"][k] + offset[k] for k in range(3)]} if moved(f) else f for f in fasteners]
             book.drawing(step["show"], step["lit"], height, View(UNDER if below else ISO), offset, fasteners, below)
             if below:
-                book.text("Seen from underneath. The dashed blue part is on the other side.", 8, SOFT)
+                book.text("Vista desde abajo. La pieza azul punteada está del otro lado.", 8, SOFT)
         if step.get("table"):
             colours = step.get("colours")
             book.table(step["table"], [w * mm for w in step["widths"]], (len(step["widths"]) - 1, colours) if colours else None)
@@ -558,9 +559,9 @@ def step_page(book, index, step):
             else:
                 book.text(line.strip(), 10, indent=12 if line.startswith(" ") else 0)
     if step.get("safety"):
-        book.text("Careful: " + step["safety"], 9.5, HARDWARE, True)
+        book.text("Cuidado: " + step["safety"], 9.5, HARDWARE, True)
     if step.get("done"):
-        book.text("You're done when: " + step["done"], 9.5, SOFT)
+        book.text("Terminaste cuando: " + step["done"], 9.5, SOFT)
 
 
 def shopping_page(book):
@@ -568,15 +569,15 @@ def shopping_page(book):
     if not shop["rows"]:
         return
     book.start()
-    book.heading("Shopping list")
-    book.table([["Qty", "What to buy", "Estimated price"]] + shop["rows"], [16 * mm, 122 * mm, 40 * mm])
+    book.heading("Lista de compras")
+    book.table([["Cant.", "Qué comprar", "Precio estimado"]] + shop["rows"], [16 * mm, 122 * mm, 40 * mm])
     book.text(shop["total"], 12, INK, True)
     book.text(shop["note"], 9, SOFT)
     if book.job["cuts"]:
         book.start()
-        book.heading("Cut list")
-        book.text("Take this page to the store if they cut wood for you.", 9, SOFT)
-        book.table([["Piece", "Qty", "Name", "Size (mm)", "Material"]] + book.job["cuts"], [14 * mm, 12 * mm, 52 * mm, 42 * mm, 58 * mm])
+        book.heading("Lista de cortes")
+        book.text("Lleva esta página a la tienda si ahí te cortan la madera.", 9, SOFT)
+        book.table([["Pieza", "Cant.", "Nombre", "Tamaño (mm)", "Material"]] + book.job["cuts"], [14 * mm, 12 * mm, 52 * mm, 42 * mm, 58 * mm])
 
 
 def main(job_path):

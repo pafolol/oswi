@@ -29,7 +29,7 @@ function Tools() {
     <div className="rounded-2xl bg-active p-3">
       {missing.length > 0 && (
         <>
-          <p className="font-semibold">You’ll need to buy or borrow</p>
+          <p className="font-semibold">Tendrás que comprar o pedir prestado</p>
           <ul className="mt-1 space-y-1">
             {missing.map((m) => (
               <li key={m.name}>
@@ -40,7 +40,7 @@ function Tools() {
         </>
       )}
       <Button className="!px-0 !text-accent" onClick={() => useStore.getState().toggle("workshopOpen")}>
-        {missing.length > 0 ? "Change my tools" : "Tell us what tools you have"}
+        {missing.length > 0 ? "Cambiar mis herramientas" : "Cuéntanos qué herramientas tienes"}
       </Button>
     </div>
   );
@@ -62,7 +62,7 @@ function Fabricate({ step, hole, onHole }: { step: FabStep; hole: number; onHole
       )}
       <List className="space-y-2.5">
         {step.details.map((line, i) => {
-          const numbered = /^\s*(?:Hole|Screw|Bolt) (\d+):/.exec(line);
+          const numbered = /^\s*(?:Hole|Screw|Bolt|Agujero|Tornillo|Perno) (\d+):/.exec(line);
           if (step.phase === "gather")
             return (
               <li key={i}>
@@ -89,13 +89,13 @@ function Fabricate({ step, hole, onHole }: { step: FabStep; hole: number; onHole
       </List>
       {step.safety && <Warning>{step.safety}</Warning>}
       <p className="rounded-2xl bg-active p-3">
-        <span className="block text-[12px] text-muted">You’re done when</span>
+        <span className="block text-[12px] text-muted">Terminas cuando</span>
         {step.done_when}
       </p>
       {step.phase === "gather" && <Tools />}
       {step.phase === "gather" && (
         <Button variant="secondary" onClick={() => useStore.getState().setView("shop")}>
-          Where to buy them
+          Dónde comprarlas
         </Button>
       )}
     </>
@@ -111,7 +111,7 @@ function Instructions({ step, hole, onHole }: { step: Step; hole: number; onHole
   const compiled = useStore((s) => s.snapshot!.events.findLast((e) => e.payload.type === "FirmwareCompiled")?.payload);
   const errors = findings.filter((f) => f.severity === "error");
   const part = (id: string) => graph.parts.find((p) => p.id === id);
-  const name = (id: string) => friendly(part(id)?.name ?? "part");
+  const name = (id: string) => friendly(part(id)?.name ?? "pieza");
   const title = (text: string) => <h2 className="text-[21px] leading-tight font-semibold">{text}</h2>;
 
   switch (step.kind) {
@@ -120,8 +120,8 @@ function Instructions({ step, hole, onHole }: { step: Step; hole: number; onHole
     case "gather":
       return (
         <>
-          {title("Get your parts together")}
-          <p>Here is everything you need. Tick them off as you find or buy them.</p>
+          {title("Reúne tus piezas")}
+          <p>Aquí está todo lo que necesitas. Márcalas a medida que las consigas o las compres.</p>
           <ul className="space-y-2">
             {graph.parts.map((p) => (
               <li key={p.id}>
@@ -134,15 +134,15 @@ function Instructions({ step, hole, onHole }: { step: Step; hole: number; onHole
             ))}
           </ul>
           <Button variant="secondary" onClick={() => useStore.getState().setView("shop")}>
-            Where to buy them
+            Dónde comprarlas
           </Button>
         </>
       );
     case "make":
       return (
         <>
-          {title("Make or find these pieces")}
-          <p>These aren’t in our shop list. Flat plates, walls and brackets you can cut from stiff card, thin wood or plastic, or 3D print. Things like switches or breadboards you buy from an electronics store.</p>
+          {title("Haz o consigue estas piezas")}
+          <p>Estas no están en nuestra lista de la tienda. Las placas planas, las paredes y los soportes los puedes cortar de cartón rígido, madera delgada o plástico, o imprimirlos en 3D. Cosas como interruptores o protoboards se compran en una tienda de electrónica.</p>
           <ul className="space-y-2">
             {step.parts.map((p) => (
               <li key={p.id} className="rounded-2xl bg-active px-3 py-2">
@@ -157,9 +157,9 @@ function Instructions({ step, hole, onHole }: { step: Step; hole: number; onHole
       const component = step.part.catalog_id ? catalog[step.part.catalog_id] : undefined;
       return (
         <>
-          {title(`Put the ${friendly(step.part.name)} in place`)}
+          {title(`Coloca ${friendly(step.part.name)} en su lugar`)}
           {component && <PartPicture catalogId={component.id} className="w-full" />}
-          <p>It goes where it is glowing in the picture. Tape or glue holds it well enough for a first build.</p>
+          <p>Va donde brilla en la imagen. Con cinta o pegamento queda bien sujeta para un primer armado.</p>
           {component && <p className="text-muted">{component.description}</p>}
         </>
       );
@@ -167,22 +167,22 @@ function Instructions({ step, hole, onHole }: { step: Step; hole: number; onHole
     case "install":
       return (
         <>
-          {title(`Add the ${friendly(step.part.name)}`)}
+          {title(`Agrega ${friendly(step.part.name)}`)}
           <p>{step.part.bought?.install}</p>
           <p className="rounded-2xl bg-active p-3">
-            <span className="block text-[12px] text-muted">You buy this one. It’s glowing in the picture.</span>
+            <span className="block text-[12px] text-muted">Esta pieza se compra. Brilla en la imagen.</span>
             {step.part.custom!.size.map((v) => Math.round(v)).join(" × ")} mm
           </p>
           <Button variant="secondary" onClick={() => useStore.getState().setView("shop")}>
-            Where to buy it
+            Dónde comprarla
           </Button>
         </>
       );
     case "check":
       return errors.length && !running ? (
         <>
-          {title("Stop: fix these before wiring")}
-          <Warning>The design has {errors.length === 1 ? "a problem" : `${errors.length} problems`}. Wiring it like this could break parts.</Warning>
+          {title("Alto: corrige esto antes de cablear")}
+          <Warning>El diseño tiene {errors.length === 1 ? "un problema" : `${errors.length} problemas`}. Cablearlo así podría dañar piezas.</Warning>
           <ul className="list-disc space-y-1 pl-5 text-muted">
             {errors.map((f, i) => (
               <li key={i}>{plainFinding(f.message)}</li>
@@ -190,16 +190,16 @@ function Instructions({ step, hole, onHole }: { step: Step; hole: number; onHole
           </ul>
           <Button
             variant="primary"
-            onClick={() => void useStore.getState().run("projects.send", { id: projectId, text: `Fix these wiring problems:\n${errors.map((f) => `- ${f.message}`).join("\n")}` })}
+            onClick={() => void useStore.getState().run("projects.send", { id: projectId, text: `Corrige estos problemas de cableado:\n${errors.map((f) => `- ${f.message}`).join("\n")}` })}
           >
-            Ask the team to fix them
+            Pedir al equipo que los corrija
           </Button>
         </>
       ) : (
         <>
-          {title("Time to connect the wires")}
-          <p>We’ll do one wire at a time. Keep the power off until the very end.</p>
-          <p className="text-muted">The automatic wiring rules found no problems. That is not the same as having tested it for real.</p>
+          {title("Hora de conectar los cables")}
+          <p>Iremos cable por cable. Mantén la energía apagada hasta el final.</p>
+          <p className="text-muted">Las reglas automáticas de cableado no encontraron problemas. Eso no es lo mismo que haberlo probado de verdad.</p>
         </>
       );
     case "wire": {
@@ -210,22 +210,22 @@ function Instructions({ step, hole, onHole }: { step: Step; hole: number; onHole
       });
       return (
         <>
-          {title(`Connect the ${name(from.part)} to the ${name(to.part)}`)}
-          {errors.length > 0 && !running && <Warning>This design still has wiring problems. Don’t switch it on.</Warning>}
+          {title(`Conecta ${name(from.part)} con ${name(to.part)}`)}
+          {errors.length > 0 && !running && <Warning>Este diseño todavía tiene problemas de cableado. No lo enciendas.</Warning>}
           <p className="flex items-center gap-2">
             <span className="h-2 w-10 rounded-full ring-1 ring-line" style={{ background: color }} />
-            Take a {colorName(color)} wire.
+            Toma un cable {colorName(color)}.
           </p>
           <ol className="space-y-3">
             <li>
-              One end goes on the pin marked <Pin>{from.pin}</Pin> on the <b>{name(from.part)}</b>.
+              Un extremo va en el pin marcado <Pin>{from.pin}</Pin> de <b>{name(from.part)}</b>.
             </li>
             <li>
-              The other end goes on the pin marked <Pin>{to.pin}</Pin> on the <b>{name(to.part)}</b>.
+              El otro extremo va en el pin marcado <Pin>{to.pin}</Pin> de <b>{name(to.part)}</b>.
             </li>
           </ol>
-          {step.power && <p className="text-muted">This one brings power, which is why it’s near the end. Leave the batteries out for now.</p>}
-          {unverified && <p className="text-[12.5px] text-muted">We haven’t checked these pin positions against the maker’s documents. Trust the label printed on your part.</p>}
+          {step.power && <p className="text-muted">Este cable lleva energía, por eso va casi al final. Deja las baterías fuera por ahora.</p>}
+          {unverified && <p className="text-[12.5px] text-muted">No hemos verificado la posición de estos pines con los documentos del fabricante. Confía en la etiqueta impresa en tu pieza.</p>}
         </>
       );
     }
@@ -233,11 +233,11 @@ function Instructions({ step, hole, onHole }: { step: Step; hole: number; onHole
       const ok = compiled?.type === "FirmwareCompiled" && compiled.report.ok;
       return (
         <>
-          {title("Give it its program")}
-          <p>{ok ? "Your team wrote the program and it compiles." : "Your team wrote the program, but it hasn’t compiled successfully yet."}</p>
+          {title("Cárgale su programa")}
+          <p>{ok ? "Tu equipo escribió el programa y compila." : "Tu equipo escribió el programa, pero todavía no compila correctamente."}</p>
           <Board />
           <Button variant="secondary" onClick={() => useStore.getState().setView("code")}>
-            Show me the program
+            Ver el programa
           </Button>
         </>
       );
@@ -245,11 +245,11 @@ function Instructions({ step, hole, onHole }: { step: Step; hole: number; onHole
     case "test":
       return (
         <>
-          {title("Switch it on and try it")}
-          <p>Check your wires once more, then add power. If anything gets hot or smells odd, unplug it straight away.</p>
+          {title("Enciéndelo y pruébalo")}
+          <p>Revisa tus cables una vez más y luego dale energía. Si algo se calienta o huele raro, desconéctalo de inmediato.</p>
           {graph.requirements.length > 0 && (
             <>
-              <p>It should do this:</p>
+              <p>Debería hacer esto:</p>
               <ul className="space-y-2">
                 {graph.requirements.map((r) => (
                   <li key={r.id}>
@@ -319,7 +319,7 @@ export default function Guide() {
   const hole = picked.step === all[index]?.id ? picked.hole : 1;
   const pickHole = (n: number) => setPicked({ step: all[index].id, hole: n });
 
-  if (graph.parts.length === 0) return <Empty title="Your build guide isn’t ready yet">It appears once your team has chosen the parts.</Empty>;
+  if (graph.parts.length === 0) return <Empty title="Tu guía de armado aún no está lista">Aparece cuando tu equipo haya elegido las piezas.</Empty>;
 
   const step = all[index];
   return (
@@ -328,11 +328,11 @@ export default function Guide() {
         <div className="px-5 pt-4">
           <div className="flex items-center justify-between gap-2">
             <p className="text-muted">
-              Step {index + 1} of {all.length}
-              {running && ", still changing while your team works"}
+              Paso {index + 1} de {all.length}
+              {running && ", sigue cambiando mientras tu equipo trabaja"}
             </p>
             <Button variant="secondary" onClick={() => useStore.getState().setView("booklet")}>
-              <BookOpen size={15} /> Booklet
+              <BookOpen size={15} /> Cuadernillo
             </Button>
           </div>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-active">
@@ -344,16 +344,16 @@ export default function Guide() {
         </motion.div>
         <div className="flex gap-2 p-4">
           <Button variant="secondary" className="!h-10" disabled={index === 0} onClick={() => go(index - 1)}>
-            <ArrowLeft size={15} /> Back
+            <ArrowLeft size={15} /> Atrás
           </Button>
           <Button variant="primary" className="!h-10 flex-1" disabled={index === all.length - 1} onClick={() => go(index + 1)}>
             {index === all.length - 1 ? (
               <>
-                <Check size={15} /> That’s the last step
+                <Check size={15} /> Es el último paso
               </>
             ) : (
               <>
-                Done, next <ArrowRight size={15} />
+                Listo, siguiente <ArrowRight size={15} />
               </>
             )}
           </Button>

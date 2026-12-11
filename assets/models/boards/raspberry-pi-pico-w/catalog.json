@@ -3,7 +3,7 @@
   "name": "Raspberry Pi Pico W",
   "manufacturer": "Raspberry Pi",
   "category": "microcontroller",
-  "description": "RP2040 microcontroller board with 2.4 GHz Wi-Fi and Bluetooth, 3.3 V logic, powered through VSYS or micro-USB.",
+  "description": "Placa con microcontrolador RP2040, Wi-Fi de 2.4 GHz y Bluetooth, lógica de 3.3 V. Se alimenta por VSYS o por micro-USB.",
   "dimensions_mm": [
     51.0,
     12.0,

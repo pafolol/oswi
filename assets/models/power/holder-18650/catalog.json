@@ -1,9 +1,9 @@
 {
   "id": "holder-18650",
-  "name": "Single 18650 cell holder",
+  "name": "Portapilas para una celda 18650",
   "manufacturer": "Generic",
   "category": "power_source",
-  "description": "Open single-cell holder with axial solder tabs.",
+  "description": "Portapilas abierto para una sola celda, con terminales axiales para soldar.",
   "dimensions_mm": [
     78,
     20,

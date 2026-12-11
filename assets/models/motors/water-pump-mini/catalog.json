@@ -1,9 +1,9 @@
 {
   "id": "water-pump-mini",
-  "name": "Mini submersible DC water pump",
+  "name": "Mini bomba de agua sumergible de CC",
   "manufacturer": "Generic",
   "category": "motor",
-  "description": "Two-wire low-voltage centrifugal pump with axial inlet and radial hose outlet.",
+  "description": "Bomba centrífuga de bajo voltaje con dos cables, entrada axial y salida radial para manguera.",
   "dimensions_mm": [
     46,
     32,

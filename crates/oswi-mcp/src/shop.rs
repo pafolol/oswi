@@ -148,17 +148,17 @@ fn material_lines(graph: &ProductGraph, catalog: &Catalog) -> Vec<Line> {
             continue;
         }
         let detail = match stock.grams {
-            Some(g) => format!("About {g:.0} g if printed solid; one spool is 1 kg."),
-            None => format!("{units} × {:.0} × {:.0} mm, {:.0}% used by your pieces.", stock.length_mm, stock.width_mm, stock.used_percent),
+            Some(g) => format!("Unos {g:.0} g si se imprime macizo; un carrete es de 1 kg."),
+            None => format!("{units} × {:.0} × {:.0} mm, {:.0}% usado por tus piezas.", stock.length_mm, stock.width_mm, stock.used_percent),
         };
         wanted.push((stock.material.clone(), units, detail));
     }
     for need in &plan.hardware {
         let size = pack(&need.material);
-        let detail = if size > 1 { format!("You need {}; sold in packs of {size}.", need.quantity) } else { format!("You need {}.", need.quantity) };
+        let detail = if size > 1 { format!("Necesitas {}; se vende en paquetes de {size}.", need.quantity) } else { format!("Necesitas {}.", need.quantity) };
         wanted.push((need.material.clone(), need.quantity.div_ceil(size), detail));
     }
-    wanted.extend(plan.supplies.iter().map(|s| (s.material.clone(), 1, "One is enough for this project.".to_string())));
+    wanted.extend(plan.supplies.iter().map(|s| (s.material.clone(), 1, "Con uno alcanza para este proyecto.".to_string())));
 
     wanted
         .into_iter()
@@ -196,7 +196,7 @@ fn material_lines(graph: &ProductGraph, catalog: &Catalog) -> Vec<Line> {
 impl ShoppingList {
     pub fn to_csv(&self) -> String {
         use oswi_fabrication::csv_field;
-        let mut out = String::from("Quantity,Item,Price low USD (each),Price high USD (each),Notes\n");
+        let mut out = String::from("Cantidad,Artículo,Precio mínimo USD (c/u),Precio máximo USD (c/u),Notas\n");
         for line in &self.lines {
             let price = |p: Option<f64>| p.map(|v| format!("{v:.2}")).unwrap_or_default();
             out.push_str(&format!(
@@ -208,18 +208,22 @@ impl ShoppingList {
                 csv_field(&line.description)
             ));
         }
-        out.push_str(&format!(",Total,{:.2},{:.2},{}\n", self.total_low, self.total_high, csv_field(&format!("Prices checked {}. No tax or shipping.", self.prices_checked_on))));
+        out.push_str(&format!(",Total,{:.2},{:.2},{}\n", self.total_low, self.total_high, csv_field(&format!("Precios revisados el {}. Sin impuestos ni envío.", self.prices_checked_on))));
         out
     }
 }
 
 pub fn store_url(catalog: &Catalog, catalog_id: &str, store: &str) -> Option<String> {
-    let name = catalog.get(catalog_id).map(|c| c.name.as_str()).or_else(|| catalog.material(catalog_id).map(|m| m.name.as_str()))?;
+    // Material names are Spanish but the stores are US ones, so materials search by their English id.
+    let name = match catalog.get(catalog_id) {
+        Some(c) => c.name.clone(),
+        None => catalog.material(catalog_id)?.id.replace('-', " "),
+    };
     let price = BOOK.parts.get(catalog_id);
     if let Some(source) = price.and_then(|p| p.sources.iter().find(|s| s.store == store)) {
         return source.url.starts_with("https://").then(|| source.url.clone());
     }
-    search_url(price.map_or(name, |p| p.search.as_str()), store)
+    search_url(price.map_or(name.as_str(), |p| p.search.as_str()), store)
 }
 
 pub fn search_url(query: &str, store: &str) -> Option<String> {
@@ -254,5 +258,13 @@ mod tests {
         assert!(store_url(&catalog, "hc-sr04", "Amazon").is_some_and(|u| u.starts_with("https://www.amazon.com/s?k=")));
         assert!(store_url(&catalog, "hc-sr04", "Somewhere").is_none());
         assert!(store_url(&catalog, "../etc", "Amazon").is_none());
+    }
+
+    #[test]
+    fn the_csv_is_in_spanish() {
+        let catalog = Catalog::builtin().expect("catalog");
+        let csv = shopping_list(&ProductGraph::default(), &catalog).to_csv();
+        assert!(csv.starts_with("Cantidad,Artículo,"));
+        assert!(csv.contains("Sin impuestos ni envío."));
     }
 }

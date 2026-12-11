@@ -1,9 +1,9 @@
 {
   "id": "screws-standoffs",
-  "name": "M3 screws and standoffs",
+  "name": "Tornillos y separadores M3",
   "manufacturer": "Generic",
   "category": "mechanical",
-  "description": "Pair of M3 × 8 socket screws with 15 mm female brass hex spacers.",
+  "description": "Par de tornillos allen M3 × 8 con separadores hexagonales hembra de latón de 15 mm.",
   "dimensions_mm": [
     15.54,
     15,

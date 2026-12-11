@@ -1,9 +1,9 @@
 {
   "id": "gps-neo6m",
-  "name": "NEO-6M GPS receiver with patch antenna",
+  "name": "Receptor GPS NEO-6M con antena de parche",
   "manufacturer": "Generic",
   "category": "gnss_receiver",
-  "description": "UART GPS receiver, backup cell and a cabled ceramic patch antenna.",
+  "description": "Receptor GPS por UART, con pila de respaldo y antena cerámica de parche con cable.",
   "dimensions_mm": [
     72.95,
     9.65,

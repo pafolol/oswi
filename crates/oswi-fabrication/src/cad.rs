@@ -62,7 +62,7 @@ pub struct Manifest {
 }
 
 fn home() -> Result<PathBuf> {
-    std::env::var_os("HOME").map(PathBuf::from).context("HOME is not set")
+    std::env::var_os("HOME").map(PathBuf::from).context("no está definida la variable HOME")
 }
 
 pub fn find_cad_python() -> Option<PathBuf> {
@@ -125,8 +125,8 @@ impl Manifest {
             .map(|o| Finding {
                 rule: "cad_overlap".into(),
                 severity: Severity::Error,
-                message: format!("{} and {} occupy the same space ({:.0} mm³).", name(&o.a), name(&o.b), o.volume_mm3),
-                suggestion: "Move or resize one of them, or add a hole where one passes through the other.".into(),
+                message: format!("{} y {} ocupan el mismo espacio ({:.0} mm³).", name(&o.a), name(&o.b), o.volume_mm3),
+                suggestion: "Mueve una de las dos o cambia su tamaño, o agrega un agujero donde una pasa por la otra.".into(),
                 parts: vec![o.a.clone(), o.b.clone()],
             })
             .collect()
@@ -176,7 +176,7 @@ pub async fn booklet(mut job: Value, out: &Path) -> Result<PathBuf> {
     job["out_dir"] = json!(out);
     run_python("booklet.py", job, &out).await.map_err(|error| {
         if format!("{error:#}").contains("No module named 'reportlab'") {
-            anyhow::anyhow!("The booklet needs one more library. Run tools/cad/setup.sh again.")
+            anyhow::anyhow!("Al cuadernillo le falta una librería. Vuelve a ejecutar tools/cad/setup.sh.")
         } else {
             error
         }
@@ -185,10 +185,10 @@ pub async fn booklet(mut job: Value, out: &Path) -> Result<PathBuf> {
 }
 
 async fn run_python(script: &str, input: Value, out: &Path) -> Result<String> {
-    let python = find_cad_python().context("The CAD engine is not installed. Run tools/cad/setup.sh once.")?;
-    let venv = python.parent().and_then(Path::parent).context("unexpected CAD engine location")?;
+    let python = find_cad_python().context("El motor CAD no está instalado. Ejecuta tools/cad/setup.sh una vez.")?;
+    let venv = python.parent().and_then(Path::parent).context("el motor CAD está en una ubicación inesperada")?;
     let interpreter = tokio::fs::canonicalize(&python).await?;
-    let runtime = interpreter.parent().and_then(Path::parent).context("unexpected Python location")?;
+    let runtime = interpreter.parent().and_then(Path::parent).context("Python está en una ubicación inesperada")?;
     let scratch = out.join(".work");
     tokio::fs::create_dir_all(&scratch).await?;
     let worker = scratch.join(script);
@@ -216,25 +216,25 @@ async fn run_python(script: &str, input: Value, out: &Path) -> Result<String> {
         .process_group(0)
         .kill_on_drop(true)
         .spawn()
-        .context("could not start the CAD engine")?;
+        .context("no se pudo iniciar el motor CAD")?;
     let mut group = KillGroup(child.id());
-    let output = tokio::time::timeout(LIMIT, child.wait_with_output()).await.context("the CAD engine took too long")??;
+    let output = tokio::time::timeout(LIMIT, child.wait_with_output()).await.context("el motor CAD tardó demasiado")??;
     group.0 = None;
     let _ = tokio::fs::remove_dir_all(&scratch).await;
     if !output.status.success() {
         let error = String::from_utf8_lossy(&output.stderr).replace(&home.display().to_string(), "~");
         let tail: Vec<&str> = error.lines().rev().take(6).collect();
-        bail!("the CAD engine failed: {}", tail.into_iter().rev().collect::<Vec<_>>().join(" | "));
+        bail!("el motor CAD falló: {}", tail.into_iter().rev().collect::<Vec<_>>().join(" | "));
     }
     let text = String::from_utf8_lossy(&output.stdout);
-    let line = text.lines().rev().find(|l| l.starts_with('{')).context("the CAD engine returned nothing")?;
+    let line = text.lines().rev().find(|l| l.starts_with('{')).context("el motor CAD no devolvió nada")?;
     Ok(line.to_owned())
 }
 
 pub async fn generate(graph: &ProductGraph, catalog: &Catalog, out: &Path, extra: &[(&str, &str, String)]) -> Result<Manifest> {
     let parts = job_parts(graph, catalog);
     if parts.is_empty() {
-        bail!("there are no parts to manufacture yet");
+        bail!("todavía no hay piezas que fabricar");
     }
     let _turn = ONE_AT_A_TIME.acquire().await?;
     let _ = tokio::fs::remove_dir_all(out).await;

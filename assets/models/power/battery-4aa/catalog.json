@@ -1,9 +1,9 @@
 {
   "id": "battery-4aa",
-  "name": "4 × AA battery holder",
+  "name": "Portapilas 4 × AA",
   "manufacturer": "Generic",
   "category": "power_source",
-  "description": "Holds four AA cells in series, about 6 V with alkaline cells.",
+  "description": "Portapilas para cuatro pilas AA en serie, unos 6 V con pilas alcalinas.",
   "dimensions_mm": [
     62,
     18,

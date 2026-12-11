@@ -1,70 +1,79 @@
+import { roles, taskStatusLabel } from "../lib/roles";
 import { useStore } from "../lib/store";
-import type { Payload } from "../lib/types";
+import type { Payload, ProjectStatus } from "../lib/types";
+
+const projectStatus: Record<ProjectStatus, string> = {
+  idle: "en pausa",
+  planning: "planeando",
+  awaiting_approval: "esperando tu visto bueno",
+  executing: "trabajando",
+  failed: "con un fallo",
+};
 
 function summary(p: Payload): string {
   switch (p.type) {
     case "ProjectCreated":
-      return `Project created: ${p.name}`;
+      return `Proyecto creado: ${p.name}`;
     case "ProjectStatusChanged":
-      return `Project is now ${p.status.replace(/_/g, " ")}`;
+      return `El proyecto está ${projectStatus[p.status]}`;
     case "UserMessage":
-      return `You: ${p.text}`;
+      return `Tú: ${p.text}`;
     case "TaskCreated":
-      return `Task ${p.task.key} created: ${p.task.title}`;
+      return `Tarea ${p.task.key} creada: ${p.task.title}`;
     case "TaskStatusChanged":
-      return `Task ${p.key} is ${p.status}`;
+      return `Tarea ${p.key}: ${taskStatusLabel[p.status].toLowerCase()}`;
     case "AgentStarted":
-      return `${p.role} agent started`;
+      return `${roles[p.role].short} empezó a trabajar`;
     case "AgentFinished":
-      return `${p.role} agent ${p.ok ? "finished" : "failed"}`;
+      return `${roles[p.role].short} ${p.ok ? "terminó" : "no pudo terminar"}`;
     case "ComponentAdded":
-      return `Added ${p.part.name} (${p.part.id})`;
+      return `Se agregó ${p.part.name} (${p.part.id})`;
     case "ComponentRemoved":
-      return `Removed ${p.part_id}`;
+      return `Se quitó ${p.part_id}`;
     case "ComponentMoved":
-      return `Moved ${p.part_id} to ${p.position.map((v) => Math.round(v)).join(", ")}`;
+      return `Se movió ${p.part_id} a ${p.position.map((v) => Math.round(v)).join(", ")}`;
     case "WireConnected":
-      return `Connected ${p.wire.from.part} ${p.wire.from.pin} to ${p.wire.to.part} ${p.wire.to.pin}`;
+      return `Se conectó ${p.wire.from.part} ${p.wire.from.pin} con ${p.wire.to.part} ${p.wire.to.pin}`;
     case "WireDisconnected":
-      return `Disconnected wire ${p.wire_id}`;
+      return `Se desconectó el cable ${p.wire_id}`;
     case "FirmwareUpdated":
-      return `Updated ${p.file.path}`;
+      return `Se actualizó ${p.file.path}`;
     case "ValidationCompleted":
-      return `Checks finished with ${p.findings.length} findings`;
+      return `Las revisiones terminaron con ${p.findings.length} ${p.findings.length === 1 ? "hallazgo" : "hallazgos"}`;
     case "ParameterChanged":
-      return `${p.parameter.label} set to ${p.parameter.value} mm`;
+      return `${p.parameter.label} ajustado a ${p.parameter.value} mm`;
     case "PartUpdated":
-      return `Reshaped ${p.part.name} (${p.part.id})`;
+      return `Se remodeló ${p.part.name} (${p.part.id})`;
     case "JointAdded":
-      return `Joined ${p.joint.a} to ${p.joint.b}`;
+      return `Se unió ${p.joint.a} con ${p.joint.b}`;
     case "JointRemoved":
-      return `Removed joint ${p.joint_id}`;
+      return `Se quitó la unión ${p.joint_id}`;
     case "BudgetSet":
-      return `Budget set to $${p.usd}`;
+      return `Presupuesto fijado en $${p.usd}`;
     case "FilesGenerated":
       return p.message;
     case "ShopMessage":
-      return `You asked about shopping: ${p.text}`;
+      return `Preguntaste sobre compras: ${p.text}`;
     case "FirmwareCompiled":
-      return p.report.ok ? "Program compiled" : "Program did not compile";
+      return p.report.ok ? "El programa compiló" : "El programa no compiló";
     case "RequirementAdded":
-      return `Requirement ${p.requirement.id}: ${p.requirement.text}`;
+      return `Requisito ${p.requirement.id}: ${p.requirement.text}`;
     case "AssumptionAdded":
-      return `Assumption: ${p.text}`;
+      return `Suposición: ${p.text}`;
     case "DesignExplained":
-      return `Your team explained the design: ${p.summary}`;
+      return `Tu equipo explicó el diseño: ${p.summary}`;
     case "QuestionAsked":
-      return `Your team asked: ${p.question}`;
+      return `Tu equipo preguntó: ${p.question}`;
     case "AgentMessage":
-      return `${p.role}: ${p.text}`;
+      return `${roles[p.role].short}: ${p.text}`;
     case "ToolCalled":
-      return `${p.role} called ${p.tool}`;
+      return `${roles[p.role].short} usó ${p.tool}`;
     case "ToolCompleted":
-      return p.ok ? "Tool finished" : "Tool failed";
+      return p.ok ? "La herramienta terminó" : "La herramienta falló";
     case "ApprovalRequested":
-      return `${p.role} requested approval for ${p.tool}`;
+      return `${roles[p.role].short} pidió permiso para ${p.tool}`;
     case "ApprovalResolved":
-      return p.approved ? "Approval granted" : "Approval denied";
+      return p.approved ? "Permiso concedido" : "Permiso denegado";
   }
 }
 
@@ -76,11 +85,11 @@ export function HistoryView() {
   const changes = events.filter((e) => !hidden.has(e.payload.type)).reverse();
   return (
     <div className="flex h-full flex-col">
-      <p className="border-b border-line px-4 py-2.5 text-muted">Design revision {revision}. Newest first.</p>
+      <p className="border-b border-line px-4 py-2.5 text-muted">Revisión {revision} del diseño. Lo más reciente primero.</p>
       <ol className="selectable min-h-0 flex-1 overflow-y-auto">
         {changes.map((e) => (
           <li key={e.seq} className="flex gap-4 border-b border-line px-4 py-1.5">
-            <time className="w-16 shrink-0 text-faint tabular-nums">{new Date(e.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</time>
+            <time className="w-16 shrink-0 text-faint tabular-nums">{new Date(e.at).toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</time>
             <span className="w-10 shrink-0 text-faint tabular-nums">r{e.revision}</span>
             <span className="min-w-0 break-words">{summary(e.payload)}</span>
           </li>

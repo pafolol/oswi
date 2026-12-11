@@ -85,7 +85,7 @@ pub fn definitions(role: Role) -> Vec<Value> {
         }), &["name", "shape", "size", "position", "search", "install"])),
         ("ask_user", "Ask the user up to 4 design questions before planning. They see them one at a time as big buttons, and can also type their own answer. After calling it, end your turn without creating tasks; the answers arrive as the next message. You can ask again, up to 3 rounds, if something important is still unclear.", object(json!({
             "questions": { "type": "array", "minItems": 1, "maxItems": 4, "items": object(json!({
-                "question": { "type": "string", "description": "One short question in the user's language." },
+                "question": { "type": "string", "description": "One short question in Spanish." },
                 "options": { "type": "array", "minItems": 2, "maxItems": 4, "items": object(json!({
                     "label": { "type": "string", "description": "A few words." },
                     "detail": { "type": "string", "description": "One short sentence saying what this choice means for the user." }
@@ -93,7 +93,7 @@ pub fn definitions(role: Role) -> Vec<Value> {
                 "multiple": { "type": "boolean", "description": "True when several answers can be picked together." }
             }), &["question", "options"]) }
         }), &["questions"])),
-        ("explain_design", "Tell the user, in plain words and their language, what you are about to design, before creating any task: what it is, how it works, what they will make, what they will buy and what they already have to provide. 3 to 6 short lines, each starting with \"- \". No jargon.", object(json!({ "summary": text }), &["summary"])),
+        ("explain_design", "Tell the user, in plain words and in Spanish, what you are about to design, before creating any task: what it is, how it works, what they will make, what they will buy and what they already have to provide. 3 to 6 short lines, each starting with \"- \". No jargon.", object(json!({ "summary": text }), &["summary"])),
         ("move_component", "Move or rotate a part. Millimetres, Y up; rotation in degrees.", object(json!({
             "part_id": text, "position": vec3, "rotation": vec3
         }), &["part_id", "position"])),
