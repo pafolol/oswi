@@ -45,6 +45,7 @@ function Plain({ fastener, scale }: { fastener: Fastener; scale: number }) {
   const length = fastener.length * scale;
   const radius = (fastener.diameter / 2) * scale;
   const screw = fastener.kind === "screw";
+  const bolt = fastener.kind === "bolt";
   const thread = useMemo(() => {
     if (!screw) return null;
     const from = fastener.length * 0.3;
@@ -59,6 +60,21 @@ function Plain({ fastener, scale }: { fastener: Fastener; scale: number }) {
     return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), points.length, 0.38 * scale, 6);
   }, [screw, fastener.length, radius, scale]);
   const material = <meshStandardMaterial color={screw ? "#b9bec6" : "#c98a3e"} metalness={screw ? 0.9 : 0} roughness={0.35} transparent={!screw} />;
+  if (bolt)
+    return (
+      <group>
+        {[[-2, 4], [fastener.length - 8, 5]].map(([at, tall]) => (
+          <mesh key={at} position={[0, at * scale, 0]}>
+            <cylinderGeometry args={[radius * 1.75, radius * 1.75, tall * scale, 6]} />
+            <meshStandardMaterial color="#aeb4bc" metalness={0.9} roughness={0.35} />
+          </mesh>
+        ))}
+        <mesh position={[0, length / 2, 0]}>
+          <cylinderGeometry args={[radius, radius, length, 20]} />
+          <meshStandardMaterial color="#c3c8cf" metalness={0.9} roughness={0.35} />
+        </mesh>
+      </group>
+    );
   if (!screw)
     return (
       <mesh position={[0, length / 2, 0]} renderOrder={12}>
@@ -199,13 +215,13 @@ function ClearDepth() {
 }
 
 export function Hardware({ fasteners, scale, current }: { fasteners: Fastener[]; scale: number; current: number }) {
-  const screws = fasteners.filter((f) => f.kind === "screw");
+  const screws = fasteners.filter((f) => f.kind !== "dowel");
   const driving = screws.some((f) => f.number === current) ? current : 1;
   return (
     <>
       <ClearDepth />
       {fasteners.map((f) =>
-        f.kind === "screw" ? (
+        f.kind !== "dowel" ? (
           <Screw key={`${f.joint}-${f.number}`} fastener={f} scale={scale} state={f.number === driving ? "driving" : f.number < driving ? "in" : "waiting"} />
         ) : (
           <Dowel key={`${f.joint}-${f.number}`} fastener={f} scale={scale} />

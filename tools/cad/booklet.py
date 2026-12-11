@@ -254,7 +254,7 @@ class Book:
         marks = []
         for f in fasteners:
             direction = f["direction"]
-            if f["kind"] == "screw":
+            if f["kind"] != "dowel":
                 tail = [f["start"][k] - direction[k] * 70 for k in range(3)]
                 tip = [f["start"][k] - direction[k] * 4 for k in range(3)]
             else:
@@ -277,7 +277,7 @@ class Book:
             self.c.setStrokeColor(HARDWARE)
             self.c.setLineWidth(2.6 if f["kind"] == "dowel" else 1.4)
             self.c.line(*a, *b)
-            if f["kind"] == "screw":
+            if f["kind"] != "dowel":
                 angle = math.atan2(b[1] - a[1], b[0] - a[0])
                 for side in (2.6, -2.6):
                     self.c.line(*b, b[0] + 6 * math.cos(angle + side), b[1] + 6 * math.sin(angle + side))
@@ -412,7 +412,7 @@ def hardware_page(book):
         c.setStrokeColor(INK)
         c.setFillColor(PANEL)
         c.setLineWidth(0.8)
-        if item["kind"] == "screw":
+        if item["kind"] != "dowel":
             head = item["head_mm"] / 2 * mm
             deep = (head - radius) * 0.9 + 1.5
             path = c.beginPath()
@@ -443,9 +443,67 @@ def hardware_page(book):
     book.y = y
 
 
+def parts_box(book, step):
+    labels = book.job.get("labels", {})
+    pieces = {}
+    for part in step["lit"]:
+        if part in book.shapes:
+            pieces.setdefault(labels.get(part, part), []).append(part)
+    hardware = {}
+    if step["kind"] == "assemble":
+        for f in step["fasteners"]:
+            hardware.setdefault(f["hardware"], []).append(f)
+    cells = [("piece", key, found) for key, found in list(pieces.items())[:6]]
+    cells += [("hardware", key, found) for key, found in hardware.items()]
+    if not cells:
+        return
+    c = book.c
+    wide, tall = 29 * mm, 31 * mm
+    per_row = int((PAGE_W - 2 * MARGIN) // wide)
+    rows = (len(cells) + per_row - 1) // per_row
+    box_w = min(len(cells), per_row) * wide + 6
+    box_h = rows * tall + 6
+    c.setFillColor(HexColor("#e8f1fb"))
+    c.setStrokeColor(HexColor("#9fc0e8"))
+    c.setLineWidth(1.2)
+    c.roundRect(MARGIN, book.y - box_h, box_w, box_h, 8, fill=1, stroke=1)
+    for i, (kind, key, found) in enumerate(cells):
+        x = MARGIN + 3 + (i % per_row) * wide
+        y = book.y - 3 - (i // per_row + 1) * tall
+        if kind == "piece":
+            view = View(ISO)
+            lines = view.edges([book.shapes[found[0]]])[0]
+            points = [p for line in lines for p in line]
+            stroke(c, Frame(points, (x + 4, y + 11 * mm, wide - 8, tall - 13 * mm)), lines, INK, 0.7)
+            name = f"{key}" if found[0] in labels else book.names.get(found[0], "")
+        else:
+            length = min(wide - 24, max(f["length"] for f in found) * 1.1)
+            middle = y + tall * 0.62
+            left = x + (wide - length) / 2
+            c.setStrokeColor(HARDWARE)
+            c.setLineCap(1)
+            c.setLineWidth(3)
+            c.line(left, middle, left + length, middle)
+            c.setLineWidth(1.6)
+            if found[0]["kind"] != "dowel":
+                c.line(left, middle - 6, left, middle + 6)
+            if found[0]["kind"] == "bolt":
+                c.line(left + length - 5, middle - 5, left + length - 5, middle + 5)
+            name = book.job.get("hardware_names", {}).get(key, key)
+        c.setFillColor(INK)
+        c.setFont("Helvetica-Bold", 14)
+        c.drawString(x + 4, y + 7.5 * mm, f"{len(found)}×")
+        c.setFont("Helvetica-Bold" if len(name) <= 2 else "Helvetica", 11 if len(name) <= 2 else 7)
+        for j, line in enumerate(simpleSplit(plain(name), "Helvetica", 7 if len(name) > 2 else 11, wide - 8)[:2]):
+            c.drawString(x + 4, y + 4.4 * mm - j * 8, line)
+    book.y -= box_h + 8
+
+
 def step_page(book, index, step):
     book.start()
     book.heading(step["title"], step.get("number", index))
+    if step["kind"] in ("assemble", "cut", "sew", "print", "install", "place"):
+        parts_box(book, step)
     if step["tools"]:
         book.text("You need: " + ", ".join(step["tools"]), 9, SOFT)
     kind = step["kind"]
@@ -486,7 +544,7 @@ def step_page(book, index, step):
             height = 110 * mm if kind == "assemble" else 80 * mm
             fasteners = step["fasteners"]
             if offset:
-                moved = lambda f: (f["through"] if f["kind"] == "screw" else None) in step["lit"]
+                moved = lambda f: (f["through"] if f["kind"] != "dowel" else None) in step["lit"]
                 fasteners = [{**f, "start": [f["start"][k] + offset[k] for k in range(3)]} if moved(f) else f for f in fasteners]
             book.drawing(step["show"], step["lit"], height, View(UNDER if below else ISO), offset, fasteners, below)
             if below:

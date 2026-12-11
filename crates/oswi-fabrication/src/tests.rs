@@ -355,3 +355,47 @@ fn a_part_bigger_than_the_printer_is_an_error() {
     assert!(printer([220.0, 220.0, 250.0]).check(&graph, &catalog).iter().any(|f| f.rule == "printer_too_small"));
     assert!(printer([250.0, 220.0, 250.0]).check(&graph, &catalog).is_empty());
 }
+
+#[test]
+fn a_bolted_metal_frame_is_not_described_as_woodwork() {
+    let catalog = Catalog::builtin().unwrap();
+    let mut graph = ProductGraph::default();
+    let tube = |size, position| Solid { material: "steel-tube-25".into(), ..solid(size, position) };
+    graph.apply(&catalog, Patch::AddSolid { name: "Post".into(), solid: tube(["25", "500", "25"], ["0", "0", "0"]) }).unwrap();
+    graph.apply(&catalog, Patch::AddSolid { name: "Rail".into(), solid: tube(["500", "25", "25"], ["237.5", "475", "25"]) }).unwrap();
+    let ids: Vec<String> = graph.parts.iter().map(|p| p.id.clone()).collect();
+    graph.apply(&catalog, Patch::AddJoint { a: ids[0].clone(), b: ids[1].clone(), hardware: Some("bolt-m6-70".into()), count: 1, glue: false }).unwrap();
+
+    let findings = check(&graph, &catalog);
+    assert!(findings.iter().all(|f| f.severity != Severity::Error), "{findings:?}");
+    let plan = plan(&graph, &catalog);
+    let text = serde_json::to_string(&plan.steps).unwrap().to_lowercase();
+    for expected in ["hacksaw", "spanner", "bolt 1:", "6.6 mm"] {
+        assert!(text.contains(expected), "missing {expected}: {text}");
+    }
+    for wrong in ["wood", "sand", "pilot", "screw"] {
+        assert!(!text.contains(wrong), "mentions {wrong}: {text}");
+    }
+    assert!(plan.supplies.iter().all(|s| s.material != "sandpaper" && s.material != "wood-glue"));
+}
+
+#[test]
+fn a_fabric_bag_is_cut_hemmed_and_sewn() {
+    let catalog = Catalog::builtin().unwrap();
+    let mut graph = ProductGraph::default();
+    let cloth = |size, position| Solid { material: "canvas-cotton".into(), ..solid(size, position) };
+    graph.apply(&catalog, Patch::AddSolid { name: "Front".into(), solid: cloth(["350", "400", "1"], ["0", "0", "0"]) }).unwrap();
+    graph.apply(&catalog, Patch::AddSolid { name: "Back".into(), solid: cloth(["350", "400", "1"], ["0", "0", "1"]) }).unwrap();
+    let ids: Vec<String> = graph.parts.iter().map(|p| p.id.clone()).collect();
+    graph.apply(&catalog, Patch::AddJoint { a: ids[0].clone(), b: ids[1].clone(), hardware: None, count: 1, glue: false }).unwrap();
+
+    let plan = plan(&graph, &catalog);
+    let text = serde_json::to_string(&plan.steps).unwrap().to_lowercase();
+    for expected in ["fabric scissors", "hem the front", "sew them together"] {
+        assert!(text.contains(expected), "missing {expected}: {text}");
+    }
+    for wrong in ["wood", "drill", "saw\"", "screw"] {
+        assert!(!text.contains(wrong), "mentions {wrong}: {text}");
+    }
+    assert!(plan.supplies.iter().any(|s| s.material == "thread-heavy"));
+}

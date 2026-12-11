@@ -5,7 +5,7 @@ use oswi_core::{Finding, ProductGraph, Severity};
 use serde::{Deserialize, Serialize};
 use std::path::Path;
 
-pub const TOOLS: [(&str, &str); 7] = [
+pub const TOOLS: [(&str, &str); 12] = [
     ("drill", "Drill"),
     ("saw", "Saw"),
     ("countersink", "Countersink bit"),
@@ -13,6 +13,11 @@ pub const TOOLS: [(&str, &str); 7] = [
     ("square", "Square"),
     ("mallet", "Mallet"),
     ("hole_saw", "Hole saw"),
+    ("hacksaw", "Hacksaw"),
+    ("metal_file", "Metal file"),
+    ("spanner", "Spanner"),
+    ("fabric_scissors", "Fabric scissors"),
+    ("sewing", "Sewing machine or needle"),
 ];
 
 /// What the user owns, so designs and instructions can fit it.
@@ -77,6 +82,21 @@ impl Workshop {
         }
         if !self.has("clamps") && needs(&|t| t == "Clamps or a helper") {
             add("Clamps", "A second person can hold the pieces instead.");
+        }
+        if !self.has("hacksaw") && !self.store_cuts && needs(&|t| t == "Hacksaw") {
+            add("Hacksaw", "Or ask the metal supplier to cut the pieces for you.");
+        }
+        if !self.has("metal_file") && needs(&|t| t == "Metal file") {
+            add("Metal file", "Coarse sandpaper works, more slowly.");
+        }
+        if !self.has("spanner") && needs(&|t| t == "Spanner") {
+            add("Spanner", "Pliers can hold a nut in a pinch.");
+        }
+        if !self.has("fabric_scissors") && needs(&|t| t == "Fabric scissors") {
+            add("Fabric scissors", "Any very sharp scissors will do.");
+        }
+        if !self.has("sewing") && needs(&|t| t == "Sewing machine or needle") {
+            add("Sewing machine or needle", "A tailor or a friend with a machine can sew the seams.");
         }
         if self.printer_bed_mm.is_none() && needs(&|t| t == "3D printer") {
             add("3D printer", "Send the STL files to a print service or a makerspace.");

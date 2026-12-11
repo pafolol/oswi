@@ -427,8 +427,14 @@ impl ProductGraph {
                 {
                     return Err(PatchError::UnknownMaterial(id.clone()));
                 }
-                if hardware.is_none() && !glue {
-                    return Err(PatchError::Invalid("say what holds the joint: hardware, glue, or both".into()));
+                let soft = [&a, &b].iter().any(|id| {
+                    self.part(id)
+                        .and_then(|p| p.solid.as_ref())
+                        .and_then(|s| catalog.material(&s.material))
+                        .is_some_and(|m| m.family == oswi_catalog::Family::Textile)
+                });
+                if hardware.is_none() && !glue && !soft {
+                    return Err(PatchError::Invalid("say what holds the joint: hardware, glue, or both. Only fabric and rope can be sewn or tied without either".into()));
                 }
                 if self.joints.iter().any(|j| (j.a == a && j.b == b) || (j.a == b && j.b == a)) {
                     return Err(PatchError::Invalid("those parts are already joined".into()));
@@ -462,7 +468,11 @@ impl ProductGraph {
         part.position = resolved.position;
         part.rotation = check_vector(solid.rotation)?;
         part.custom = Some(Geometry {
-            shape: if solid.shape == SolidShape::Cylinder { Shape::Cylinder } else { Shape::Box },
+            shape: match solid.shape {
+                SolidShape::Cylinder => Shape::Cylinder,
+                SolidShape::Sling => Shape::Sling,
+                _ => Shape::Box,
+            },
             size: resolved.size,
             color: material.color.clone(),
         });

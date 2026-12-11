@@ -3,7 +3,7 @@ use crate::checks::bounds;
 use crate::fasteners::{self, Box3, Fastener};
 use crate::layout::CutItem;
 use crate::{HardwareNeed, made_parts};
-use oswi_catalog::{Catalog, FastenerKind, Form};
+use oswi_catalog::{Family, Catalog, FastenerKind, Form};
 use oswi_core::graph::Part;
 use oswi_core::ProductGraph;
 use serde::Serialize;
@@ -134,6 +134,10 @@ fn drill_lines(graph: &ProductGraph, catalog: &Catalog, part: &Part, all: &[Fast
     for f in all {
         let Some(drill) = catalog.material(&f.hardware).and_then(|m| m.drilling.as_ref()) else { continue };
         let heading = match f.kind {
+            FastenerKind::Bolt if f.through == part.id || f.into == part.id => {
+                let side = face(f, f.through == part.id);
+                format!("On the {side} face, drill straight through with a {} mm bit", mm(drill.hole_mm))
+            }
             FastenerKind::Screw if f.through == part.id => {
                 let bit = drill.clearance_mm.unwrap_or(drill.diameter_mm);
                 let sink = drill.countersink_mm.map_or(String::new(), |c| format!(", then widen the top of each to {} mm so the screw head sits flush", mm(c)));
@@ -150,8 +154,8 @@ fn drill_lines(graph: &ProductGraph, catalog: &Catalog, part: &Part, all: &[Fast
         let other = if f.through == part.id { &f.into } else { &f.through };
         let other = graph.part(other).map_or(String::new(), |p| format!(" (for the {})", p.name));
         let at = f.meeting_point();
-        let through = f.kind == FastenerKind::Screw;
-        let at = if through { f.start } else { at };
+        let through = f.kind == FastenerKind::Bolt || f.kind == FastenerKind::Screw;
+        let at = if through && f.through == part.id { f.start } else { at };
         let mark = Mark {
             number: 0,
             part: part.id.clone(),
@@ -247,7 +251,9 @@ pub fn steps(
     }
     let all: Vec<String> = made.iter().map(|(p, _)| p.id.clone()).collect();
     let is_printed = |id: &str| made.iter().any(|(p, m)| p.id == id && m.form == Form::Filament);
-    let wood: Vec<String> = all.iter().filter(|id| !is_printed(id)).cloned().collect();
+    let family = |id: &str| made.iter().find(|(p, _)| p.id == id).map(|(_, m)| m.family);
+    let wood: Vec<String> = all.iter().filter(|id| !is_printed(id) && family(id) == Some(Family::Wood)).cloned().collect();
+    let sewn_only = made.iter().all(|(_, m)| m.family == Family::Textile);
     let mut out: Vec<Step> = Vec::new();
     let mut push = |phase, title: String, details: Vec<String>, tools: Vec<String>, parts: &[String], lit: &[String], safety: Option<&str>, done: &str| {
         let id = format!("{phase}-{}", out.len() + 1);
@@ -285,20 +291,86 @@ pub fn steps(
 
     for cut in cuts.iter().filter(|c| !is_printed(&c.parts[0])) {
         let count = if cut.quantity > 1 { format!("{} pieces", cut.quantity) } else { "1 piece".into() };
-        push(
-            "cut",
-            format!("Cut piece {}: {}", cut.label, cut.name),
-            vec![
-                format!("Cut {count} measuring {} × {} mm from {}.", mm(cut.length_mm), mm(cut.width_mm), cut.material_name),
-                format!("Write “{}” on it with pencil, and mark which side is top and which is front. The drilling measurements use those names.", cut.label),
-                "No saw? Many hardware stores will cut sheets to your sizes.".into(),
-            ],
-            tools(&["Tape measure", "Pencil", "Square", "Saw"]),
-            &cut.parts,
-            &cut.parts,
-            Some("Clamp the wood down and keep both hands behind the blade. Wear eye protection."),
-            "Each piece measures within 1 mm of the size above.",
-        );
+        let Some(material) = catalog.material(&cut.material) else { continue };
+        let long = material.form == Form::Board;
+        let size = if long {
+            format!("{count} {} mm long from {}.", mm(cut.length_mm), cut.material_name)
+        } else {
+            format!("{count} measuring {} × {} mm from {}.", mm(cut.length_mm), mm(cut.width_mm), cut.material_name)
+        };
+        let label = &cut.label;
+        let (details, used, safety, done): (Vec<String>, &[&str], &str, &str) = match material.family {
+            Family::Wood => (
+                vec![
+                    format!("Cut {count} measuring {} × {} mm from {}.", mm(cut.length_mm), mm(cut.width_mm), cut.material_name),
+                    format!("Write “{label}” on it with pencil, and mark which side is top and which is front. The drilling measurements use those names."),
+                    "No saw? Many hardware stores will cut sheets to your sizes.".into(),
+                ],
+                &["Tape measure", "Pencil", "Square", "Saw"],
+                "Clamp the wood down and keep both hands behind the blade. Wear eye protection.",
+                "Each piece measures within 1 mm of the size above.",
+            ),
+            Family::Metal => (
+                vec![
+                    format!("Cut {size}"),
+                    "File the cut edges until nothing catches your finger.".into(),
+                    format!("Write “{label}” on it with a marker, and mark which side is top and which is front."),
+                    "No hacksaw? A metal supplier can cut it to length for you.".into(),
+                ],
+                &["Tape measure", "Marker", "Square", "Hacksaw", "Metal file"],
+                "Clamp the metal down. Cut edges are sharp, so wear gloves and eye protection.",
+                "Each piece measures within 1 mm of the size above, with smooth edges.",
+            ),
+            Family::Textile if long => (
+                vec![
+                    format!("Cut {size}"),
+                    "Wrap tape around the spot before cutting so the end doesn't unravel.".into(),
+                    format!("Tie a tag marked “{label}” to it."),
+                ],
+                &["Tape measure", "Fabric scissors", "Tape"],
+                "Cut away from your hands.",
+                "Each length matches the size above and the ends aren't fraying.",
+            ),
+            Family::Textile => (
+                vec![
+                    format!("Draw {size} This is the finished size."),
+                    "Draw a second line 3 cm outside the first one all around, for the hem, and cut along the outer line.".into(),
+                    format!("Pin a paper label marked “{label}” to it."),
+                ],
+                &["Tape measure", "Chalk", "Fabric scissors", "Pins"],
+                "Keep your other hand clear of the scissors.",
+                "Each piece is the finished size plus 3 cm on every side.",
+            ),
+            Family::Plastic => (
+                vec![
+                    format!("Cut {size}"),
+                    "Leave the protective film on while you work. Saw slowly with a fine blade so it doesn't crack.".into(),
+                    format!("Write “{label}” on the film."),
+                ],
+                &["Tape measure", "Marker", "Square", "Saw"],
+                "Clamp it flat on both sides of the cut and wear eye protection.",
+                "Each piece measures within 1 mm of the size above, with no cracks.",
+            ),
+        };
+        push("cut", format!("Cut piece {label}: {}", cut.name), details, tools(used), &cut.parts, &cut.parts, Some(safety), done);
+    }
+
+    for (part, material) in &made {
+        if material.family == Family::Textile && material.form == Form::Sheet {
+            push(
+                "sew",
+                format!("Hem the {}", part.name),
+                vec![
+                    "On each edge, fold 1.5 cm to the back, then fold 1.5 cm again so the raw edge is hidden.".into(),
+                    "Pin it, then sew along the inner fold. Go over each corner twice.".into(),
+                ],
+                tools(&["Sewing machine or needle", "Pins"]),
+                std::slice::from_ref(&part.id),
+                std::slice::from_ref(&part.id),
+                Some("Take each pin out before the needle reaches it."),
+                "All edges are folded in and the stitching has no gaps.",
+            );
+        }
     }
 
     for (part, material) in &made {
@@ -323,7 +395,7 @@ pub fn steps(
 
     let mut drilled: Vec<(String, Vec<Fastener>, Vec<Mark>)> = Vec::new();
     for (part, material) in &made {
-        if material.form == Form::Filament {
+        if material.form == Form::Filament || material.family == Family::Textile {
             continue;
         }
         let mut lines = hole_lines(part);
@@ -336,6 +408,10 @@ pub fn steps(
         if !lines.is_empty() {
             let title = format!("Drill the {}", part.name);
             drilled.push((title.clone(), used, marks));
+            let safety = match material.family {
+                Family::Metal => "Clamp it down, use a drill bit made for metal and wear eye protection. The chips are sharp and hot.",
+                _ => "Put scrap wood underneath and wear eye protection.",
+            };
             push(
                 "drill",
                 title,
@@ -343,7 +419,7 @@ pub fn steps(
                 drill_tools(&drilled_holes, countersunk),
                 std::slice::from_ref(&part.id),
                 std::slice::from_ref(&part.id),
-                Some("Put scrap wood underneath and wear eye protection."),
+                Some(safety),
                 "Every hole is where the list says.",
             );
         }
@@ -362,7 +438,7 @@ pub fn steps(
         );
     }
 
-    if graph.joints.len() > 1 {
+    if graph.joints.len() > 1 && !sewn_only {
         let mut dry = vec!["Hold all the pieces together in the order of the next steps, with no glue or screws.".to_string()];
         if !wood.is_empty() {
             dry.push("Check that you can still reach each screw. If a later part blocks a screw, put that screw in first.".into());
@@ -400,7 +476,8 @@ pub fn steps(
         let moving_name = group_name(graph, moving);
         let fixed_name = group_name(graph, fixed);
         let plastic = moving.iter().chain(fixed).all(|id| is_printed(id));
-        let glue = if plastic { "superglue" } else { "wood glue" };
+        let metal = moving.iter().chain(fixed).any(|id| family(id) == Some(Family::Metal));
+        let glue = if plastic { "superglue" } else if metal { "two-part epoxy glue" } else { "wood glue" };
         let name = |id: &str| graph.part(id).map_or("", |p| p.name.as_str());
         let mut details = Vec::new();
         let mut used: Vec<String> = Vec::new();
@@ -438,13 +515,24 @@ pub fn steps(
                     ));
                     dowelled = true;
                 }
-                Some(FastenerKind::Screw) => screwed.extend(mine.iter().cloned()),
+                Some(FastenerKind::Screw | FastenerKind::Bolt) => screwed.extend(mine.iter().cloned()),
+                None if [&joint.a, &joint.b].iter().any(|id| family(id) == Some(Family::Textile)) => {
+                    let soft = |id: &str| family(id) == Some(Family::Textile);
+                    if soft(&joint.a) && soft(&joint.b) {
+                        details.push(format!("Pin the {} to the {} where they meet, then sew them together with two rows of stitches.", name(&joint.b), name(&joint.a)));
+                        used.extend(tools(&["Sewing machine or needle", "Pins"]));
+                    } else {
+                        let (cloth, solid) = if soft(&joint.a) { (&joint.a, &joint.b) } else { (&joint.b, &joint.a) };
+                        details.push(format!("Wrap the end of the {} around the {}, then sew or knot it back onto itself so it can't slip off.", name(cloth), name(solid)));
+                        used.extend(tools(&["Sewing machine or needle"]));
+                    }
+                }
                 None => {
                     if joint.glue {
                         details.push(if plastic {
                             format!("Put a small drop of superglue where the {} meets the {}. Keep it away from anything that has to move.", name(&joint.a), name(&joint.b))
                         } else {
-                            format!("Spread wood glue where the {} meets the {}.", name(&joint.a), name(&joint.b))
+                            format!("Spread {glue} where the {} meets the {}.", name(&joint.a), name(&joint.b))
                         });
                         used.extend(tools(&[if plastic { "Superglue" } else { "Clamps or a helper" }]));
                     }
@@ -487,6 +575,23 @@ pub fn steps(
                 done.push(&f.joint);
                 let group: Vec<&Fastener> = screwed.iter().filter(|o| o.joint == f.joint).collect();
                 let material = catalog.material(&f.hardware);
+                if f.kind == FastenerKind::Bolt {
+                    details.push(format!(
+                        "Line up the holes in the {} and the {}. Push {} {} ({}) through from the {} face, put a washer and nut on the other side and tighten.",
+                        name(&f.through),
+                        name(&f.into),
+                        group.len(),
+                        if group.len() == 1 { "bolt" } else { "bolts" },
+                        material.map_or_else(String::new, |m| m.name.to_lowercase()),
+                        face(f, true)
+                    ));
+                    for bolt in group {
+                        if let Some(part) = graph.part(&bolt.through) {
+                            details.push(format!("Bolt {}: {}.", bolt.number, from_edges(part, bolt.start, axis_of(bolt))));
+                        }
+                    }
+                    continue;
+                }
                 let pilot = material.and_then(|m| m.drilling.as_ref()).map_or(3.0, |d| d.hole_mm);
                 let through = name(&f.through);
                 details.push(format!(
@@ -507,10 +612,16 @@ pub fn steps(
                     }
                 }
             }
-            if first.direction[1] > 0.5 {
+            if first.direction[1] > 0.5 && first.kind == FastenerKind::Screw {
                 details.push("You drive these from underneath, so rest the work across two chairs or have a helper hold it.".into());
             }
-            used.extend(tools(&["Drill", "Screwdriver bit", "Clamps or a helper", "Square"]));
+            if screwed.iter().any(|f| f.kind == FastenerKind::Screw) {
+                used.extend(tools(&["Screwdriver bit"]));
+            }
+            if screwed.iter().any(|f| f.kind == FastenerKind::Bolt) {
+                used.extend(tools(&["Spanner"]));
+            }
+            used.extend(tools(&["Drill", "Clamps or a helper", "Square"]));
         }
         used.sort();
         used.dedup();
@@ -536,7 +647,13 @@ pub fn steps(
             &shown,
             moving,
             None,
-            if plastic { "The parts are seated and anything meant to move still does." } else { "No gap between the parts, and the corners are square." },
+            if plastic {
+                "The parts are seated and anything meant to move still does."
+            } else if sewn_only {
+                "The seam holds when you pull on it firmly."
+            } else {
+                "No gap between the parts, and the corners are square."
+            },
         );
     }
 
@@ -552,20 +669,15 @@ pub fn steps(
             "The surface is dry and no longer tacky.",
         );
     }
-    push(
-        "check",
-        "Check it before you use it".into(),
-        vec![
-            "Stand it where it will live and push gently from each side.".into(),
-            "Tighten anything that wobbles and should not.".into(),
-            "Add weight gradually. Its strength has not been calculated.".into(),
-        ],
-        Vec::new(),
-        &all,
-        &[],
-        None,
-        "It stands level and does not rock.",
-    );
+    let (checks, passed): (&[&str], &str) = if sewn_only {
+        (&["Pull firmly on every seam and strap.", "Sew again anywhere a stitch has opened.", "Add weight gradually. Its strength has not been calculated."], "No seam opens when you pull it.")
+    } else {
+        (
+            &["Stand it where it will live and push gently from each side.", "Tighten anything that wobbles and should not.", "Add weight gradually. Its strength has not been calculated."],
+            "It stands level and does not rock.",
+        )
+    };
+    push("check", "Check it before you use it".into(), checks.iter().map(|c| c.to_string()).collect(), Vec::new(), &all, &[], None, passed);
     for step in &mut out {
         if step.phase == "drill"
             && let Some((_, fasteners, marks)) = drilled.iter().find(|d| d.0 == step.title)
@@ -586,7 +698,7 @@ pub fn steps(
             step.closes = *closes;
             step.marks = fasteners
                 .iter()
-                .filter(|f| f.kind == FastenerKind::Screw)
+                .filter(|f| f.kind != FastenerKind::Dowel)
                 .filter_map(|f| {
                     let part = graph.part(&f.through)?;
                     let drill = catalog.material(&f.hardware)?.drilling.as_ref()?;

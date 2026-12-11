@@ -160,7 +160,7 @@ export interface Mark {
 export interface Fastener {
   joint: string;
   hardware: string;
-  kind: "screw" | "dowel";
+  kind: "screw" | "dowel" | "bolt";
   number: number;
   through: string;
   into: string;

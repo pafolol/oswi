@@ -14,6 +14,9 @@ def solid_of(part):
     elif shape == "extrusion":
         points = [(float(x), float(y)) for x, y in part["profile"]]
         body = cq.Workplane("XY").polyline(points).close().extrude(sz).translate((0, 0, -sz / 2))
+    elif shape == "sling":
+        curve = cq.Workplane("XY").moveTo(-sx / 2, sy).threePointArc((0, 0), (sx / 2, sy))
+        body = curve.lineTo(sx / 2, sy + 2).threePointArc((0, 2), (-sx / 2, sy + 2)).close().extrude(sz).translate((0, 0, -sz / 2))
     else:
         body = cq.Workplane("XY").box(sx, sy, sz, centered=(True, False, True))
 

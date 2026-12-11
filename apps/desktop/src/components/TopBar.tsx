@@ -1,4 +1,4 @@
-import { Box, ChevronDown, CircuitBoard, Code2, FolderOpen, ListChecks, Scissors, Moon, PanelRight, Plus, Search, ShoppingBag, Square, Sun, Users, Wrench } from "lucide-react";
+import { BookOpen, Box, ChevronDown, CircuitBoard, Code2, FolderOpen, ListChecks, Scissors, Moon, PanelRight, Plus, Search, ShoppingBag, Square, Sun, Users, Wrench } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { kinds } from "../lib/project";
@@ -12,6 +12,7 @@ const product: Tab = { id: "product", label: "Product", icon: Box };
 const shop: Tab = { id: "shop", label: "Shop", icon: ShoppingBag };
 
 const guide: Tab = { id: "guide", label: "Build guide", icon: ListChecks };
+const booklet: Tab = { id: "booklet", label: "Booklet", icon: BookOpen };
 const cuts: Tab = { id: "cuts", label: "Cut list", icon: Scissors };
 const circuit: Tab = { id: "circuit", label: "Circuit", icon: CircuitBoard };
 const team: Tab = { id: "team", label: "Team", icon: Users };
@@ -22,11 +23,12 @@ export function tabsFor(mode: Mode, graph: Graph | undefined): Tab[] {
   const { electronic, made } = graph ? kinds(graph) : { electronic: false, made: false };
   const printedOnly = graph?.parts.every((p) => !p.solid || p.solid.material.startsWith("filament")) ?? false;
   const pieces = printedOnly ? { ...cuts, label: "Parts" } : cuts;
-  if (mode === "simple") return [product, guide, ...(made ? [pieces] : []), shop];
-  return [product, ...(electronic ? [circuit] : []), ...(made ? [pieces] : []), team, ...(electronic ? [code] : []), ...(made ? [files] : []), shop];
+  const manual = graph && graph.parts.length > 0 ? [booklet] : [];
+  if (mode === "simple") return [product, guide, ...manual, ...(made ? [pieces] : []), shop];
+  return [product, ...manual, ...(electronic ? [circuit] : []), ...(made ? [pieces] : []), team, ...(electronic ? [code] : []), ...(made ? [files] : []), shop];
 }
 
-export const allTabs: Tab[] = [product, guide, shop, circuit, cuts, team, code, files];
+export const allTabs: Tab[] = [product, guide, booklet, shop, circuit, cuts, team, code, files];
 
 function ProjectMenu() {
   const projects = useStore((s) => s.projects);

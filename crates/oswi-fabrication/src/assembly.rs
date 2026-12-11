@@ -80,7 +80,7 @@ impl<'a> Planner<'a> {
     fn reachable(&self, cut: &[&Joint], present: &Group) -> bool {
         self.fasteners
             .iter()
-            .filter(|f| f.kind == FastenerKind::Screw && cut.iter().any(|j| j.id == f.joint))
+            .filter(|f| f.kind != FastenerKind::Dowel && cut.iter().any(|j| j.id == f.joint))
             .all(|f| {
                 present
                     .iter()
@@ -92,7 +92,7 @@ impl<'a> Planner<'a> {
 
     fn candidates(&self, members: &Group, joints: &[&'a Joint]) -> Vec<Group> {
         let mut out: Vec<Group> = members.iter().map(|id| Group::from([id.clone()])).collect();
-        let screw = |j: &Joint| self.kind(j) == Some(FastenerKind::Screw);
+        let screw = |j: &Joint| matches!(self.kind(j), Some(FastenerKind::Screw | FastenerKind::Bolt));
         let along = |j: &Joint, axis: usize| {
             self.kind(j) == Some(FastenerKind::Dowel) && pull(self.graph, j, &Group::from([j.a.clone()])).is_some_and(|p| p.0 == axis)
         };

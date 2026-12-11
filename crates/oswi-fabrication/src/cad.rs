@@ -163,6 +163,12 @@ async fn run_worker(parts: Vec<Value>, out: &Path) -> Result<CadReport> {
     Ok(serde_json::from_str(&line)?)
 }
 
+pub fn booklet_key(job: &Value) -> String {
+    let mut hasher = std::collections::hash_map::DefaultHasher::new();
+    (BOOKLET, job.to_string()).hash(&mut hasher);
+    format!("{:016x}", hasher.finish())
+}
+
 pub async fn booklet(mut job: Value, out: &Path) -> Result<PathBuf> {
     let _turn = ONE_AT_A_TIME.acquire().await?;
     tokio::fs::create_dir_all(out).await?;

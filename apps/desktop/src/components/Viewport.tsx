@@ -280,7 +280,7 @@ const VIEW = new THREE.Vector3(0.72, 0.62, 0.75).normalize();
 function fromBelow(step: BuildStep | undefined) {
   const hardware = step?.hardware;
   const first = hardware?.fasteners[0];
-  if (!hardware || !first || hardware.drilling || first.kind !== "screw") return false;
+  if (!hardware || !first || hardware.drilling || first.kind === "dowel") return false;
   return first.direction[1] > 0.5;
 }
 
@@ -301,7 +301,7 @@ function closeUp(parts: Part[], step: BuildStep, hole: number) {
   let view: THREE.Vector3;
   let smallest = 200;
   if (mark) {
-    const screw = hardware.drilling ? undefined : hardware.fasteners.find((f) => f.kind === "screw" && f.number === mark.number);
+    const screw = hardware.drilling ? undefined : hardware.fasteners.find((f) => f.kind !== "dowel" && f.number === mark.number);
     box.expandByPoint(new THREE.Vector3(...mark.at));
     if (screw) box.expandByPoint(new THREE.Vector3(...screw.start).addScaledVector(new THREE.Vector3(...screw.direction), -(screw.length + 14)));
     else for (const m of mark.measures) box.expandByPoint(new THREE.Vector3(...m.from));

@@ -50,6 +50,8 @@ pub enum SolidShape {
     Cylinder,
     Extrusion,
     Shell,
+    /// Hanging cloth: size is [length, depth of the curve, width].
+    Sling,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]

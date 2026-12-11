@@ -14,6 +14,11 @@ const tools: [string, string, string][] = [
   ["square", "Square", "Checks that corners are straight"],
   ["mallet", "Mallet", "A soft hammer"],
   ["hole_saw", "Hole saw", "Cuts big round holes"],
+  ["hacksaw", "Hacksaw", "Cuts metal"],
+  ["metal_file", "Metal file", "Smooths cut metal"],
+  ["spanner", "Spanner", "Tightens nuts and bolts"],
+  ["fabric_scissors", "Fabric scissors", "Cuts cloth cleanly"],
+  ["sewing", "Sewing machine or needle", "Sews seams and hems"],
 ];
 
 function Toggle({ on, label, hint, onClick }: { on: boolean; label: string; hint: string; onClick: () => void }) {

@@ -286,6 +286,7 @@ fn hardware(catalog: &Catalog, plan: &Plan) -> Vec<Value> {
                     ),
                 ),
                 FastenerKind::Dowel => ("dowel", format!("Hole {} mm.", number(drill.hole_mm))),
+                FastenerKind::Bolt => ("bolt", format!("Hole {} mm through both pieces.", number(drill.hole_mm))),
             };
             Some(json!({
                 "kind": kind, "name": material.name, "quantity": quantity, "length_mm": length,
@@ -363,8 +364,12 @@ pub fn booklet_job(title: &str, graph: &ProductGraph, catalog: &Catalog, worksho
         .filter(|c| catalog.material(&c.material).is_some_and(|m| m.form != Form::Filament))
         .map(|c| json!([c.label, c.quantity.to_string(), c.name, format!("{} × {} × {}", number(c.length_mm), number(c.width_mm), number(c.thickness_mm)), c.material_name]))
         .collect();
+    let labels: BTreeMap<&str, &str> = plan.iter().flat_map(|p| &p.cuts).flat_map(|c| c.parts.iter().map(move |id| (id.as_str(), c.label.as_str()))).collect();
+    let hardware_names: BTreeMap<&str, &str> = plan.iter().flat_map(|p| &p.hardware).map(|h| (h.material.as_str(), h.name.as_str())).collect();
     json!({
         "title": title,
+        "labels": labels,
+        "hardware_names": hardware_names,
         "footer": footer,
         "parts": model_parts(graph, catalog),
         "dimensions": dimensions,

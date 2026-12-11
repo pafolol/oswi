@@ -20,11 +20,24 @@ impl Form {
     }
 }
 
+/// What a material behaves like, which decides how it is cut and joined.
+#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum Family {
+    #[default]
+    Wood,
+    Metal,
+    Plastic,
+    Textile,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Material {
     pub id: String,
     pub name: String,
     pub form: Form,
+    #[serde(default)]
+    pub family: Family,
     pub description: String,
     pub color: String,
     #[serde(default)]
@@ -42,6 +55,7 @@ pub struct Material {
 pub enum FastenerKind {
     Screw,
     Dowel,
+    Bolt,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

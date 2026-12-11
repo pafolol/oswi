@@ -16,6 +16,7 @@ const Circuit = lazy(() => import("./views/Circuit"));
 const Team = lazy(() => import("./views/Team"));
 const Firmware = lazy(() => import("./views/Firmware"));
 const Guide = lazy(() => import("./views/Guide"));
+const Booklet = lazy(() => import("./views/Booklet"));
 const Shop = lazy(() => import("./views/Shop"));
 const CutList = lazy(() => import("./views/CutList"));
 const Files = lazy(() => import("./views/Files"));
@@ -27,6 +28,8 @@ function CentralView() {
       return <Product />;
     case "guide":
       return <Guide />;
+    case "booklet":
+      return <Booklet />;
     case "shop":
       return <Shop />;
     case "circuit":

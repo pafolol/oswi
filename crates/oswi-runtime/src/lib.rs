@@ -4,6 +4,8 @@ pub use engine::{Engine, MAX_CONCURRENT_AGENTS};
 pub use oswi_storage::Update;
 
 use anyhow::{Context, Result, bail};
+use base64::Engine as _;
+use base64::engine::general_purpose::STANDARD as BASE64;
 use oswi_catalog::Catalog;
 use oswi_core::{Mode, Patch, ProviderKind, Role};
 use oswi_storage::{ManagedPostgres, Origin, Store};
@@ -147,6 +149,22 @@ impl App {
         if let Some(monitor) = self.monitor.lock().await.take() {
             monitor.stop().await;
         }
+    }
+
+    /// The build booklet for a project, redrawn only when something in it changed.
+    async fn booklet(&self, id: Uuid) -> Result<PathBuf> {
+        let (project, graph, _, _) = self.engine.store.snapshot(id).await?;
+        let workshop = oswi_fabrication::Workshop::load(&oswi_mcp::workshop_file(&self.engine.exports));
+        let job = |date: &str| oswi_mcp::booklet_job(project.name.trim_end_matches(" using"), &graph, &self.engine.catalog, &workshop, date);
+        let key = oswi_fabrication::booklet_key(&job(""));
+        let folder = self.engine.exports.join(format!("{id}-booklet"));
+        let file = folder.join("booklet.pdf");
+        if file.is_file() && tokio::fs::read_to_string(folder.join("key")).await.is_ok_and(|saved| saved == key) {
+            return Ok(file);
+        }
+        let file = oswi_fabrication::booklet(job(&chrono::Local::now().format("%Y-%m-%d").to_string()), &folder).await?;
+        tokio::fs::write(folder.join("key"), key).await?;
+        Ok(file)
     }
 
     pub async fn dispatch(&self, method: &str, input: Value) -> Result<Value> {
@@ -358,17 +376,15 @@ impl App {
             }
             "booklet.open" => {
                 let quiet = input.get("quiet").and_then(Value::as_bool).unwrap_or(false);
-                let by: ById = params(input)?;
-                let (project, graph, _, _) = store.snapshot(by.id).await?;
-                let today = chrono::Local::now().format("%Y-%m-%d").to_string();
-                let workshop = oswi_fabrication::Workshop::load(&oswi_mcp::workshop_file(&self.engine.exports));
-                let job = oswi_mcp::booklet_job(project.name.trim_end_matches(" using"), &graph, &self.engine.catalog, &workshop, &today);
-                let folder = self.engine.exports.join(format!("{}-booklet", by.id));
-                let file = oswi_fabrication::booklet(job, &folder).await?;
+                let file = self.booklet(params::<ById>(input)?.id).await?;
                 if !quiet {
                     std::process::Command::new("/usr/bin/open").arg(&file).spawn().context("could not open the booklet")?;
                 }
                 json!(file.display().to_string())
+            }
+            "booklet.data" => {
+                let file = self.booklet(params::<ById>(input)?.id).await?;
+                json!(BASE64.encode(tokio::fs::read(&file).await?))
             }
             "files.reveal" => {
                 let by: ById = params(input)?;

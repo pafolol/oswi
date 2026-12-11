@@ -20,7 +20,7 @@ pub fn definitions(role: Role) -> Vec<Value> {
     let engineers: Vec<&str> = Role::ALL.iter().filter(|r| r.is_engineer()).map(|r| r.id()).collect();
     let solid = json!({
         "name": text,
-        "shape": { "type": "string", "enum": ["box", "cylinder", "extrusion", "shell"], "description": "shell is a hollow box open at the top, for cases and trays." },
+        "shape": { "type": "string", "enum": ["box", "cylinder", "extrusion", "shell", "sling"], "description": "shell is a hollow box open at the top, for cases and trays. sling is hanging fabric such as a hammock bed: size is [length, how far the middle hangs below the ends, width] and position is its lowest point." },
         "wall": { "type": ["number", "string"], "description": "For shell: wall and floor thickness in mm. Default 2.4." },
         "material": { "type": "string", "description": "A sheet, board or filament id from search_materials." },
         "size": { "type": "array", "items": { "type": ["number", "string"] }, "minItems": 3, "maxItems": 3, "description": "[x, y, z] in mm, each a number or an expression of parameters such as \"width - 2*t\". Cylinder: [diameter, height, diameter]. Extrusion: only z (its length) is used." },
@@ -40,7 +40,7 @@ pub fn definitions(role: Role) -> Vec<Value> {
     update["part_id"] = text.clone();
     let all = [
         ("set_budget", "Record the most the user wants to spend, in US dollars.", object(json!({ "usd": { "type": "number" } }), &["usd"])),
-        ("search_materials", "List the sheets, boards, filaments, screws and supplies that parts can be made from or joined with.", object(json!({}), &[])),
+        ("search_materials", "List every material parts can be made from (wood, metal, fabric, rope, plastic, filament) with its stock size and family, and the screws, bolts and supplies that join them.", object(json!({}), &[])),
         ("set_parameter", "Create or change a named dimension in mm that parts refer to. Changing it regenerates every part that uses it.", object(json!({
             "name": { "type": "string", "description": "lowercase, for example width" }, "label": text, "value": { "type": "number" }, "min": { "type": "number" }, "max": { "type": "number" }
         }), &["name", "value"])),
@@ -75,7 +75,7 @@ pub fn definitions(role: Role) -> Vec<Value> {
             "size": vec3, "position": vec3, "rotation": vec3,
             "color": { "type": "string", "description": "Hex such as #3a3f45" }
         }), &["name", "shape", "size", "position"])),
-        ("add_bought_part", "Add something the user buys ready-made and that OSWI cannot manufacture: fabric, a hammock bed, rope, metal tube, springs, a cushion, wheels, a glass panel. It shows in the 3D model, the shopping list and the build guide. Millimetres; position is the base centre. Use shape sling for hanging cloth such as a hammock bed: size is [length, how far the middle hangs below the ends, width] and position is the lowest point. Never use this for a part that can be cut from wood or 3D printed.", object(json!({
+        ("add_bought_part", "Add something the user buys ready-made because no material in search_materials can make it: springs, wheels, glass, foam, a cushion, a pump, a buckle, a carabiner. It shows in the 3D model, the shopping list and the build guide. Millimetres; position is the base centre. Shape sling draws hanging cloth: size is [length, how far the middle hangs below the ends, width]. Never use this for a part that can be made from a listed material, unless the user asked to buy it.", object(json!({
             "name": text,
             "shape": { "type": "string", "enum": ["box", "cylinder", "sling"] },
             "size": vec3, "position": vec3, "rotation": vec3,

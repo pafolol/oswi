@@ -12,6 +12,7 @@ const TOUCH_MM: f32 = 1.0;
 const DRILL_REACH_MM: f32 = 160.0;
 const DRILL_RADIUS_MM: f32 = 25.0;
 const MIN_BITE_MM: f32 = 10.0;
+const NUT_MM: f32 = 7.0;
 
 #[derive(Debug, Clone, Serialize)]
 pub struct Fastener {
@@ -145,6 +146,20 @@ fn place(joint: &Joint, a: &Part, b: &Part, hardware: &Material, drill: &Drillin
                     "Use a shorter screw.",
                     &[into.0],
                 ));
+            }
+            (thick, length - thick)
+        }
+        FastenerKind::Bolt => {
+            let thick = depth_of(&through.1);
+            let both = thick + depth_of(&into.1);
+            if both + NUT_MM > length {
+                out.findings.push(fail(
+                    "bolt_too_short",
+                    format!("{} is too short to go through {} and {} and still take a nut.", hardware.name, a.name, b.name),
+                    "Use a longer bolt.",
+                    &[a, b],
+                ));
+                return;
             }
             (thick, length - thick)
         }

@@ -1,8 +1,7 @@
-import { AlertTriangle, ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowRight, BookOpen, Check } from "lucide-react";
 import { motion } from "motion/react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Board } from "../components/Board";
-import { BookletButton } from "../components/BookletButton";
 import { PartPicture } from "../components/PartPicture";
 import { Button, Empty } from "../components/ui";
 import Viewport, { type BuildStep } from "../components/Viewport";
@@ -63,7 +62,7 @@ function Fabricate({ step, hole, onHole }: { step: FabStep; hole: number; onHole
       )}
       <List className="space-y-2.5">
         {step.details.map((line, i) => {
-          const numbered = /^\s*(?:Hole|Screw) (\d+):/.exec(line);
+          const numbered = /^\s*(?:Hole|Screw|Bolt) (\d+):/.exec(line);
           if (step.phase === "gather")
             return (
               <li key={i}>
@@ -332,7 +331,9 @@ export default function Guide() {
               Step {index + 1} of {all.length}
               {running && ", still changing while your team works"}
             </p>
-            <BookletButton disabled={running} />
+            <Button variant="secondary" onClick={() => useStore.getState().setView("booklet")}>
+              <BookOpen size={15} /> Booklet
+            </Button>
           </div>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-active">
             <motion.div className="h-full rounded-full bg-accent" animate={{ width: `${((index + 1) / all.length) * 100}%` }} />

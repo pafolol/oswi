@@ -7,7 +7,7 @@ mod layout;
 mod steps;
 mod workshop;
 
-pub use cad::{CadReport, FileEntry, Manifest, Overlap, PartReport, booklet, find_cad_python, fingerprint, generate, job_parts, read_manifest};
+pub use cad::{CadReport, FileEntry, Manifest, Overlap, PartReport, booklet, booklet_key, find_cad_python, fingerprint, generate, job_parts, read_manifest};
 pub use checks::check;
 pub use export::csv_field;
 pub use fasteners::Fastener;
@@ -15,7 +15,7 @@ pub use layout::{CutItem, Piece, Placement, Stock, plan_stock};
 pub use steps::{Mark, Measure, Step, steps};
 pub use workshop::{Missing, TOOLS, Workshop};
 
-use oswi_catalog::{Catalog, Form, Material};
+use oswi_catalog::{Family, Catalog, Form, Material};
 use oswi_core::graph::Part;
 use oswi_core::ProductGraph;
 use serde::Serialize;
@@ -62,12 +62,18 @@ pub fn plan(graph: &ProductGraph, catalog: &Catalog) -> Plan {
     if grommets > 0 {
         *hardware.entry("grommet-60").or_default() += grommets;
     }
-    let wooden = made_parts(graph, catalog).any(|(_, m)| matches!(m.form, Form::Sheet | Form::Board));
+    let uses = |family: Family| made_parts(graph, catalog).any(|(_, m)| m.family == family && matches!(m.form, Form::Sheet | Form::Board));
     let mut supplies: Vec<&str> = Vec::new();
-    if wooden {
+    if uses(Family::Wood) {
         supplies.extend(["sandpaper", "finish-poly"]);
     }
-    let is_wood = |id: &str| made_parts(graph, catalog).any(|(p, m)| p.id == id && m.form != Form::Filament);
+    if uses(Family::Metal) {
+        supplies.push("metal-file");
+    }
+    if uses(Family::Textile) {
+        supplies.push("thread-heavy");
+    }
+    let is_wood = |id: &str| made_parts(graph, catalog).any(|(p, m)| p.id == id && m.family == Family::Wood);
     if graph.joints.iter().any(|j| j.glue && (is_wood(&j.a) || is_wood(&j.b))) {
         supplies.push("wood-glue");
     }

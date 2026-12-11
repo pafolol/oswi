@@ -1,3 +1,4 @@
+use oswi_core::fabrication::SolidShape;
 use crate::made_parts;
 use oswi_catalog::{Catalog, Form, Material, Shape};
 use oswi_core::graph::Part;
@@ -63,6 +64,11 @@ pub fn dimensions(part: &Part, material: &Material) -> [f32; 3] {
     let size = part.resolved.as_ref().map_or([0.0; 3], |r| r.size);
     let mut sorted = size;
     sorted.sort_by(|a, b| b.total_cmp(a));
+    if part.solid.as_ref().is_some_and(|s| s.shape == SolidShape::Sling) {
+        let [length, sag, width] = size;
+        let along = (length + 8.0 * sag * sag / (3.0 * length.max(1.0))).round();
+        return [along, width, material.thickness_mm.unwrap_or(1.0)];
+    }
     match (material.form, material.thickness_mm) {
         (Form::Sheet, Some(t)) => {
             let mut rest = size.to_vec();

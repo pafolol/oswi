@@ -15,6 +15,7 @@ oswi-storage.workspace = true
 oswi-providers.workspace = true
 oswi-mcp.workspace = true
 anyhow.workspace = true
+base64 = "0.22"
 axum.workspace = true
 futures.workspace = true
 serde.workspace = true
