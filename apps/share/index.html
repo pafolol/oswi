@@ -4,91 +4,131 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OSWI</title>
-<meta name="claude:search" content="Landing page de OSWI, una app de macOS donde describes un producto físico y un equipo de agentes de IA diseña su ensamblaje 3D, el circuito, el firmware , la guía de armado y la tienda de piezas. Página oscura con capturas reales de la app, pasos de cómo funciona y el estado del proyecto.">
-<meta name="description" content="Describe un producto. Un equipo de agentes diseña el ensamblaje 3D, el circuito, el firmware y la guía de armado.">
+<meta name="claude:search" content="Landing page de OSWI, una app para Mac y iPhone donde una pandilla de seis mascotas de IA diseña hardware: ensamblaje 3D, circuito, firmware, guía de armado y tienda de piezas, y luego lo ves en tu mesa con realidad aumentada. Página clara y colorida con capturas reales de las dos apps y tarjetas de cada mascota.">
+<meta name="description" content="Describe un producto y una pandilla de IA lo diseña: 3D, circuito, firmware y guía de armado en la Mac, y lo ves en tu mesa con el iPhone.">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE occasion: product landing, confident and precise, hardware-maker tone
-   IDEA a product spec sheet: the real app window is the hero, each section is a "sheet" of the pipeline
-   PICTURE the real 3D pet feeder screenshot in a window frame, then one screenshot per stage
-   COLOUR graphite #1c2430 ground (brand icon), brand blue #5a8ff0, app indigo #4f46e5 accent; white sheets below
-   TYPE Inter Tight 700 display + Inter text
-   LAYOUT laptop: title band across the top, app window full width beneath; stages alternate text/image. Phone: stacked */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10151d);--ink:light-dark(#121722,#e8edf5);--soft:light-dark(#4a5465,#a3aebf);--line:light-dark(#e3e7ee,#263040);--panel:light-dark(#f3f5f9,#161d28);--hero:#1c2430;--hero2:#141a23;--blue:#5a8ff0;--indigo:#4f46e5;--warn:#d97706}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
+/* VOICE everyday and playful, the app's own friendly tone ("la pandilla")
+   IDEA the app's welcome screen grown into a site: the mascots introduce themselves, then show their work
+   PICTURE the six real mascots over the real Mac app + the real redesigned iPhone app
+   COLOUR app palette: white + lavender #f1effd, purple #6d4df2, yellow #ffd23f, coral #f25a6b, ink #16161f (light only, like the iOS app)
+   TYPE Nunito 800-900 (close to SF Rounded used in iOS) + Inter for text
+   LAYOUT hero centered with pets row and devices; team grid; alternating work rows; iPhone band with app-style buttons; steps; FAQ */
+:root{color-scheme:light;--bg:#fff;--ink:#16161f;--soft:#5d5b6e;--lav:#f1effd;--lav2:#e4dffb;--pur:#6d4df2;--yel:#ffd23f;--yel2:#e9b800;--cor:#f25a6b;--cor2:#d43d50;--line:#ebe8f5}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:76px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
 img{max-width:100%;height:auto;display:block}
 a{color:inherit}
-h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
-.wrap{max-width:1240px;margin:0 auto;padding-inline:max(5vw,16px)}
-.band{padding-block:clamp(40px,6vw,88px)}
-nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--hero) 92%,transparent);backdrop-filter:blur(10px);color:#e8edf5}
-nav .wrap{display:flex;align-items:center;gap:20px;min-height:60px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:10px;font:700 19px "Inter Tight",sans-serif;text-decoration:none}
-.brand img{width:30px;height:30px}
-nav .links{display:flex;gap:20px;margin-left:auto;flex-wrap:wrap}
-nav .links a{text-decoration:none;color:#b9c4d6;font-size:15px;padding:8px 0}
-nav .links a:hover{color:#fff}
-.hero{background:linear-gradient(180deg,var(--hero),var(--hero2));color:#e8edf5;padding-bottom:0}
-.hero-top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px 56px;align-items:end}
-.hero h1{font-size:clamp(36px,5vw,58px)}
-.hero h1 span{color:#9fbdf6}
-.lede{font-size:18px;color:#b9c4d6;margin:0 0 20px;max-width:34em}
-.cta{display:flex;gap:12px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:12px;font-weight:600;text-decoration:none;border:1px solid transparent}
-.btn.primary{background:var(--indigo);color:#fff}
-.btn.primary:hover{background:#4338ca}
-.btn.ghost{border-color:#3a4658;color:#e8edf5}
-.btn.ghost:hover{border-color:#5a6b85}
-.btn:focus-visible,nav a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-.window{margin-top:clamp(32px,4vw,56px);border-radius:14px 14px 0 0;overflow:hidden;background:#f2f3f7;box-shadow:0 -1px 0 #ffffff22,0 30px 80px -20px #000a;transform:translateY(0)}
-.window img{width:100%;height:auto}
-.prompt{display:flex;gap:14px;align-items:flex-start;background:#263040;border:1px solid #33405a;border-radius:14px;padding:14px 16px;font-size:15px;color:#dbe3f0}
-.prompt b{display:block;font-size:13px;color:#9fbdf6;font-weight:600;margin-bottom:2px}
-.dot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--blue);margin-top:7px;box-shadow:0 0 0 4px #5a8ff033}
-.team{border-bottom:1px solid var(--line)}
-.team h2,.stages h2,.status h2{font-size:clamp(30px,3.6vw,44px);margin-bottom:12px}
-.intro{color:var(--soft);max-width:40em;margin:0 0 32px;font-size:17px}
-.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:14px}
-.role{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
-.role i{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;color:#fff;font:700 15px "Inter Tight",sans-serif;font-style:normal;margin-bottom:10px}
-.role h3{font-size:18px;margin-bottom:4px}
-.role p{margin:0;color:var(--soft);font-size:15px}
-.stage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center;padding-block:clamp(28px,4vw,48px);border-top:1px solid var(--line)}
-.stage:first-of-type{border-top:0}
-.stage:nth-of-type(even) .shot{order:-1}
-.stage .n{font:600 14px Inter,sans-serif;color:var(--indigo);margin-bottom:8px}
-.stage h3{font-size:clamp(24px,2.6vw,32px);margin-bottom:10px}
-.stage p{color:var(--soft);margin:0 0 10px}
-.stage ul{margin:0;padding-left:1.1em;color:var(--soft)}
-.stage li{margin:4px 0}
-.shot{border-radius:12px;overflow:hidden;border:1px solid var(--line);box-shadow:0 18px 50px -24px #0005;background:#f2f3f7}
-.team-shot{margin-top:24px}
-.status{background:var(--panel);border-block:1px solid var(--line)}
-.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
-.rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.rows li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
-.tag{white-space:nowrap;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;align-self:center}
-.tag.ok{background:color-mix(in srgb,#16a34a 16%,transparent);color:light-dark(#15803d,#4ade80)}
-.tag.mid{background:color-mix(in srgb,var(--warn) 18%,transparent);color:light-dark(#b45309,#fbbf24)}
-.tag.no{background:color-mix(in srgb,var(--soft) 18%,transparent);color:var(--soft)}
-.safe h3{font-size:22px;margin-bottom:10px}
-.safe p{color:var(--soft);margin:0 0 12px}
-.end{background:var(--hero);color:#e8edf5;text-align:left}
-.end .wrap{display:flex;gap:24px 48px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.end h2{font-size:clamp(28px,3.4vw,42px);max-width:16em}
-.end p{color:#b9c4d6;margin:10px 0 0}
-footer{background:var(--hero2);color:#8b97ab;font-size:14px;padding-block:22px}
+h1,h2,h3{font-family:Nunito,ui-rounded,system-ui,sans-serif;font-weight:900;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+.wrap{max-width:1200px;margin:0 auto;padding-inline:max(5vw,16px)}
+.band{padding-block:clamp(56px,8vw,112px)}
+.kicker{font:800 15px Nunito,sans-serif;color:var(--pur);margin-bottom:10px}
+.lead{font-size:19px;color:var(--soft);max-width:36em;margin:14px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 24px;border-radius:16px;font:800 17px Nunito,sans-serif;text-decoration:none;border:0;transition:transform .12s}
+.btn:active{transform:translateY(3px)}
+.btn.p{background:var(--pur);color:#fff;box-shadow:0 4px 0 #4f33c9}
+.btn.s{background:var(--lav);color:var(--ink);box-shadow:0 4px 0 var(--lav2)}
+.btn:focus-visible,nav a:focus-visible,summary:focus-visible{outline:3px solid var(--pur);outline-offset:3px}
+
+/* mascots: the art has no face, the apps draw it on top */
+.pet{position:relative;display:block}
+.pet img{width:100%}
+.pet::before,.pet::after{content:"";position:absolute;top:var(--ey,58%);width:7%;height:11%;background:#16161f;border-radius:50%}
+.pet::before{left:37%}.pet::after{right:37%}
+.pet.chief{--ey:64%}.pet.mechanical{--ey:62%}.pet.firmware{--ey:56%}.pet.electronics{--ey:60%}.pet.quality{--ey:58%}.pet.economist{--ey:56%}
+
+nav{position:sticky;top:0;z-index:10;background:#ffffffe6;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:24px;min-height:64px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font:900 22px Nunito,sans-serif;text-decoration:none;margin-right:auto}
+.brand img{width:32px;height:32px}
+nav .links{display:flex;gap:22px}
+nav .links a{text-decoration:none;color:var(--soft);font-weight:500;font-size:15px;padding:10px 0}
+nav .links a:hover{color:var(--ink)}
+nav .btn{min-height:42px;padding:0 18px;font-size:15px}
+
+.hero{background:linear-gradient(180deg,#fff 0,var(--lav) 100%);text-align:center;padding-bottom:0;overflow:hidden}
+.pets{display:flex;justify-content:center;align-items:flex-end;margin-bottom:22px}
+.pets .pet{width:clamp(58px,9vw,104px);margin:0 -6px}
+.bubble{display:inline-block;background:var(--pur);color:#fff;font:900 clamp(18px,2vw,22px) Nunito,sans-serif;padding:12px 20px;border-radius:20px;transform:rotate(-2deg);box-shadow:0 8px 20px #6d4df233;margin-bottom:18px}
+.hero h1{font-size:clamp(40px,6vw,72px);max-width:12em;margin-inline:auto}
+.hero .lead{margin-inline:auto;text-align:center}
+.hero .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.hero .note{font-size:14px;color:var(--soft);margin-top:14px}
+.devices{position:relative;max-width:1040px;margin:clamp(40px,6vw,72px) auto 0;padding-right:12%}
+.mac .scr{border:10px solid #16171a;border-bottom-width:12px;border-radius:18px 18px 0 0;background:#16171a;overflow:hidden}
+.mac .scr img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top}
+.mac .base{height:16px;margin:0 -5%;background:linear-gradient(#e4e6ea,#9b9ea5);border-radius:0 0 22px 22px}
+.iph{aspect-ratio:1206/2622;border:8px solid #16171a;border-radius:38px;overflow:hidden;background:#fff;box-shadow:0 24px 50px #2a1f6a33;position:relative}
+.iph img{width:100%;height:100%;object-fit:cover}
+.devices .iph{position:absolute;right:0;bottom:-6%;width:24%}
+
+.stats{background:var(--ink);color:#fff}
+.stats .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;padding-block:34px}
+.stats b{display:block;font:900 clamp(30px,3.4vw,42px)/1 Nunito,sans-serif;color:var(--yel)}
+.stats span{color:#c9c6d8;font-size:15px}
+
+.team h2,.work h2,.ios h2,.how h2,.faq h2{font-size:clamp(32px,4vw,48px)}
+.roster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:40px}
+.mate{border-radius:26px;padding:22px 22px 24px;background:var(--c);color:var(--t,#16161f);display:grid;grid-template-columns:96px minmax(0,1fr);gap:4px 18px;align-items:center;box-shadow:0 6px 0 var(--d)}
+.mate .pet{width:96px;grid-row:span 2}
+.mate h3{font-size:24px}
+.mate .role{font:800 14px Nunito,sans-serif;opacity:.75}
+.mate p{grid-column:1/-1;margin:12px 0 0;font-size:15.5px;line-height:1.5}
+
+.row{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,72px);align-items:center;margin-top:clamp(48px,6vw,80px)}
+.row:nth-of-type(even) .shot{order:-1}
+.who{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.who .pet{width:54px}
+.who span{font:800 15px Nunito,sans-serif;color:var(--soft)}
+.row h3{font-size:clamp(26px,2.8vw,34px)}
+.row p{color:var(--soft);margin:12px 0 0}
+.row ul{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.row li{display:flex;gap:10px;align-items:baseline;font-size:16px}
+.row li::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--pur);transform:translateY(-2px)}
+.shot{border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:0 24px 60px -24px #2a1f6a40;background:#f2f3f7}
+.shot img{width:100%}
+
+.ios{background:var(--lav)}
+.ios .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(32px,6vw,88px);align-items:center}
+.ios .phone{max-width:340px;margin-inline:auto;width:100%}
+.ios .phone .iph{width:100%}
+.feat{display:grid;gap:16px;margin-top:30px}
+.fb{display:grid;grid-template-columns:minmax(0,1fr) 84px;align-items:center;gap:14px;border-radius:24px;padding:18px 18px 18px 24px;background:var(--c);color:var(--t,#16161f);box-shadow:0 6px 0 var(--d)}
+.fb h3{font-size:24px}
+.fb p{margin:4px 0 0;font-size:15.5px;line-height:1.45;opacity:.85}
+.fb .pet{width:84px}
+
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:40px}
+.step{background:var(--lav);border-radius:24px;padding:24px}
+.step .n{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--pur);color:#fff;font:900 19px Nunito,sans-serif}
+.step h3{font-size:22px;margin:14px 0 6px}
+.step p{margin:0;color:var(--soft);font-size:15.5px}
+.how .shot{margin-top:28px}
+
+.faq .wrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(28px,5vw,72px)}
+details{border-bottom:1px solid var(--line);padding:18px 0}
+summary{cursor:pointer;font:800 19px Nunito,sans-serif;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:24px;line-height:1;color:var(--pur)}
+details[open] summary::after{content:"–"}
+details p{margin:10px 0 0;color:var(--soft)}
+
+.end{background:var(--pur);color:#fff;text-align:center;overflow:hidden}
+.end h2{font-size:clamp(34px,4.6vw,56px);max-width:14em;margin-inline:auto}
+.end p{color:#e3dcff;font-size:19px;margin:14px auto 0;max-width:32em}
+.end .pets{margin:0 0 26px}
+.end .btn{margin-top:28px;background:var(--yel);color:var(--ink);box-shadow:0 4px 0 var(--yel2)}
+footer{background:var(--ink);color:#a9a6ba;font-size:14px;padding-block:24px}
 footer .wrap{display:flex;gap:12px 24px;flex-wrap:wrap;justify-content:space-between}
-@media(max-width:860px){.hero-top,.grid2{grid-template-columns:minmax(0,1fr)}.stage{grid-template-columns:minmax(0,1fr)}.stage .shot,.stage:nth-of-type(even) .shot{order:-1}}
-@media(max-width:600px){nav .links{display:none}.lede{font-size:17px}}
-@media(prefers-reduced-motion:no-preference){.window{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}@keyframes rise{from{transform:translateY(40px);opacity:0}}}
+
+@media(max-width:900px){.roster{grid-template-columns:repeat(2,minmax(0,1fr))}.ios .wrap,.faq .wrap{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.row{grid-template-columns:minmax(0,1fr)}.row .shot,.row:nth-of-type(even) .shot{order:-1}.stats .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}nav .links{display:none}}
+@media(max-width:560px){.roster{grid-template-columns:minmax(0,1fr)}.devices{padding-right:18%}.devices .iph{width:30%;border-width:5px;border-radius:22px}.mac .scr{border-width:6px}}
+@media(prefers-reduced-motion:no-preference){.hero .pets .pet{animation:hop 2.4s ease-in-out infinite;animation-delay:calc(var(--i)*.18s)}@keyframes hop{0%,70%,100%{transform:translateY(0)}80%{transform:translateY(-12px)}}}
 </style>
 </head>
 <body>
@@ -97,142 +137,184 @@ footer .wrap{display:flex;gap:12px 24px;flex-wrap:wrap;justify-content:space-bet
   <div class="wrap">
     <a class="brand" href="#top"><img src="img/icon.svg" alt="">OSWI</a>
     <div class="links">
-      <a href="#equipo">Equipo</a>
-      <a href="#como-funciona">Cómo funciona</a>
-      <a href="#estado">Estado</a>
+      <a href="#equipo">La pandilla</a>
+      <a href="#trabajo">Qué hace</a>
+      <a href="#iphone">iPhone</a>
+      <a href="#preguntas">Preguntas</a>
     </div>
+    <a class="btn p" href="#como-funciona">Cómo funciona</a>
   </div>
 </nav>
 
 <header class="hero band" id="top">
   <div class="wrap">
-    <div class="hero-top">
-      <div>
-        <h1>Describe un producto. <span>Un equipo de agentes lo diseña.</span></h1>
-      </div>
-      <div>
-        <p class="lede">OSWI es una app para macOS que convierte una idea en un diseño de hardware: ensamblaje 3D, circuito revisado, firmware que compila y una guía de armado paso a paso.</p>
-        <div class="cta">
-          <a class="btn primary" href="#como-funciona">Ver cómo funciona</a>
-          <a class="btn ghost" href="#estado">Estado del proyecto</a>
-        </div>
-      </div>
+    <div class="pets" aria-hidden="true">
+      <span class="pet chief" style="--i:0"><img src="img/pets/chief.webp" alt=""></span>
+      <span class="pet electronics" style="--i:1"><img src="img/pets/electronics.webp" alt=""></span>
+      <span class="pet mechanical" style="--i:2"><img src="img/pets/mechanical.webp" alt=""></span>
+      <span class="pet firmware" style="--i:3"><img src="img/pets/firmware.webp" alt=""></span>
+      <span class="pet quality" style="--i:4"><img src="img/pets/quality.webp" alt=""></span>
+      <span class="pet economist" style="--i:5"><img src="img/pets/economist.webp" alt=""></span>
     </div>
-    <div class="window">
-      <img src="img/producto.jpg" width="1600" height="1000" alt="La app OSWI mostrando el ensamblaje 3D de un rover autónomo con un Arduino Nano, batería de 9 V, ruedas y tres sensores ultrasónicos, con el aviso “No wiring problems found” y las tarjetas de los agentes a la derecha.">
+    <div class="bubble">¡Hola! ¿Qué armamos hoy?</div>
+    <h1>Conoce a tu equipo de ingeniería.</h1>
+    <p class="lead">Describe lo que quieres construir. Seis mascotas de IA lo diseñan en tu Mac: el 3D, el circuito, el código y la guía de armado. Luego lo ves en tu mesa con el iPhone.</p>
+    <div class="cta">
+      <a class="btn p" href="#como-funciona">Ver cómo funciona</a>
+      <a class="btn s" href="#iphone">La app de iPhone</a>
+    </div>
+    <p class="note">Hecho en un hackathon · macOS + iOS</p>
+    <div class="devices">
+      <div class="mac"><div class="scr"><img src="img/producto.jpg" width="1600" height="1000" alt="La app de Mac mostrando el rover autónomo en 3D con el aviso “No wiring problems found” y las tarjetas de cada mascota a la derecha."></div><div class="base"></div></div>
+      <div class="iph"><img src="img/ios.jpg" width="506" height="1100" alt="La app de iPhone: Chief dice “¡Hola! ¿Qué armamos hoy?” y abajo hay botones para escanear un proyecto, ver 74 piezas en 3D y la lupa mágica."></div>
     </div>
   </div>
 </header>
 
+<section class="stats" aria-label="En números">
+  <div class="wrap">
+    <div><b>6</b><span>mascotas en tu equipo</span></div>
+    <div><b>74</b><span>piezas en 3D en el iPhone</span></div>
+    <div><b>31</b><span>conexiones revisadas en el rover de ejemplo</span></div>
+    <div><b>58</b><span>pasos en su guía de armado</span></div>
+  </div>
+</section>
+
 <section class="team band" id="equipo">
   <div class="wrap">
-    <h2>Cada parte del producto tiene su especialista</h2>
-    <p class="intro">Escribes lo que quieres construir, como “un rover que esquive obstáculos, cueste menos de 100 dólares y se arme con piezas fáciles de conseguir”. El agente jefe lo convierte en requisitos y tareas, y el equipo trabaja en paralelo sobre un mismo modelo del producto.</p>
-    <div class="roles">
-      <div class="role"><i style="background:#7c3aed">C</i><h3>Chief</h3><p>Planea, reparte tareas con dependencias y espera tu aprobación en modo colaborativo.</p></div>
-      <div class="role"><i style="background:#e11d48">E</i><h3>Electronics</h3><p>Elige componentes del catálogo, los cablea y pasa las reglas eléctricas.</p></div>
-      <div class="role"><i style="background:#d97706">M</i><h3>Mechanical</h3><p>Diseña la carcasa, soportes y piezas, y las coloca en el ensamblaje 3D.</p></div>
-      <div class="role"><i style="background:#2563eb">F</i><h3>Firmware</h3><p>Escribe el programa para Arduino o ESP32 y lo compila.</p></div>
-      <div class="role"><i style="background:#16a34a">Q</i><h3>Quality</h3><p>Revisa el diseño completo y abre una tarea de corrección si algo falla.</p></div>
+    <div class="kicker">La pandilla</div>
+    <h2>Cada uno sabe hacer una cosa muy bien.</h2>
+    <p class="lead">Trabajan en paralelo sobre el mismo diseño y solo lo cambian con herramientas que se revisan. Tú ves en vivo qué hizo cada uno.</p>
+    <div class="roster">
+      <div class="mate" style="--c:#ece6ff;--d:#d6cbff"><span class="pet chief"><img src="img/pets/chief.webp" alt=""></span><h3>Chief</h3><div class="role">El capitán</div><p>Lee tu idea, la convierte en tareas y las reparte. Si quieres, espera a que apruebes el plan.</p></div>
+      <div class="mate" style="--c:#ffe3e6;--d:#ffc7ce"><span class="pet electronics"><img src="img/pets/electronics.webp" alt=""></span><h3>Electrónica</h3><div class="role">La de los cables</div><p>Elige las piezas, conecta cada pin y pasa las reglas eléctricas antes de dar el visto bueno.</p></div>
+      <div class="mate" style="--c:#fff1d1;--d:#ffe09a"><span class="pet mechanical"><img src="img/pets/mechanical.webp" alt=""></span><h3>Mecánica</h3><div class="role">La del casco</div><p>Diseña el chasis, los soportes y las ruedas, y acomoda todo en el ensamblaje 3D.</p></div>
+      <div class="mate" style="--c:#e0ecff;--d:#c3d8ff"><span class="pet firmware"><img src="img/pets/firmware.webp" alt=""></span><h3>Firmware</h3><div class="role">El de los audífonos</div><p>Escribe el programa para Arduino o ESP32, separado en archivos y con comentarios por pin.</p></div>
+      <div class="mate" style="--c:#dcf5e4;--d:#b8eac8"><span class="pet quality"><img src="img/pets/quality.webp" alt=""></span><h3>Quality</h3><div class="role">El que todo revisa</div><p>Revisa el diseño, el código y el presupuesto. Si algo falla, abre una tarea para corregirlo.</p></div>
+      <div class="mate" style="--c:#ffe1f0;--d:#ffc2df"><span class="pet economist"><img src="img/pets/economist.webp" alt=""></span><h3>Asesor</h3><div class="role">El de las monedas</div><p>Busca cuánto cuesta cada pieza y dónde comprarla, y te responde cuánto vas a gastar.</p></div>
     </div>
-    <div class="shot team-shot"><img src="img/equipo.jpg" width="1600" height="1000" loading="lazy" alt="Pestaña Equipo: las mascotas de Chief, Electronics, Mechanical, Firmware y Quality arriba, y debajo el flujo de tareas del rover, del plan a la revisión final, todas completadas."></div>
   </div>
 </section>
 
-<section class="stages band" id="como-funciona">
+<section class="work band" id="trabajo" style="padding-top:0">
   <div class="wrap">
-    <h2>De una frase a algo que puedes armar</h2>
-    <p class="intro">Los agentes solo cambian el producto con herramientas validadas. Cada cambio queda como una revisión, así que ves en vivo qué hizo cada uno.</p>
+    <div class="kicker">Míralos trabajar</div>
+    <h2>Del “quiero un rover” a algo que puedes armar.</h2>
 
-    <div class="stage">
+    <div class="row">
       <div>
-        <div class="n">1 · Describir</div>
-        <h3>Empiezas con una frase</h3>
-        <p>Escribe qué quieres hacer, elige Claude Code o Codex y decide si revisas el plan antes de que el equipo empiece o lo dejas en piloto automático.</p>
+        <div class="who"><span class="pet chief"><img src="img/pets/chief.webp" alt=""></span><span>Chief reparte el trabajo</span></div>
+        <h3>Un plan que puedes seguir</h3>
+        <p>Tu idea se vuelve tareas con dependencias. En la pestaña Equipo ves quién está trabajando, quién duerme y qué falta.</p>
       </div>
-      <div class="shot"><img src="img/inicio.jpg" width="1600" height="1000" loading="lazy" alt="Pantalla de inicio de OSWI con las cinco mascotas, la pregunta “What do you want to make?”, un cuadro para describir el producto y ejemplos como Obstacle-avoiding rover."></div>
+      <div class="shot"><img src="img/equipo.jpg" width="1600" height="1000" loading="lazy" alt="Pestaña Equipo: las seis mascotas arriba y el flujo de tareas del rover, del plan a la revisión final, todas completadas."></div>
     </div>
 
-    <div class="stage">
+    <div class="row">
       <div>
-        <div class="n">2 · Circuito</div>
-        <h3>Conexiones que puedes leer y que se revisan solas</h3>
-        <p>El circuito se dibuja como un diagrama con pines reales. Al terminar corren las reglas eléctricas; si encuentran un error, crean una tarea para corregirlo.</p>
+        <div class="who"><span class="pet electronics"><img src="img/pets/electronics.webp" alt=""></span><span>Electrónica conecta</span></div>
+        <h3>Un circuito que se revisa solo</h3>
+        <p>Cada pieza con sus pines reales y cada cable con su color. Al terminar corren las reglas eléctricas.</p>
+        <ul><li>Arduino, ESP32, sensores, motores y más</li><li>Si hay un error, se crea una tarea para corregirlo</li></ul>
       </div>
-      <div class="shot"><img src="img/circuito.jpg" width="1600" height="1000" loading="lazy" alt="Vista de circuito del rover: Arduino Nano, driver de motores, dos motores, tres sensores ultrasónicos, baterías e interruptores, con todos los cables por pin y el aviso “No wiring problems found”."></div>
+      <div class="shot"><img src="img/circuito.jpg" width="1600" height="1000" loading="lazy" alt="Vista de circuito del rover: Arduino Nano, driver de motores, dos motores, tres sensores ultrasónicos, baterías e interruptores, con el aviso “No wiring problems found”."></div>
     </div>
 
-    <div class="stage">
+    <div class="row">
       <div>
-        <div class="n">3 · Firmware</div>
-        <h3>Código organizado y listo para compilar</h3>
-        <p>El agente de firmware escribe el programa en varios archivos, con la configuración aparte y comentarios por pin. Con un botón lo compilas con arduino-cli y encuentras errores antes de cargarlo a la placa.</p>
-        <ul><li>Arduino Uno, Nano y ESP32</li><li>Ves el uso de memoria al compilar</li></ul>
+        <div class="who"><span class="pet firmware"><img src="img/pets/firmware.webp" alt=""></span><span>Firmware programa</span></div>
+        <h3>Código ordenado, listo para compilar</h3>
+        <p>Configuración aparte, un archivo por módulo y comentarios que te dicen qué pin es qué. Lo compilas con un botón para encontrar errores antes de cargarlo a la placa.</p>
       </div>
-      <div class="shot"><img src="img/codigo.jpg" width="1600" height="1000" loading="lazy" alt="Vista de código del rover: pestañas config.h, sonar.h, sonar.cpp, rover.ino y README, con la máquina de estados del rover y el botón Compile."></div>
+      <div class="shot"><img src="img/codigo.jpg" width="1600" height="1000" loading="lazy" alt="Vista de código del rover con los archivos config.h, sonar.h, sonar.cpp, rover.ino y README, y el botón Compile."></div>
     </div>
 
-    <div class="stage">
+    <div class="row">
       <div>
-        <div class="n">4 · Armado</div>
-        <h3>Una guía paso a paso, cable por cable</h3>
-        <p>Primero juntas las piezas con una lista para palomear. Después, la guía te dice qué cable tomar y en qué pin va cada extremo, con el modelo 3D al lado. Si el diseño aún tiene problemas, te lo advierte antes de encenderlo.</p>
+        <div class="who"><span class="pet mechanical"><img src="img/pets/mechanical.webp" alt=""></span><span>Mecánica acomoda las piezas</span></div>
+        <h3>Ármalo paso a paso</h3>
+        <p>Primero juntas las piezas con una lista para palomear. Después, cada paso te dice qué cable va en qué pin, con el modelo 3D al lado.</p>
       </div>
-      <div class="shot"><img src="img/guia.jpg" width="1600" height="1000" loading="lazy" alt="Guía de armado del rover en el paso 1 de 58: lista de piezas para palomear (Arduino Nano, driver, motores, sensores, baterías) junto al modelo 3D."></div>
+      <div class="shot"><img src="img/guia.jpg" width="1600" height="1000" loading="lazy" alt="Guía de armado del rover, paso 1 de 58: lista de piezas para palomear junto al modelo 3D."></div>
     </div>
 
-    <div class="stage">
+    <div class="row">
       <div>
-        <div class="n">5 · Tienda</div>
-        <h3>Qué comprar y cuánto cuesta</h3>
-        <p>La tienda lista cada pieza con un rango de precio y enlaces a varias tiendas. El asesor de compras responde preguntas como cuál es el total o qué pieza es la más cara.</p>
-        <p>Los precios son aproximados y se consultan en el momento; revisa la tienda antes de comprar.</p>
+        <div class="who"><span class="pet economist"><img src="img/pets/economist.webp" alt=""></span><span>El asesor hace cuentas</span></div>
+        <h3>Sabes cuánto cuesta antes de comprar</h3>
+        <p>Cada pieza con su rango de precio y enlaces a varias tiendas. Pregúntale al asesor cuánto sale todo o cómo hacerlo más barato.</p>
+        <ul><li>El rover de ejemplo sale entre $43 y $78</li><li>Los precios son aproximados; revisa la tienda</li></ul>
       </div>
-      <div class="shot"><img src="img/tienda.jpg" width="1600" height="1000" loading="lazy" alt="Tienda del rover con un total de 43 a 78 dólares: Arduino Nano, driver de motores, motores, sensores ultrasónicos, baterías e interruptores con precios por tienda, y el asesor de compras a la derecha."></div>
+      <div class="shot"><img src="img/tienda.jpg" width="1600" height="1000" loading="lazy" alt="Tienda del rover con un total de 43 a 78 dólares, tarjetas de cada pieza con precios por tienda y el asesor de compras a la derecha."></div>
     </div>
   </div>
 </section>
 
-<section class="status band" id="estado">
-  <div class="wrap grid2">
+<section class="ios band" id="iphone">
+  <div class="wrap">
+    <div class="phone"><div class="iph"><img src="img/ios.jpg" width="506" height="1100" loading="lazy" alt="Pantalla de inicio de la app de iPhone con Chief saludando y botones de colores con las mascotas."></div></div>
     <div>
-      <h2>Dónde está hoy</h2>
-      <p class="intro">OSWI está en desarrollo. Esto es lo que funciona y lo que falta.</p>
-      <ul class="rows">
-        <li><span>Agentes reales (Claude Code y Codex), en vivo</span><span class="tag ok">Listo</span></li>
-        <li><span>Modelo del producto con revisiones y eventos</span><span class="tag ok">Listo</span></li>
-        <li><span>Cableado, vista de circuito y reglas eléctricas</span><span class="tag ok">Listo</span></li>
-        <li><span>Compilación de firmware</span><span class="tag ok">Listo</span></li>
-        <li><span>Modo sencillo: guía de armado y tienda</span><span class="tag ok">Listo</span></li>
-        <li><span>Catálogo de componentes y ensamblaje 3D</span><span class="tag mid">En curso</span></li>
-        <li><span>Cargar el firmware a una placa conectada</span><span class="tag mid">Siguiente</span></li>
-        <li><span>Simulación</span><span class="tag no">Pendiente</span></li>
-        <li><span>Lista de materiales con proveedores</span><span class="tag no">Pendiente</span></li>
-      </ul>
+      <div class="kicker">La app de iPhone</div>
+      <h2>Y luego, míralo en tu mesa.</h2>
+      <p class="lead">La pandilla también vive en tu iPhone. Abre cualquier diseño en realidad aumentada, a tamaño real.</p>
+      <div class="feat">
+        <div class="fb" style="--c:var(--yel);--d:var(--yel2)"><div><h3>Escanear proyecto</h3><p>Apunta al QR de un diseño y aparece en tu mesa, armado y a escala.</p></div><span class="pet mechanical"><img src="img/pets/mechanical.webp" alt=""></span></div>
+        <div class="fb" style="--c:var(--lav2);--d:#cfc6f7"><div><h3>74 piezas en 3D</h3><p>Pon cualquier pieza del catálogo frente a ti, gírala y mira sus medidas reales.</p></div><span class="pet firmware"><img src="img/pets/firmware.webp" alt=""></span></div>
+        <div class="fb" style="--c:var(--cor);--d:var(--cor2);--t:#fff"><div><h3>Lupa mágica</h3><p>Tómale foto a una placa y te dice qué es cada componente, con un consejo para usarlo.</p></div><span class="pet electronics"><img src="img/pets/electronics.webp" alt=""></span></div>
+      </div>
     </div>
-    <div class="safe">
-      <h3>Los agentes no tocan tu máquina</h3>
-      <p>Claude Code corre sin herramientas integradas y Codex con un sandbox de solo lectura. Solo pueden cambiar el proyecto a través de las herramientas de OSWI, y cada rol tiene las suyas, revisadas en el servidor.</p>
-      <p>El servidor de herramientas escucha solo en tu equipo, exige un token por sesión que se revoca al terminar y rechaza peticiones que vienen de un navegador.</p>
-      <div class="prompt"><span class="dot"></span><div><b>Ejemplo de pedido</b>Un rover autónomo que esquive obstáculos, cueste menos de 100 dólares y se arme con piezas fáciles de conseguir.</div></div>
+  </div>
+</section>
+
+<section class="how band" id="como-funciona">
+  <div class="wrap">
+    <div class="kicker">Cómo funciona</div>
+    <h2>Tres pasos. Tú solo escribes el primero.</h2>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><h3>Describe tu idea</h3><p>“Un rover que esquive obstáculos, cueste menos de $100 y se arme con piezas fáciles de conseguir.” Elige Claude Code o Codex, y si quieres revisar el plan o dejarlo en piloto automático.</p></div>
+      <div class="step"><span class="n">2</span><h3>La pandilla lo diseña</h3><p>Chief reparte el trabajo y cada mascota hace su parte en vivo. Si las reglas encuentran un error, se corrige solo.</p></div>
+      <div class="step"><span class="n">3</span><h3>Míralo y ármalo</h3><p>Compártelo con un QR para verlo en tu mesa con el iPhone, compra las piezas y sigue la guía paso a paso.</p></div>
+    </div>
+    <div class="shot"><img src="img/inicio.jpg" width="1600" height="1000" loading="lazy" alt="Pantalla de inicio de la app de Mac: las mascotas arriba, la pregunta “What do you want to make?”, el cuadro para describir el producto y ejemplos."></div>
+  </div>
+</section>
+
+<section class="faq band" id="preguntas" style="padding-top:0">
+  <div class="wrap">
+    <div>
+      <div class="kicker">Preguntas</div>
+      <h2>Lo que nos preguntan.</h2>
+    </div>
+    <div>
+      <details open><summary>¿Necesito saber electrónica?</summary><p>No. La guía de armado te dice qué cable va en qué pin, y la lupa mágica te explica cada componente. Si ya sabes, puedes revisar el circuito y el código completos en el modo avanzado.</p></details>
+      <details><summary>¿Los agentes pueden tocar mi computadora?</summary><p>No. Claude Code corre sin herramientas integradas y Codex con un sandbox de solo lectura. Solo cambian tu proyecto a través de las herramientas de OSWI, y cada mascota tiene solo las suyas.</p></details>
+      <details><summary>¿Ya se puede cargar el programa a la placa?</summary><p>Todavía no. Hoy el código se escribe y se compila; cargarlo a una placa conectada es lo siguiente que vamos a hacer.</p></details>
+      <details><summary>¿Los precios de la tienda son exactos?</summary><p>Son aproximados y se consultan al momento. No incluyen envío, impuestos, cables ni herramientas, así que revisa la tienda antes de comprar.</p></details>
+      <details><summary>¿En qué está hecho?</summary><p>La app de Mac usa Tauri, React y Rust, con PostgreSQL para guardar cada revisión. La de iPhone usa SwiftUI y RealityKit.</p></details>
     </div>
   </div>
 </section>
 
 <section class="end band">
   <div class="wrap">
-    <div>
-      <h2>Tu próxima idea, diseñada por un equipo.</h2>
-      <p>OSWI está en desarrollo para macOS. Cualquier diseño se comparte con un enlace y se abre en realidad aumentada desde un iPhone.</p>
+    <div class="pets" aria-hidden="true">
+      <span class="pet chief"><img src="img/pets/chief.webp" alt=""></span>
+      <span class="pet electronics"><img src="img/pets/electronics.webp" alt=""></span>
+      <span class="pet mechanical"><img src="img/pets/mechanical.webp" alt=""></span>
+      <span class="pet firmware"><img src="img/pets/firmware.webp" alt=""></span>
+      <span class="pet quality"><img src="img/pets/quality.webp" alt=""></span>
+      <span class="pet economist"><img src="img/pets/economist.webp" alt=""></span>
     </div>
-    <a class="btn primary" href="#top">Volver arriba</a>
+    <h2>¿Qué armamos hoy?</h2>
+    <p>OSWI está en desarrollo para Mac y iPhone. Ven a verlo en vivo en nuestro demo.</p>
+    <a class="btn" href="#top">Volver arriba</a>
   </div>
 </section>
 
 <footer>
   <div class="wrap">
-    <span>OSWI</span>
-    <span>Capturas reales de la app en desarrollo.</span>
+    <span>OSWI · hecho en un hackathon</span>
+    <span>Capturas reales de las apps en desarrollo.</span>
   </div>
 </footer>
 
