@@ -70,7 +70,7 @@ pub fn definitions(role: Role) -> Vec<Value> {
         ("generate_files", "Build the real CAD and manufacturing files (STEP, STL, DXF, cut list, build guide) and report whether every solid is valid.", object(json!({}), &[])),
         ("get_project", "Read the requirements, parts, wires, firmware file list and tasks of the project.", object(json!({}), &[])),
         ("get_shopping_list", "List what has to be bought for this project, with quantities, approximate price ranges and which stores sell each part.", object(json!({}), &[])),
-        ("search_components", "Search the component catalog. Returns ids, dimensions and exact pin names. An empty query lists everything.", object(json!({ "query": text }), &[])),
+        ("search_components", "Search the component catalog. Searching by name returns ids, dimensions and exact pin names for the closest matches. An empty query lists every component briefly.", object(json!({ "query": text }), &[])),
         ("add_requirement", "Record one product requirement.", object(json!({ "text": text }), &["text"])),
         ("add_assumption", "Record one assumption or limitation the user should know about.", object(json!({ "text": text }), &["text"])),
         ("create_task", "Delegate a task to an engineer. Returns the task key, usable in depends_on of later tasks.", object(json!({
@@ -472,9 +472,13 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
         }
         "search_components" => {
             let search: Search = args(input)?;
-            let found: Vec<Value> = catalog
-                .search(&search.query)
+            let matches = catalog.search(&search.query);
+            // Pins and descriptions only for a narrow search: the whole catalog in detail is too big to read.
+            let detailed = if search.query.trim().is_empty() { 0 } else { 8 };
+            let others: Vec<Value> = matches.iter().skip(detailed).map(|c| json!({ "catalog_id": c.id, "name": c.name, "category": c.category })).collect();
+            let found: Vec<Value> = matches
                 .into_iter()
+                .take(detailed)
                 .map(|c| json!({
                     "catalog_id": c.id,
                     "name": c.name,
@@ -487,7 +491,10 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
                     })).collect::<Vec<_>>(),
                 }))
                 .collect();
-            return Ok(json!(found));
+            if others.is_empty() {
+                return Ok(json!(found));
+            }
+            return Ok(json!({ "components": found, "also": others, "note": "Search a component's name to get its pins and size." }));
         }
         "run_electrical_checks" => {
             let findings = oswi_electronics::check(&store.graph(project).await?, catalog);
