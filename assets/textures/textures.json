@@ -1,0 +1,47 @@
+{
+  "plywood-birch-18": {
+    "face": "birch",
+    "edge": "ply-edge",
+    "mm": 620
+  },
+  "plywood-birch-12": {
+    "face": "birch",
+    "edge": "ply-edge",
+    "mm": 620
+  },
+  "plywood-pine-18": {
+    "face": "pine",
+    "edge": "ply-edge",
+    "mm": 700
+  },
+  "mdf-18": {
+    "face": "mdf",
+    "edge": "mdf",
+    "mm": 260
+  },
+  "mdf-12": {
+    "face": "mdf",
+    "edge": "mdf",
+    "mm": 260
+  },
+  "pine-1x4": {
+    "face": "lumber",
+    "edge": "lumber",
+    "mm": 450
+  },
+  "pine-2x2": {
+    "face": "lumber",
+    "edge": "lumber",
+    "mm": 450
+  },
+  "filament-pla": {
+    "face": "pla",
+    "edge": "pla",
+    "mm": 25.6
+  },
+  "filament-petg": {
+    "face": "petg",
+    "edge": "petg",
+    "mm": 25.6
+  }
+}

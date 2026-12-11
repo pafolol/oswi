@@ -1,0 +1,220 @@
+use crate::layout::plan_stock;
+use crate::{export, made_parts};
+use anyhow::{Context, Result, bail};
+use oswi_catalog::{Catalog, Form};
+use oswi_core::ProductGraph;
+use oswi_core::fabrication::SolidShape;
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use std::collections::hash_map::DefaultHasher;
+use std::hash::{Hash, Hasher};
+use std::path::{Path, PathBuf};
+use std::process::Stdio;
+use std::time::Duration;
+use tokio::process::Command;
+use tokio::sync::Semaphore;
+
+const WORKER: &str = include_str!("../../../tools/cad/worker.py");
+const LIMIT: Duration = Duration::from_secs(180);
+static ONE_AT_A_TIME: Semaphore = Semaphore::const_new(1);
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct FileEntry {
+    pub path: String,
+    pub kind: String,
+    #[serde(default)]
+    pub part: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PartReport {
+    pub id: String,
+    pub valid: bool,
+    pub volume_mm3: f64,
+    pub size_mm: [f64; 3],
+    pub warnings: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Overlap {
+    pub a: String,
+    pub b: String,
+    pub volume_mm3: f64,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct CadReport {
+    pub files: Vec<FileEntry>,
+    pub parts: Vec<PartReport>,
+    pub overlaps: Vec<Overlap>,
+    pub step_solids: usize,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Manifest {
+    pub fingerprint: String,
+    pub files: Vec<FileEntry>,
+    pub cad: Option<CadReport>,
+    pub cad_error: Option<String>,
+    #[serde(default)]
+    pub outdated: bool,
+}
+
+fn home() -> Result<PathBuf> {
+    std::env::var_os("HOME").map(PathBuf::from).context("HOME is not set")
+}
+
+pub fn find_cad_python() -> Option<PathBuf> {
+    if let Some(path) = std::env::var_os("OSWI_CAD_PYTHON").map(PathBuf::from) {
+        return path.is_file().then_some(path);
+    }
+    let path = home().ok()?.join("Library/Application Support/dev.oswi.desktop/cad/venv/bin/python");
+    path.is_file().then_some(path)
+}
+
+fn slug(text: &str) -> String {
+    let cleaned: String = text.chars().map(|c| if c.is_ascii_alphanumeric() { c.to_ascii_lowercase() } else { '-' }).collect();
+    let joined = cleaned.split('-').filter(|s| !s.is_empty()).collect::<Vec<_>>().join("-");
+    joined.chars().take(40).collect()
+}
+
+fn job_parts(graph: &ProductGraph, catalog: &Catalog) -> Vec<Value> {
+    made_parts(graph, catalog)
+        .filter_map(|(part, material)| {
+            let solid = part.solid.as_ref()?;
+            let r = part.resolved.as_ref()?;
+            Some(json!({
+                "id": part.id,
+                "file": format!("{}-{}", part.id, slug(&part.name)),
+                "shape": solid.shape,
+                "size": r.size,
+                "position": r.position,
+                "rotation": part.rotation,
+                "features": r.holes,
+                "fillet": r.fillet,
+                "profile": r.profile,
+                "flat": material.form == Form::Sheet && solid.shape == SolidShape::Box,
+            }))
+        })
+        .collect()
+}
+
+pub fn fingerprint(graph: &ProductGraph, catalog: &Catalog) -> String {
+    let mut hasher = DefaultHasher::new();
+    let materials: Vec<_> = made_parts(graph, catalog).map(|(p, m)| (&p.id, &p.name, &m.id)).collect();
+    serde_json::to_string(&(job_parts(graph, catalog), materials, &graph.joints)).unwrap_or_default().hash(&mut hasher);
+    format!("{:016x}", hasher.finish())
+}
+
+pub async fn read_manifest(out: &Path, graph: &ProductGraph, catalog: &Catalog) -> Option<Manifest> {
+    let text = tokio::fs::read_to_string(out.join("manifest.json")).await.ok()?;
+    let mut manifest: Manifest = serde_json::from_str(&text).ok()?;
+    manifest.outdated = manifest.fingerprint != fingerprint(graph, catalog);
+    Some(manifest)
+}
+
+fn quote(p: &Path) -> String {
+    format!("\"{}\"", p.display().to_string().replace('\\', "\\\\").replace('"', "\\\""))
+}
+
+fn sandbox_profile(home: &Path, readable: &[&Path], writable: &Path) -> String {
+    let reads: String = readable.iter().map(|p| format!(" (subpath {})", quote(p))).collect();
+    format!(
+        "(version 1)\n(allow default)\n(deny network*)\n(deny file-read-data (subpath {}))\n(allow file-read-data{reads})\n(deny file-write*)\n(allow file-write* (subpath {}) (literal \"/dev/null\"))\n",
+        quote(home),
+        quote(writable),
+    )
+}
+
+struct KillGroup(Option<u32>);
+
+impl Drop for KillGroup {
+    fn drop(&mut self) {
+        if let Some(pid) = self.0 {
+            unsafe {
+                libc::killpg(pid as libc::pid_t, libc::SIGKILL);
+            }
+        }
+    }
+}
+
+async fn run_worker(parts: Vec<Value>, out: &Path) -> Result<CadReport> {
+    let python = find_cad_python().context("The CAD engine is not installed. Run tools/cad/setup.sh once.")?;
+    let venv = python.parent().and_then(Path::parent).context("unexpected CAD engine location")?;
+    let interpreter = tokio::fs::canonicalize(&python).await?;
+    let runtime = interpreter.parent().and_then(Path::parent).context("unexpected Python location")?;
+    let scratch = out.join(".work");
+    tokio::fs::create_dir_all(&scratch).await?;
+    let worker = scratch.join("worker.py");
+    let job = scratch.join("job.json");
+    tokio::fs::write(&worker, WORKER).await?;
+    tokio::fs::write(&job, serde_json::to_vec(&json!({ "out_dir": out, "parts": parts }))?).await?;
+
+    let home = home()?;
+    let child = Command::new("/usr/bin/sandbox-exec")
+        .arg("-p")
+        .arg(sandbox_profile(&home, &[venv, runtime, out], out))
+        .arg(&python)
+        .arg("-I")
+        .arg("-B")
+        .arg(&worker)
+        .arg(&job)
+        .current_dir(&scratch)
+        .env_clear()
+        .env("HOME", &scratch)
+        .env("TMPDIR", &scratch)
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .process_group(0)
+        .kill_on_drop(true)
+        .spawn()
+        .context("could not start the CAD engine")?;
+    let mut group = KillGroup(child.id());
+    let output = tokio::time::timeout(LIMIT, child.wait_with_output()).await.context("the CAD engine took too long")??;
+    group.0 = None;
+    let _ = tokio::fs::remove_dir_all(&scratch).await;
+    if !output.status.success() {
+        let error = String::from_utf8_lossy(&output.stderr).replace(&home.display().to_string(), "~");
+        let tail: Vec<&str> = error.lines().rev().take(6).collect();
+        bail!("the CAD engine failed: {}", tail.into_iter().rev().collect::<Vec<_>>().join(" | "));
+    }
+    let text = String::from_utf8_lossy(&output.stdout);
+    let line = text.lines().rev().find(|l| l.starts_with('{')).context("the CAD engine returned nothing")?;
+    Ok(serde_json::from_str(line)?)
+}
+
+pub async fn generate(graph: &ProductGraph, catalog: &Catalog, out: &Path, extra: &[(&str, &str, String)]) -> Result<Manifest> {
+    let parts = job_parts(graph, catalog);
+    if parts.is_empty() {
+        bail!("there are no parts to manufacture yet");
+    }
+    let _turn = ONE_AT_A_TIME.acquire().await?;
+    let _ = tokio::fs::remove_dir_all(out).await;
+    tokio::fs::create_dir_all(out).await?;
+    let out = tokio::fs::canonicalize(out).await?;
+
+    let (cad, cad_error) = match run_worker(parts, &out).await {
+        Ok(report) => (Some(report), None),
+        Err(error) => (None, Some(format!("{error:#}"))),
+    };
+    let mut files = cad.as_ref().map_or_else(Vec::new, |c| c.files.clone());
+    let plan = crate::plan(graph, catalog);
+    let mut documents = vec![
+        ("cut-list.csv", "csv", export::cut_list_csv(&plan.cuts)),
+        ("build-guide.md", "guide", export::build_guide(&plan)),
+    ];
+    let (_, stock) = plan_stock(graph, catalog);
+    if stock.iter().any(|s| !s.pieces.is_empty()) {
+        documents.push(("cut-layout.svg", "svg", export::layout_svg(&stock)));
+    }
+    documents.extend(extra.iter().cloned());
+    for (name, kind, content) in documents {
+        tokio::fs::write(out.join(name), content).await?;
+        files.push(FileEntry { path: name.into(), kind: kind.into(), part: None });
+    }
+
+    let manifest = Manifest { fingerprint: fingerprint(graph, catalog), files, cad, cad_error, outdated: false };
+    tokio::fs::write(out.join("manifest.json"), serde_json::to_vec_pretty(&manifest)?).await?;
+    Ok(manifest)
+}

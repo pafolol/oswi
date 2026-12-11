@@ -31,6 +31,13 @@ struct CreateProject {
 }
 
 #[derive(Deserialize)]
+struct ParameterValue {
+    id: Uuid,
+    name: String,
+    value: f32,
+}
+
+#[derive(Deserialize)]
 struct ShopLink {
     component: String,
     store: String,
@@ -126,6 +133,7 @@ impl App {
                 "roles": Role::ALL.map(|r| json!({ "id": r, "title": r.title() })),
             }),
             "catalog.list" => json!(self.engine.catalog.all()),
+            "catalog.materials" => json!(self.engine.catalog.materials()),
             "projects.list" => json!(store.projects().await?),
             "projects.create" => {
                 let new: CreateProject = params(input)?;
@@ -148,8 +156,14 @@ impl App {
             "projects.snapshot" => {
                 let by: ById = params(input)?;
                 let (project, graph, tasks, events) = store.snapshot(by.id).await?;
-                let findings = oswi_electronics::check(&graph, &self.engine.catalog);
+                let findings = oswi_mcp::check_project(&graph, &self.engine.catalog);
+                let fabrication = oswi_fabrication::uses_fabrication(&graph)
+                    .then(|| oswi_fabrication::plan(&graph, &self.engine.catalog));
+                let folder = self.engine.exports.join(by.id.to_string());
+                let files = oswi_fabrication::read_manifest(&folder, &graph, &self.engine.catalog).await;
                 json!({
+                    "fabrication": fabrication,
+                    "files": files,
                     "project": project,
                     "graph": graph,
                     "tasks": tasks,
@@ -217,6 +231,31 @@ impl App {
                 let url = oswi_mcp::store_url(&self.engine.catalog, &link.component, &link.store).context("there is no link for that part")?;
                 std::process::Command::new("/usr/bin/open").arg(&url).spawn().context("could not open your browser")?;
                 json!(url)
+            }
+            "parameters.set" => {
+                let set: ParameterValue = params(input)?;
+                if self.engine.is_running(set.id) {
+                    bail!("wait for your team to finish before changing dimensions");
+                }
+                let patch = Patch::SetParameter { name: set.name, label: None, value: set.value, min: None, max: None };
+                store.apply_patch(&self.engine.catalog, set.id, Origin::default(), patch).await?;
+                json!(null)
+            }
+            "files.generate" => {
+                let by: ById = params(input)?;
+                if self.engine.is_running(by.id) {
+                    bail!("wait for your team to finish before building files");
+                }
+                json!(oswi_mcp::generate_files(store, &self.engine.catalog, &self.engine.exports, by.id, Origin::default()).await?)
+            }
+            "files.reveal" => {
+                let by: ById = params(input)?;
+                let folder = self.engine.exports.join(by.id.to_string());
+                if !folder.is_dir() {
+                    bail!("build the files first");
+                }
+                std::process::Command::new("/usr/bin/open").arg(&folder).spawn().context("could not open the folder")?;
+                json!(null)
             }
             "checks.run" => {
                 self.engine.run_checks(params::<ById>(input)?.id).await?;

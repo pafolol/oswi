@@ -1,6 +1,7 @@
 use crate::ToolContext;
 use anyhow::{Result, bail};
 use oswi_catalog::{Catalog, Shape};
+use oswi_core::fabrication::Solid;
 use oswi_core::graph::{Geometry, PinRef};
 use oswi_core::{EventPayload, Patch, Role, TaskStatus};
 use oswi_storage::{NewTask, Origin, Store};
@@ -15,7 +16,43 @@ fn object(properties: Value, required: &[&str]) -> Value {
 pub fn definitions(role: Role) -> Vec<Value> {
     let text = json!({ "type": "string" });
     let vec3 = json!({ "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 });
+    let size = json!({ "type": "array", "items": { "type": ["number", "string"] }, "minItems": 3, "maxItems": 3 });
+    let engineers: Vec<&str> = Role::ALL.iter().filter(|r| r.is_engineer()).map(|r| r.id()).collect();
+    let solid = json!({
+        "name": text,
+        "shape": { "type": "string", "enum": ["box", "cylinder", "extrusion"] },
+        "material": { "type": "string", "description": "A sheet, board or filament id from search_materials." },
+        "size": { "type": "array", "items": { "type": ["number", "string"] }, "minItems": 3, "maxItems": 3, "description": "[x, y, z] in mm, each a number or an expression of parameters such as \"width - 2*t\". Cylinder: [diameter, height, diameter]. Extrusion: only z (its length) is used." },
+        "position": { "type": "array", "items": { "type": ["number", "string"] }, "minItems": 3, "maxItems": 3, "description": "Centre of the bottom face, numbers or expressions." },
+        "rotation": vec3,
+        "holes": { "type": "array", "items": object(json!({
+            "axis": { "type": "string", "enum": ["x", "y", "z"] },
+            "position": size,
+            "diameter": { "type": ["number", "string"] },
+            "depth": { "type": ["number", "string"], "description": "Leave out to drill through. For a blind hole, position must be on the face being drilled." },
+            "purpose": text
+        }), &["axis", "position", "diameter"]) },
+        "fillet": { "type": ["number", "string"], "description": "Radius that rounds the edges, mainly for printed parts." },
+        "profile": { "type": "array", "items": { "type": "array", "items": { "type": ["number", "string"] }, "minItems": 2, "maxItems": 2 }, "description": "For extrusion: side outline as [x, y] points in order, with the lowest point at y=0 and x centred on 0. It is extruded along z." }
+    });
+    let mut update = solid.clone();
+    update["part_id"] = text.clone();
     let all = [
+        ("search_materials", "List the sheets, boards, filaments, screws and supplies that parts can be made from or joined with.", object(json!({}), &[])),
+        ("set_parameter", "Create or change a named dimension in mm that parts refer to. Changing it regenerates every part that uses it.", object(json!({
+            "name": { "type": "string", "description": "lowercase, for example width" }, "label": text, "value": { "type": "number" }, "min": { "type": "number" }, "max": { "type": "number" }
+        }), &["name", "value"])),
+        ("add_part", "Create a part that will be manufactured, with exact geometry. Returns its part id.", object(solid, &["name", "shape", "material", "size", "position"])),
+        ("update_part", "Replace the definition of a manufactured part. Send the complete definition.", object(update, &["part_id", "shape", "material", "size", "position"])),
+        ("add_joint", "Fix two touching parts together.", object(json!({
+            "part_a": text, "part_b": text,
+            "hardware": { "type": "string", "description": "A hardware id from search_materials. Leave out for glue only." },
+            "count": { "type": "integer" }, "glue": { "type": "boolean" }
+        }), &["part_a", "part_b"])),
+        ("remove_joint", "Remove a joint by id.", object(json!({ "joint_id": text }), &["joint_id"])),
+        ("run_design_checks", "Check manufactured parts: thickness, size against stock, overlaps and joints. Does not calculate strength.", object(json!({}), &[])),
+        ("get_manufacturing_plan", "The cut list, sheets needed, hardware and build steps derived from the current parts.", object(json!({}), &[])),
+        ("generate_files", "Build the real CAD and manufacturing files (STEP, STL, DXF, cut list, build guide) and report whether every solid is valid.", object(json!({}), &[])),
         ("get_project", "Read the requirements, parts, wires, firmware file list and tasks of the project.", object(json!({}), &[])),
         ("get_shopping_list", "List what has to be bought for this project, with quantities, approximate price ranges and which stores sell each part.", object(json!({}), &[])),
         ("search_components", "Search the component catalog. Returns ids, dimensions and exact pin names. An empty query lists everything.", object(json!({ "query": text }), &[])),
@@ -23,7 +60,7 @@ pub fn definitions(role: Role) -> Vec<Value> {
         ("add_assumption", "Record one assumption or limitation the user should know about.", object(json!({ "text": text }), &["text"])),
         ("create_task", "Delegate a task to an engineer. Returns the task key, usable in depends_on of later tasks.", object(json!({
             "title": text,
-            "role": { "type": "string", "enum": ["electronics", "mechanical", "firmware", "quality"] },
+            "role": { "type": "string", "enum": engineers },
             "brief": { "type": "string", "description": "Self-contained instructions." },
             "depends_on": { "type": "array", "items": text }
         }), &["title", "role", "brief"])),
@@ -132,6 +169,46 @@ struct ReadFile {
     path: String,
 }
 
+#[derive(Deserialize)]
+struct SetParameter {
+    name: String,
+    label: Option<String>,
+    value: f32,
+    min: Option<f32>,
+    max: Option<f32>,
+}
+
+#[derive(Deserialize)]
+struct NewPart {
+    name: String,
+    #[serde(flatten)]
+    solid: Solid,
+}
+
+#[derive(Deserialize)]
+struct ChangedPart {
+    part_id: String,
+    name: Option<String>,
+    #[serde(flatten)]
+    solid: Solid,
+}
+
+#[derive(Deserialize)]
+struct NewJoint {
+    part_a: String,
+    part_b: String,
+    hardware: Option<String>,
+    #[serde(default)]
+    count: u32,
+    #[serde(default)]
+    glue: bool,
+}
+
+#[derive(Deserialize)]
+struct JointId {
+    joint_id: String,
+}
+
 pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name: &str, input: Value) -> Result<Value> {
     if !context.role.tools().contains(&name) {
         bail!("the {} role is not allowed to use `{name}`", context.role.title());
@@ -148,6 +225,8 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
                 "user_request": info.prompt,
                 "requirements": graph.requirements,
                 "assumptions": graph.assumptions,
+                "parameters": graph.parameters,
+                "joints": graph.joints,
                 "parts": graph.parts,
                 "wires": graph.wires.iter().map(|w| json!({
                     "id": w.id,
@@ -162,6 +241,18 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
         }
         "get_shopping_list" => {
             return Ok(json!(crate::shop::shopping_list(&store.graph(project).await?, catalog)));
+        }
+        "search_materials" => return Ok(json!(catalog.materials())),
+        "run_design_checks" => {
+            let graph = store.graph(project).await?;
+            let findings = oswi_fabrication::check(&graph, catalog);
+            store.append(project, origin, EventPayload::ValidationCompleted { findings: crate::check_project(&graph, catalog) }).await?;
+            return Ok(json!({ "findings": findings, "note": "Geometry and stock checks only. Strength is not calculated." }));
+        }
+        "get_manufacturing_plan" => return Ok(json!(oswi_fabrication::plan(&store.graph(project).await?, catalog))),
+        "generate_files" => {
+            let manifest = crate::generate_files(store, catalog, &context.exports, project, origin).await?;
+            return Ok(json!(manifest));
         }
         "search_components" => {
             let search: Search = args(input)?;
@@ -201,7 +292,7 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
         "create_task" => {
             let new: CreateTask = args(input)?;
             let Some(role) = Role::parse(&new.role).filter(|r| r.is_engineer()) else {
-                bail!("role must be electronics, mechanical, firmware or quality");
+                bail!("that role cannot be given tasks");
             };
             if store.tasks(project).await?.iter().filter(|t| t.status == TaskStatus::Proposed).count() >= 8 {
                 bail!("a plan is limited to 8 tasks");
@@ -217,6 +308,23 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
                 .await?;
             return Ok(json!({ "task_key": task.key }));
         }
+        "set_parameter" => {
+            let a: SetParameter = args(input)?;
+            Patch::SetParameter { name: a.name, label: a.label, value: a.value, min: a.min, max: a.max }
+        }
+        "add_part" => {
+            let a: NewPart = args(input)?;
+            Patch::AddSolid { name: a.name, solid: a.solid }
+        }
+        "update_part" => {
+            let a: ChangedPart = args(input)?;
+            Patch::UpdateSolid { part_id: a.part_id, name: a.name, solid: a.solid }
+        }
+        "add_joint" => {
+            let a: NewJoint = args(input)?;
+            Patch::AddJoint { a: a.part_a, b: a.part_b, hardware: a.hardware, count: a.count, glue: a.glue }
+        }
+        "remove_joint" => Patch::RemoveJoint { joint_id: args::<JointId>(input)?.joint_id },
         "add_requirement" => Patch::AddRequirement { text: args::<Text>(input)?.text },
         "add_assumption" => Patch::AddAssumption { text: args::<Text>(input)?.text },
         "add_component" => {
@@ -256,6 +364,8 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
     let result = events.iter().find_map(|e| match &e.payload {
         EventPayload::ComponentAdded { part } => Some(json!({ "part_id": part.id })),
         EventPayload::WireConnected { wire } => Some(json!({ "wire_id": wire.id })),
+        EventPayload::JointAdded { joint } => Some(json!({ "joint_id": joint.id })),
+        EventPayload::PartUpdated { part } => Some(json!({ "part_id": part.id, "resolved": part.resolved })),
         _ => None,
     });
     Ok(result.unwrap_or_else(|| json!({ "ok": true })))

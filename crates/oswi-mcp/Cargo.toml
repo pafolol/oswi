@@ -8,6 +8,7 @@ license.workspace = true
 oswi-core.workspace = true
 oswi-catalog.workspace = true
 oswi-electronics.workspace = true
+oswi-fabrication.workspace = true
 oswi-firmware.workspace = true
 oswi-storage.workspace = true
 anyhow.workspace = true

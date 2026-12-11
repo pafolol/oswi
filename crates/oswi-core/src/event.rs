@@ -1,3 +1,4 @@
+use crate::fabrication::{Joint, Parameter};
 use crate::graph::{FirmwareFile, Part, Requirement, Wire};
 use crate::project::{Finding, ProjectStatus, Task, TaskStatus};
 use crate::role::Role;
@@ -44,6 +45,11 @@ pub enum EventPayload {
     ValidationCompleted { findings: Vec<Finding> },
     FirmwareCompiled { report: CompileReport },
     ShopMessage { text: String },
+    ParameterChanged { parameter: Parameter },
+    PartUpdated { part: Part },
+    JointAdded { joint: Joint },
+    JointRemoved { joint_id: String },
+    FilesGenerated { files: usize, ok: bool, message: String },
 }
 
 impl EventPayload {

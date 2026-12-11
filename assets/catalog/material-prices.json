@@ -1,0 +1,317 @@
+{
+  "checked": "2026-12-10",
+  "parts": {
+    "plywood-birch-18": {
+      "low": 72.0,
+      "high": 95.0,
+      "pack": 1,
+      "search": "3/4 in birch plywood 4x8",
+      "sources": [
+        {
+          "store": "Schillings",
+          "price": 72.9,
+          "url": "https://schillings.com/products/lumber/plywood-sheathing/plywood/birch-plywood/3-4-4-x-8-c2-birch-plywood/"
+        },
+        {
+          "store": "Public Lumber",
+          "price": 79.95,
+          "url": "https://publiclumber.com/products/3-4x4x8-birch-plywood"
+        }
+      ]
+    },
+    "plywood-pine-18": {
+      "low": 46.0,
+      "high": 60.0,
+      "pack": 1,
+      "search": "3/4 in sanded pine plywood 4x8",
+      "sources": [
+        {
+          "store": "Menards",
+          "price": 52.59,
+          "url": "https://www.menards.com/main/building-materials/panel-products/sanded-plywood/4-x-8-premium-acx-sanded-plywood/690053/p-1444424214850.htm"
+        }
+      ]
+    },
+    "plywood-birch-12": {
+      "low": 55.0,
+      "high": 75.0,
+      "pack": 1,
+      "search": "1/2 in birch plywood 4x8",
+      "sources": [
+        {
+          "store": "Schillings",
+          "price": 60.9,
+          "url": "https://schillings.com/products/lumber/plywood-sheathing/plywood/birch-plywood/1-2-4-x-8-c2-birch-plywood/"
+        },
+        {
+          "store": "Public Lumber",
+          "price": 69.95,
+          "url": "https://publiclumber.com/products/1-2x4x8-birch-plywood"
+        }
+      ]
+    },
+    "mdf-18": {
+      "low": 45.0,
+      "high": 65.0,
+      "pack": 1,
+      "search": "3/4 in MDF 4x8 sheet",
+      "sources": [
+        {
+          "store": "Home Depot",
+          "price": 49.98,
+          "url": "https://www.homedepot.com/p/MDF-Panel-Common-3-4-in-x-4-ft-x-8-ft-Actual-0-750-in-x-48-in-x-96-in-M11612490970000a/202332600"
+        },
+        {
+          "store": "Menards",
+          "price": 49.66,
+          "url": "https://www.menards.com/main/building-materials/panel-products/mdf-mdo-panels/3-4-x-49-x-97-mdf-panel/1272028/p-1444445345817-c-13338.htm"
+        }
+      ]
+    },
+    "mdf-12": {
+      "low": 40.0,
+      "high": 50.0,
+      "pack": 1,
+      "search": "1/2 in MDF 4x8 sheet",
+      "sources": [
+        {
+          "store": "Menards",
+          "price": 45.0,
+          "url": "https://www.menards.com/main/building-materials/panel-products/mdf-mdo-panels/1-2-x-49-x-97-mdf-panel/1272002/p-1444445345865.htm"
+        }
+      ]
+    },
+    "pine-1x4": {
+      "low": 2.73,
+      "high": 9.0,
+      "pack": 1,
+      "search": "1x4 pine board 8 ft",
+      "sources": [
+        {
+          "store": "Menards",
+          "price": 2.73,
+          "url": "https://www.menards.com/main/building-materials/lumber-boards/boards/1-x-4-standard-pine-board/1031010/p-1444443101560-c-13115.htm"
+        },
+        {
+          "store": "Schillings",
+          "price": 4.89,
+          "url": "https://schillings.com/products/lumber/1x-material/pine-construction-grade/1-x-4-x-8%E2%80%B2-2-white-pine-lumber/"
+        },
+        {
+          "store": "O.S. Lumber",
+          "price": 4.17,
+          "url": "https://www.oslumber.com/pd/1x4-8-2-pine/152"
+        }
+      ]
+    },
+    "pine-2x2": {
+      "low": 3.0,
+      "high": 6.5,
+      "pack": 1,
+      "search": "2x2 pine board 8 ft",
+      "sources": [
+        {
+          "store": "Menards",
+          "price": 3.14,
+          "url": "https://www.menards.com/main/building-materials/lumber-boards/dimensional-lumber/2-x-2-x-8-furring-strip/p-1444431620240.htm"
+        },
+        {
+          "store": "Dinuba Lumber",
+          "price": 6.36,
+          "url": "https://www.dinubalumber.com/product-p/228fs.htm"
+        }
+      ]
+    },
+    "screw-wood-32": {
+      "low": 8.0,
+      "high": 13.0,
+      "pack": 100,
+      "search": "#8 x 1-1/4 in wood screws 100 pack",
+      "sources": [
+        {
+          "store": "Home Depot",
+          "price": 8.98,
+          "url": "https://www.homedepot.com/p/Everbilt-8-x-1-1-4-in-Phillips-Flat-Head-Zinc-Plated-Wood-Screw-100-Pack-801832/204275496"
+        }
+      ]
+    },
+    "screw-wood-50": {
+      "low": 11.0,
+      "high": 18.5,
+      "pack": 100,
+      "search": "#8 x 2 in wood screws 100 pack",
+      "sources": [
+        {
+          "store": "Home Depot",
+          "price": 14.87,
+          "url": "https://homedepot.com/p/Prime-Line-8-x-2-in-Zinc-Plated-Steel-Phillips-Drive-Flat-Head-Wood-Screws-100-Pack-9035318/311795175"
+        },
+        {
+          "store": "Walmart",
+          "price": 14.47,
+          "url": "https://www.walmart.com/ip/Hillman-Fasteners-40075-Wood-Screws-Zinc-Plated-Steel-No-8-x-2/46651617"
+        }
+      ]
+    },
+    "confirmat-50": {
+      "low": 10.0,
+      "high": 18.0,
+      "pack": 50,
+      "search": "7x50 mm confirmat screws",
+      "sources": [
+        {
+          "store": "Rockler",
+          "price": 17.99,
+          "url": "https://www.rockler.com/centerline-m7-0-x-50mm-flat-head-pozi-drive-confirmat-screws-zinc-50-pack"
+        }
+      ]
+    },
+    "dowel-8": {
+      "low": 5.0,
+      "high": 10.0,
+      "pack": 50,
+      "search": "8mm fluted wood dowel pins",
+      "sources": [
+        {
+          "store": "Rockler",
+          "price": 5.99,
+          "url": "https://www.rockler.com/spiral-dowel-pins-choose-size"
+        },
+        {
+          "store": "Walmart",
+          "price": 9.99,
+          "url": "https://www.walmart.com/ip/Wooden-Dowel-Pins-50-Pack-8x50mm-Fluted-Beveled-Ends-Wood-Dowel-Pegs/1455492651"
+        }
+      ]
+    },
+    "bracket-corner": {
+      "low": 3.5,
+      "high": 10.0,
+      "pack": 4,
+      "search": "1-1/2 in steel corner brace 4 pack",
+      "sources": [
+        {
+          "store": "Home Depot",
+          "price": 8.97,
+          "url": "https://homedepot.com/p/Everbilt-1-1-2-in-Stainless-Steel-Corner-Brace-4-Pack-24430/327600927"
+        }
+      ]
+    },
+    "hinge-butt": {
+      "low": 5.0,
+      "high": 8.0,
+      "pack": 2,
+      "search": "2-1/2 in cabinet butt hinges pair",
+      "sources": [
+        {
+          "store": "Rockler",
+          "price": 6.99,
+          "url": "https://www.rockler.com/flat-tipped-butt-hinges-2-1-2-in-l-x-1-1-2-in-w"
+        }
+      ]
+    },
+    "wood-glue": {
+      "low": 5.99,
+      "high": 11.0,
+      "pack": 1,
+      "search": "Titebond II wood glue 8 oz",
+      "sources": [
+        {
+          "store": "Rockler",
+          "price": 5.99,
+          "url": "https://rockler.com/titebond-reg-ii-premium-wood-glue"
+        }
+      ]
+    },
+    "sandpaper": {
+      "low": 3.99,
+      "high": 12.0,
+      "pack": 6,
+      "search": "assorted grit sandpaper pack",
+      "sources": [
+        {
+          "store": "Rockler",
+          "price": 11.99,
+          "url": "https://www.rockler.com/3m-pro-grade-precision-faster-sanding-sheets-with-no-slip-grip-backing"
+        },
+        {
+          "store": "Ace Hardware",
+          "price": 3.99,
+          "url": "https://www.acehardware.com/departments/paint-and-supplies/painting-tools-and-supplies/sandpaper/1007665"
+        }
+      ]
+    },
+    "finish-poly": {
+      "low": 19.99,
+      "high": 43.0,
+      "pack": 1,
+      "search": "water-based polyurethane 1 quart",
+      "sources": [
+        {
+          "store": "Menards",
+          "price": 19.99,
+          "url": "https://www.menards.com/main/paint/interior-paint-stain/polyurethane-clear-protective-finishes/water-based-polyurethane/minwax-reg-polycrylic-reg-interior-water-base-clear-protective-wood-finish/622224444/p-1453088253659-c-7967.htm"
+        },
+        {
+          "store": "Walmart",
+          "price": 23.48,
+          "url": "https://www.walmart.com/ip/Minwax-Polycrylic-Protective-Finish-Matte-Clear-1-Quart/180655734"
+        },
+        {
+          "store": "Rockler",
+          "price": 42.99,
+          "url": "https://www.rockler.com/general-finishes-high-performance-water-based-top-coat-gloss"
+        }
+      ]
+    },
+    "grommet-60": {
+      "low": 5.0,
+      "high": 16.0,
+      "pack": 2,
+      "search": "2-3/8 in desk cable grommet",
+      "sources": [
+        {
+          "store": "Uline",
+          "price": 5.3,
+          "url": "https://www.uline.com/Product/Detail/H-6655/Office-Desks/Plastic-Grommets-for-Uline-Desks-and-Tables-Black-2-3-8"
+        }
+      ]
+    },
+    "filament-pla": {
+      "low": 19.99,
+      "high": 26.0,
+      "pack": 1,
+      "search": "PLA filament 1.75mm 1kg",
+      "sources": [
+        {
+          "store": "MatterHackers",
+          "price": 19.99,
+          "url": "https://www.matterhackers.com/store/l/175mm-pla-filament-black-1-kg/sk/MY6CYEZM"
+        },
+        {
+          "store": "Prusa",
+          "price": 25.49,
+          "url": "https://www.prusa3d.com/product/prusament-pla-azure-blue-1kg/"
+        }
+      ]
+    },
+    "filament-petg": {
+      "low": 20.99,
+      "high": 30.0,
+      "pack": 1,
+      "search": "PETG filament 1.75mm 1kg",
+      "sources": [
+        {
+          "store": "MatterHackers",
+          "price": 20.99,
+          "url": "https://www.matterhackers.com/store/l/petg-white-high-strength-filament-1.75mm/sk/M1VF5877"
+        },
+        {
+          "store": "Prusa",
+          "price": 25.49,
+          "url": "https://www.prusa3d.com/product/prusament-petg-jet-black-1kg/"
+        }
+      ]
+    }
+  }
+}

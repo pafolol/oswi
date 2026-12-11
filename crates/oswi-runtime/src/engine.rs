@@ -1,6 +1,6 @@
 use anyhow::{Context, Result, bail};
-use oswi_catalog::Catalog;
-use oswi_core::{EventPayload, Mode, Project, ProjectStatus, ProviderKind, Role, Severity, Task, TaskStatus};
+use oswi_catalog::{Catalog, Form};
+use oswi_core::{EventPayload, Finding, Mode, Project, ProjectStatus, ProviderKind, Role, Severity, Task, TaskStatus};
 use oswi_mcp::{McpServer, ToolContext};
 use oswi_providers::{AgentEvent, AgentSpec, Harness};
 use oswi_storage::{NewTask, Origin, Store};
@@ -25,6 +25,7 @@ pub struct Engine {
     mcp: McpServer,
     workspaces: PathBuf,
     pub builds: PathBuf,
+    pub exports: PathBuf,
     runs: Arc<Mutex<HashMap<Uuid, CancellationToken>>>,
     approvals: Arc<Mutex<HashMap<Uuid, oneshot::Sender<bool>>>>,
     chats: Arc<Mutex<HashMap<Uuid, CancellationToken>>>,
@@ -55,6 +56,7 @@ impl Engine {
     pub async fn new(store: Store, catalog: Arc<Catalog>, workspaces: PathBuf) -> Result<Self> {
         store.recover_interrupted().await?;
         let builds = workspaces.with_file_name("builds");
+        let exports = workspaces.with_file_name("exports");
         let mcp = McpServer::start(store.clone(), catalog.clone(), builds.clone()).await?;
         Ok(Self {
             store,
@@ -62,6 +64,7 @@ impl Engine {
             mcp,
             workspaces,
             builds,
+            exports,
             runs: Default::default(),
             approvals: Default::default(),
             chats: Default::default(),
@@ -267,6 +270,11 @@ impl Engine {
             }
             return self.store.set_status(id, ProjectStatus::Idle).await;
         }
+        if oswi_fabrication::uses_fabrication(&self.store.graph(id).await?)
+            && let Err(error) = oswi_mcp::generate_files(&self.store, &self.catalog, &self.exports, id, Origin::default()).await
+        {
+            tracing::warn!(%error, "could not generate files");
+        }
         self.run_checks(id).await?;
         let failed = self
             .store
@@ -281,13 +289,15 @@ impl Engine {
 
     async fn create_correction_task(&self, project: Uuid) -> Result<Option<String>> {
         let graph = self.store.graph(project).await?;
-        if graph.wires.is_empty() {
-            return Ok(None);
-        }
-        let errors: Vec<_> = oswi_electronics::check(&graph, &self.catalog)
-            .into_iter()
-            .filter(|f| f.severity == Severity::Error)
-            .collect();
+        let only_errors = |found: Vec<Finding>| found.into_iter().filter(|f| f.severity == Severity::Error).collect::<Vec<_>>();
+        let electrical = if graph.wires.is_empty() { Vec::new() } else { only_errors(oswi_electronics::check(&graph, &self.catalog)) };
+        let (errors, role, kind) = if electrical.is_empty() {
+            let wooden = oswi_fabrication::made_parts(&graph, &self.catalog).any(|(_, m)| m.form != Form::Filament);
+            let role = if wooden { Role::Woodworking } else { Role::Mechanical };
+            (only_errors(oswi_fabrication::check(&graph, &self.catalog)), role, "design")
+        } else {
+            (electrical, Role::Electronics, "electrical")
+        };
         if errors.is_empty() {
             return Ok(None);
         }
@@ -300,12 +310,12 @@ impl Engine {
         let task = self
             .store
             .create_task(project, Origin::default(), NewTask {
-                title: format!("Fix {} electrical check error{}", errors.len(), if errors.len() == 1 { "" } else { "s" }),
+                title: format!("Fix {} {kind} check error{}", errors.len(), if errors.len() == 1 { "" } else { "s" }),
                 brief: format!(
-                    "The automatic electrical checks found these errors. Fix them, then run the checks again. \
+                    "The automatic {kind} checks found these errors. Fix them, then run the checks again. \
                      If you change any pin used by firmware, say so.\n{list}"
                 ),
-                role: Role::Electronics,
+                role,
                 depends_on: Vec::new(),
                 status: TaskStatus::Pending,
             })
@@ -314,7 +324,7 @@ impl Engine {
     }
 
     pub async fn run_checks(&self, project: Uuid) -> Result<()> {
-        let findings = oswi_electronics::check(&self.store.graph(project).await?, &self.catalog);
+        let findings = oswi_mcp::check_project(&self.store.graph(project).await?, &self.catalog);
         self.store
             .append(project, Origin::default(), EventPayload::ValidationCompleted { findings })
             .await?;
@@ -348,6 +358,7 @@ impl Engine {
             session_id,
             role,
             task_key: task_key.map(str::to_owned),
+            exports: self.exports.clone(),
         });
         let spec = AgentSpec {
             harness: harness(project.provider),

@@ -1,0 +1,21 @@
+[
+  { "id": "plywood-birch-18", "name": "Birch plywood, 18 mm", "form": "sheet", "description": "Strong, smooth sheet with a pale face. A good default for desks and shelves.", "color": "#d9b98a", "thickness_mm": 18, "width_mm": 1220, "length_mm": 2440 },
+  { "id": "plywood-pine-18", "name": "Sanded pine plywood, 18 mm", "form": "sheet", "description": "Cheaper than birch, with more knots and a rougher face.", "color": "#d8ad72", "thickness_mm": 18, "width_mm": 1220, "length_mm": 2440 },
+  { "id": "plywood-birch-12", "name": "Birch plywood, 12 mm", "form": "sheet", "description": "Thinner sheet for backs, small shelves and boxes.", "color": "#dcbf93", "thickness_mm": 12, "width_mm": 1220, "length_mm": 2440 },
+  { "id": "mdf-18", "name": "MDF, 18 mm", "form": "sheet", "description": "Cheap, flat and easy to paint. Swells if it gets wet.", "color": "#b99a74", "thickness_mm": 18, "width_mm": 1220, "length_mm": 2440 },
+  { "id": "mdf-12", "name": "MDF, 12 mm", "form": "sheet", "description": "Thinner MDF for panels that carry little weight.", "color": "#bd9f7a", "thickness_mm": 12, "width_mm": 1220, "length_mm": 2440 },
+  { "id": "pine-1x4", "name": "Pine board, 19 × 89 mm", "form": "board", "description": "Sold as a 1×4, 2.4 m long. Rails, braces and trim.", "color": "#e0c08c", "thickness_mm": 19, "width_mm": 89, "length_mm": 2438 },
+  { "id": "pine-2x2", "name": "Pine post, 38 × 38 mm", "form": "board", "description": "Sold as a 2×2, 2.4 m long. Legs and frames.", "color": "#dcb982", "thickness_mm": 38, "width_mm": 38, "length_mm": 2438 },
+  { "id": "filament-pla", "name": "PLA filament", "form": "filament", "description": "The easiest plastic to 3D print. Softens in hot sun.", "color": "#4b6bd6" },
+  { "id": "filament-petg", "name": "PETG filament", "form": "filament", "description": "Tougher and more heat resistant than PLA.", "color": "#2f9e8f" },
+  { "id": "screw-wood-32", "name": "Wood screws, 32 mm", "form": "hardware", "description": "General screws for fixing into 18 mm wood.", "color": "#9aa0a6", "length_mm": 32 },
+  { "id": "screw-wood-50", "name": "Wood screws, 50 mm", "form": "hardware", "description": "Longer screws for going through one panel into the edge of another.", "color": "#9aa0a6", "length_mm": 50 },
+  { "id": "confirmat-50", "name": "Confirmat screws, 7 × 50 mm", "form": "hardware", "description": "Thick furniture screws that hold well in panel edges. Need a stepped pilot hole.", "color": "#8d9298", "length_mm": 50 },
+  { "id": "dowel-8", "name": "Wood dowels, 8 mm", "form": "hardware", "description": "Hidden pegs that line parts up. Use with glue.", "color": "#d6b27c", "length_mm": 40 },
+  { "id": "bracket-corner", "name": "Steel corner brace", "form": "hardware", "description": "L-shaped brace screwed into an inside corner.", "color": "#b0b4b9" },
+  { "id": "hinge-butt", "name": "Cabinet hinge", "form": "hardware", "description": "Lets a door or lid swing.", "color": "#b8bcc2" },
+  { "id": "grommet-60", "name": "Cable grommet, 60 mm", "form": "hardware", "description": "Plastic ring that finishes a cable hole in a desktop.", "color": "#2f3238" },
+  { "id": "wood-glue", "name": "Wood glue", "form": "supply", "description": "Makes screwed and dowelled joints much stronger.", "color": "#f2e6b8" },
+  { "id": "sandpaper", "name": "Sandpaper set", "form": "supply", "description": "Smooths cut edges.", "color": "#c9945a" },
+  { "id": "finish-poly", "name": "Water-based polyurethane", "form": "supply", "description": "Clear coat that protects wood from spills.", "color": "#e9dfc4" }
+]

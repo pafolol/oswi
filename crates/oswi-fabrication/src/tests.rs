@@ -1,0 +1,156 @@
+use crate::*;
+use oswi_catalog::Catalog;
+use oswi_core::fabrication::{Axis, Expr, Hole, Solid, SolidShape};
+use oswi_core::{Patch, ProductGraph, Severity};
+
+fn solid(size: [&str; 3], position: [&str; 3]) -> Solid {
+    Solid {
+        shape: SolidShape::Box,
+        material: "plywood-birch-18".into(),
+        size: size.map(Expr::from),
+        position: position.map(Expr::from),
+        rotation: [0.0; 3],
+        holes: Vec::new(),
+        fillet: None,
+        profile: Vec::new(),
+    }
+}
+
+pub(crate) fn desk() -> (Catalog, ProductGraph) {
+    let catalog = Catalog::builtin().unwrap();
+    let mut graph = ProductGraph::default();
+    let apply = |graph: &mut ProductGraph, patch| graph.apply(&catalog, patch).unwrap();
+    for (name, value, min, max) in [("width", 1400.0, 800.0, 2000.0), ("depth", 700.0, 400.0, 900.0), ("height", 750.0, 600.0, 900.0), ("t", 18.0, 12.0, 25.0)] {
+        apply(&mut graph, Patch::SetParameter { name: name.into(), label: None, value, min: Some(min), max: Some(max) });
+    }
+    let mut top = solid(["width", "t", "depth"], ["0", "height - t", "0"]);
+    top.holes.push(Hole {
+        axis: Axis::Y,
+        position: ["width/2 - 150".into(), "0".into(), "-depth/2 + 100".into()],
+        diameter: "60".into(),
+        depth: None,
+        purpose: "cables".into(),
+    });
+    apply(&mut graph, Patch::AddSolid { name: "Desktop".into(), solid: top });
+    for (name, x) in [("Left side", "-width/2 + 50"), ("Right side", "width/2 - 50")] {
+        apply(&mut graph, Patch::AddSolid { name: name.into(), solid: solid(["t", "height - t", "depth - 80"], [x, "0", "0"]) });
+    }
+    apply(&mut graph, Patch::AddSolid { name: "Back brace".into(), solid: solid(["width - 100 - t", "200", "t"], ["0", "height - t - 200", "-200"]) });
+    let ids: Vec<String> = graph.parts.iter().map(|p| p.id.clone()).collect();
+    for (a, b) in [(0, 1), (0, 2), (1, 3), (2, 3)] {
+        apply(&mut graph, Patch::AddJoint { a: ids[a].clone(), b: ids[b].clone(), hardware: Some("confirmat-50".into()), count: 3, glue: true });
+    }
+    (catalog, graph)
+}
+
+#[test]
+fn a_desk_has_no_design_errors() {
+    let (catalog, graph) = desk();
+    let findings = check(&graph, &catalog);
+    let errors: Vec<_> = findings.iter().filter(|f| f.severity == Severity::Error).collect();
+    assert!(errors.is_empty(), "{errors:?}");
+    assert!(findings.iter().any(|f| f.rule == "strength_not_calculated"));
+}
+
+#[test]
+fn widening_the_desk_updates_every_derived_result() {
+    let (catalog, mut graph) = desk();
+    let before = plan(&graph, &catalog);
+    let events = graph
+        .apply(&catalog, Patch::SetParameter { name: "width".into(), label: None, value: 1600.0, min: None, max: None })
+        .unwrap();
+    assert_eq!(events.len(), 5, "the parameter, the top, both sides and the brace");
+    let after = plan(&graph, &catalog);
+
+    let length = |p: &Plan, name: &str| p.cuts.iter().find(|c| c.name == name).unwrap().length_mm;
+    assert_eq!(length(&before, "Desktop"), 1400.0);
+    assert_eq!(length(&after, "Desktop"), 1600.0);
+    assert_eq!(length(&after, "Back brace"), length(&before, "Back brace") + 200.0);
+    let text = |p: &Plan| serde_json::to_string(&p.steps).unwrap();
+    assert!(text(&before).contains("1400 × 700") && text(&after).contains("1600 × 700"));
+    assert!(!text(&after).contains("1400 × 700"));
+}
+
+#[test]
+fn steps_cut_before_drilling_and_drill_before_assembly() {
+    let (catalog, graph) = desk();
+    let phases: Vec<&str> = plan(&graph, &catalog).steps.iter().map(|s| s.phase).collect();
+    let last = |p: &str| phases.iter().rposition(|x| *x == p).unwrap();
+    let first = |p: &str| phases.iter().position(|x| *x == p).unwrap();
+    assert!(last("cut") < first("drill"));
+    assert!(last("drill") < first("assemble"));
+    assert_eq!(phases.iter().filter(|p| **p == "assemble").count(), 4);
+}
+
+#[test]
+fn counts_identical_pieces_and_fits_them_on_sheets() {
+    let (catalog, graph) = desk();
+    let plan = plan(&graph, &catalog);
+    assert_eq!(plan.cuts.iter().find(|c| c.name == "Left side").unwrap().quantity, 2);
+    assert_eq!(plan.hardware[0].quantity, 12);
+    let sheet = &plan.stock[0];
+    assert!(sheet.too_big.is_empty());
+    for piece in &sheet.pieces {
+        for p in &piece.placements {
+            assert!(p.x + p.length <= sheet.length_mm && p.y + p.width <= sheet.width_mm);
+        }
+        for (i, a) in piece.placements.iter().enumerate() {
+            for b in &piece.placements[i + 1..] {
+                assert!(a.x + a.length <= b.x || b.x + b.length <= a.x || a.y + a.width <= b.y || b.y + b.width <= a.y);
+            }
+        }
+    }
+}
+
+#[test]
+fn reports_parts_that_overlap_or_do_not_fit() {
+    let (catalog, mut graph) = desk();
+    graph.apply(&catalog, Patch::AddSolid { name: "Slab".into(), solid: solid(["2600", "18", "300"], ["0", "300", "0"]) }).unwrap();
+    let rules: Vec<String> = check(&graph, &catalog).into_iter().map(|f| f.rule).collect();
+    assert!(rules.contains(&"bigger_than_stock".to_string()));
+    assert!(rules.contains(&"parts_overlap".to_string()));
+    assert!(rules.contains(&"not_joined".to_string()));
+}
+
+#[test]
+fn a_parameter_that_breaks_a_part_changes_nothing() {
+    let (catalog, mut graph) = desk();
+    let before = serde_json::to_string(&graph).unwrap();
+    let patch = Patch::SetParameter { name: "depth".into(), label: None, value: 60.0, min: Some(0.0), max: None };
+    assert!(graph.apply(&catalog, patch).is_err());
+    assert_eq!(serde_json::to_string(&graph).unwrap(), before);
+}
+
+#[test]
+fn graphs_saved_before_fabrication_still_load() {
+    let old = r##"{"requirements":[],"assumptions":[],"parts":[{"id":"M1","name":"Plate","catalog_id":null,
+        "custom":{"shape":"box","size":[100,3,80],"color":"#333333"},"position":[0,0,0],"rotation":[0,0,0]}],
+        "wires":[],"firmware":[],"counter":1}"##;
+    let graph: ProductGraph = serde_json::from_str(old).unwrap();
+    assert!(graph.parameters.is_empty() && graph.joints.is_empty());
+    assert!(!uses_fabrication(&graph));
+    assert!(check(&graph, &Catalog::builtin().unwrap()).is_empty());
+}
+
+#[tokio::test]
+async fn generates_real_cad_files() {
+    if find_cad_python().is_none() {
+        eprintln!("skipped: CAD engine not installed");
+        return;
+    }
+    let (catalog, graph) = desk();
+    let out = std::env::temp_dir().join(format!("oswi-cad-test-{}", std::process::id()));
+    let manifest = generate(&graph, &catalog, &out, &[]).await.unwrap();
+    assert_eq!(manifest.cad_error, None);
+    let cad = manifest.cad.unwrap();
+    assert_eq!(cad.step_solids, 4);
+    assert!(cad.parts.iter().all(|p| p.valid), "{:?}", cad.parts);
+    assert!(cad.overlaps.is_empty(), "{:?}", cad.overlaps);
+    let top = &cad.parts[0];
+    let expected = 1400.0 * 18.0 * 700.0 - std::f64::consts::PI * 30.0 * 30.0 * 18.0;
+    assert!((top.volume_mm3 - expected).abs() < 5.0, "{} vs {expected}", top.volume_mm3);
+    for file in ["assembly.step", "cut-list.csv", "cut-layout.svg", "build-guide.md"] {
+        assert!(std::fs::metadata(out.join(file)).unwrap().len() > 100, "{file}");
+    }
+    let _ = std::fs::remove_dir_all(out);
+}

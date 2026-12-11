@@ -1,0 +1,70 @@
+mod cad;
+mod checks;
+mod export;
+mod layout;
+mod steps;
+
+pub use cad::{CadReport, FileEntry, Manifest, Overlap, PartReport, find_cad_python, generate, read_manifest};
+pub use checks::check;
+pub use export::csv_field;
+pub use layout::{CutItem, Piece, Placement, Stock, plan_stock};
+pub use steps::{Step, steps};
+
+use oswi_catalog::{Catalog, Form, Material};
+use oswi_core::graph::Part;
+use oswi_core::ProductGraph;
+use serde::Serialize;
+use std::collections::BTreeMap;
+
+#[derive(Debug, Clone, Serialize)]
+pub struct HardwareNeed {
+    pub material: String,
+    pub name: String,
+    pub quantity: u32,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Plan {
+    pub cuts: Vec<CutItem>,
+    pub stock: Vec<Stock>,
+    pub hardware: Vec<HardwareNeed>,
+    pub supplies: Vec<HardwareNeed>,
+    pub steps: Vec<Step>,
+}
+
+pub fn made_parts<'a>(graph: &'a ProductGraph, catalog: &'a Catalog) -> impl Iterator<Item = (&'a Part, &'a Material)> {
+    graph.parts.iter().filter_map(move |p| Some((p, catalog.material(&p.solid.as_ref()?.material)?)))
+}
+
+pub fn uses_fabrication(graph: &ProductGraph) -> bool {
+    graph.parts.iter().any(|p| p.solid.is_some())
+}
+
+pub fn plan(graph: &ProductGraph, catalog: &Catalog) -> Plan {
+    let (cuts, stock) = plan_stock(graph, catalog);
+
+    let mut hardware: BTreeMap<&str, u32> = BTreeMap::new();
+    for joint in &graph.joints {
+        if let Some(id) = &joint.hardware {
+            *hardware.entry(id.as_str()).or_default() += joint.count;
+        }
+    }
+    let wooden = made_parts(graph, catalog).any(|(_, m)| matches!(m.form, Form::Sheet | Form::Board));
+    let mut supplies: Vec<&str> = Vec::new();
+    if wooden {
+        supplies.extend(["sandpaper", "finish-poly"]);
+    }
+    if graph.joints.iter().any(|j| j.glue) {
+        supplies.push("wood-glue");
+    }
+    let need = |id: &str, quantity: u32| {
+        catalog.material(id).map(|m| HardwareNeed { material: m.id.clone(), name: m.name.clone(), quantity })
+    };
+    let hardware: Vec<HardwareNeed> = hardware.into_iter().filter_map(|(id, n)| need(id, n)).collect();
+    let supplies: Vec<HardwareNeed> = supplies.into_iter().filter_map(|id| need(id, 1)).collect();
+    let steps = steps(graph, catalog, &cuts, &hardware, &supplies);
+    Plan { cuts, stock, hardware, supplies, steps }
+}
+
+#[cfg(test)]
+mod tests;

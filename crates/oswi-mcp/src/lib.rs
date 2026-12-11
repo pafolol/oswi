@@ -2,6 +2,9 @@ mod build;
 mod shop;
 mod tools;
 
+use oswi_core::{EventPayload, Finding, ProductGraph};
+use oswi_fabrication::Manifest;
+use std::path::Path;
 use anyhow::Result;
 use axum::Router;
 use axum::extract::{DefaultBodyLimit, State};
@@ -29,6 +32,34 @@ pub struct ToolContext {
     pub session_id: Uuid,
     pub role: Role,
     pub task_key: Option<String>,
+    pub exports: PathBuf,
+}
+
+pub fn check_project(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
+    let electronic = !graph.wires.is_empty() || graph.parts.iter().any(|p| p.catalog_id.is_some());
+    let mut findings = if electronic { oswi_electronics::check(graph, catalog) } else { Vec::new() };
+    findings.extend(oswi_fabrication::check(graph, catalog));
+    findings.sort_by_key(|f| f.severity);
+    findings
+}
+
+pub async fn generate_files(store: &Store, catalog: &Catalog, exports: &Path, project: Uuid, origin: Origin<'_>) -> Result<Manifest> {
+    let graph = store.graph(project).await?;
+    let materials = shop::shopping_list(&graph, catalog).to_csv();
+    let manifest = oswi_fabrication::generate(&graph, catalog, &exports.join(project.to_string()), &[("shopping-list.csv", "csv", materials)]).await?;
+    let (ok, message) = match (&manifest.cad, &manifest.cad_error) {
+        (Some(cad), None) => {
+            let invalid = cad.parts.iter().filter(|p| !p.valid).count();
+            let message = match (invalid, cad.overlaps.len()) {
+                (0, 0) => format!("CAD built {} solids, all valid.", cad.step_solids),
+                (bad, overlaps) => format!("CAD found {bad} invalid solids and {overlaps} overlaps."),
+            };
+            (invalid == 0 && cad.overlaps.is_empty(), message)
+        }
+        (_, error) => (false, error.clone().unwrap_or_else(|| "CAD files were not built.".into())),
+    };
+    store.append(project, origin, EventPayload::FilesGenerated { files: manifest.files.len(), ok, message }).await?;
+    Ok(manifest)
 }
 
 #[derive(Clone)]
