@@ -1,6 +1,33 @@
 import { Search } from "lucide-react";
 import { useState } from "react";
+import { Segmented } from "../components/ui";
 import { useStore } from "../lib/store";
+
+const pictures = import.meta.glob<string>("../../../../assets/library/*.jpg", { query: "?url", import: "default", eager: true });
+const infos = import.meta.glob<{ key: string; name: string; size: number[] }>("../../../../assets/library/*.json", { import: "default", eager: true });
+const models = Object.entries(infos)
+  .map(([path, info]) => ({ ...info, picture: pictures[path.replace(/json$/, "jpg")] }))
+  .sort((a, b) => a.name.localeCompare(b.name, "es"));
+
+function Models({ query }: { query: string }) {
+  const found = models.filter((m) => m.name.toLowerCase().includes(query));
+  return (
+    <div className="board min-h-0 flex-1 overflow-y-auto p-5">
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-4">
+        {found.map((m) => (
+          <li key={m.key} className="overflow-hidden rounded-3xl bg-raised shadow-float">
+            <img src={m.picture} alt="" loading="lazy" className="aspect-square w-full object-cover" />
+            <div className="selectable px-4 py-3">
+              <p className="leading-snug font-medium">{m.name.split(/[,:]/)[0]}</p>
+              <p className="mt-0.5 text-[12px] text-muted tabular-nums">{m.size.map((v) => Math.round(v)).join(" × ")} mm</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      {found.length === 0 && <p className="mt-8 text-center text-muted">No hay un modelo listo con ese nombre. Cuando haga falta, tu equipo lo modela al momento.</p>}
+    </div>
+  );
+}
 
 const categories: Record<string, string> = {
   actuator: "actuador",
@@ -36,15 +63,26 @@ const verifications = { unverified: "sin verificar", datasheet_checked: "revisad
 export function Components() {
   const catalog = useStore((s) => s.catalog);
   const [query, setQuery] = useState("");
+  const [shown, setShown] = useState<"models" | "parts">("models");
   const list = Object.values(catalog).filter((c) => `${c.name} ${c.category} ${c.description}`.toLowerCase().includes(query.toLowerCase()));
   return (
     <div className="flex h-full flex-col">
       <label className="flex items-center gap-2 border-b border-line px-4 py-2.5">
         <Search size={14} className="text-muted" />
         <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar en el catálogo" data-bare className="selectable flex-1 bg-transparent outline-none placeholder:text-faint" />
-        <span className="text-faint">{list.length} {list.length === 1 ? "componente" : "componentes"}</span>
+        <span onClick={(e) => e.preventDefault()}>
+          <Segmented<"models" | "parts">
+            value={shown}
+            onChange={setShown}
+            options={[
+              { id: "models", label: `Modelos 3D (${models.length})` },
+              { id: "parts", label: `Electrónica (${list.length})` },
+            ]}
+          />
+        </span>
       </label>
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      {shown === "models" && <Models query={query.toLowerCase()} />}
+      <div className={shown === "parts" ? "min-h-0 flex-1 overflow-y-auto" : "hidden"}>
         {list.map((c) => (
           <details key={c.id} className="border-b border-line px-4 py-2.5">
             <summary className="flex cursor-pointer list-none items-center gap-3">
