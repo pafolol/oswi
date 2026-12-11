@@ -52,6 +52,7 @@ const graphEvents = new Set([
   "ComponentAdded",
   "ComponentRemoved",
   "ComponentMoved",
+  "ModelSet",
   "WireConnected",
   "WireDisconnected",
   "ParameterChanged",
@@ -94,6 +95,9 @@ function reduce(snapshot: Snapshot, event: OswiEvent): Snapshot {
         ...graph,
         parts: graph.parts.map((x) => (x.id === p.part_id ? { ...x, position: p.position, rotation: p.rotation } : x)),
       };
+      break;
+    case "ModelSet":
+      next.graph = { ...graph, parts: graph.parts.map((x) => (x.id === p.part_id ? { ...x, model: p.model } : x)) };
       break;
     case "WireConnected":
       next.graph = { ...graph, wires: [...graph.wires.filter((w) => w.id !== p.wire.id), p.wire] };

@@ -30,6 +30,8 @@ function summary(p: Payload): string {
       return `Se agregó ${p.part.name} (${p.part.id})`;
     case "ComponentRemoved":
       return `Se quitó ${p.part_id}`;
+    case "ModelSet":
+      return `Se modeló ${p.part_id} en 3D`;
     case "ComponentMoved":
       return `Se movió ${p.part_id} a ${p.position.map((v) => Math.round(v)).join(", ")}`;
     case "WireConnected":
@@ -60,6 +62,8 @@ function summary(p: Payload): string {
       return `Requisito ${p.requirement.id}: ${p.requirement.text}`;
     case "AssumptionAdded":
       return `Suposición: ${p.text}`;
+    case "GoalChecked":
+      return p.met ? `Revisado contra tu idea: ${p.summary}` : `Todavía falta: ${p.summary}`;
     case "DesignExplained":
       return `Tu equipo explicó el diseño: ${p.summary}`;
     case "QuestionAsked":

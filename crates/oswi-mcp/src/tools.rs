@@ -83,6 +83,37 @@ pub fn definitions(role: Role) -> Vec<Value> {
             "search": { "type": "string", "description": "Words to type into a store to find it, including the size." },
             "install": { "type": "string", "description": "One or two plain sentences telling a beginner how to fit it." }
         }), &["name", "shape", "size", "position", "search", "install"])),
+        ("add_existing_item", "Draw something the user ALREADY HAS that the product hangs from, sits on or moves: their hammock, two trees, a wall, a door, a table, a plant pot. Without it the 3D model looks like loose parts. It is never put on the shopping list or the build steps. Millimetres; position is the base centre. A hammock or other hanging cloth uses shape sling: size is [length, how far the middle hangs below the ends, width], position is its lowest point, and rotation [0, 90, 0] makes it run along Z. A tree trunk or post is a cylinder.", object(json!({
+            "name": text,
+            "shape": { "type": "string", "enum": ["box", "cylinder", "sling"] },
+            "size": vec3, "position": vec3, "rotation": vec3,
+            "color": { "type": "string", "description": "Hex such as #c8553d" }
+        }), &["name", "shape", "size", "position"])),
+        ("list_models", "List the realistic 3D models already in the library, to reuse one with use_model.", object(json!({}), &[])),
+        ("use_model", "Draw a bought part or something the user has with a model from the library.", object(json!({
+            "part_id": text, "key": text
+        }), &["part_id", "key"])),
+        ("model_part", "Model a bought part, or something the user already has, so it looks real. It is built in Blender, saved in the library and shown in the 3D view. Describe it with many simple shapes (usually 8 to 40): the body, then caps, edges, screws, knobs, cables, labels, in realistic colours. Millimetres, Y up, positions measured from the middle of the part's base to the centre of each shape; fill the part's size.", object(json!({
+            "part_id": text,
+            "pieces": { "type": "array", "minItems": 1, "maxItems": 120, "items": object(json!({
+                "shape": { "type": "string", "enum": ["box", "cylinder", "cone", "hexagon", "sphere", "ring", "tube", "lathe"] },
+                "size": { "type": "array", "items": { "type": "number" }, "description": "[x, y, z]. cylinder and hexagon: [diameter, height, diameter], standing along Y. cone: [bottom diameter, height, top diameter]. ring (flat, around Y): [outer diameter, thickness, outer diameter]." },
+                "position": { "type": "array", "items": { "type": "number" } },
+                "rotation": { "type": "array", "items": { "type": "number" }, "description": "Degrees around X, Y, Z." },
+                "points": { "type": "array", "items": { "type": "array", "items": { "type": "number" } }, "description": "tube only: the points a smooth cable, hose, handle or branch passes through." },
+                "radius": { "type": "number", "description": "tube only." },
+                "profile": { "type": "array", "items": { "type": "array", "items": { "type": "number" } }, "description": "lathe only: [radius, height] pairs from bottom to top, spun around Y. For knobs, bottles, pulleys, vases, legs." },
+                "bevel": { "type": "number", "description": "How rounded the edges are, in mm." },
+                "color": { "type": "string", "description": "#rrggbb" },
+                "material": { "type": "string", "enum": ["metal", "brushed", "paint", "plastic", "rubber", "wood", "fabric", "ceramic", "glass", "light"] }
+            }), &["shape", "color", "material"]) }
+        }), &["part_id", "pieces"])),
+        ("look_at_product", "See a picture of the product as it is designed now, from three sides.", object(json!({}), &[])),
+        ("report_goal", "After checking the finished design against what the user asked for, say whether it really delivers it.", object(json!({
+            "met": { "type": "boolean" },
+            "summary": { "type": "string", "description": "One or two plain sentences for the user, in their language." },
+            "missing": { "type": "array", "items": text, "description": "What is still wrong or missing, in plain words. Empty when met." }
+        }), &["met", "summary"])),
         ("ask_user", "Ask the user up to 4 design questions before planning. They see them one at a time as big buttons, and can also type their own answer. After calling it, end your turn without creating tasks; the answers arrive as the next message. You can ask again, up to 3 rounds, if something important is still unclear.", object(json!({
             "questions": { "type": "array", "minItems": 1, "maxItems": 4, "items": object(json!({
                 "question": { "type": "string", "description": "One short question in Spanish." },
@@ -162,7 +193,9 @@ struct AddBought {
     position: [f32; 3],
     rotation: Option<[f32; 3]>,
     color: Option<String>,
+    #[serde(default)]
     search: String,
+    #[serde(default)]
     install: String,
 }
 
@@ -184,6 +217,14 @@ struct Choice {
     label: String,
     #[serde(default)]
     detail: String,
+}
+
+#[derive(Deserialize)]
+struct Verdict {
+    met: bool,
+    summary: String,
+    #[serde(default)]
+    missing: Vec<String>,
 }
 
 #[derive(Deserialize)]
@@ -290,6 +331,22 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
     let project = context.project_id;
     let origin = Origin { session_id: Some(context.session_id), task_key: context.task_key.as_deref() };
     let patch = match name {
+        "list_models" => return Ok(json!(crate::models::list(&context.exports))),
+        "use_model" => {
+            let part_id = input["part_id"].as_str().unwrap_or_default().to_owned();
+            let (entry, _) = crate::models::find(&context.exports, input["key"].as_str().unwrap_or_default())?;
+            Patch::SetModel { part_id, model: entry.key }
+        }
+        "model_part" => {
+            let part_id = input["part_id"].as_str().unwrap_or_default().to_owned();
+            let graph = store.graph(project).await?;
+            let part = graph.part(&part_id).ok_or_else(|| anyhow::anyhow!("no part `{part_id}` in this project"))?;
+            let (Some(geometry), None) = (&part.custom, &part.solid) else {
+                bail!("only bought parts, things the user already has and simple shapes can be modelled; parts made from a material are drawn from their real measurements");
+            };
+            let entry = crate::models::create(&context.exports, &part.name, geometry.size, &input["pieces"]).await?;
+            Patch::SetModel { part_id, model: entry.key }
+        }
         "get_project" => {
             let info = store.project(project).await?;
             let graph = store.graph(project).await?;
@@ -352,6 +409,13 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
                 store.append(project, origin, payload).await?;
             }
             return Ok(json!({ "ok": true, "next": "End your turn now with one short sentence. The answers will arrive as the next message." }));
+        }
+        "report_goal" => {
+            let v: Verdict = args(input)?;
+            let short = |text: &str| text.trim().chars().take(400).collect::<String>();
+            let missing = v.missing.iter().map(|m| short(m)).filter(|m| !m.is_empty()).take(8).collect();
+            store.append(project, origin, EventPayload::GoalChecked { met: v.met, summary: short(&v.summary), missing }).await?;
+            return Ok(json!({ "ok": true }));
         }
         "explain_design" => {
             let summary = args::<Summary>(input)?.summary.trim().chars().take(1_500).collect::<String>();
@@ -472,14 +536,19 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
                 rotation: a.rotation.unwrap_or_default(),
             }
         }
-        "add_bought_part" => {
-            let a: AddBought = args(input)?;
+        "add_bought_part" | "add_existing_item" => {
+            let mut a: AddBought = args(input)?;
+            let owned = name == "add_existing_item";
+            if owned {
+                a.search = a.name.clone();
+                a.install = "Esto ya lo tienes.".into();
+            }
             Patch::AddBoughtPart {
                 name: a.name,
                 geometry: Geometry { shape: a.shape, size: a.size, color: a.color.unwrap_or_else(|| "#b8895a".into()) },
                 position: a.position,
                 rotation: a.rotation.unwrap_or_default(),
-                bought: Bought { search: a.search, install: a.install },
+                bought: Bought { search: a.search, install: a.install, owned },
             }
         }
         "move_component" => {

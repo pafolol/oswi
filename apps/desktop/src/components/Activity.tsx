@@ -1,11 +1,12 @@
 import { openQuestions } from "./Questions";
-import { AlertTriangle, ArrowUp, Check, ChevronDown, CircleSlash } from "lucide-react";
+import { AlertTriangle, ArrowUp, Check, ChevronDown, CircleSlash, BookOpen, LoaderCircle } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { roles } from "../lib/roles";
 import { sentence, type Turn } from "../lib/story";
+import { rpc } from "../lib/transport";
 import { useStore } from "../lib/store";
 import type { OswiEvent, RoleId, Task } from "../lib/types";
 import { useTurns } from "./Presence";
@@ -164,7 +165,8 @@ type Item =
   | { kind: "turn"; seq: number; turn: Turn }
   | { kind: "approval"; seq: number; id: string; role: RoleId; tool: string; input: unknown; resolved: boolean | null }
   | { kind: "checks"; seq: number; errors: number }
-  | { kind: "question"; seq: number; count: number };
+  | { kind: "question"; seq: number; count: number }
+  | { kind: "goal"; seq: number; met: boolean; summary: string; missing: string[] };
 
 function build(events: OswiEvent[], turns: Turn[]): Item[] {
   const items: Item[] = turns.map((turn) => ({ kind: "turn", seq: turn.startSeq, turn }));
@@ -173,6 +175,7 @@ function build(events: OswiEvent[], turns: Turn[]): Item[] {
   for (const e of events) {
     const p = e.payload;
     if (p.type === "UserMessage") items.push({ kind: "user", seq: e.seq, text: p.text });
+    if (p.type === "GoalChecked") items.push({ kind: "goal", seq: e.seq, met: p.met, summary: p.summary, missing: p.missing });
     if (p.type === "ApprovalRequested")
       items.push({ kind: "approval", seq: e.seq, id: p.approval_id, role: p.role, tool: p.tool, input: p.input, resolved: resolved.get(p.approval_id) ?? null });
     if (p.type === "ValidationCompleted") items.push({ kind: "checks", seq: e.seq, errors: p.findings.filter((f) => f.severity === "error").length });
@@ -218,6 +221,37 @@ function Composer() {
   );
 }
 
+function BookletReady() {
+  const id = useStore((s) => s.activeId);
+  const parts = useStore((s) => JSON.stringify(s.snapshot?.graph.parts));
+  const [state, setState] = useState<"making" | "ready" | "failed">("making");
+  useEffect(() => {
+    if (!id) return;
+    let stale = false;
+    setState("making");
+    rpc("booklet.data", { id }).then(
+      () => !stale && setState("ready"),
+      () => !stale && setState("failed"),
+    );
+    return () => {
+      stale = true;
+    };
+  }, [id, parts]);
+  return (
+    <div className="flex items-center gap-3 rounded-2xl bg-raised p-3 shadow-float">
+      {state === "making" ? <LoaderCircle size={20} className="shrink-0 animate-spin text-accent" /> : <BookOpen size={20} className="shrink-0 text-accent" />}
+      <p className="min-w-0 flex-1 font-semibold">
+        {state === "making" ? "Preparando tu cuadernillo de armado…" : state === "ready" ? "Tu cuadernillo de armado está listo" : "No se pudo crear el cuadernillo"}
+      </p>
+      {state !== "making" && (
+        <Button variant="primary" onClick={() => useStore.getState().setView("booklet")}>
+          {state === "ready" ? "Abrir" : "Ver por qué"}
+        </Button>
+      )}
+    </div>
+  );
+}
+
 export function Activity() {
   const events = useStore((s) => s.snapshot!.events);
   const tasks = useStore((s) => s.snapshot!.tasks);
@@ -258,6 +292,21 @@ export function Activity() {
               title={tasks.find((t) => t.key === item.turn.task)?.title ?? (item.turn.role === "chief" ? "Planeando" : null)}
               defaultOpen={item.turn.session === lastChief && status !== "executing" && tasks.every((t) => t.status === "proposed" || t.status === "cancelled")}
             />
+          ) : item.kind === "goal" ? (
+            <div key={item.seq} className={`selectable rounded-2xl bg-raised p-3 shadow-float ring-2 ${item.met ? "ring-ok" : "ring-warn"}`}>
+              <p className="flex items-center gap-2 font-semibold">
+                {item.met ? <Check size={15} className="text-ok" /> : <AlertTriangle size={15} className="text-warn" />}
+                {item.met ? "Esto ya cumple tu idea" : "Todavía falta"}
+              </p>
+              <p className="mt-1 text-muted">{item.summary}</p>
+              {item.missing.length > 0 && (
+                <ul className="mt-1 list-disc pl-5 text-muted">
+                  {item.missing.map((m) => (
+                    <li key={m}>{m}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
           ) : item.kind === "question" ? (
             <Question key={item.seq} count={item.count} />
           ) : item.kind === "checks" ? (
@@ -293,6 +342,7 @@ export function Activity() {
           ),
         )}
         {status === "awaiting_approval" && proposed.length > 0 && <Plan tasks={proposed} />}
+        {status === "idle" && graph && graph.parts.length > 0 && tasks.some((t) => t.status === "completed") && <BookletReady />}
       </div>
       <Composer />
     </aside>

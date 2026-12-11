@@ -184,6 +184,30 @@ pub async fn booklet(mut job: Value, out: &Path) -> Result<PathBuf> {
     Ok(out.join("booklet.pdf"))
 }
 
+/// Draws the whole product to a PNG so it can be looked at.
+pub async fn picture(mut job: Value, out: &Path) -> Result<PathBuf> {
+    let _turn = ONE_AT_A_TIME.acquire().await?;
+    tokio::fs::create_dir_all(out).await?;
+    let out = tokio::fs::canonicalize(out).await?;
+    job["out_dir"] = json!(out);
+    job["picture"] = json!(true);
+    run_python("booklet.py", job, &out).await?;
+    let png = out.join("picture.png");
+    let status = Command::new("/usr/bin/sips")
+        .args(["-s", "format", "png"])
+        .arg(out.join("picture.pdf"))
+        .arg("--out")
+        .arg(&png)
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .await?;
+    if !status.success() {
+        bail!("could not turn the drawing into a picture");
+    }
+    Ok(png)
+}
+
 async fn run_python(script: &str, input: Value, out: &Path) -> Result<String> {
     let python = find_cad_python().context("El motor CAD no está instalado. Ejecuta tools/cad/setup.sh una vez.")?;
     let venv = python.parent().and_then(Path::parent).context("el motor CAD está en una ubicación inesperada")?;

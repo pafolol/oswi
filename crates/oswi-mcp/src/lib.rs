@@ -1,12 +1,16 @@
 mod booklet;
 mod build;
+mod models;
 mod shop;
 mod tools;
 
+pub use models::find as find_model;
 use oswi_core::{EventPayload, Finding, ProductGraph};
 use oswi_fabrication::Manifest;
 use std::path::Path;
 use anyhow::Result;
+use base64::Engine as _;
+use base64::engine::general_purpose::STANDARD as BASE64;
 use axum::Router;
 use axum::extract::{DefaultBodyLimit, State};
 use axum::http::{HeaderMap, StatusCode, header};
@@ -160,6 +164,22 @@ async fn handle(State(shared): State<Shared>, headers: HeaderMap, body: String) 
         Some("tools/call") => {
             let name = params["name"].as_str().unwrap_or_default();
             let input = params.get("arguments").cloned().unwrap_or_else(|| json!({}));
+            if name == "look_at_product" && context.role.tools().contains(&name) {
+                let seen = async {
+                    let graph = shared.store.graph(context.project_id).await?;
+                    let folder = context.exports.join(format!("{}-picture", context.project_id));
+                    booklet::product_picture(&graph, &shared.catalog, &folder).await
+                }
+                .await;
+                let content = match &seen {
+                    Ok(png) => json!([
+                        { "type": "text", "text": "The product from a corner, the front and above. Labels are part ids." },
+                        { "type": "image", "data": BASE64.encode(png), "mimeType": "image/png" }
+                    ]),
+                    Err(error) => json!([{ "type": "text", "text": error.to_string() }]),
+                };
+                return reply(id, Ok(json!({ "content": content, "isError": seen.is_err() })));
+            }
             let outcome = if name != "compile_firmware" {
                 tools::call(&shared.store, &shared.catalog, &context, name, input).await
             } else if !context.role.tools().contains(&name) {
@@ -178,6 +198,10 @@ async fn handle(State(shared): State<Shared>, headers: HeaderMap, body: String) 
         }
         _ => Err(json!({ "code": -32601, "message": "method not found" })),
     };
+    reply(id, result)
+}
+
+fn reply(id: Value, result: std::result::Result<Value, Value>) -> Response {
     let response = match result {
         Ok(result) => json!({ "jsonrpc": "2.0", "id": id, "result": result }),
         Err(error) => json!({ "jsonrpc": "2.0", "id": id, "error": error }),

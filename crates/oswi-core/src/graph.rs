@@ -22,6 +22,9 @@ pub struct Geometry {
 pub struct Bought {
     pub search: String,
     pub install: String,
+    /// The user already has it: drawn so the product makes sense, never bought or built.
+    #[serde(default)]
+    pub owned: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -38,6 +41,9 @@ pub struct Part {
     pub resolved: Option<Resolved>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bought: Option<Bought>,
+    /// Key of a realistic model in the library, used to draw the part.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub model: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]
@@ -95,6 +101,7 @@ pub enum Patch {
     AddJoint { a: String, b: String, hardware: Option<String>, count: u32, glue: bool },
     RemoveJoint { joint_id: String },
     SetBudget { usd: f64 },
+    SetModel { part_id: String, model: String },
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -161,6 +168,12 @@ pub fn is_safe_relative_path(path: &str) -> bool {
         && !path.contains('\\')
         && !path.contains('\0')
         && path.split('/').all(|s| !s.is_empty() && s != "." && s != "..")
+}
+
+impl Part {
+    pub fn is_owned(&self) -> bool {
+        self.bought.as_ref().is_some_and(|b| b.owned)
+    }
 }
 
 impl ProductGraph {
@@ -308,6 +321,7 @@ impl ProductGraph {
                     solid: None,
                     resolved: None,
                     bought: None,
+                    model: None,
                 };
                 self.parts.push(part.clone());
                 Ok(vec![EventPayload::ComponentAdded { part }])
@@ -328,13 +342,14 @@ impl ProductGraph {
                     solid: None,
                     resolved: None,
                     bought: None,
+                    model: None,
                 };
                 self.parts.push(part.clone());
                 Ok(vec![EventPayload::ComponentAdded { part }])
             }
             Patch::AddBoughtPart { name, geometry, position, rotation, bought } => {
                 let name = check_text("name", &name)?;
-                let bought = Bought { search: check_text("search", &bought.search)?, install: check_text("install", &bought.install)? };
+                let bought = Bought { search: check_text("search", &bought.search)?, install: check_text("install", &bought.install)?, owned: bought.owned };
                 if geometry.size.iter().any(|s| !s.is_finite() || *s <= 0.0 || *s > 6_000.0) {
                     return Err(PatchError::Invalid("each size must be between 0 and 6000 mm".into()));
                 }
@@ -355,6 +370,7 @@ impl ProductGraph {
                     solid: None,
                     resolved: None,
                     bought: Some(bought),
+                    model: None,
                 };
                 self.parts.push(part.clone());
                 Ok(vec![EventPayload::ComponentAdded { part }])
@@ -379,6 +395,11 @@ impl ProductGraph {
                     resolved.position = position;
                 }
                 Ok(vec![EventPayload::ComponentMoved { part_id, position, rotation: part.rotation }])
+            }
+            Patch::SetModel { part_id, model } => {
+                let part = self.parts.iter_mut().find(|p| p.id == part_id).ok_or_else(|| PatchError::UnknownPart(part_id.clone()))?;
+                part.model = Some(model.clone());
+                Ok(vec![EventPayload::ModelSet { part_id, model }])
             }
             Patch::RemovePart { part_id } => {
                 if self.part(&part_id).is_none() {
@@ -488,6 +509,7 @@ impl ProductGraph {
                     solid: None,
                     resolved: None,
                     bought: None,
+                    model: None,
                 };
                 Self::regenerate(catalog, &mut part, solid, &self.parameters)?;
                 part.id = self.next_id("M");

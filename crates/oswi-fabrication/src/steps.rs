@@ -301,7 +301,7 @@ pub fn steps(
         .collect();
     shopping.extend(hardware.iter().map(|h| format!("{} × {}", h.quantity, h.name)));
     shopping.extend(supplies.iter().map(|h| h.name.clone()));
-    shopping.extend(graph.parts.iter().filter(|p| p.bought.is_some()).map(|p| p.name.clone()));
+    shopping.extend(graph.parts.iter().filter(|p| p.bought.is_some() && !p.is_owned()).map(|p| p.name.clone()));
     if !shopping.is_empty() {
         push("gather", "Junta todo lo que necesitas".into(), shopping, Vec::new(), &all, &[], None, "Todo lo de la lista está sobre tu mesa.");
     }

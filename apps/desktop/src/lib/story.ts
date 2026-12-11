@@ -50,6 +50,12 @@ export function sentence(tool: string, input: Record<string, unknown>, graph: Gr
       return "Generando los archivos CAD";
     case "add_mechanical_part":
       return `Dando forma a ${clean(text("name"))}`;
+    case "model_part":
+      return `Modelando en Blender: ${partName(graph, input.part_id)}`;
+    case "use_model":
+      return `Usando un modelo guardado para ${partName(graph, input.part_id)}`;
+    case "list_models":
+      return "Revisando la biblioteca de modelos";
     case "move_component":
       return `Colocando ${partName(graph, input.part_id)}`;
     case "remove_component":
