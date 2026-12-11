@@ -1,0 +1,78 @@
+{
+  "id": "holder-18650",
+  "name": "Single 18650 cell holder",
+  "manufacturer": "Generic",
+  "category": "power_source",
+  "description": "Open single-cell holder with axial solder tabs.",
+  "dimensions_mm": [
+    78,
+    20,
+    21
+  ],
+  "pins": [
+    {
+      "name": "V+",
+      "kind": "power_out",
+      "position": [
+        38,
+        2,
+        0
+      ],
+      "voltage": 3.7
+    },
+    {
+      "name": "GND",
+      "kind": "ground",
+      "position": [
+        -38,
+        2,
+        0
+      ]
+    }
+  ],
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        73,
+        2,
+        21
+      ],
+      "position": [
+        0,
+        1,
+        0
+      ],
+      "color": "#262930"
+    },
+    {
+      "shape": "box",
+      "size": [
+        2,
+        19,
+        21
+      ],
+      "position": [
+        -35.5,
+        10,
+        0
+      ],
+      "color": "#262930"
+    },
+    {
+      "shape": "box",
+      "size": [
+        2,
+        19,
+        21
+      ],
+      "position": [
+        35.5,
+        10,
+        0
+      ],
+      "color": "#262930"
+    }
+  ],
+  "verification": "unverified"
+}

@@ -1,0 +1,64 @@
+{
+  "id": "lipo-battery",
+  "name": "Single-cell LiPo pouch",
+  "manufacturer": "Generic",
+  "category": "power_source",
+  "description": "3.7 V nominal flat lithium-polymer cell with short stripped leads.",
+  "dimensions_mm": [
+    62,
+    6,
+    30
+  ],
+  "pins": [
+    {
+      "name": "V+",
+      "kind": "power_out",
+      "position": [
+        31,
+        3,
+        -3
+      ],
+      "voltage": 3.7
+    },
+    {
+      "name": "GND",
+      "kind": "ground",
+      "position": [
+        31,
+        3,
+        3
+      ]
+    }
+  ],
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        49,
+        6,
+        30
+      ],
+      "position": [
+        -6.5,
+        3,
+        0
+      ],
+      "color": "#acb4bb"
+    },
+    {
+      "shape": "box",
+      "size": [
+        5,
+        5,
+        29
+      ],
+      "position": [
+        16,
+        2.5,
+        0
+      ],
+      "color": "#c38117"
+    }
+  ],
+  "verification": "unverified"
+}
