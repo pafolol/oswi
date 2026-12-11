@@ -2,6 +2,7 @@ import { useTexture } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { surfaces, textureSet } from "../lib/textures";
 import type { Part, Vec3 } from "../lib/types";
 
@@ -19,7 +20,18 @@ function build(part: Part, scale: number, tile: number, layered: boolean): { geo
   const thin = shape === "extrusion" ? 2 : shape === "cylinder" ? 1 : size.indexOf(Math.min(...size));
   let geometry: THREE.BufferGeometry;
 
-  if (shape === "cylinder") {
+  if (shape === "shell") {
+    const wall = (r.wall ?? 2.4) * scale;
+    const slab = (w: number, h: number, d: number, x: number, y: number, z: number) => new THREE.BoxGeometry(w, h, d).toNonIndexed().translate(x, y, z);
+    const high = sy - wall;
+    geometry = mergeGeometries([
+      slab(sx, wall, sz, 0, wall / 2, 0),
+      slab(sx, high, wall, 0, wall + high / 2, -(sz - wall) / 2),
+      slab(sx, high, wall, 0, wall + high / 2, (sz - wall) / 2),
+      slab(wall, high, sz - wall * 2, -(sx - wall) / 2, wall + high / 2, 0),
+      slab(wall, high, sz - wall * 2, (sx - wall) / 2, wall + high / 2, 0),
+    ]);
+  } else if (shape === "cylinder") {
     geometry = new THREE.CylinderGeometry(sx / 2, sx / 2, sy, 64).toNonIndexed();
     geometry.translate(0, sy / 2, 0);
   } else {
@@ -122,7 +134,7 @@ export function Solid({ part, scale, glow, intensity, transparent }: { part: Par
       <mesh geometry={geometry} castShadow>
         {[face, edge].map(([map, roughnessMap, normalMap], i) => (
           <meshStandardMaterial
-            key={i}
+            key={`${i}-${transparent}`}
             attach={`material-${i}`}
             map={map}
             roughnessMap={roughnessMap}

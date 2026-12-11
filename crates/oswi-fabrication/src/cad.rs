@@ -93,6 +93,7 @@ fn job_parts(graph: &ProductGraph, catalog: &Catalog) -> Vec<Value> {
                 "features": r.holes,
                 "fillet": r.fillet,
                 "profile": r.profile,
+                "wall": r.wall,
                 "flat": material.form == Form::Sheet && solid.shape == SolidShape::Box,
                 "print": material.form == Form::Filament,
             }))

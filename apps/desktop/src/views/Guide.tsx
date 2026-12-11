@@ -243,7 +243,14 @@ export default function Guide() {
   const all = useMemo<AnyStep[]>(() => {
     const made = (fabrication?.steps ?? []).map((step) => ({ kind: "fab" as const, id: step.id, step }));
     if (made.length && !kinds(graph).electronic) return made;
-    return [...made, ...steps({ ...graph, parts: graph.parts.filter((p) => !p.solid) }, catalog)];
+    const wired = steps({ ...graph, parts: graph.parts.filter((p) => !p.solid) }, catalog);
+    if (!made.length) return wired;
+    const first = made.filter((s) => ["gather", "print", "cut", "drill", "sand"].includes(s.step.phase));
+    const closing = made.filter((s) => s.step.phase === "assemble" || s.step.phase === "finish");
+    const gather = wired.filter((s) => s.kind === "gather");
+    const last = wired.filter((s) => s.kind === "test");
+    const middle = wired.filter((s) => s.kind !== "gather" && s.kind !== "test");
+    return [...gather, ...first, ...middle, ...closing, ...last];
   }, [graph, catalog, fabrication]);
   const key = `oswi.guide.${projectId}`;
   const [saved, setSaved] = useState(() => localStorage.getItem(key));

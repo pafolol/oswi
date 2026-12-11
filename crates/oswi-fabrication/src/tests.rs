@@ -13,6 +13,7 @@ fn solid(size: [&str; 3], position: [&str; 3]) -> Solid {
         holes: Vec::new(),
         fillet: None,
         profile: Vec::new(),
+        wall: None,
     }
 }
 
@@ -258,4 +259,22 @@ fn a_screw_that_would_be_blocked_is_driven_first() {
     }
     let titles: Vec<String> = plan(&graph, &catalog).steps.iter().filter(|s| s.phase == "assemble").map(|s| s.title.clone()).collect();
     assert_eq!(titles[0], "Attach the Upright to the Top", "{titles:?}");
+}
+
+#[test]
+fn a_component_must_sit_inside_its_case() {
+    let catalog = Catalog::builtin().unwrap();
+    let mut graph = ProductGraph::default();
+    let mut case = solid(["90", "35", "60"], ["0", "0", "0"]);
+    case.shape = SolidShape::Shell;
+    case.material = "filament-petg".into();
+    graph.apply(&catalog, Patch::AddSolid { name: "Case".into(), solid: case }).unwrap();
+    graph.apply(&catalog, Patch::AddComponent { catalog_id: "esp32-devkitc".into(), name: None, position: None }).unwrap();
+    let board = graph.parts[1].id.clone();
+    let mut at = |y: f32, x: f32| {
+        graph.apply(&catalog, Patch::MovePart { part_id: board.clone(), position: [x, y, 0.0], rotation: Some([0.0; 3]) }).unwrap();
+        check(&graph, &catalog).iter().any(|f| f.rule == "component_in_wall")
+    };
+    assert!(!at(2.4, 0.0));
+    assert!(at(2.4, 30.0));
 }

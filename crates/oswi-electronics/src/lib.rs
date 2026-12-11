@@ -237,7 +237,7 @@ pub fn check(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
         }
 
         for node in members.iter().map(|&i| &nodes[i]) {
-            if node.pin.kind == PinKind::PowerIn && sources.is_empty() {
+            if node.pin.kind == PinKind::PowerIn && sources.is_empty() && !drivers.iter().any(|d| d.pin.kind == PinKind::MotorOut) {
                 let through_passive = members.iter().any(|&i| nodes[i].pin.kind == PinKind::Passive);
                 if !through_passive {
                     out.push(finding(
@@ -358,6 +358,12 @@ mod tests {
         let findings = build(&["esp32-devkitc", "ssd1306-oled"], &[("P1", "3V3", "P2", "VCC"), ("P1", "GND", "P2", "GND")]);
         assert!(findings.iter().all(|f| f.severity != Severity::Error), "{findings:#?}");
         assert!(has(&findings, "usb_power_assumed"));
+    }
+
+    #[test]
+    fn a_motor_driver_powers_the_pump_on_its_output() {
+        let findings = build(&["tb6612fng", "water-pump-mini"], &[("P1", "AO1", "P2", "V+"), ("P1", "AO2", "P2", "GND")]);
+        assert!(!findings.iter().any(|f| f.rule == "missing_power" && f.message.contains("pump")), "{findings:#?}");
     }
 
     #[test]

@@ -251,7 +251,7 @@ pub(crate) fn upside_down(graph: &ProductGraph, catalog: &Catalog) -> bool {
         .filter_map(|j| if j.a == base { graph.part(&j.b) } else if j.b == base { graph.part(&j.a) } else { None })
         .collect();
     let Some(top) = graph.part(&base) else { return false };
-    let flat = top.resolved.as_ref().is_some_and(|r| r.size[1] < r.size[0].min(r.size[2]));
+    let flat = top.resolved.as_ref().is_some_and(|r| r.wall.is_none() && r.size[1] < r.size[0].min(r.size[2]));
     let below = joined.iter().filter(|p| centre(p) < centre(top)).count();
     flat && below * 2 > joined.len()
 }

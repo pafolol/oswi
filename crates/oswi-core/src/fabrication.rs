@@ -49,6 +49,7 @@ pub enum SolidShape {
     Box,
     Cylinder,
     Extrusion,
+    Shell,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
@@ -90,6 +91,8 @@ pub struct Solid {
     pub fillet: Option<Expr>,
     #[serde(default)]
     pub profile: Vec<[Expr; 2]>,
+    #[serde(default)]
+    pub wall: Option<Expr>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -112,6 +115,8 @@ pub struct Resolved {
     pub fillet: Option<f32>,
     #[serde(default)]
     pub profile: Vec<[f32; 2]>,
+    #[serde(default)]
+    pub wall: Option<f32>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -277,6 +282,16 @@ pub fn resolve(solid: &Solid, parameters: &[Parameter]) -> Result<Resolved, Stri
     if size.iter().any(|s| !s.is_finite() || *s <= 0.0 || *s > MAX_SIZE_MM) {
         return Err(format!("every size must be between 0 and {MAX_SIZE_MM} mm, but this gives {size:?}"));
     }
+    let wall = match solid.shape {
+        SolidShape::Shell => {
+            let wall = solid.wall.as_ref().map(value).transpose()?.unwrap_or(2.4);
+            if wall < 0.8 || wall * 2.0 >= size[0].min(size[2]) || wall >= size[1] {
+                return Err(format!("a {wall} mm wall does not leave a hollow inside a box of {size:?}"));
+            }
+            Some(wall)
+        }
+        _ => None,
+    };
     if position.iter().any(|p| p.abs() > 5_000.0) {
         return Err("position must be within ±5000 mm".into());
     }
@@ -304,7 +319,7 @@ pub fn resolve(solid: &Solid, parameters: &[Parameter]) -> Result<Resolved, Stri
         holes.push(ResolvedHole { axis: hole.axis, position: at, diameter, depth, purpose: hole.purpose.clone() });
     }
     let fillet = solid.fillet.as_ref().map(value).transpose()?.filter(|f| *f > 0.0);
-    Ok(Resolved { size, position, holes, fillet, profile })
+    Ok(Resolved { size, position, holes, fillet, profile, wall })
 }
 
 #[cfg(test)]

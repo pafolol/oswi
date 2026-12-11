@@ -20,7 +20,8 @@ pub fn definitions(role: Role) -> Vec<Value> {
     let engineers: Vec<&str> = Role::ALL.iter().filter(|r| r.is_engineer()).map(|r| r.id()).collect();
     let solid = json!({
         "name": text,
-        "shape": { "type": "string", "enum": ["box", "cylinder", "extrusion"] },
+        "shape": { "type": "string", "enum": ["box", "cylinder", "extrusion", "shell"], "description": "shell is a hollow box open at the top, for cases and trays." },
+        "wall": { "type": ["number", "string"], "description": "For shell: wall and floor thickness in mm. Default 2.4." },
         "material": { "type": "string", "description": "A sheet, board or filament id from search_materials." },
         "size": { "type": "array", "items": { "type": ["number", "string"] }, "minItems": 3, "maxItems": 3, "description": "[x, y, z] in mm, each a number or an expression of parameters such as \"width - 2*t\". Cylinder: [diameter, height, diameter]. Extrusion: only z (its length) is used." },
         "position": { "type": "array", "items": { "type": ["number", "string"] }, "minItems": 3, "maxItems": 3, "description": "Centre of the bottom face, numbers or expressions." },

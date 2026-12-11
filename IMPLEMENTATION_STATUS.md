@@ -23,6 +23,7 @@ Last updated: 2026-12-10
 | A product with no electronics | Real Claude Code run of the 140 cm desk prompt: architect, woodworking and quality agents only; 15 parts; no design errors |
 | Parametric dimensions | Desk at spec dimensions, then only the width changed from 1400 to 1600 mm: five pieces grew by 200 mm, one board added, 7 build steps rewritten, CAD rebuilt with no overlaps |
 | Build guide with hardware positions | Desk: every screw and dowel is computed from the part geometry, listed with measurements from named edges and drawn in 3D. Drill bit sizes are sourced (`assets/catalog/materials.json`). Nobody has built the desk from it |
+| Electronics and a printed case together, with real agents | ESP32 plant waterer: wiring, firmware that compiles, a hollow PETG case with lid and cradles, 7 valid solids. Not flashed to a board or tested with water. Known open problem in that design: 4×AA is too low for the chosen regulator |
 | A 3D printed product with real agents | Adjustable phone stand: 11 PLA parts, all solids valid, STL files laid flat for printing. Not printed physically |
 | CAD files (CadQuery, sandboxed, no network) | STEP re-imported with the right number of solids; all valid; unit test checks a drilled panel's volume |
 | Cut list, sheet layout, build guide, material shopping list | Unit tests and visual review |

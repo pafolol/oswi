@@ -14,7 +14,7 @@
 
 ## Next, in order
 
-1. The ESP32 plant waterer with real agents: electronics, firmware and a printed enclosure together.
+1. A regulator in the catalog that runs from 4×AA, and connector openings checked against the board's real port positions.
 2. Product renders with a headless Blender worker, using the same textures.
 3. User tool and workshop profile.
 4. Flash a connected board, with explicit permission, and show its serial output.

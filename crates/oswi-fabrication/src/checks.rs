@@ -40,6 +40,40 @@ fn fills_its_bounds(part: &Part) -> bool {
     square && part.solid.as_ref().is_some_and(|s| s.shape == SolidShape::Box && s.fillet.is_none())
 }
 
+fn through_walls(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
+    let mut out = Vec::new();
+    let cases: Vec<(&Part, f32)> = graph.parts.iter().filter_map(|p| Some((p, p.resolved.as_ref()?.wall?))).collect();
+    for part in &graph.parts {
+        let Some(component) = part.catalog_id.as_deref().and_then(|id| catalog.get(id)) else { continue };
+        let mut size = component.dimensions_mm;
+        if (part.rotation[1].rem_euclid(180.0) - 90.0).abs() < 1.0 {
+            size.swap(0, 2);
+        }
+        let [x, y, z] = part.position;
+        let low = [x - size[0] / 2.0, y, z - size[2] / 2.0];
+        let high = [x + size[0] / 2.0, y + size[1], z + size[2] / 2.0];
+        for &(case, wall) in &cases {
+            let Some((outer_low, outer_high)) = bounds(case) else { continue };
+            let touches = (0..3).all(|k| high[k] > outer_low[k] + TOUCH_MM && low[k] < outer_high[k] - TOUCH_MM);
+            let inside = (0..3).all(|k| {
+                let floor = outer_low[k] + wall - TOUCH_MM;
+                let ceiling = if k == 1 { f32::MAX } else { outer_high[k] - wall + TOUCH_MM };
+                low[k] >= floor && high[k] <= ceiling
+            });
+            if touches && !inside {
+                out.push(finding(
+                    "component_in_wall",
+                    Severity::Error,
+                    format!("{} runs into the wall of {}.", part.name, case.name),
+                    "Move it fully inside the case, or make the case bigger. The inside floor is one wall thickness above the bottom of the case.",
+                    vec![part.id.clone(), case.id.clone()],
+                ));
+            }
+        }
+    }
+    out
+}
+
 pub fn check(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
     let made: Vec<_> = made_parts(graph, catalog).collect();
     let mut out = Vec::new();
@@ -145,5 +179,6 @@ pub fn check(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
     }
     out.sort_by_key(|f| f.severity);
     out.extend(crate::fasteners::layout(graph, catalog).findings);
+    out.extend(through_walls(graph, catalog));
     out
 }

@@ -123,6 +123,17 @@ fn drill_lines(graph: &ProductGraph, catalog: &Catalog, part: &Part, all: &[Fast
 
 fn seat(base: &Part, added: &Part) -> Option<String> {
     let ((bl, bh), (al, ah)) = (bounds(base)?, bounds(added)?);
+    for (case, inner, (low, high), (il, ih)) in [(base, added, (bl, bh), (al, ah)), (added, base, (al, ah), (bl, bh))] {
+        if case.resolved.as_ref()?.wall.is_some() && (0..3).all(|k| il[k] > low[k] - 1.0 && ih[k] < high[k] + 1.0) {
+            return Some(format!(
+                "Put the {} on the floor inside the {}, {} mm from its left side and {} mm from its back.",
+                inner.name,
+                case.name,
+                mm((il[0] - low[0]).round()),
+                mm((il[2] - low[2]).round())
+            ));
+        }
+    }
     let touch = fasteners::contact(base, added)?;
     let spots: Vec<String> = (0..3)
         .filter(|&k| k != touch.axis && ah[k] - al[k] < bh[k] - bl[k] - 1.0)

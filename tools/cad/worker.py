@@ -18,6 +18,10 @@ def solid_of(part):
         body = cq.Workplane("XY").box(sx, sy, sz, centered=(True, False, True))
 
     warnings = []
+    cavity = None
+    if shape == "shell":
+        wall = float(part["wall"])
+        cavity = cq.Workplane("XY").box(sx - 2 * wall, sy, sz - 2 * wall, centered=(True, False, True)).translate((0, wall, 0))
     if part.get("fillet"):
         try:
             edges = body.edges("|Z") if shape == "extrusion" else body.edges("|Y")
@@ -27,6 +31,8 @@ def solid_of(part):
             warnings.append(f"A {part['fillet']} mm fillet does not fit this shape, so it was left sharp.")
             body = solid_of({**part, "fillet": None, "features": []})[0]
 
+    if cavity is not None:
+        body = body.cut(cavity)
     for feature in part.get("features", []):
         body = body.cut(hole(part, feature))
     return body, warnings

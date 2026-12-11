@@ -70,13 +70,14 @@ export interface Part {
   custom: { shape: "box" | "cylinder"; size: Vec3; color: string } | null;
   position: Vec3;
   rotation: Vec3;
-  solid?: { shape: "box" | "cylinder" | "extrusion"; material: string };
+  solid?: { shape: "box" | "cylinder" | "extrusion" | "shell"; material: string };
   resolved?: {
     size: Vec3;
     position: Vec3;
     holes: { axis: "x" | "y" | "z"; position: Vec3; diameter: number; depth: number | null; purpose: string }[];
     fillet: number | null;
     profile: [number, number][];
+    wall?: number | null;
   };
 }
 
