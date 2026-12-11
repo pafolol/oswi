@@ -1,6 +1,7 @@
 import type { Component, Pin } from "./types";
 
 export interface PinView {
+  turn?: "cw" | "ccw" | null;
   w: number;
   h: number;
   x0: number;
@@ -55,14 +56,16 @@ export function layoutPhoto(component: Component, sides: [Pin[], Pin[]]): PhotoL
   const long = longSide(component);
   const w = aspect >= 1 ? long : long * aspect;
   const h = aspect >= 1 ? long / aspect : long;
-  const dotAt = (pin: Pin) => ({
-    x: ((pin.position[0] - view.x0) / (view.x1 - view.x0)) * w,
-    y: ((pin.position[2] - view.z0) / (view.z1 - view.z0)) * h,
-  });
+  const dotAt = (pin: Pin) => {
+    const u = (pin.position[0] - view.x0) / (view.x1 - view.x0);
+    const v = (pin.position[2] - view.z0) / (view.z1 - view.z0);
+    const [fx, fy] = view.turn === "cw" ? [1 - v, u] : view.turn === "ccw" ? [v, 1 - u] : [u, v];
+    return { x: fx * w, y: fy * h };
+  };
 
   const columns = sides.map((list, side) => {
     const spots = list.map((pin) => ({ pin, side: side as 0 | 1, dot: dotAt(pin), chipY: 0 }));
-    const rowHeight = 1.5 * ((view.z1 - view.z0) / h);
+    const rowHeight = 1.5;
     spots.sort((a, b) => {
       if (Math.abs(a.dot.y - b.dot.y) > rowHeight * 2) return a.dot.y - b.dot.y;
       // Pins in one row: the ones nearest the label column go first on the near half so leaders don't cross.

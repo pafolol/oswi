@@ -17,8 +17,8 @@ def make():
     top.sort(key=lambda t: t[1])
     bot.sort(key=lambda t: t[1])
     mil = lambda m: (m - 1350) * 0.0254
-    top += [(NC(lab), mil(m), top[0][2]) for lab, m in (("SCL", 700), ("SDA", 800), ("AREF", 900), ("GND", 1000))]
-    bot += [(NC(lab), mil(m), bot[0][2]) for lab, m in (("", 1050), ("IOREF", 1150), ("RESET", 1250))]
+    top += [(NC(lab), mil(m), top[0][2]) for lab, m in (("SCL", 740), ("SDA", 840), ("AREF", 940), ("GND", 1040))]
+    bot += [(NC(lab), mil(m), bot[0][2]) for lab, m in (("", 1100), ("IOREF", 1200), ("RESET", 1300))]
     top.sort(key=lambda t: t[1])
     bot.sort(key=lambda t: t[1])
     b.header("female_up", top, lab=(0, -1, 1.75, 90, 1.0), inward=(0, -1), stub=5.4)
@@ -78,7 +78,7 @@ def make():
     b.cam_el = 38.0
     b.meta["normal_div"] = 1
     b.notes = [
-        "header positions follow the Arduino Uno R3 drawing (2.54 mm grid from the left edge: digital SCL..D8 from 700 mil and D7..D0 from 1750 mil, power NC..VIN from 1050 mil and A0..A5 from 1950 mil, so D0 lines up with A5, as measured on Arduino's official A000066 pinout); the catalog entry was corrected to match and D0/D1 were added",
+        "header positions follow the Arduino Uno R3 drawing (2.54 mm grid from the left edge: digital SCL..D8 from 740 mil and D7..D0 from 1800 mil (the 160 mil gap), power NC..VIN from 1100 mil and A0..A5 from 2000 mil, so D0 lines up with A5, as measured on Arduino's official A000066 pinout); the catalog entry was corrected to match and D0/D1 were added",
         "SCL, SDA, AREF, the extra GND, IOREF and RESET sockets are modelled and labelled but are not catalog pins",
         "USB-B and barrel jack overhang the PCB edge as on the real board, so the model is 74.8 mm long against dimensions_mm 68.6 (PCB size)",
         "board outline is a plain rounded rectangle (the real PCB has a stepped right edge)",

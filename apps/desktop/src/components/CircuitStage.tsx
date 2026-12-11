@@ -15,18 +15,22 @@ const PLUG = new THREE.Vector3(2.7, 8, 2.7);
 
 type Placed = { part: Part; component: Component; x: number; z: number };
 
+const UPRIGHT: Record<string, number> = { "arduino-uno-r3": -Math.PI / 2, "arduino-nano": -Math.PI / 2, "esp32-devkitc": Math.PI / 2 };
+const turnOf = (c: Component) => UPRIGHT[c.id] ?? 0;
+const footprint = (c: Component): [number, number] => (turnOf(c) ? [c.dimensions_mm[2], c.dimensions_mm[0]] : [c.dimensions_mm[0], c.dimensions_mm[2]]);
+
 function lay(parts: { part: Part; component: Component }[]): Placed[] {
   const powerish = new Set(["power_source", "regulator", "switch", "connector"]);
   const lane = (c: Component) => (c.category === "microcontroller" ? 1 : powerish.has(c.category) ? 0 : c.category === "motor" ? 3 : 2);
   const lanes: { part: Part; component: Component }[][] = [[], [], [], []];
   for (const e of parts) lanes[lane(e.component)].push(e);
-  const reach = Math.max(170, ...parts.map((e) => e.component.dimensions_mm[2] + 30));
+  const reach = Math.max(170, ...parts.map((e) => footprint(e.component)[1] + 30));
   const columns: { part: Part; component: Component }[][] = [];
   for (const list of lanes) {
     let current: typeof list = [];
     let height = 0;
     for (const e of list) {
-      const depth = e.component.dimensions_mm[2];
+      const depth = footprint(e.component)[1];
       if (current.length && height + depth > reach) {
         columns.push(current);
         current = [];
@@ -40,11 +44,11 @@ function lay(parts: { part: Part; component: Component }[]): Placed[] {
   const out: Placed[] = [];
   let x = 0;
   for (const list of columns) {
-    const w = Math.max(...list.map((e) => e.component.dimensions_mm[0]));
-    const total = list.reduce((sum, e) => sum + e.component.dimensions_mm[2] + ROW_GAP, -ROW_GAP);
+    const w = Math.max(...list.map((e) => footprint(e.component)[0]));
+    const total = list.reduce((sum, e) => sum + footprint(e.component)[1] + ROW_GAP, -ROW_GAP);
     let z = -total / 2;
     for (const e of list) {
-      const depth = e.component.dimensions_mm[2];
+      const depth = footprint(e.component)[1];
       out.push({ ...e, x: x + w / 2, z: z + depth / 2 });
       z += depth + ROW_GAP;
     }
@@ -54,7 +58,11 @@ function lay(parts: { part: Part; component: Component }[]): Placed[] {
   return out.map((p) => ({ ...p, x: p.x - shift }));
 }
 
-const at = (p: Placed, pin: Pin) => new THREE.Vector3(p.x + pin.position[0], pin.position[1], p.z + pin.position[2]);
+const at = (p: Placed, pin: Pin) => {
+  const turn = turnOf(p.component);
+  const [x, z] = [pin.position[0], pin.position[2]];
+  return new THREE.Vector3(p.x + x * Math.cos(turn) + z * Math.sin(turn), pin.position[1], p.z - x * Math.sin(turn) + z * Math.cos(turn));
+};
 
 function Box({ component }: { component: Component }) {
   const [w, h, d] = component.dimensions_mm;
@@ -73,6 +81,7 @@ function Module({ placed, selected, onReady }: { placed: Placed; selected: boole
   return (
     <group
       position={[placed.x * SCALE, 0, placed.z * SCALE]}
+      rotation={[0, turnOf(component), 0]}
       onClick={(e) => {
         e.stopPropagation();
         useStore.getState().select(selected ? null : part.id);
@@ -196,7 +205,8 @@ export default function CircuitStage() {
     const wires = graph.wires.filter((w) => byId.has(w.from.part) && byId.has(w.to.part));
     const box = new THREE.Box3();
     for (const p of placed) {
-      const [w, h, d] = p.component.dimensions_mm;
+      const h = p.component.dimensions_mm[1];
+      const [w, d] = footprint(p.component);
       box.expandByPoint(new THREE.Vector3((p.x - w / 2) * SCALE, 0, (p.z - d / 2) * SCALE));
       box.expandByPoint(new THREE.Vector3((p.x + w / 2) * SCALE, (h + 40) * SCALE, (p.z + d / 2) * SCALE));
     }
@@ -241,7 +251,7 @@ export default function CircuitStage() {
   const labels: Label[] = [];
   const tethers: ReactNode[] = [];
   for (const p of placed) {
-    const [, , d] = p.component.dimensions_mm;
+    const d = footprint(p.component)[1];
     const dim = !involved(p.part.id);
     labels.push({
       id: `name:${p.part.id}`,

@@ -5,6 +5,7 @@ Writes <id>.png and <id>.json (the picture size and which millimetres it covers)
 """
 
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -13,6 +14,9 @@ from mathutils import Vector
 
 PIXELS = 1000
 MARGIN = 0.06
+
+# Boards are shown the way their makers draw them: the USB end up for an Arduino, down for an ESP32.
+TURNS = {"arduino-uno-r3": "cw", "arduino-nano": "cw", "esp32-devkitc": "ccw"}
 
 
 def reset():
@@ -65,11 +69,16 @@ def shoot(model: Path, out: Path):
     sun.rotation_euler = (0.5, -0.4, 0.3)
     scene.collection.objects.link(sun)
 
+    turn = TURNS.get(model.stem)
+    rx, ry = scene.render.resolution_x, scene.render.resolution_y
+    if turn:
+        cam.rotation_euler = (0, 0, math.radians(90 if turn == "cw" else -90))
+        scene.render.resolution_x, scene.render.resolution_y = ry, rx
     scene.render.filepath = str(out.with_suffix(".png"))
     bpy.ops.render.render(write_still=True)
-    x0, x1 = centre.x - (scene.render.resolution_x / PIXELS) * span / 2, centre.x + (scene.render.resolution_x / PIXELS) * span / 2
-    half_z = (scene.render.resolution_y / PIXELS) * span / 2
-    info = {"w": scene.render.resolution_x, "h": scene.render.resolution_y, "x0": x0, "x1": x1, "z0": -(centre.y + half_z), "z1": -(centre.y - half_z)}
+    x0, x1 = centre.x - (rx / PIXELS) * span / 2, centre.x + (rx / PIXELS) * span / 2
+    half_z = (ry / PIXELS) * span / 2
+    info = {"turn": turn, "w": scene.render.resolution_x, "h": scene.render.resolution_y, "x0": x0, "x1": x1, "z0": -(centre.y + half_z), "z1": -(centre.y - half_z)}
     out.with_suffix(".json").write_text(json.dumps(info))
 
 

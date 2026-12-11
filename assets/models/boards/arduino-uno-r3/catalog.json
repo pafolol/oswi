@@ -16,7 +16,7 @@
       "name": "D0",
       "kind": "digital_io",
       "position": [
-        27.94,
+        29.21,
         10.1,
         -24.13
       ],
@@ -29,7 +29,7 @@
       "name": "D1",
       "kind": "digital_io",
       "position": [
-        25.4,
+        26.67,
         10.1,
         -24.13
       ],
@@ -42,7 +42,7 @@
       "name": "D2",
       "kind": "digital_io",
       "position": [
-        22.86,
+        24.13,
         10.1,
         -24.13
       ],
@@ -52,7 +52,7 @@
       "name": "D3",
       "kind": "digital_io",
       "position": [
-        20.32,
+        21.59,
         10.1,
         -24.13
       ],
@@ -62,7 +62,7 @@
       "name": "D4",
       "kind": "digital_io",
       "position": [
-        17.78,
+        19.05,
         10.1,
         -24.13
       ],
@@ -72,7 +72,7 @@
       "name": "D5",
       "kind": "digital_io",
       "position": [
-        15.24,
+        16.51,
         10.1,
         -24.13
       ],
@@ -82,7 +82,7 @@
       "name": "D6",
       "kind": "digital_io",
       "position": [
-        12.7,
+        13.97,
         10.1,
         -24.13
       ],
@@ -92,7 +92,7 @@
       "name": "D7",
       "kind": "digital_io",
       "position": [
-        10.16,
+        11.43,
         10.1,
         -24.13
       ],
@@ -102,7 +102,7 @@
       "name": "D8",
       "kind": "digital_io",
       "position": [
-        6.35,
+        7.37,
         10.1,
         -24.13
       ],
@@ -112,7 +112,7 @@
       "name": "D9",
       "kind": "digital_io",
       "position": [
-        3.81,
+        4.83,
         10.1,
         -24.13
       ],
@@ -122,7 +122,7 @@
       "name": "D10",
       "kind": "digital_io",
       "position": [
-        1.27,
+        2.29,
         10.1,
         -24.13
       ],
@@ -132,7 +132,7 @@
       "name": "D11",
       "kind": "digital_io",
       "position": [
-        -1.27,
+        -0.25,
         10.1,
         -24.13
       ],
@@ -142,7 +142,7 @@
       "name": "D12",
       "kind": "digital_io",
       "position": [
-        -3.81,
+        -2.79,
         10.1,
         -24.13
       ],
@@ -152,7 +152,7 @@
       "name": "D13",
       "kind": "digital_io",
       "position": [
-        -6.35,
+        -5.33,
         10.1,
         -24.13
       ],
@@ -162,7 +162,7 @@
       "name": "5V",
       "kind": "power_out",
       "position": [
-        2.54,
+        3.81,
         10.1,
         24.13
       ],
@@ -172,7 +172,7 @@
       "name": "3V3",
       "kind": "power_out",
       "position": [
-        0.0,
+        1.27,
         10.1,
         24.13
       ],
@@ -182,7 +182,7 @@
       "name": "GND",
       "kind": "ground",
       "position": [
-        5.08,
+        6.35,
         10.1,
         24.13
       ]
@@ -191,7 +191,7 @@
       "name": "GND2",
       "kind": "ground",
       "position": [
-        7.62,
+        8.89,
         10.1,
         24.13
       ]
@@ -200,7 +200,7 @@
       "name": "VIN",
       "kind": "power_in",
       "position": [
-        10.16,
+        11.43,
         10.1,
         24.13
       ],
@@ -211,7 +211,7 @@
       "name": "A0",
       "kind": "analog_in",
       "position": [
-        15.24,
+        16.51,
         10.1,
         24.13
       ],
@@ -221,7 +221,7 @@
       "name": "A1",
       "kind": "analog_in",
       "position": [
-        17.78,
+        19.05,
         10.1,
         24.13
       ],
@@ -231,7 +231,7 @@
       "name": "A2",
       "kind": "analog_in",
       "position": [
-        20.32,
+        21.59,
         10.1,
         24.13
       ],
@@ -241,7 +241,7 @@
       "name": "A3",
       "kind": "analog_in",
       "position": [
-        22.86,
+        24.13,
         10.1,
         24.13
       ],
@@ -251,7 +251,7 @@
       "name": "A4",
       "kind": "digital_io",
       "position": [
-        25.4,
+        26.67,
         10.1,
         24.13
       ],
@@ -264,7 +264,7 @@
       "name": "A5",
       "kind": "digital_io",
       "position": [
-        27.94,
+        29.21,
         10.1,
         24.13
       ],
