@@ -64,7 +64,13 @@ pub fn definitions(role: Role) -> Vec<Value> {
             "amount": { "type": "number", "description": "Degrees (swing to each side, or how far a hinge opens; negative goes the other way), or mm for slide." },
             "seconds": { "type": "number", "description": "Seconds for one full cycle." }
         }), &["name", "kind", "parts", "pivot", "axis", "amount"])),
-        ("remove_joint", "Remove a joint by id.", object(json!({ "joint_id": text }), &["joint_id"])),
+        ("remove_joint", "Remove a joint by id. To remove several, use remove_joints.", object(json!({ "joint_id": text }), &["joint_id"])),
+        ("remove_joints", "Remove many joints in one call.", object(json!({ "joint_ids": { "type": "array", "items": text, "minItems": 1, "maxItems": 150 } }), &["joint_ids"])),
+        ("change_joints", "Change what holds many joints in one call, for example to switch every bolt to a cheaper screw. Fields you leave out stay as they are. The joints get new ids.", object(json!({
+            "joint_ids": { "type": "array", "items": text, "minItems": 1, "maxItems": 150 },
+            "hardware": { "type": "string", "description": "A hardware id from search_materials, or \"none\" for glue only." },
+            "count": { "type": "integer" }, "glue": { "type": "boolean" }
+        }), &["joint_ids"])),
         ("run_design_checks", "Check manufactured parts: thickness, size against stock, overlaps and joints. Does not calculate strength.", object(json!({}), &[])),
         ("get_manufacturing_plan", "The cut list, sheets needed, hardware and build steps derived from the current parts.", object(json!({}), &[])),
         ("generate_files", "Build the real CAD and manufacturing files (STEP, STL, DXF, cut list, build guide) and report whether every solid is valid.", object(json!({}), &[])),
@@ -145,6 +151,7 @@ pub fn definitions(role: Role) -> Vec<Value> {
         ("connect_pins", "Wire two pins together.", object(json!({
             "from_part": text, "from_pin": text, "to_part": text, "to_pin": text
         }), &["from_part", "from_pin", "to_part", "to_pin"])),
+        ("connect_wires", "Make many wires in one call: much faster than one at a time. Returns one result per wire, in order.", object(json!({ "wires": { "type": "array", "items": object(json!({ "from_part": text, "from_pin": text, "to_part": text, "to_pin": text }), &["from_part", "from_pin", "to_part", "to_pin"]), "minItems": 1, "maxItems": 80 } }), &["wires"])),
         ("disconnect_wire", "Remove a wire by id.", object(json!({ "wire_id": text }), &["wire_id"])),
         ("run_electrical_checks", "Run deterministic electrical rule checks on the current wiring.", object(json!({}), &[])),
         ("write_firmware_file", "Create or replace a firmware source file.", object(json!({ "path": text, "content": text }), &["path", "content"])),
@@ -337,16 +344,58 @@ fn readable_plan(plan: &oswi_fabrication::Plan) -> Value {
     })
 }
 
+async fn change_joints(store: &Store, catalog: &Catalog, context: &ToolContext, input: &Value) -> Result<Value> {
+    let ids = input["joint_ids"].as_array().filter(|ids| !ids.is_empty()).ok_or_else(|| anyhow::anyhow!("`joint_ids` must be a list with at least one id"))?;
+    let mut results = Vec::with_capacity(ids.len());
+    for id in ids.iter().take(150).filter_map(Value::as_str) {
+        let graph = store.graph(context.project_id).await?;
+        let Some(old) = graph.joints.iter().find(|j| j.id == id) else {
+            results.push(json!({ "joint_id": id, "error": "no such joint" }));
+            continue;
+        };
+        let before = json!({ "part_a": old.a, "part_b": old.b, "hardware": old.hardware, "count": old.count, "glue": old.glue });
+        let mut after = before.clone();
+        match input["hardware"].as_str() {
+            Some("none") => after["hardware"] = Value::Null,
+            Some(hardware) => after["hardware"] = json!(hardware),
+            None => {}
+        }
+        for field in ["count", "glue"] {
+            if !input[field].is_null() {
+                after[field] = input[field].clone();
+            }
+        }
+        Box::pin(call(store, catalog, context, "remove_joint", json!({ "joint_id": id }))).await?;
+        results.push(match Box::pin(call(store, catalog, context, "add_joint", after)).await {
+            Ok(done) => json!({ "was": id, "now": done["joint_id"] }),
+            Err(error) => {
+                // The new version was refused, so the joint goes back as it was.
+                Box::pin(call(store, catalog, context, "add_joint", before)).await?;
+                json!({ "joint_id": id, "error": error.to_string() })
+            }
+        });
+    }
+    Ok(json!({ "results": results }))
+}
+
 pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name: &str, input: Value) -> Result<Value> {
     if !context.role.tools().contains(&name) {
         bail!("the {} role is not allowed to use `{name}`", context.role.title());
     }
-    if let Some((list, single)) = [("add_parts", ("parts", "add_part")), ("add_joints", ("joints", "add_joint"))].iter().find(|b| b.0 == name).map(|b| b.1) {
+    if name == "change_joints" {
+        return change_joints(store, catalog, context, &input).await;
+    }
+    let batches = [("add_parts", ("parts", "add_part")), ("add_joints", ("joints", "add_joint")), ("remove_joints", ("joint_ids", "remove_joint")), ("connect_wires", ("wires", "connect_pins"))];
+    if let Some((list, single)) = batches.iter().find(|b| b.0 == name).map(|b| b.1) {
         let items = input[list].as_array().filter(|items| !items.is_empty()).ok_or_else(|| anyhow::anyhow!("`{list}` must be a list with at least one item"))?;
         let mut results = Vec::with_capacity(items.len());
         for item in items.iter().take(150) {
             // One bad item does not undo the others; its error comes back in its place.
-            results.push(match Box::pin(call(store, catalog, context, single, item.clone())).await {
+            let item = match item.as_str() {
+                Some(id) => json!({ "joint_id": id }),
+                None => item.clone(),
+            };
+            results.push(match Box::pin(call(store, catalog, context, single, item)).await {
                 Ok(done) => done,
                 Err(error) => json!({ "error": error.to_string() }),
             });

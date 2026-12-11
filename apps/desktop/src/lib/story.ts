@@ -42,6 +42,12 @@ export function sentence(tool: string, input: Record<string, unknown>, graph: Gr
       return `Creando ${Array.isArray(input.parts) ? input.parts.length : "varias"} piezas`;
     case "add_joints":
       return `Haciendo ${Array.isArray(input.joints) ? input.joints.length : "varias"} uniones`;
+    case "change_joints":
+      return `Cambiando ${Array.isArray(input.joint_ids) ? input.joint_ids.length : "varias"} uniones`;
+    case "remove_joints":
+      return `Quitando ${Array.isArray(input.joint_ids) ? input.joint_ids.length : "varias"} uniones`;
+    case "connect_wires":
+      return `Conectando ${Array.isArray(input.wires) ? input.wires.length : "varios"} cables`;
     case "update_part":
       return `Remodelando ${clean(text("name")) || partName(graph, input.part_id)}`;
     case "add_joint":
