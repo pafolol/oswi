@@ -1,0 +1,435 @@
+{
+  "id": "esp32-c3-mini",
+  "fqbn": "esp32:esp32:esp32c3",
+  "name": "ESP32-C3-DevKitM-1",
+  "manufacturer": "Espressif",
+  "category": "microcontroller",
+  "description": "Compact ESP32-C3 (RISC-V) development board with Wi-Fi and Bluetooth LE, 3.3 V logic, powered through its 5V pin or USB.",
+  "dimensions_mm": [
+    42.0,
+    12.6,
+    25.4
+  ],
+  "pins": [
+    {
+      "name": "GND",
+      "kind": "ground",
+      "position": [
+        -19.0,
+        1.6,
+        -11.43
+      ]
+    },
+    {
+      "name": "5V",
+      "kind": "power_in",
+      "position": [
+        -16.46,
+        1.6,
+        -11.43
+      ],
+      "voltage": 5.0,
+      "max_voltage": 5.5
+    },
+    {
+      "name": "5V2",
+      "kind": "power_in",
+      "position": [
+        -13.92,
+        1.6,
+        -11.43
+      ],
+      "voltage": 5.0,
+      "max_voltage": 5.5
+    },
+    {
+      "name": "GND2",
+      "kind": "ground",
+      "position": [
+        -11.38,
+        1.6,
+        -11.43
+      ]
+    },
+    {
+      "name": "GPIO10",
+      "kind": "digital_io",
+      "position": [
+        -8.84,
+        1.6,
+        -11.43
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GPIO1",
+      "kind": "digital_io",
+      "position": [
+        -6.3,
+        1.6,
+        -11.43
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GPIO0",
+      "kind": "digital_io",
+      "position": [
+        -3.76,
+        1.6,
+        -11.43
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GND3",
+      "kind": "ground",
+      "position": [
+        -1.22,
+        1.6,
+        -11.43
+      ]
+    },
+    {
+      "name": "RST",
+      "kind": "digital_in",
+      "position": [
+        1.32,
+        1.6,
+        -11.43
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GND4",
+      "kind": "ground",
+      "position": [
+        3.86,
+        1.6,
+        -11.43
+      ]
+    },
+    {
+      "name": "GPIO3",
+      "kind": "digital_io",
+      "position": [
+        6.4,
+        1.6,
+        -11.43
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GPIO2",
+      "kind": "digital_io",
+      "position": [
+        8.94,
+        1.6,
+        -11.43
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "3V3",
+      "kind": "power_out",
+      "position": [
+        11.48,
+        1.6,
+        -11.43
+      ],
+      "voltage": 3.3
+    },
+    {
+      "name": "3V3_2",
+      "kind": "power_out",
+      "position": [
+        14.02,
+        1.6,
+        -11.43
+      ],
+      "voltage": 3.3
+    },
+    {
+      "name": "GND5",
+      "kind": "ground",
+      "position": [
+        16.56,
+        1.6,
+        -11.43
+      ]
+    },
+    {
+      "name": "GND6",
+      "kind": "ground",
+      "position": [
+        -19.0,
+        1.6,
+        11.43
+      ]
+    },
+    {
+      "name": "GPIO19",
+      "kind": "digital_io",
+      "position": [
+        -16.46,
+        1.6,
+        11.43
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GPIO18",
+      "kind": "digital_io",
+      "position": [
+        -13.92,
+        1.6,
+        11.43
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GND7",
+      "kind": "ground",
+      "position": [
+        -11.38,
+        1.6,
+        11.43
+      ]
+    },
+    {
+      "name": "GPIO4",
+      "kind": "digital_io",
+      "position": [
+        -8.84,
+        1.6,
+        11.43
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GPIO5",
+      "kind": "digital_io",
+      "position": [
+        -6.3,
+        1.6,
+        11.43
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GPIO6",
+      "kind": "digital_io",
+      "position": [
+        -3.76,
+        1.6,
+        11.43
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GPIO7",
+      "kind": "digital_io",
+      "position": [
+        -1.22,
+        1.6,
+        11.43
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GND8",
+      "kind": "ground",
+      "position": [
+        1.32,
+        1.6,
+        11.43
+      ]
+    },
+    {
+      "name": "GPIO8",
+      "kind": "digital_io",
+      "position": [
+        3.86,
+        1.6,
+        11.43
+      ],
+      "max_voltage": 3.6,
+      "functions": [
+        "i2c_sda"
+      ]
+    },
+    {
+      "name": "GPIO9",
+      "kind": "digital_io",
+      "position": [
+        6.4,
+        1.6,
+        11.43
+      ],
+      "max_voltage": 3.6,
+      "functions": [
+        "i2c_scl"
+      ]
+    },
+    {
+      "name": "GND9",
+      "kind": "ground",
+      "position": [
+        8.94,
+        1.6,
+        11.43
+      ]
+    },
+    {
+      "name": "GPIO20",
+      "kind": "digital_io",
+      "position": [
+        11.48,
+        1.6,
+        11.43
+      ],
+      "max_voltage": 3.6,
+      "functions": [
+        "uart_rx"
+      ]
+    },
+    {
+      "name": "GPIO21",
+      "kind": "digital_io",
+      "position": [
+        14.02,
+        1.6,
+        11.43
+      ],
+      "max_voltage": 3.6,
+      "functions": [
+        "uart_tx"
+      ]
+    },
+    {
+      "name": "GND10",
+      "kind": "ground",
+      "position": [
+        16.56,
+        1.6,
+        11.43
+      ]
+    }
+  ],
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        42.0,
+        1.6,
+        25.4
+      ],
+      "position": [
+        0.0,
+        0.8,
+        0.0
+      ],
+      "color": "#1c1f23"
+    },
+    {
+      "shape": "box",
+      "size": [
+        17.4,
+        2.4,
+        14.4
+      ],
+      "position": [
+        12.7,
+        2.8,
+        0.0
+      ],
+      "color": "#b9bec4",
+      "metal": true
+    },
+    {
+      "shape": "box",
+      "size": [
+        5.6,
+        2.5,
+        7.5
+      ],
+      "position": [
+        -19.0,
+        2.85,
+        0.0
+      ],
+      "color": "#c9ccd1",
+      "metal": true
+    },
+    {
+      "shape": "box",
+      "size": [
+        6.5,
+        1.6,
+        3.5
+      ],
+      "position": [
+        -8.4,
+        2.4,
+        4.6
+      ],
+      "color": "#111213"
+    },
+    {
+      "shape": "box",
+      "size": [
+        3.5,
+        1.5,
+        3.5
+      ],
+      "position": [
+        0.6,
+        2.35,
+        -6.4
+      ],
+      "color": "#111213"
+    },
+    {
+      "shape": "box",
+      "size": [
+        38.1,
+        8.3,
+        2.54
+      ],
+      "position": [
+        -1.22,
+        -4.15,
+        -11.43
+      ],
+      "color": "#111213"
+    },
+    {
+      "shape": "box",
+      "size": [
+        38.1,
+        8.3,
+        2.54
+      ],
+      "position": [
+        -1.22,
+        -4.15,
+        11.43
+      ],
+      "color": "#111213"
+    }
+  ],
+  "verification": "unverified",
+  "protocols": [
+    "wifi",
+    "bluetooth",
+    "i2c",
+    "spi",
+    "uart",
+    "pwm"
+  ],
+  "supply_current_ma": 130,
+  "references": [
+    "https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32c3/esp32-c3-devkitm-1/index.html"
+  ],
+  "usb_powered": true
+}

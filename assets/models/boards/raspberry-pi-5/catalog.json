@@ -1,0 +1,753 @@
+{
+  "id": "raspberry-pi-5",
+  "name": "Raspberry Pi 5",
+  "manufacturer": "Raspberry Pi",
+  "category": "microcontroller",
+  "description": "Quad-core Linux single-board computer with a 40-pin 3.3 V GPIO header, powered through USB-C (5 V, up to 5 A).",
+  "dimensions_mm": [
+    85.0,
+    19.8,
+    56.0
+  ],
+  "pins": [
+    {
+      "name": "3V3",
+      "kind": "power_out",
+      "position": [
+        -34.13,
+        10.0,
+        -23.23
+      ],
+      "voltage": 3.3
+    },
+    {
+      "name": "GPIO2",
+      "kind": "digital_io",
+      "position": [
+        -31.59,
+        10.0,
+        -23.23
+      ],
+      "max_voltage": 3.6,
+      "functions": [
+        "i2c_sda"
+      ]
+    },
+    {
+      "name": "GPIO3",
+      "kind": "digital_io",
+      "position": [
+        -29.05,
+        10.0,
+        -23.23
+      ],
+      "max_voltage": 3.6,
+      "functions": [
+        "i2c_scl"
+      ]
+    },
+    {
+      "name": "GPIO4",
+      "kind": "digital_io",
+      "position": [
+        -26.51,
+        10.0,
+        -23.23
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GND",
+      "kind": "ground",
+      "position": [
+        -23.97,
+        10.0,
+        -23.23
+      ]
+    },
+    {
+      "name": "GPIO17",
+      "kind": "digital_io",
+      "position": [
+        -21.43,
+        10.0,
+        -23.23
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GPIO27",
+      "kind": "digital_io",
+      "position": [
+        -18.89,
+        10.0,
+        -23.23
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GPIO22",
+      "kind": "digital_io",
+      "position": [
+        -16.35,
+        10.0,
+        -23.23
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "3V3_2",
+      "kind": "power_out",
+      "position": [
+        -13.81,
+        10.0,
+        -23.23
+      ],
+      "voltage": 3.3
+    },
+    {
+      "name": "GPIO10",
+      "kind": "digital_io",
+      "position": [
+        -11.27,
+        10.0,
+        -23.23
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GPIO9",
+      "kind": "digital_io",
+      "position": [
+        -8.73,
+        10.0,
+        -23.23
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GPIO11",
+      "kind": "digital_io",
+      "position": [
+        -6.19,
+        10.0,
+        -23.23
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GND2",
+      "kind": "ground",
+      "position": [
+        -3.65,
+        10.0,
+        -23.23
+      ]
+    },
+    {
+      "name": "GPIO0",
+      "kind": "digital_io",
+      "position": [
+        -1.11,
+        10.0,
+        -23.23
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GPIO5",
+      "kind": "digital_io",
+      "position": [
+        1.43,
+        10.0,
+        -23.23
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GPIO6",
+      "kind": "digital_io",
+      "position": [
+        3.97,
+        10.0,
+        -23.23
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GPIO13",
+      "kind": "digital_io",
+      "position": [
+        6.51,
+        10.0,
+        -23.23
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GPIO19",
+      "kind": "digital_io",
+      "position": [
+        9.05,
+        10.0,
+        -23.23
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GPIO26",
+      "kind": "digital_io",
+      "position": [
+        11.59,
+        10.0,
+        -23.23
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GND3",
+      "kind": "ground",
+      "position": [
+        14.13,
+        10.0,
+        -23.23
+      ]
+    },
+    {
+      "name": "5V",
+      "kind": "power_in",
+      "position": [
+        -34.13,
+        10.0,
+        -25.77
+      ],
+      "voltage": 5.0,
+      "max_voltage": 5.25
+    },
+    {
+      "name": "5V2",
+      "kind": "power_in",
+      "position": [
+        -31.59,
+        10.0,
+        -25.77
+      ],
+      "voltage": 5.0,
+      "max_voltage": 5.25
+    },
+    {
+      "name": "GND4",
+      "kind": "ground",
+      "position": [
+        -29.05,
+        10.0,
+        -25.77
+      ]
+    },
+    {
+      "name": "GPIO14",
+      "kind": "digital_io",
+      "position": [
+        -26.51,
+        10.0,
+        -25.77
+      ],
+      "max_voltage": 3.6,
+      "functions": [
+        "uart_tx"
+      ]
+    },
+    {
+      "name": "GPIO15",
+      "kind": "digital_io",
+      "position": [
+        -23.97,
+        10.0,
+        -25.77
+      ],
+      "max_voltage": 3.6,
+      "functions": [
+        "uart_rx"
+      ]
+    },
+    {
+      "name": "GPIO18",
+      "kind": "digital_io",
+      "position": [
+        -21.43,
+        10.0,
+        -25.77
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GND5",
+      "kind": "ground",
+      "position": [
+        -18.89,
+        10.0,
+        -25.77
+      ]
+    },
+    {
+      "name": "GPIO23",
+      "kind": "digital_io",
+      "position": [
+        -16.35,
+        10.0,
+        -25.77
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GPIO24",
+      "kind": "digital_io",
+      "position": [
+        -13.81,
+        10.0,
+        -25.77
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GND6",
+      "kind": "ground",
+      "position": [
+        -11.27,
+        10.0,
+        -25.77
+      ]
+    },
+    {
+      "name": "GPIO25",
+      "kind": "digital_io",
+      "position": [
+        -8.73,
+        10.0,
+        -25.77
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GPIO8",
+      "kind": "digital_io",
+      "position": [
+        -6.19,
+        10.0,
+        -25.77
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GPIO7",
+      "kind": "digital_io",
+      "position": [
+        -3.65,
+        10.0,
+        -25.77
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GPIO1",
+      "kind": "digital_io",
+      "position": [
+        -1.11,
+        10.0,
+        -25.77
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GND7",
+      "kind": "ground",
+      "position": [
+        1.43,
+        10.0,
+        -25.77
+      ]
+    },
+    {
+      "name": "GPIO12",
+      "kind": "digital_io",
+      "position": [
+        3.97,
+        10.0,
+        -25.77
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GND8",
+      "kind": "ground",
+      "position": [
+        6.51,
+        10.0,
+        -25.77
+      ]
+    },
+    {
+      "name": "GPIO16",
+      "kind": "digital_io",
+      "position": [
+        9.05,
+        10.0,
+        -25.77
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GPIO20",
+      "kind": "digital_io",
+      "position": [
+        11.59,
+        10.0,
+        -25.77
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GPIO21",
+      "kind": "digital_io",
+      "position": [
+        14.13,
+        10.0,
+        -25.77
+      ],
+      "max_voltage": 3.6
+    }
+  ],
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        85.0,
+        1.4,
+        56.0
+      ],
+      "position": [
+        0.0,
+        0.7,
+        0.0
+      ],
+      "color": "#136b3c"
+    },
+    {
+      "shape": "box",
+      "size": [
+        21.2,
+        13.6,
+        16.0
+      ],
+      "position": [
+        34.0,
+        8.2,
+        17.8
+      ],
+      "color": "#c3c7cc",
+      "metal": true
+    },
+    {
+      "shape": "box",
+      "size": [
+        17.6,
+        15.8,
+        13.4
+      ],
+      "position": [
+        35.7,
+        9.3,
+        -1.1
+      ],
+      "color": "#c3c7cc",
+      "metal": true
+    },
+    {
+      "shape": "box",
+      "size": [
+        17.6,
+        15.8,
+        13.4
+      ],
+      "position": [
+        35.7,
+        9.3,
+        -19.0
+      ],
+      "color": "#c3c7cc",
+      "metal": true
+    },
+    {
+      "shape": "box",
+      "size": [
+        9.0,
+        3.3,
+        7.4
+      ],
+      "position": [
+        -31.3,
+        3.05,
+        25.3
+      ],
+      "color": "#c9ccd1",
+      "metal": true
+    },
+    {
+      "shape": "box",
+      "size": [
+        7.1,
+        3.2,
+        7.6
+      ],
+      "position": [
+        -16.7,
+        3.0,
+        25.3
+      ],
+      "color": "#c9ccd1",
+      "metal": true
+    },
+    {
+      "shape": "box",
+      "size": [
+        7.1,
+        3.2,
+        7.6
+      ],
+      "position": [
+        -3.3,
+        3.0,
+        25.3
+      ],
+      "color": "#c9ccd1",
+      "metal": true
+    },
+    {
+      "shape": "box",
+      "size": [
+        4.2,
+        1.6,
+        14.4
+      ],
+      "position": [
+        5.0,
+        2.2,
+        19.0
+      ],
+      "color": "#111213"
+    },
+    {
+      "shape": "box",
+      "size": [
+        4.2,
+        1.6,
+        14.4
+      ],
+      "position": [
+        11.6,
+        2.2,
+        19.0
+      ],
+      "color": "#111213"
+    },
+    {
+      "shape": "box",
+      "size": [
+        4.2,
+        1.6,
+        11.4
+      ],
+      "position": [
+        -38.4,
+        2.2,
+        -7.0
+      ],
+      "color": "#111213"
+    },
+    {
+      "shape": "box",
+      "size": [
+        5.0,
+        1.7,
+        2.9
+      ],
+      "position": [
+        -10.0,
+        2.25,
+        25.9
+      ],
+      "color": "#111213"
+    },
+    {
+      "shape": "box",
+      "size": [
+        2.9,
+        2.9,
+        6.0
+      ],
+      "position": [
+        22.6,
+        2.85,
+        -18.6
+      ],
+      "color": "#111213"
+    },
+    {
+      "shape": "box",
+      "size": [
+        4.6,
+        1.9,
+        3.6
+      ],
+      "position": [
+        -40.2,
+        2.35,
+        10.4
+      ],
+      "color": "#111213"
+    },
+    {
+      "shape": "box",
+      "size": [
+        17.0,
+        1.8,
+        17.0
+      ],
+      "position": [
+        -12.5,
+        2.3,
+        -3.6
+      ],
+      "color": "#b9bec4",
+      "metal": true
+    },
+    {
+      "shape": "box",
+      "size": [
+        13.0,
+        2.0,
+        11.0
+      ],
+      "position": [
+        -31.4,
+        2.4,
+        -12.4
+      ],
+      "color": "#b9bec4",
+      "metal": true
+    },
+    {
+      "shape": "box",
+      "size": [
+        4.0,
+        2.0,
+        4.0
+      ],
+      "position": [
+        -35.0,
+        2.4,
+        15.6
+      ],
+      "color": "#111213"
+    },
+    {
+      "shape": "box",
+      "size": [
+        4.0,
+        2.0,
+        4.0
+      ],
+      "position": [
+        -30.4,
+        2.4,
+        5.4
+      ],
+      "color": "#111213"
+    },
+    {
+      "shape": "box",
+      "size": [
+        4.0,
+        2.0,
+        4.0
+      ],
+      "position": [
+        -25.6,
+        2.4,
+        5.4
+      ],
+      "color": "#111213"
+    },
+    {
+      "shape": "box",
+      "size": [
+        4.0,
+        2.0,
+        4.0
+      ],
+      "position": [
+        -21.6,
+        2.4,
+        18.4
+      ],
+      "color": "#111213"
+    },
+    {
+      "shape": "box",
+      "size": [
+        50.8,
+        8.6,
+        2.54
+      ],
+      "position": [
+        -10.0,
+        5.7,
+        -23.23
+      ],
+      "color": "#111213"
+    },
+    {
+      "shape": "box",
+      "size": [
+        50.8,
+        8.6,
+        2.54
+      ],
+      "position": [
+        -10.0,
+        5.7,
+        -25.77
+      ],
+      "color": "#111213"
+    },
+    {
+      "shape": "box",
+      "size": [
+        5.08,
+        8.6,
+        5.08
+      ],
+      "position": [
+        21.47,
+        5.7,
+        -9.87
+      ],
+      "color": "#111213"
+    }
+  ],
+  "verification": "unverified",
+  "protocols": [
+    "wifi",
+    "bluetooth",
+    "i2c",
+    "spi",
+    "uart",
+    "pwm"
+  ],
+  "supply_current_ma": 800,
+  "references": [
+    "https://datasheets.raspberrypi.com/rpi5/raspberry-pi-5-mechanical-drawing.pdf",
+    "https://www.raspberrypi.com/documentation/computers/raspberry-pi.html"
+  ],
+  "usb_powered": true
+}

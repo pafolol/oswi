@@ -1,0 +1,364 @@
+{
+  "id": "esp8266-nodemcu",
+  "name": "NodeMCU ESP8266 (ESP-12E)",
+  "manufacturer": "NodeMCU / Ai-Thinker",
+  "category": "microcontroller",
+  "description": "ESP8266 Wi-Fi development board (ESP-12E module), 3.3 V logic, powered through VIN or micro-USB.",
+  "dimensions_mm": [
+    48.0,
+    12.9,
+    26.0
+  ],
+  "pins": [
+    {
+      "name": "VIN",
+      "kind": "power_in",
+      "position": [
+        -17.78,
+        1.6,
+        -11.43
+      ],
+      "voltage": 5.0,
+      "max_voltage": 10.0
+    },
+    {
+      "name": "GND",
+      "kind": "ground",
+      "position": [
+        -15.24,
+        1.6,
+        -11.43
+      ]
+    },
+    {
+      "name": "RST",
+      "kind": "digital_in",
+      "position": [
+        -12.7,
+        1.6,
+        -11.43
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "EN",
+      "kind": "digital_in",
+      "position": [
+        -10.16,
+        1.6,
+        -11.43
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "3V3",
+      "kind": "power_out",
+      "position": [
+        -7.62,
+        1.6,
+        -11.43
+      ],
+      "voltage": 3.3
+    },
+    {
+      "name": "GND2",
+      "kind": "ground",
+      "position": [
+        -5.08,
+        1.6,
+        -11.43
+      ]
+    },
+    {
+      "name": "SD2",
+      "kind": "digital_io",
+      "position": [
+        7.62,
+        1.6,
+        -11.43
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "SD3",
+      "kind": "digital_io",
+      "position": [
+        10.16,
+        1.6,
+        -11.43
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "A0",
+      "kind": "analog_in",
+      "position": [
+        17.78,
+        1.6,
+        -11.43
+      ],
+      "max_voltage": 3.3
+    },
+    {
+      "name": "3V3_2",
+      "kind": "power_out",
+      "position": [
+        -17.78,
+        1.6,
+        11.43
+      ],
+      "voltage": 3.3
+    },
+    {
+      "name": "GND3",
+      "kind": "ground",
+      "position": [
+        -15.24,
+        1.6,
+        11.43
+      ]
+    },
+    {
+      "name": "TX",
+      "kind": "digital_io",
+      "position": [
+        -12.7,
+        1.6,
+        11.43
+      ],
+      "max_voltage": 3.6,
+      "functions": [
+        "uart_tx"
+      ]
+    },
+    {
+      "name": "RX",
+      "kind": "digital_io",
+      "position": [
+        -10.16,
+        1.6,
+        11.43
+      ],
+      "max_voltage": 3.6,
+      "functions": [
+        "uart_rx"
+      ]
+    },
+    {
+      "name": "D8",
+      "kind": "digital_io",
+      "position": [
+        -7.62,
+        1.6,
+        11.43
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "D7",
+      "kind": "digital_io",
+      "position": [
+        -5.08,
+        1.6,
+        11.43
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "D6",
+      "kind": "digital_io",
+      "position": [
+        -2.54,
+        1.6,
+        11.43
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "D5",
+      "kind": "digital_io",
+      "position": [
+        0.0,
+        1.6,
+        11.43
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GND4",
+      "kind": "ground",
+      "position": [
+        2.54,
+        1.6,
+        11.43
+      ]
+    },
+    {
+      "name": "3V3_3",
+      "kind": "power_out",
+      "position": [
+        5.08,
+        1.6,
+        11.43
+      ],
+      "voltage": 3.3
+    },
+    {
+      "name": "D4",
+      "kind": "digital_io",
+      "position": [
+        7.62,
+        1.6,
+        11.43
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "D3",
+      "kind": "digital_io",
+      "position": [
+        10.16,
+        1.6,
+        11.43
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "D2",
+      "kind": "digital_io",
+      "position": [
+        12.7,
+        1.6,
+        11.43
+      ],
+      "max_voltage": 3.6,
+      "functions": [
+        "i2c_sda"
+      ]
+    },
+    {
+      "name": "D1",
+      "kind": "digital_io",
+      "position": [
+        15.24,
+        1.6,
+        11.43
+      ],
+      "max_voltage": 3.6,
+      "functions": [
+        "i2c_scl"
+      ]
+    },
+    {
+      "name": "D0",
+      "kind": "digital_io",
+      "position": [
+        17.78,
+        1.6,
+        11.43
+      ],
+      "max_voltage": 3.6
+    }
+  ],
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        48.0,
+        1.6,
+        26.0
+      ],
+      "position": [
+        0.0,
+        0.8,
+        0.0
+      ],
+      "color": "#1c1f23"
+    },
+    {
+      "shape": "box",
+      "size": [
+        24.8,
+        3.0,
+        17.2
+      ],
+      "position": [
+        12.0,
+        3.1,
+        0.0
+      ],
+      "color": "#b9bec4",
+      "metal": true
+    },
+    {
+      "shape": "box",
+      "size": [
+        5.6,
+        2.5,
+        7.5
+      ],
+      "position": [
+        -22.0,
+        2.85,
+        0.0
+      ],
+      "color": "#c9ccd1",
+      "metal": true
+    },
+    {
+      "shape": "box",
+      "size": [
+        6.5,
+        1.6,
+        3.5
+      ],
+      "position": [
+        -10.2,
+        2.4,
+        4.8
+      ],
+      "color": "#111213"
+    },
+    {
+      "shape": "box",
+      "size": [
+        38.1,
+        8.3,
+        2.54
+      ],
+      "position": [
+        0.0,
+        -4.15,
+        -11.43
+      ],
+      "color": "#111213"
+    },
+    {
+      "shape": "box",
+      "size": [
+        38.1,
+        8.3,
+        2.54
+      ],
+      "position": [
+        0.0,
+        -4.15,
+        11.43
+      ],
+      "color": "#111213"
+    }
+  ],
+  "verification": "unverified",
+  "protocols": [
+    "wifi",
+    "i2c",
+    "spi",
+    "uart",
+    "pwm"
+  ],
+  "supply_current_ma": 170,
+  "references": [
+    "https://github.com/nodemcu/nodemcu-devkit-v1.0"
+  ],
+  "usb_powered": true
+}

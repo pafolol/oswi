@@ -1,0 +1,426 @@
+{
+  "id": "teensy-4-0",
+  "name": "Teensy 4.0",
+  "manufacturer": "PJRC",
+  "category": "microcontroller",
+  "description": "600 MHz ARM Cortex-M7 (i.MX RT1062) board, 3.3 V logic (not 5 V tolerant), powered through VIN or micro-USB.",
+  "dimensions_mm": [
+    35.56,
+    12.6,
+    17.78
+  ],
+  "pins": [
+    {
+      "name": "GND",
+      "kind": "ground",
+      "position": [
+        -16.51,
+        1.6,
+        7.62
+      ]
+    },
+    {
+      "name": "D0",
+      "kind": "digital_io",
+      "position": [
+        -13.97,
+        1.6,
+        7.62
+      ],
+      "max_voltage": 3.6,
+      "functions": [
+        "uart_rx"
+      ]
+    },
+    {
+      "name": "D1",
+      "kind": "digital_io",
+      "position": [
+        -11.43,
+        1.6,
+        7.62
+      ],
+      "max_voltage": 3.6,
+      "functions": [
+        "uart_tx"
+      ]
+    },
+    {
+      "name": "D2",
+      "kind": "digital_io",
+      "position": [
+        -8.89,
+        1.6,
+        7.62
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "D3",
+      "kind": "digital_io",
+      "position": [
+        -6.35,
+        1.6,
+        7.62
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "D4",
+      "kind": "digital_io",
+      "position": [
+        -3.81,
+        1.6,
+        7.62
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "D5",
+      "kind": "digital_io",
+      "position": [
+        -1.27,
+        1.6,
+        7.62
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "D6",
+      "kind": "digital_io",
+      "position": [
+        1.27,
+        1.6,
+        7.62
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "D7",
+      "kind": "digital_io",
+      "position": [
+        3.81,
+        1.6,
+        7.62
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "D8",
+      "kind": "digital_io",
+      "position": [
+        6.35,
+        1.6,
+        7.62
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "D9",
+      "kind": "digital_io",
+      "position": [
+        8.89,
+        1.6,
+        7.62
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "D10",
+      "kind": "digital_io",
+      "position": [
+        11.43,
+        1.6,
+        7.62
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "D11",
+      "kind": "digital_io",
+      "position": [
+        13.97,
+        1.6,
+        7.62
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "D12",
+      "kind": "digital_io",
+      "position": [
+        16.51,
+        1.6,
+        7.62
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "VIN",
+      "kind": "power_in",
+      "position": [
+        -16.51,
+        1.6,
+        -7.62
+      ],
+      "voltage": 5.0,
+      "max_voltage": 5.5
+    },
+    {
+      "name": "GND2",
+      "kind": "ground",
+      "position": [
+        -13.97,
+        1.6,
+        -7.62
+      ]
+    },
+    {
+      "name": "3V3",
+      "kind": "power_out",
+      "position": [
+        -11.43,
+        1.6,
+        -7.62
+      ],
+      "voltage": 3.3
+    },
+    {
+      "name": "D23",
+      "kind": "digital_io",
+      "position": [
+        -8.89,
+        1.6,
+        -7.62
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "D22",
+      "kind": "digital_io",
+      "position": [
+        -6.35,
+        1.6,
+        -7.62
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "D21",
+      "kind": "digital_io",
+      "position": [
+        -3.81,
+        1.6,
+        -7.62
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "D20",
+      "kind": "digital_io",
+      "position": [
+        -1.27,
+        1.6,
+        -7.62
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "D19",
+      "kind": "digital_io",
+      "position": [
+        1.27,
+        1.6,
+        -7.62
+      ],
+      "max_voltage": 3.6,
+      "functions": [
+        "i2c_scl"
+      ]
+    },
+    {
+      "name": "D18",
+      "kind": "digital_io",
+      "position": [
+        3.81,
+        1.6,
+        -7.62
+      ],
+      "max_voltage": 3.6,
+      "functions": [
+        "i2c_sda"
+      ]
+    },
+    {
+      "name": "D17",
+      "kind": "digital_io",
+      "position": [
+        6.35,
+        1.6,
+        -7.62
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "D16",
+      "kind": "digital_io",
+      "position": [
+        8.89,
+        1.6,
+        -7.62
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "D15",
+      "kind": "digital_io",
+      "position": [
+        11.43,
+        1.6,
+        -7.62
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "D14",
+      "kind": "digital_io",
+      "position": [
+        13.97,
+        1.6,
+        -7.62
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "D13",
+      "kind": "digital_io",
+      "position": [
+        16.51,
+        1.6,
+        -7.62
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "VBAT",
+      "kind": "power_in",
+      "position": [
+        16.51,
+        1.6,
+        5.08
+      ],
+      "voltage": 3.0,
+      "max_voltage": 3.6
+    },
+    {
+      "name": "3V3_2",
+      "kind": "power_out",
+      "position": [
+        16.51,
+        1.6,
+        2.54
+      ],
+      "voltage": 3.3
+    },
+    {
+      "name": "GND3",
+      "kind": "ground",
+      "position": [
+        16.51,
+        1.6,
+        0.0
+      ]
+    },
+    {
+      "name": "PROG",
+      "kind": "digital_in",
+      "position": [
+        16.51,
+        1.6,
+        -2.54
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "ON_OFF",
+      "kind": "digital_in",
+      "position": [
+        16.51,
+        1.6,
+        -5.08
+      ],
+      "max_voltage": 3.6
+    }
+  ],
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        35.56,
+        1.6,
+        17.78
+      ],
+      "position": [
+        0.0,
+        0.8,
+        0.0
+      ],
+      "color": "#1b7f3f"
+    },
+    {
+      "shape": "box",
+      "size": [
+        5.6,
+        2.5,
+        7.5
+      ],
+      "position": [
+        -15.8,
+        2.85,
+        0.0
+      ],
+      "color": "#c9ccd1",
+      "metal": true
+    },
+    {
+      "shape": "box",
+      "size": [
+        35.56,
+        8.3,
+        2.54
+      ],
+      "position": [
+        0.0,
+        -4.15,
+        7.62
+      ],
+      "color": "#111213"
+    },
+    {
+      "shape": "box",
+      "size": [
+        35.56,
+        8.3,
+        2.54
+      ],
+      "position": [
+        0.0,
+        -4.15,
+        -7.62
+      ],
+      "color": "#111213"
+    }
+  ],
+  "verification": "unverified",
+  "protocols": [
+    "i2c",
+    "spi",
+    "uart",
+    "pwm"
+  ],
+  "supply_current_ma": 100,
+  "references": [
+    "https://www.pjrc.com/store/teensy40.html"
+  ],
+  "usb_powered": true
+}

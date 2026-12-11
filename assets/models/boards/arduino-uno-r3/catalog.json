@@ -1,0 +1,349 @@
+{
+  "id": "arduino-uno-r3",
+  "fqbn": "arduino:avr:uno",
+  "name": "Arduino Uno R3",
+  "manufacturer": "Arduino",
+  "category": "microcontroller",
+  "description": "ATmega328P development board with 5 V logic, powered through VIN or USB.",
+  "dimensions_mm": [
+    68.6,
+    15,
+    53.4
+  ],
+  "pins": [
+    {
+      "name": "D2",
+      "kind": "digital_io",
+      "position": [
+        -13.97,
+        10.1,
+        -24
+      ],
+      "max_voltage": 5.5
+    },
+    {
+      "name": "D3",
+      "kind": "digital_io",
+      "position": [
+        -11.43,
+        10.1,
+        -24
+      ],
+      "max_voltage": 5.5
+    },
+    {
+      "name": "D4",
+      "kind": "digital_io",
+      "position": [
+        -8.89,
+        10.1,
+        -24
+      ],
+      "max_voltage": 5.5
+    },
+    {
+      "name": "D5",
+      "kind": "digital_io",
+      "position": [
+        -6.35,
+        10.1,
+        -24
+      ],
+      "max_voltage": 5.5
+    },
+    {
+      "name": "D6",
+      "kind": "digital_io",
+      "position": [
+        -3.81,
+        10.1,
+        -24
+      ],
+      "max_voltage": 5.5
+    },
+    {
+      "name": "D7",
+      "kind": "digital_io",
+      "position": [
+        -1.27,
+        10.1,
+        -24
+      ],
+      "max_voltage": 5.5
+    },
+    {
+      "name": "D8",
+      "kind": "digital_io",
+      "position": [
+        1.27,
+        10.1,
+        -24
+      ],
+      "max_voltage": 5.5
+    },
+    {
+      "name": "D9",
+      "kind": "digital_io",
+      "position": [
+        3.81,
+        10.1,
+        -24
+      ],
+      "max_voltage": 5.5
+    },
+    {
+      "name": "D10",
+      "kind": "digital_io",
+      "position": [
+        6.35,
+        10.1,
+        -24
+      ],
+      "max_voltage": 5.5
+    },
+    {
+      "name": "D11",
+      "kind": "digital_io",
+      "position": [
+        8.89,
+        10.1,
+        -24
+      ],
+      "max_voltage": 5.5
+    },
+    {
+      "name": "D12",
+      "kind": "digital_io",
+      "position": [
+        11.43,
+        10.1,
+        -24
+      ],
+      "max_voltage": 5.5
+    },
+    {
+      "name": "D13",
+      "kind": "digital_io",
+      "position": [
+        13.97,
+        10.1,
+        -24
+      ],
+      "max_voltage": 5.5
+    },
+    {
+      "name": "5V",
+      "kind": "power_out",
+      "position": [
+        -12.7,
+        10.1,
+        24
+      ],
+      "voltage": 5.0
+    },
+    {
+      "name": "3V3",
+      "kind": "power_out",
+      "position": [
+        -10.16,
+        10.1,
+        24
+      ],
+      "voltage": 3.3
+    },
+    {
+      "name": "GND",
+      "kind": "ground",
+      "position": [
+        -7.62,
+        10.1,
+        24
+      ]
+    },
+    {
+      "name": "GND2",
+      "kind": "ground",
+      "position": [
+        -5.08,
+        10.1,
+        24
+      ]
+    },
+    {
+      "name": "VIN",
+      "kind": "power_in",
+      "position": [
+        -2.54,
+        10.1,
+        24
+      ],
+      "voltage": 9.0,
+      "max_voltage": 12.0
+    },
+    {
+      "name": "A0",
+      "kind": "analog_in",
+      "position": [
+        0.0,
+        10.1,
+        24
+      ],
+      "max_voltage": 5.5
+    },
+    {
+      "name": "A1",
+      "kind": "analog_in",
+      "position": [
+        2.54,
+        10.1,
+        24
+      ],
+      "max_voltage": 5.5
+    },
+    {
+      "name": "A2",
+      "kind": "analog_in",
+      "position": [
+        5.08,
+        10.1,
+        24
+      ],
+      "max_voltage": 5.5
+    },
+    {
+      "name": "A3",
+      "kind": "analog_in",
+      "position": [
+        7.62,
+        10.1,
+        24
+      ],
+      "max_voltage": 5.5
+    },
+    {
+      "name": "A4",
+      "kind": "digital_io",
+      "position": [
+        10.16,
+        10.1,
+        24
+      ],
+      "max_voltage": 5.5,
+      "functions": [
+        "i2c_sda"
+      ]
+    },
+    {
+      "name": "A5",
+      "kind": "digital_io",
+      "position": [
+        12.7,
+        10.1,
+        24
+      ],
+      "max_voltage": 5.5,
+      "functions": [
+        "i2c_scl"
+      ]
+    }
+  ],
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        68.6,
+        1.6,
+        53.4
+      ],
+      "position": [
+        0,
+        0.8,
+        0
+      ],
+      "color": "#00718f"
+    },
+    {
+      "shape": "box",
+      "size": [
+        12,
+        11,
+        12
+      ],
+      "position": [
+        -31,
+        7.1,
+        -14
+      ],
+      "color": "#c3c7cc",
+      "metal": true
+    },
+    {
+      "shape": "box",
+      "size": [
+        14,
+        11,
+        9
+      ],
+      "position": [
+        -30,
+        7.1,
+        17
+      ],
+      "color": "#101112"
+    },
+    {
+      "shape": "box",
+      "size": [
+        35,
+        3.5,
+        9
+      ],
+      "position": [
+        8,
+        3.35,
+        8
+      ],
+      "color": "#151617"
+    },
+    {
+      "shape": "box",
+      "size": [
+        32,
+        8.5,
+        2.5
+      ],
+      "position": [
+        2,
+        5.85,
+        -24
+      ],
+      "color": "#101112"
+    },
+    {
+      "shape": "box",
+      "size": [
+        30,
+        8.5,
+        2.5
+      ],
+      "position": [
+        2,
+        5.85,
+        24
+      ],
+      "color": "#101112"
+    }
+  ],
+  "verification": "unverified",
+  "protocols": [
+    "i2c",
+    "spi",
+    "uart",
+    "pwm"
+  ],
+  "supply_current_ma": 50,
+  "references": [
+    "https://docs.arduino.cc/hardware/uno-rev3/"
+  ],
+  "usb_powered": true
+}

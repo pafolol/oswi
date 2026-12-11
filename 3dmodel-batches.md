@@ -13,7 +13,7 @@ Models marked **in app** already exist in the catalog and only need a 3D model. 
 | Batch | Category | Models | Tokens | Time | Modeled by | Status |
 |---|---|---|---|---|---|---|
 | 0 | ESP32-DevKitC sample | 1 | 145k | 15 min | Fable 5.2, medium | Done |
-| 1 | Boards | 10 | 1.35M | 2 h | Fable 5.2, medium | Running |
+| 1 | Boards | 10 | 1.35M (actual about 275k) | 2 h (actual about 30 min) | Fable 5.2, medium | Done |
 | 2 | Sensors | 15 | 1.25M | 2.5 h | Codex GPT-6.2-Astra | Done |
 | 3 | Motors and drivers | 12 | 800k | 1.5 h | Codex GPT-6.2-Astra | Done |
 | 4 | Screens, lights and sound | 9 | 550k | 1 h | Not assigned | Waiting |
@@ -24,16 +24,16 @@ Models marked **in app** already exist in the catalog and only need a 3D model. 
 
 ## Batch 1: Boards
 
-- [ ] `arduino-uno-r3` Arduino Uno R3 (in app)
-- [ ] `arduino-nano` Arduino Nano
-- [ ] `arduino-mega-2560` Arduino Mega 2560
-- [ ] `esp32-s3-devkitc` ESP32-S3 DevKitC
-- [ ] `esp32-c3-mini` ESP32-C3 Mini
-- [ ] `esp8266-nodemcu` ESP8266 NodeMCU
-- [ ] `raspberry-pi-5` Raspberry Pi 5
-- [ ] `raspberry-pi-zero-2w` Raspberry Pi Zero 2 W
-- [ ] `raspberry-pi-pico-w` Raspberry Pi Pico W
-- [ ] `teensy-4-0` Teensy 4.0
+- [x] `arduino-uno-r3` Arduino Uno R3 (in app)
+- [x] `arduino-nano` Arduino Nano
+- [x] `arduino-mega-2560` Arduino Mega 2560
+- [x] `esp32-s3-devkitc` ESP32-S3 DevKitC
+- [x] `esp32-c3-mini` ESP32-C3 Mini
+- [x] `esp8266-nodemcu` ESP8266 NodeMCU
+- [x] `raspberry-pi-5` Raspberry Pi 5
+- [x] `raspberry-pi-zero-2w` Raspberry Pi Zero 2 W
+- [x] `raspberry-pi-pico-w` Raspberry Pi Pico W
+- [x] `teensy-4-0` Teensy 4.0
 
 ## Batch 2: Sensors
 

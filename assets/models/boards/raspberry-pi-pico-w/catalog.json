@@ -1,0 +1,506 @@
+{
+  "id": "raspberry-pi-pico-w",
+  "name": "Raspberry Pi Pico W",
+  "manufacturer": "Raspberry Pi",
+  "category": "microcontroller",
+  "description": "RP2040 microcontroller board with 2.4 GHz Wi-Fi and Bluetooth, 3.3 V logic, powered through VSYS or micro-USB.",
+  "dimensions_mm": [
+    51.0,
+    12.0,
+    21.0
+  ],
+  "pins": [
+    {
+      "name": "GP0",
+      "kind": "digital_io",
+      "position": [
+        -24.13,
+        1.0,
+        8.89
+      ],
+      "max_voltage": 3.6,
+      "functions": [
+        "uart_tx"
+      ]
+    },
+    {
+      "name": "GP1",
+      "kind": "digital_io",
+      "position": [
+        -21.59,
+        1.0,
+        8.89
+      ],
+      "max_voltage": 3.6,
+      "functions": [
+        "uart_rx"
+      ]
+    },
+    {
+      "name": "GND",
+      "kind": "ground",
+      "position": [
+        -19.05,
+        1.0,
+        8.89
+      ]
+    },
+    {
+      "name": "GP2",
+      "kind": "digital_io",
+      "position": [
+        -16.51,
+        1.0,
+        8.89
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GP3",
+      "kind": "digital_io",
+      "position": [
+        -13.97,
+        1.0,
+        8.89
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GP4",
+      "kind": "digital_io",
+      "position": [
+        -11.43,
+        1.0,
+        8.89
+      ],
+      "max_voltage": 3.6,
+      "functions": [
+        "i2c_sda"
+      ]
+    },
+    {
+      "name": "GP5",
+      "kind": "digital_io",
+      "position": [
+        -8.89,
+        1.0,
+        8.89
+      ],
+      "max_voltage": 3.6,
+      "functions": [
+        "i2c_scl"
+      ]
+    },
+    {
+      "name": "GND2",
+      "kind": "ground",
+      "position": [
+        -6.35,
+        1.0,
+        8.89
+      ]
+    },
+    {
+      "name": "GP6",
+      "kind": "digital_io",
+      "position": [
+        -3.81,
+        1.0,
+        8.89
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GP7",
+      "kind": "digital_io",
+      "position": [
+        -1.27,
+        1.0,
+        8.89
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GP8",
+      "kind": "digital_io",
+      "position": [
+        1.27,
+        1.0,
+        8.89
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GP9",
+      "kind": "digital_io",
+      "position": [
+        3.81,
+        1.0,
+        8.89
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GND3",
+      "kind": "ground",
+      "position": [
+        6.35,
+        1.0,
+        8.89
+      ]
+    },
+    {
+      "name": "GP10",
+      "kind": "digital_io",
+      "position": [
+        8.89,
+        1.0,
+        8.89
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GP11",
+      "kind": "digital_io",
+      "position": [
+        11.43,
+        1.0,
+        8.89
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GP12",
+      "kind": "digital_io",
+      "position": [
+        13.97,
+        1.0,
+        8.89
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GP13",
+      "kind": "digital_io",
+      "position": [
+        16.51,
+        1.0,
+        8.89
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GND4",
+      "kind": "ground",
+      "position": [
+        19.05,
+        1.0,
+        8.89
+      ]
+    },
+    {
+      "name": "GP14",
+      "kind": "digital_io",
+      "position": [
+        21.59,
+        1.0,
+        8.89
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GP15",
+      "kind": "digital_io",
+      "position": [
+        24.13,
+        1.0,
+        8.89
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "VBUS",
+      "kind": "power_out",
+      "position": [
+        -24.13,
+        1.0,
+        -8.89
+      ],
+      "voltage": 5.0
+    },
+    {
+      "name": "VSYS",
+      "kind": "power_in",
+      "position": [
+        -21.59,
+        1.0,
+        -8.89
+      ],
+      "voltage": 5.0,
+      "max_voltage": 5.5
+    },
+    {
+      "name": "GND5",
+      "kind": "ground",
+      "position": [
+        -19.05,
+        1.0,
+        -8.89
+      ]
+    },
+    {
+      "name": "3V3_EN",
+      "kind": "digital_in",
+      "position": [
+        -16.51,
+        1.0,
+        -8.89
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "3V3",
+      "kind": "power_out",
+      "position": [
+        -13.97,
+        1.0,
+        -8.89
+      ],
+      "voltage": 3.3
+    },
+    {
+      "name": "ADC_VREF",
+      "kind": "passive",
+      "position": [
+        -11.43,
+        1.0,
+        -8.89
+      ]
+    },
+    {
+      "name": "GP28",
+      "kind": "digital_io",
+      "position": [
+        -8.89,
+        1.0,
+        -8.89
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GND6",
+      "kind": "ground",
+      "position": [
+        -6.35,
+        1.0,
+        -8.89
+      ]
+    },
+    {
+      "name": "GP27",
+      "kind": "digital_io",
+      "position": [
+        -3.81,
+        1.0,
+        -8.89
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GP26",
+      "kind": "digital_io",
+      "position": [
+        -1.27,
+        1.0,
+        -8.89
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "RUN",
+      "kind": "digital_in",
+      "position": [
+        1.27,
+        1.0,
+        -8.89
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GP22",
+      "kind": "digital_io",
+      "position": [
+        3.81,
+        1.0,
+        -8.89
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GND7",
+      "kind": "ground",
+      "position": [
+        6.35,
+        1.0,
+        -8.89
+      ]
+    },
+    {
+      "name": "GP21",
+      "kind": "digital_io",
+      "position": [
+        8.89,
+        1.0,
+        -8.89
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GP20",
+      "kind": "digital_io",
+      "position": [
+        11.43,
+        1.0,
+        -8.89
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GP19",
+      "kind": "digital_io",
+      "position": [
+        13.97,
+        1.0,
+        -8.89
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GP18",
+      "kind": "digital_io",
+      "position": [
+        16.51,
+        1.0,
+        -8.89
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GND8",
+      "kind": "ground",
+      "position": [
+        19.05,
+        1.0,
+        -8.89
+      ]
+    },
+    {
+      "name": "GP17",
+      "kind": "digital_io",
+      "position": [
+        21.59,
+        1.0,
+        -8.89
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "GP16",
+      "kind": "digital_io",
+      "position": [
+        24.13,
+        1.0,
+        -8.89
+      ],
+      "max_voltage": 3.6
+    }
+  ],
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        51.0,
+        1.0,
+        21.0
+      ],
+      "position": [
+        0.0,
+        0.5,
+        0.0
+      ],
+      "color": "#136b3c"
+    },
+    {
+      "shape": "box",
+      "size": [
+        5.6,
+        2.5,
+        7.5
+      ],
+      "position": [
+        -24.2,
+        2.25,
+        0.0
+      ],
+      "color": "#c9ccd1",
+      "metal": true
+    },
+    {
+      "shape": "box",
+      "size": [
+        10.6,
+        1.9,
+        9.2
+      ],
+      "position": [
+        12.6,
+        1.95,
+        0.0
+      ],
+      "color": "#b9bec4",
+      "metal": true
+    },
+    {
+      "shape": "box",
+      "size": [
+        50.8,
+        8.3,
+        2.54
+      ],
+      "position": [
+        0.0,
+        -4.15,
+        8.89
+      ],
+      "color": "#111213"
+    },
+    {
+      "shape": "box",
+      "size": [
+        50.8,
+        8.3,
+        2.54
+      ],
+      "position": [
+        0.0,
+        -4.15,
+        -8.89
+      ],
+      "color": "#111213"
+    }
+  ],
+  "verification": "unverified",
+  "protocols": [
+    "wifi",
+    "bluetooth",
+    "i2c",
+    "spi",
+    "uart",
+    "pwm"
+  ],
+  "supply_current_ma": 60,
+  "references": [
+    "https://datasheets.raspberrypi.com/picow/pico-w-datasheet.pdf"
+  ],
+  "usb_powered": true
+}

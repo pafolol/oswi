@@ -9,7 +9,7 @@ import grainUrl from "../../../../assets/models/textures/plastic-grain.png";
 import esp32Url from "../../../../assets/models/esp32-devkitc.glb?url";
 import type { Vec3 } from "../lib/types";
 
-const batches = import.meta.glob<string>("../../../../assets/models/{sensors,motors}/*/*.glb", { query: "?url", import: "default", eager: true });
+const batches = import.meta.glob<string>("../../../../assets/models/{boards,sensors,motors}/*/*.glb", { query: "?url", import: "default", eager: true });
 
 export const models: Record<string, string> = {
   "esp32-devkitc": esp32Url,
