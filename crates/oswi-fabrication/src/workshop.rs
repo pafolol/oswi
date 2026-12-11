@@ -6,18 +6,18 @@ use serde::{Deserialize, Serialize};
 use std::path::Path;
 
 pub const TOOLS: [(&str, &str); 12] = [
-    ("drill", "Drill"),
-    ("saw", "Saw"),
-    ("countersink", "Countersink bit"),
-    ("clamps", "Clamps"),
-    ("square", "Square"),
-    ("mallet", "Mallet"),
-    ("hole_saw", "Hole saw"),
-    ("hacksaw", "Hacksaw"),
-    ("metal_file", "Metal file"),
-    ("spanner", "Spanner"),
-    ("fabric_scissors", "Fabric scissors"),
-    ("sewing", "Sewing machine or needle"),
+    ("drill", "Taladro"),
+    ("saw", "Sierra"),
+    ("countersink", "Broca avellanadora"),
+    ("clamps", "Prensas"),
+    ("square", "Escuadra"),
+    ("mallet", "Mazo"),
+    ("hole_saw", "Sierra de copa"),
+    ("hacksaw", "Sierra para metal"),
+    ("metal_file", "Lima para metal"),
+    ("spanner", "Llave de tuercas"),
+    ("fabric_scissors", "Tijeras para tela"),
+    ("sewing", "Máquina de coser o aguja"),
 ];
 
 /// What the user owns, so designs and instructions can fit it.
@@ -62,44 +62,44 @@ impl Workshop {
         let needs = |wanted: &dyn Fn(&str) -> bool| steps.iter().flat_map(|s| &s.tools).any(|t| wanted(t));
         let mut out = Vec::new();
         let mut add = |name: &str, instead: &str| out.push(Missing { name: name.into(), instead: instead.into() });
-        if !self.has("drill") && needs(&|t| t == "Drill" || t == "Screwdriver bit") {
-            add("Drill", "Borrow one; there is no good way around it.");
+        if !self.has("drill") && needs(&|t| t == "Taladro" || t == "Punta de destornillador") {
+            add("Taladro", "Pídelo prestado; no hay una buena forma de evitarlo.");
         }
-        if !self.has("saw") && !self.store_cuts && needs(&|t| t == "Saw") {
-            add("Saw", "Or ask the store to cut the pieces for you.");
+        if !self.has("saw") && !self.store_cuts && needs(&|t| t == "Sierra") {
+            add("Sierra", "O pide en la tienda que te corten las piezas.");
         }
-        if !self.has("countersink") && needs(&|t| t == "Countersink bit") {
-            add("Countersink bit", "They are cheap. Without one the screw heads stick out.");
+        if !self.has("countersink") && needs(&|t| t == "Broca avellanadora") {
+            add("Broca avellanadora", "Son baratas. Sin una, las cabezas de los tornillos quedan salidas.");
         }
-        if !self.has("hole_saw") && needs(&|t| t.ends_with("hole saw")) {
-            add("Hole saw", "Or skip the large cable hole.");
+        if !self.has("hole_saw") && needs(&|t| t.starts_with("Sierra de copa")) {
+            add("Sierra de copa", "O sáltate el agujero grande para cables.");
         }
-        if !self.has("square") && needs(&|t| t == "Square") {
-            add("Square", "A large book has a corner square enough to check with.");
+        if !self.has("square") && needs(&|t| t == "Escuadra") {
+            add("Escuadra", "Un libro grande tiene una esquina lo bastante recta para revisar.");
         }
-        if !self.has("mallet") && needs(&|t| t == "Mallet") {
-            add("Mallet", "A hammer with a scrap of wood in between works too.");
+        if !self.has("mallet") && needs(&|t| t == "Mazo") {
+            add("Mazo", "Un martillo con un trozo de madera de por medio también sirve.");
         }
-        if !self.has("clamps") && needs(&|t| t == "Clamps or a helper") {
-            add("Clamps", "A second person can hold the pieces instead.");
+        if !self.has("clamps") && needs(&|t| t == "Prensas o un ayudante") {
+            add("Prensas", "Otra persona puede sostener las piezas.");
         }
-        if !self.has("hacksaw") && !self.store_cuts && needs(&|t| t == "Hacksaw") {
-            add("Hacksaw", "Or ask the metal supplier to cut the pieces for you.");
+        if !self.has("hacksaw") && !self.store_cuts && needs(&|t| t == "Sierra para metal") {
+            add("Sierra para metal", "O pide al proveedor de metales que te corte las piezas.");
         }
-        if !self.has("metal_file") && needs(&|t| t == "Metal file") {
-            add("Metal file", "Coarse sandpaper works, more slowly.");
+        if !self.has("metal_file") && needs(&|t| t == "Lima para metal") {
+            add("Lima para metal", "Una lija gruesa sirve, pero tarda más.");
         }
-        if !self.has("spanner") && needs(&|t| t == "Spanner") {
-            add("Spanner", "Pliers can hold a nut in a pinch.");
+        if !self.has("spanner") && needs(&|t| t == "Llave de tuercas") {
+            add("Llave de tuercas", "Unas pinzas de presión pueden sujetar una tuerca si no hay otra opción.");
         }
-        if !self.has("fabric_scissors") && needs(&|t| t == "Fabric scissors") {
-            add("Fabric scissors", "Any very sharp scissors will do.");
+        if !self.has("fabric_scissors") && needs(&|t| t == "Tijeras para tela") {
+            add("Tijeras para tela", "Cualquier tijera muy filosa sirve.");
         }
-        if !self.has("sewing") && needs(&|t| t == "Sewing machine or needle") {
-            add("Sewing machine or needle", "A tailor or a friend with a machine can sew the seams.");
+        if !self.has("sewing") && needs(&|t| t == "Máquina de coser o aguja") {
+            add("Máquina de coser o aguja", "Un sastre o un amigo con máquina puede coser las costuras.");
         }
-        if self.printer_bed_mm.is_none() && needs(&|t| t == "3D printer") {
-            add("3D printer", "Send the STL files to a print service or a makerspace.");
+        if self.printer_bed_mm.is_none() && needs(&|t| t == "Impresora 3D") {
+            add("Impresora 3D", "Manda los archivos STL a un servicio de impresión o a un taller maker.");
         }
         out
     }
@@ -122,8 +122,8 @@ impl Workshop {
                     out.push(Finding {
                         rule: "printer_too_small".into(),
                         severity: Severity::Error,
-                        message: format!("{} is {long:.0} × {short:.0} × {flat:.0} mm, too big for your {x:.0} × {y:.0} × {z:.0} mm printer.", part.name),
-                        suggestion: "Make it smaller or split it into pieces that fit.".into(),
+                        message: format!("{} mide {long:.0} × {short:.0} × {flat:.0} mm, es demasiado grande para tu impresora de {x:.0} × {y:.0} × {z:.0} mm.", part.name),
+                        suggestion: "Hazla más pequeña o divídela en piezas que quepan.".into(),
                         parts: vec![part.id.clone()],
                     });
                 }
@@ -137,8 +137,8 @@ impl Workshop {
             out.push(Finding {
                 rule: "dowels_without_clamps".into(),
                 severity: Severity::Warning,
-                message: "This design uses glued dowel joints, which are hard to get tight without clamps.".into(),
-                suggestion: "Use screws instead, or borrow clamps.".into(),
+                message: "Este diseño usa uniones con tarugos pegados, que son difíciles de apretar bien sin prensas.".into(),
+                suggestion: "Usa tornillos en su lugar, o pide prestadas unas prensas.".into(),
                 parts: Vec::new(),
             });
         }
@@ -152,22 +152,22 @@ impl Workshop {
         }
         let owned: Vec<&str> = TOOLS.iter().filter(|(id, _)| self.has(id)).map(|(_, name)| *name).collect();
         let not: Vec<&str> = TOOLS.iter().filter(|(id, _)| !self.has(id)).map(|(_, name)| *name).collect();
-        let list = |v: &[&str]| if v.is_empty() { "nothing".to_string() } else { v.join(", ") };
+        let list = |v: &[&str]| if v.is_empty() { "nada".to_string() } else { v.join(", ") };
         let printer = match self.printer_bed_mm {
-            Some([x, y, z]) => format!("Has a 3D printer with a {x:.0} x {y:.0} x {z:.0} mm build volume; every printed part must fit it."),
-            None => "Has no 3D printer.".into(),
+            Some([x, y, z]) => format!("Tiene una impresora 3D con un volumen de impresión de {x:.0} x {y:.0} x {z:.0} mm; toda pieza impresa debe caber en él."),
+            None => "No tiene impresora 3D.".into(),
         };
-        let cuts = if self.store_cuts { "A store can make straight cuts for them." } else { "No store cutting service." };
+        let cuts = if self.store_cuts { "Una tienda puede hacerle cortes rectos." } else { "No tiene servicio de corte en tienda." };
         let mut rules = Vec::new();
         if !self.has("clamps") || !self.has("mallet") {
-            rules.push("Use screws, not dowels, because dowel joints need clamps and a mallet.");
+            rules.push("Usa tornillos, no tarugos, porque las uniones con tarugos necesitan prensas y un mazo.");
         }
         if !self.has("hole_saw") {
-            rules.push("Do not add large round holes such as cable grommets.");
+            rules.push("No agregues agujeros redondos grandes, como los de los pasacables.");
         }
         if !self.has("saw") {
-            rules.push("Only use straight cuts that a store can make.");
+            rules.push("Usa solo cortes rectos, de los que puede hacer una tienda.");
         }
-        Some(format!("The user owns: {}. Does not own: {}. {printer} {cuts} {}", list(&owned), list(&not), rules.join(" ")))
+        Some(format!("El usuario tiene: {}. No tiene: {}. {printer} {cuts} {}", list(&owned), list(&not), rules.join(" ")))
     }
 }

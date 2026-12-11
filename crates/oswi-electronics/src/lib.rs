@@ -126,11 +126,11 @@ pub fn check(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
     for (i, node) in nodes.iter().enumerate() {
         if node.pin.required && !wired.contains(&i) {
             let (rule, suggestion) = match node.pin.kind {
-                PinKind::Ground => ("missing_ground", "Connect this pin to the common ground."),
-                PinKind::PowerIn => ("missing_power", "Connect this pin to a supply with the right voltage."),
-                _ => ("unconnected_pin", "Wire this pin or remove the part."),
+                PinKind::Ground => ("missing_ground", "Conecta este pin a la tierra (GND) común."),
+                PinKind::PowerIn => ("missing_power", "Conecta este pin a una fuente de alimentación con el voltaje correcto."),
+                _ => ("unconnected_pin", "Conecta un cable a este pin o quita la pieza."),
             };
-            out.push(finding(rule, Severity::Error, format!("{} is not connected.", node.label()), suggestion, &[node.part_id]));
+            out.push(finding(rule, Severity::Error, format!("{} no está conectado.", node.label()), suggestion, &[node.part_id]));
         }
     }
 
@@ -146,8 +146,8 @@ pub fn check(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
             out.push(finding(
                 "missing_ground",
                 Severity::Error,
-                format!("{} ({}) has no ground connection.", part.name, part.id),
-                "Connect a GND pin to the common ground.",
+                format!("{} ({}) no tiene conexión a tierra.", part.name, part.id),
+                "Conecta un pin GND a la tierra común.",
                 &[&part.id],
             ));
         }
@@ -163,8 +163,8 @@ pub fn check(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
             out.push(finding(
                 "usb_power_assumed",
                 Severity::Info,
-                format!("{} ({}) has no wired supply, so it is assumed to be powered over USB.", part.name, part.id),
-                "Wire a supply to it if the product has to run without a USB cable.",
+                format!("{} ({}) no tiene una fuente conectada con cables, así que se supone que se alimenta por USB.", part.name, part.id),
+                "Conéctale una fuente de alimentación si el producto tiene que funcionar sin cable USB.",
                 &[&part.id],
             ));
         }
@@ -185,8 +185,8 @@ pub fn check(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
             out.push(finding(
                 "short_circuit",
                 Severity::Error,
-                format!("{} is wired to ground through {}. This shorts the supply.", s.label(), g.label()),
-                "Remove the wire that joins power and ground.",
+                format!("{} está conectado a tierra a través de {}. Esto causa un cortocircuito en la fuente.", s.label(), g.label()),
+                "Quita el cable que une la alimentación con la tierra.",
                 &[s.part_id, g.part_id],
             ));
         }
@@ -196,8 +196,8 @@ pub fn check(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
             out.push(finding(
                 "output_conflict",
                 Severity::Error,
-                format!("Several outputs drive the same net: {}.", all.iter().map(|n| n.label()).collect::<Vec<_>>().join(", ")),
-                "Each net should have a single driver.",
+                format!("Varias salidas alimentan la misma conexión: {}.", all.iter().map(|n| n.label()).collect::<Vec<_>>().join(", ")),
+                "Deja una sola salida por conexión.",
                 &all.iter().map(|n| n.part_id).collect::<Vec<_>>(),
             ));
         }
@@ -216,8 +216,8 @@ pub fn check(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
                     out.push(finding(
                         "over_voltage",
                         Severity::Error,
-                        format!("{} puts {voltage} V on {}, which is rated for {max} V (catalog value, unverified).", source.label(), node.label()),
-                        "Use a lower supply, a regulator, or a voltage divider.",
+                        format!("{} pone {voltage} V en {}, que soporta máximo {max} V (valor del catálogo, sin verificar).", source.label(), node.label()),
+                        "Usa una fuente de menos voltaje, un regulador o un divisor de voltaje.",
                         &[source.part_id, node.part_id],
                     ));
                 }
@@ -228,8 +228,8 @@ pub fn check(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
                     out.push(finding(
                         "under_voltage",
                         Severity::Warning,
-                        format!("{} supplies {voltage} V but {} expects about {nominal} V.", source.label(), node.label()),
-                        "Check the part's minimum operating voltage or use a higher supply.",
+                        format!("{} entrega {voltage} V, pero {} espera unos {nominal} V.", source.label(), node.label()),
+                        "Revisa el voltaje mínimo de la pieza o usa una fuente de más voltaje.",
                         &[source.part_id, node.part_id],
                     ));
                 }
@@ -243,8 +243,8 @@ pub fn check(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
                     out.push(finding(
                         "missing_power",
                         Severity::Error,
-                        format!("{} is wired but nothing on that net supplies power.", node.label()),
-                        "Connect it to a power output.",
+                        format!("{} está conectado, pero nada en esa conexión le da alimentación.", node.label()),
+                        "Conéctalo a una salida de alimentación.",
                         &[node.part_id],
                     ));
                 }
@@ -264,8 +264,8 @@ pub fn check(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
                 out.push(finding(
                     "i2c_address_conflict",
                     Severity::Error,
-                    format!("{} devices share I2C address 0x{address:02X}.", parts.len()),
-                    "Change one device's address or use a second bus.",
+                    format!("{} dispositivos comparten la dirección I2C 0x{address:02X}.", parts.len()),
+                    "Cambia la dirección de uno de los dispositivos o usa otro bus I2C.",
                     &parts.into_iter().collect::<Vec<_>>(),
                 ));
             }
@@ -288,8 +288,8 @@ pub fn check(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
             out.push(finding(
                 "missing_resistor",
                 Severity::Error,
-                format!("LED {} has no series resistor.", part.id),
-                "Put a resistor in series with the LED.",
+                format!("El LED {} no tiene resistencia en serie.", part.id),
+                "Pon una resistencia en serie con el LED.",
                 &[&part.id],
             ));
         }
@@ -323,6 +323,29 @@ mod tests {
 
     fn has(findings: &[Finding], rule: &str) -> bool {
         findings.iter().any(|f| f.rule == rule)
+    }
+
+    fn text_of(findings: &[Finding], rule: &str) -> String {
+        findings.iter().filter(|f| f.rule == rule).map(|f| format!("{} {}", f.message, f.suggestion)).collect::<Vec<_>>().join("\n")
+    }
+
+    #[test]
+    fn finding_texts_are_in_spanish() {
+        let short = text_of(&build(&["battery-4aa"], &[("P1", "V+", "P1", "GND")]), "short_circuit");
+        assert!(short.contains("cortocircuito") && short.contains("Quita el cable"), "{short}");
+
+        let over = text_of(&build(&["esp32-devkitc", "hc-sr04"], &[("P2", "ECHO", "P1", "GPIO18")]), "over_voltage");
+        assert!(over.contains("soporta máximo") && over.contains("Usa una fuente de menos voltaje"), "{over}");
+
+        let sensor = build(&["hc-sr04"], &[]);
+        assert!(text_of(&sensor, "missing_ground").contains("no está conectado"));
+        assert!(text_of(&sensor, "missing_power").contains("Conecta este pin a una fuente"));
+
+        let led = text_of(&build(&["esp32-devkitc", "led-5mm"], &[("P1", "GPIO2", "P2", "A"), ("P2", "K", "P1", "GND")]), "missing_resistor");
+        assert!(led.contains("no tiene resistencia en serie") && led.contains("Pon una resistencia"), "{led}");
+
+        let usb = text_of(&build(&["esp32-devkitc", "ssd1306-oled"], &[("P1", "3V3", "P2", "VCC"), ("P1", "GND", "P2", "GND")]), "usb_power_assumed");
+        assert!(usb.contains("se alimenta por USB"), "{usb}");
     }
 
     #[test]
@@ -363,7 +386,7 @@ mod tests {
     #[test]
     fn a_motor_driver_powers_the_pump_on_its_output() {
         let findings = build(&["tb6612fng", "water-pump-mini"], &[("P1", "AO1", "P2", "V+"), ("P1", "AO2", "P2", "GND")]);
-        assert!(!findings.iter().any(|f| f.rule == "missing_power" && f.message.contains("pump")), "{findings:#?}");
+        assert!(!findings.iter().any(|f| f.rule == "missing_power" && f.parts.iter().any(|p| p == "P2")), "{findings:#?}");
     }
 
     #[test]

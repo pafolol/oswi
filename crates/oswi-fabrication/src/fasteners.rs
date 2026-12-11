@@ -133,8 +133,8 @@ fn place(joint: &Joint, a: &Part, b: &Part, hardware: &Material, drill: &Drillin
             if thick + MIN_BITE_MM > length {
                 out.findings.push(fail(
                     "screw_too_short",
-                    format!("{} is too short to join {} and {}.", hardware.name, a.name, b.name),
-                    "Use a longer screw, or dowels.",
+                    format!("{} es demasiado corto para unir {} y {}.", hardware.name, a.name, b.name),
+                    "Usa un tornillo más largo, o tarugos.",
                     &[a, b],
                 ));
                 return;
@@ -142,8 +142,8 @@ fn place(joint: &Joint, a: &Part, b: &Part, hardware: &Material, drill: &Drillin
             if length - thick >= depth_of(&into.1) {
                 out.findings.push(fail(
                     "screw_pokes_through",
-                    format!("{} would poke out of the far side of {}.", hardware.name, into.0.name),
-                    "Use a shorter screw.",
+                    format!("{} saldría por el otro lado de {}.", hardware.name, into.0.name),
+                    "Usa un tornillo más corto.",
                     &[into.0],
                 ));
             }
@@ -155,8 +155,8 @@ fn place(joint: &Joint, a: &Part, b: &Part, hardware: &Material, drill: &Drillin
             if both + NUT_MM > length {
                 out.findings.push(fail(
                     "bolt_too_short",
-                    format!("{} is too short to go through {} and {} and still take a nut.", hardware.name, a.name, b.name),
-                    "Use a longer bolt.",
+                    format!("{} es demasiado corto para atravesar {} y {} y todavía llevar una tuerca.", hardware.name, a.name, b.name),
+                    "Usa un perno más largo.",
                     &[a, b],
                 ));
                 return;
@@ -218,8 +218,8 @@ fn place(joint: &Joint, a: &Part, b: &Part, hardware: &Material, drill: &Drillin
             if !clear(&f) {
                 out.findings.push(warn(
                     "fasteners_collide",
-                    format!("Two pieces of hardware would run into each other where {} meets {}.", a.name, b.name),
-                    "Use fewer or shorter pieces of hardware in this joint.",
+                    format!("Dos herrajes chocarían entre sí donde se juntan {} y {}.", a.name, b.name),
+                    "Usa menos herrajes, o más cortos, en esta unión.",
                     &[a, b],
                 ));
             }

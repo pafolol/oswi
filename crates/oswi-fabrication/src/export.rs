@@ -8,7 +8,7 @@ pub fn csv_field(text: &str) -> String {
 }
 
 pub fn cut_list_csv(cuts: &[CutItem]) -> String {
-    let mut out = String::from("Label,Quantity,Name,Material,Length mm,Width mm,Thickness mm,Holes per piece\n");
+    let mut out = String::from("Etiqueta,Cantidad,Nombre,Material,Largo mm,Ancho mm,Grosor mm,Agujeros por pieza\n");
     for c in cuts {
         let _ = writeln!(
             out,
@@ -40,7 +40,7 @@ pub fn layout_svg(stock: &[Stock]) -> String {
         for (i, piece) in s.pieces.iter().enumerate() {
             let _ = write!(
                 body,
-                "<text x=\"0\" y=\"{}\" font-size=\"48\">{} — piece {} of {} ({} × {} mm)</text>",
+                "<text x=\"0\" y=\"{}\" font-size=\"48\">{} — pieza {} de {} ({} × {} mm)</text>",
                 y - 24.0,
                 xml(&s.name),
                 i + 1,
@@ -74,19 +74,19 @@ pub fn layout_svg(stock: &[Stock]) -> String {
 }
 
 pub fn build_guide(plan: &Plan) -> String {
-    let mut out = String::from("# Build guide\n\n> Strength has not been calculated. Check every measurement before you cut.\n\n");
+    let mut out = String::from("# Guía de armado\n\n> No se calculó qué tanto aguanta. Revisa cada medida antes de cortar.\n\n");
     for (i, step) in plan.steps.iter().enumerate() {
         let _ = writeln!(out, "## {}. {}\n", i + 1, step.title);
         if !step.tools.is_empty() {
-            let _ = writeln!(out, "**Tools:** {}\n", step.tools.join(", "));
+            let _ = writeln!(out, "**Herramientas:** {}\n", step.tools.join(", "));
         }
         for line in &step.details {
             let _ = writeln!(out, "- {line}");
         }
         if let Some(safety) = &step.safety {
-            let _ = writeln!(out, "\n**Safety:** {safety}");
+            let _ = writeln!(out, "\n**Seguridad:** {safety}");
         }
-        let _ = writeln!(out, "\n*Done when:* {}\n", step.done_when);
+        let _ = writeln!(out, "\n*Listo cuando:* {}\n", step.done_when);
     }
     out
 }
