@@ -50,6 +50,8 @@ export function PhotoButton({ outdoors }: { outdoors: boolean }) {
     }
   };
 
+  // The shared web viewer has no program behind it to render with.
+  if (!id) return null;
   return (
     <>
       <Button onClick={() => void take()} disabled={state.step === "developing"} className="gap-1.5 !px-3" title="Tomar una foto realista desde este ángulo">
