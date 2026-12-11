@@ -1,0 +1,6 @@
+{
+  "id": "demo",
+  "name": "Demo",
+  "summary": "Proyecto de prueba. Cambia \"model\" por el .usdz del proyecto, relativo a este archivo.",
+  "scale": 1
+}

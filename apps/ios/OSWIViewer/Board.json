@@ -1,0 +1,13 @@
+{
+  "image": "board.jpg",
+  "widthMeters": 0.0686,
+  "pins": [
+    { "name": "ATmega328P", "what": "El cerebro: microcontrolador de 8 bits a 16 MHz que corre tu programa.", "tip": "Si se calienta mucho, algo está en corto.", "x": 0.62, "y": 0.72 },
+    { "name": "USB-B", "what": "Alimenta la placa y sirve para subir programas desde la computadora.", "tip": "Si no aparece el puerto, prueba otro cable: muchos solo cargan.", "x": 0.06, "y": 0.3 },
+    { "name": "Jack de 7-12 V", "what": "Entrada de alimentación externa cuando no usas USB.", "tip": "Más de 12 V calienta mucho el regulador.", "x": 0.06, "y": 0.82 },
+    { "name": "Pines digitales 0-13", "what": "Entradas y salidas de 5 V. Los marcados con ~ pueden hacer PWM.", "tip": "0 y 1 los usa el USB: evítalos si usas el monitor serial.", "x": 0.6, "y": 0.06 },
+    { "name": "Pines analógicos A0-A5", "what": "Leen voltajes de 0 a 5 V con 10 bits (0-1023).", "tip": "Sirven también como pines digitales.", "x": 0.78, "y": 0.94 },
+    { "name": "Botón de reset", "what": "Reinicia el programa desde el principio.", "x": 0.12, "y": 0.1 },
+    { "name": "LED L (pin 13)", "what": "LED conectado al pin 13, el del clásico Blink.", "x": 0.4, "y": 0.2 }
+  ]
+}
