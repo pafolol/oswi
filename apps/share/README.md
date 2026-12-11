@@ -19,7 +19,7 @@ Tiny PHP service (Apache + PHP 8, mod_rewrite) that stores shared OSWI designs a
 rest of this folder (step 2 above). Preview locally:
 
 ```sh
-cd apps/share && php -S localhost:8000   # open http://localhost:8000
+cd apps/share && python3 -m http.server 8000   # open http://localhost:8000 (shared /p/ links need PHP)
 ```
 
 Screenshots in `img/` are JPEG copies of `docs/screenshots/*.png` (`sips -s format jpeg -Z 1600`).
