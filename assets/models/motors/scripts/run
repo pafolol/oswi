@@ -1,0 +1,19 @@
+#!/bin/sh
+# Build all twelve in catalog order, or pass one or more component IDs.
+set -eu
+cd "$(dirname "$0")/.."
+if [ "$#" -eq 0 ]; then
+    set -- tt-gear-motor sg90-servo tb6612fng mg996r-servo n20-gear-motor \
+        nema17-stepper stepper-28byj48 l298n-driver a4988-driver fan-30mm \
+        water-pump-mini solenoid-12v
+fi
+log=$(mktemp scripts/.blender.XXXXXX)
+trap 'rm -f "$log"' EXIT
+for id do
+    echo "Building $id"
+    /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup \
+        --python-exit-code 1 -P scripts/build.py -- "$id" > "$log" 2>&1 || {
+        tail -20 "$log"
+        exit 1
+    }
+done

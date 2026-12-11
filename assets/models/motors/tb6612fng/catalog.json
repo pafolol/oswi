@@ -1,0 +1,237 @@
+{
+  "id": "tb6612fng",
+  "name": "TB6612FNG dual motor driver breakout",
+  "manufacturer": "Generic",
+  "category": "motor_driver",
+  "description": "Dual H-bridge for two DC motors. VM powers the motors, VCC powers the logic.",
+  "dimensions_mm": [
+    20.3,
+    4,
+    20.3
+  ],
+  "pins": [
+    {
+      "name": "VM",
+      "kind": "power_in",
+      "position": [
+        -8.89,
+        1.6,
+        -7.6
+      ],
+      "voltage": 6.0,
+      "max_voltage": 13.5,
+      "required": true
+    },
+    {
+      "name": "VCC",
+      "kind": "power_in",
+      "position": [
+        -6.35,
+        1.6,
+        -7.6
+      ],
+      "voltage": 3.3,
+      "max_voltage": 5.5,
+      "required": true
+    },
+    {
+      "name": "GND",
+      "kind": "ground",
+      "position": [
+        -3.81,
+        1.6,
+        -7.6
+      ],
+      "required": true
+    },
+    {
+      "name": "AO1",
+      "kind": "motor_out",
+      "position": [
+        -1.27,
+        1.6,
+        -7.6
+      ]
+    },
+    {
+      "name": "AO2",
+      "kind": "motor_out",
+      "position": [
+        1.27,
+        1.6,
+        -7.6
+      ]
+    },
+    {
+      "name": "BO2",
+      "kind": "motor_out",
+      "position": [
+        3.81,
+        1.6,
+        -7.6
+      ]
+    },
+    {
+      "name": "BO1",
+      "kind": "motor_out",
+      "position": [
+        6.35,
+        1.6,
+        -7.6
+      ]
+    },
+    {
+      "name": "GND2",
+      "kind": "ground",
+      "position": [
+        8.89,
+        1.6,
+        -7.6
+      ]
+    },
+    {
+      "name": "PWMA",
+      "kind": "digital_in",
+      "position": [
+        -8.89,
+        1.6,
+        7.6
+      ],
+      "max_voltage": 5.5
+    },
+    {
+      "name": "AIN2",
+      "kind": "digital_in",
+      "position": [
+        -6.35,
+        1.6,
+        7.6
+      ],
+      "max_voltage": 5.5
+    },
+    {
+      "name": "AIN1",
+      "kind": "digital_in",
+      "position": [
+        -3.81,
+        1.6,
+        7.6
+      ],
+      "max_voltage": 5.5
+    },
+    {
+      "name": "STBY",
+      "kind": "digital_in",
+      "position": [
+        -1.27,
+        1.6,
+        7.6
+      ],
+      "max_voltage": 5.5,
+      "required": true
+    },
+    {
+      "name": "BIN1",
+      "kind": "digital_in",
+      "position": [
+        1.27,
+        1.6,
+        7.6
+      ],
+      "max_voltage": 5.5
+    },
+    {
+      "name": "BIN2",
+      "kind": "digital_in",
+      "position": [
+        3.81,
+        1.6,
+        7.6
+      ],
+      "max_voltage": 5.5
+    },
+    {
+      "name": "PWMB",
+      "kind": "digital_in",
+      "position": [
+        6.35,
+        1.6,
+        7.6
+      ],
+      "max_voltage": 5.5
+    },
+    {
+      "name": "GND3",
+      "kind": "ground",
+      "position": [
+        8.89,
+        1.6,
+        7.6
+      ]
+    }
+  ],
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        20.3,
+        1.6,
+        20.3
+      ],
+      "position": [
+        0,
+        0.8,
+        0
+      ],
+      "color": "#a3262c"
+    },
+    {
+      "shape": "box",
+      "size": [
+        7,
+        1.8,
+        7
+      ],
+      "position": [
+        0,
+        2.5,
+        0
+      ],
+      "color": "#0d0e0f"
+    },
+    {
+      "shape": "box",
+      "size": [
+        20.3,
+        3,
+        2.2
+      ],
+      "position": [
+        0,
+        2.5,
+        -7.6
+      ],
+      "color": "#c8a64a",
+      "metal": true
+    },
+    {
+      "shape": "box",
+      "size": [
+        20.3,
+        3,
+        2.2
+      ],
+      "position": [
+        0,
+        2.5,
+        7.6
+      ],
+      "color": "#c8a64a",
+      "metal": true
+    }
+  ],
+  "verification": "unverified",
+  "references": [
+    "https://toshiba.semicon-storage.com/info/TB6612FNG_datasheet_en_20141001.pdf"
+  ]
+}

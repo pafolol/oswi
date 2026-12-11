@@ -1,0 +1,83 @@
+{
+  "id": "nema17-stepper",
+  "name": "NEMA 17 bipolar stepper",
+  "manufacturer": "Generic",
+  "category": "motor",
+  "description": "42 mm square-frame bipolar stepper with a 40 mm body, 5 mm D shaft and four winding contacts.",
+  "dimensions_mm": [
+    42.3,
+    64,
+    42.3
+  ],
+  "pins": [
+    {
+      "name": "A+",
+      "kind": "motor_terminal",
+      "position": [
+        -5,
+        4.45,
+        20.4
+      ]
+    },
+    {
+      "name": "A-",
+      "kind": "motor_terminal",
+      "position": [
+        -2.5,
+        4.45,
+        20.4
+      ]
+    },
+    {
+      "name": "B+",
+      "kind": "motor_terminal",
+      "position": [
+        2.5,
+        4.45,
+        20.4
+      ]
+    },
+    {
+      "name": "B-",
+      "kind": "motor_terminal",
+      "position": [
+        5,
+        4.45,
+        20.4
+      ]
+    }
+  ],
+  "verification": "unverified",
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        42.3,
+        40,
+        42.3
+      ],
+      "position": [
+        0,
+        20,
+        0
+      ],
+      "color": "#373b40",
+      "metal": true
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        5,
+        24,
+        5
+      ],
+      "position": [
+        0,
+        52,
+        0
+      ],
+      "color": "#b4b9bf",
+      "metal": true
+    }
+  ]
+}

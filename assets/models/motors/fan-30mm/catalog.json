@@ -1,0 +1,51 @@
+{
+  "id": "fan-30mm",
+  "name": "30 mm axial fan",
+  "manufacturer": "Generic",
+  "category": "motor",
+  "description": "30 \u00d7 30 \u00d7 10 mm two-wire brushless DC fan, 5 V variant.",
+  "dimensions_mm": [
+    30,
+    10,
+    30
+  ],
+  "pins": [
+    {
+      "name": "V+",
+      "kind": "power_in",
+      "position": [
+        14.37,
+        4.8,
+        2.495
+      ],
+      "voltage": 5
+    },
+    {
+      "name": "GND",
+      "kind": "ground",
+      "position": [
+        14.37,
+        5.72,
+        2.2550000000000003
+      ]
+    }
+  ],
+  "verification": "unverified",
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        30,
+        10,
+        30
+      ],
+      "position": [
+        0,
+        5,
+        0
+      ],
+      "color": "#24272b",
+      "metal": false
+    }
+  ]
+}

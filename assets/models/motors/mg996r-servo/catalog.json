@@ -1,0 +1,74 @@
+{
+  "id": "mg996r-servo",
+  "name": "MG996R metal-gear servo",
+  "manufacturer": "Generic",
+  "category": "servo",
+  "description": "Standard-size metal-gear RC servo with a splined output and three-wire PWM lead.",
+  "dimensions_mm": [
+    54.5,
+    42.9,
+    19.7
+  ],
+  "pins": [
+    {
+      "name": "SIG",
+      "kind": "digital_in",
+      "position": [
+        -26.8,
+        6,
+        -1.55
+      ]
+    },
+    {
+      "name": "VCC",
+      "kind": "power_in",
+      "position": [
+        -26.8,
+        6,
+        -0.0
+      ]
+    },
+    {
+      "name": "GND",
+      "kind": "ground",
+      "position": [
+        -26.8,
+        6,
+        1.55
+      ]
+    }
+  ],
+  "verification": "unverified",
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        40.7,
+        35.7,
+        19.7
+      ],
+      "position": [
+        0,
+        17.85,
+        0
+      ],
+      "color": "#282b30",
+      "metal": false
+    },
+    {
+      "shape": "box",
+      "size": [
+        54.5,
+        2.7,
+        19.7
+      ],
+      "position": [
+        0,
+        27.7,
+        0
+      ],
+      "color": "#25282b",
+      "metal": false
+    }
+  ]
+}

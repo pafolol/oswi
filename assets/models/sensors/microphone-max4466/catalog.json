@@ -1,0 +1,142 @@
+{
+  "id": "microphone-max4466",
+  "name": "MAX4466 electret microphone amplifier",
+  "manufacturer": "Generic",
+  "category": "audio_sensor",
+  "description": "Electret microphone breakout with adjustable gain and a DC-biased analog output.",
+  "dimensions_mm": [
+    20.0,
+    12.1,
+    14.0
+  ],
+  "pins": [
+    {
+      "name": "OUT",
+      "kind": "passive",
+      "position": [
+        -8.2,
+        12.1,
+        2.54
+      ]
+    },
+    {
+      "name": "GND",
+      "kind": "ground",
+      "position": [
+        -8.2,
+        12.1,
+        -0.0
+      ]
+    },
+    {
+      "name": "VCC",
+      "kind": "power_in",
+      "position": [
+        -8.2,
+        12.1,
+        -2.54
+      ]
+    }
+  ],
+  "verification": "unverified",
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        20,
+        1.55,
+        14
+      ],
+      "position": [
+        0,
+        3.225,
+        0
+      ],
+      "color": "#503870"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        9.36,
+        5.58,
+        9.36
+      ],
+      "position": [
+        5.14,
+        7.09,
+        -0.0
+      ],
+      "color": "#b5bdc3"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        8.12,
+        0.18,
+        8.12
+      ],
+      "position": [
+        5.14,
+        9.54,
+        -0.0
+      ],
+      "color": "#39393b"
+    },
+    {
+      "shape": "box",
+      "size": [
+        2.47,
+        2.35,
+        7.55
+      ],
+      "position": [
+        -8.2,
+        5.215,
+        -0.0
+      ],
+      "color": "#343638"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.622,
+        9.65,
+        0.622
+      ],
+      "position": [
+        -8.2,
+        7.275,
+        -0.0
+      ],
+      "color": "#ba9659"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.622,
+        9.65,
+        0.622
+      ],
+      "position": [
+        -8.2,
+        7.275,
+        2.54
+      ],
+      "color": "#ba9659"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.622,
+        9.65,
+        0.622
+      ],
+      "position": [
+        -8.2,
+        7.275,
+        -2.54
+      ],
+      "color": "#ba9659"
+    }
+  ]
+}

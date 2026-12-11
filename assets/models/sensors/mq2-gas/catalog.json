@@ -1,0 +1,193 @@
+{
+  "id": "mq2-gas",
+  "name": "MQ-2 gas sensor module",
+  "manufacturer": "Generic",
+  "category": "gas_sensor",
+  "description": "Heated metal-oxide gas sensor with analog output and an adjustable comparator.",
+  "dimensions_mm": [
+    36.0,
+    15.56,
+    22.0
+  ],
+  "pins": [
+    {
+      "name": "AO",
+      "kind": "passive",
+      "position": [
+        -16,
+        9.7,
+        3.81
+      ]
+    },
+    {
+      "name": "DO",
+      "kind": "digital_out",
+      "position": [
+        -16,
+        9.7,
+        1.27
+      ]
+    },
+    {
+      "name": "GND",
+      "kind": "ground",
+      "position": [
+        -16,
+        9.7,
+        -1.27
+      ]
+    },
+    {
+      "name": "VCC",
+      "kind": "power_in",
+      "position": [
+        -16,
+        9.7,
+        -3.81
+      ]
+    }
+  ],
+  "verification": "unverified",
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        36,
+        1.6,
+        22
+      ],
+      "position": [
+        0,
+        0.8,
+        0
+      ],
+      "color": "#175487"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        19.3,
+        14,
+        19.3
+      ],
+      "position": [
+        6.65,
+        8.6,
+        0
+      ],
+      "color": "#aeb1b0"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        19.28,
+        2.6,
+        19.28
+      ],
+      "position": [
+        6.65,
+        2.9,
+        -0.0
+      ],
+      "color": "#813c2e"
+    },
+    {
+      "shape": "box",
+      "size": [
+        6.6,
+        4.1,
+        6.5
+      ],
+      "position": [
+        -8.5,
+        3.65,
+        -4.4
+      ],
+      "color": "#1259ae"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        4.9,
+        0.62,
+        4.9
+      ],
+      "position": [
+        -8.5,
+        5.91,
+        -4.4
+      ],
+      "color": "#e1dfd8"
+    },
+    {
+      "shape": "box",
+      "size": [
+        2.47,
+        2.35,
+        10.09
+      ],
+      "position": [
+        -16.0,
+        2.815,
+        -0.0
+      ],
+      "color": "#343638"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.622,
+        9.7,
+        0.622
+      ],
+      "position": [
+        -16.0,
+        4.85,
+        3.81
+      ],
+      "color": "#ba9659"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.622,
+        9.7,
+        0.622
+      ],
+      "position": [
+        -16.0,
+        4.85,
+        1.27
+      ],
+      "color": "#ba9659"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.622,
+        9.7,
+        0.622
+      ],
+      "position": [
+        -16.0,
+        4.85,
+        -1.27
+      ],
+      "color": "#ba9659"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.622,
+        9.7,
+        0.622
+      ],
+      "position": [
+        -16.0,
+        4.85,
+        -3.81
+      ],
+      "color": "#ba9659"
+    }
+  ]
+}

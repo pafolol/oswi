@@ -1,0 +1,65 @@
+{
+  "id": "solenoid-12v",
+  "name": "12 V open-frame solenoid",
+  "manufacturer": "Generic",
+  "category": "motor",
+  "description": "Spring-return linear solenoid with an open steel yoke, sliding plunger and cross-drilled linkage eye.",
+  "dimensions_mm": [
+    48,
+    19,
+    16
+  ],
+  "pins": [
+    {
+      "name": "COIL1",
+      "kind": "passive",
+      "position": [
+        -22.515,
+        3.5500000000000003,
+        6.2
+      ]
+    },
+    {
+      "name": "COIL2",
+      "kind": "passive",
+      "position": [
+        -22.515,
+        5.199999999999999,
+        4.65
+      ]
+    }
+  ],
+  "verification": "unverified",
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        30,
+        19,
+        16
+      ],
+      "position": [
+        -1,
+        9.5,
+        0
+      ],
+      "color": "#a9afb4",
+      "metal": true
+    },
+    {
+      "shape": "box",
+      "size": [
+        8,
+        6,
+        6
+      ],
+      "position": [
+        19,
+        9.5,
+        0
+      ],
+      "color": "#b7bbc1",
+      "metal": true
+    }
+  ]
+}

@@ -1,0 +1,202 @@
+{
+  "id": "bme280",
+  "name": "BME280 environmental sensor breakout",
+  "manufacturer": "Generic",
+  "category": "environment_sensor",
+  "description": "Six-contact pressure, humidity and temperature breakout for I\u00b2C or SPI.",
+  "dimensions_mm": [
+    18.0,
+    9.55,
+    15.0
+  ],
+  "pins": [
+    {
+      "name": "VIN",
+      "kind": "power_in",
+      "position": [
+        -6.35,
+        9.55,
+        -5.6
+      ]
+    },
+    {
+      "name": "GND",
+      "kind": "ground",
+      "position": [
+        -3.81,
+        9.55,
+        -5.6
+      ]
+    },
+    {
+      "name": "SCL",
+      "kind": "digital_in",
+      "position": [
+        -1.27,
+        9.55,
+        -5.6
+      ]
+    },
+    {
+      "name": "SDA",
+      "kind": "digital_io",
+      "position": [
+        1.27,
+        9.55,
+        -5.6
+      ]
+    },
+    {
+      "name": "CSB",
+      "kind": "digital_in",
+      "position": [
+        3.81,
+        9.55,
+        -5.6
+      ]
+    },
+    {
+      "name": "SDO",
+      "kind": "digital_io",
+      "position": [
+        6.35,
+        9.55,
+        -5.6
+      ]
+    }
+  ],
+  "verification": "unverified",
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        18,
+        1.45,
+        15
+      ],
+      "position": [
+        0,
+        0.725,
+        0
+      ],
+      "color": "#623985"
+    },
+    {
+      "shape": "box",
+      "size": [
+        2.48,
+        0.69,
+        2.48
+      ],
+      "position": [
+        -2.1,
+        2.045,
+        1.1
+      ],
+      "color": "#adb4ba"
+    },
+    {
+      "shape": "box",
+      "size": [
+        15.17,
+        2.35,
+        2.47
+      ],
+      "position": [
+        0.0,
+        2.665,
+        -5.6
+      ],
+      "color": "#343638"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.622,
+        9.55,
+        0.622
+      ],
+      "position": [
+        3.81,
+        4.775,
+        -5.6
+      ],
+      "color": "#ba9659"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.622,
+        9.55,
+        0.622
+      ],
+      "position": [
+        -3.81,
+        4.775,
+        -5.6
+      ],
+      "color": "#ba9659"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.622,
+        9.55,
+        0.622
+      ],
+      "position": [
+        -1.27,
+        4.775,
+        -5.6
+      ],
+      "color": "#ba9659"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.622,
+        9.55,
+        0.622
+      ],
+      "position": [
+        1.27,
+        4.775,
+        -5.6
+      ],
+      "color": "#ba9659"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.622,
+        9.55,
+        0.622
+      ],
+      "position": [
+        6.35,
+        4.775,
+        -5.6
+      ],
+      "color": "#ba9659"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.622,
+        9.55,
+        0.622
+      ],
+      "position": [
+        -6.35,
+        4.775,
+        -5.6
+      ],
+      "color": "#ba9659"
+    }
+  ],
+  "protocols": [
+    "i2c",
+    "spi"
+  ],
+  "i2c_address": 118
+}

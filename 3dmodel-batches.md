@@ -12,8 +12,8 @@ Models marked **in app** already exist in the catalog and only need a 3D model. 
 |---|---|---|---|---|---|---|
 | 0 | ESP32-DevKitC sample | 1 | 145k | 15 min | Fable 5.2, medium | Done |
 | 1 | Boards | 10 | 1.35M | 2 h | Fable 5.2, medium | Running |
-| 2 | Sensors | 15 | 1.25M | 2.5 h | Codex GPT-6.2-Astra | Running |
-| 3 | Motors and drivers | 12 | 800k | 1.5 h | Codex GPT-6.2-Astra | Running |
+| 2 | Sensors | 15 | 1.25M | 2.5 h | Codex GPT-6.2-Astra | Done |
+| 3 | Motors and drivers | 12 | 800k | 1.5 h | Codex GPT-6.2-Astra | Done |
 | 4 | Screens, lights and sound | 9 | 550k | 1 h | Not assigned | Waiting |
 | 5 | Power | 8 | 450k | 1 h | Not assigned | Waiting |
 | 6 | Controls | 6 | 270k | 35 min | Not assigned | Waiting |
@@ -35,36 +35,36 @@ Models marked **in app** already exist in the catalog and only need a 3D model. 
 
 ## Batch 2: Sensors
 
-- [ ] `hc-sr04` HC-SR04 ultrasonic distance (in app)
-- [ ] `mpu6050` MPU-6050 motion (in app)
-- [ ] `dht22` DHT22 temperature and humidity
-- [ ] `bme280` BME280 weather
-- [ ] `ds18b20` DS18B20 temperature
-- [ ] `vl53l0x` VL53L0X laser distance
-- [ ] `pir-hc-sr501` HC-SR501 PIR motion
-- [ ] `light-ldr-module` Light sensor module
-- [ ] `soil-moisture` Soil moisture sensor
-- [ ] `mq2-gas` MQ-2 gas sensor
-- [ ] `line-follower-tcrt5000` TCRT5000 line follower
-- [ ] `microphone-max4466` MAX4466 microphone
-- [ ] `load-cell-hx711` Load cell with HX711
-- [ ] `gps-neo6m` NEO-6M GPS
-- [ ] `rfid-rc522` RC522 RFID reader
+- [x] `hc-sr04` HC-SR04 ultrasonic distance (in app)
+- [x] `mpu6050` MPU-6050 motion (in app)
+- [x] `dht22` DHT22 temperature and humidity
+- [x] `bme280` BME280 weather
+- [x] `ds18b20` DS18B20 temperature
+- [x] `vl53l0x` VL53L0X laser distance
+- [x] `pir-hc-sr501` HC-SR501 PIR motion
+- [x] `light-ldr-module` Light sensor module
+- [x] `soil-moisture` Soil moisture sensor
+- [x] `mq2-gas` MQ-2 gas sensor
+- [x] `line-follower-tcrt5000` TCRT5000 line follower
+- [x] `microphone-max4466` MAX4466 microphone
+- [x] `load-cell-hx711` Load cell with HX711
+- [x] `gps-neo6m` NEO-6M GPS
+- [x] `rfid-rc522` RC522 RFID reader
 
 ## Batch 3: Motors and drivers
 
-- [ ] `tt-gear-motor` TT gear motor (in app)
-- [ ] `sg90-servo` SG90 micro servo (in app)
-- [ ] `tb6612fng` TB6612FNG motor driver (in app)
-- [ ] `mg996r-servo` MG996R servo
-- [ ] `n20-gear-motor` N20 gear motor
-- [ ] `nema17-stepper` NEMA17 stepper
-- [ ] `stepper-28byj48` 28BYJ-48 stepper
-- [ ] `l298n-driver` L298N motor driver
-- [ ] `a4988-driver` A4988 stepper driver
-- [ ] `fan-30mm` 30 mm fan
-- [ ] `water-pump-mini` Mini water pump
-- [ ] `solenoid-12v` 12 V solenoid
+- [x] `tt-gear-motor` TT gear motor (in app)
+- [x] `sg90-servo` SG90 micro servo (in app)
+- [x] `tb6612fng` TB6612FNG motor driver (in app)
+- [x] `mg996r-servo` MG996R servo
+- [x] `n20-gear-motor` N20 gear motor
+- [x] `nema17-stepper` NEMA17 stepper
+- [x] `stepper-28byj48` 28BYJ-48 stepper
+- [x] `l298n-driver` L298N motor driver
+- [x] `a4988-driver` A4988 stepper driver
+- [x] `fan-30mm` 30 mm fan
+- [x] `water-pump-mini` Mini water pump
+- [x] `solenoid-12v` 12 V solenoid
 
 ## Batch 4: Screens, lights and sound
 

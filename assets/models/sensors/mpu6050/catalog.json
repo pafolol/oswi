@@ -1,0 +1,101 @@
+{
+  "id": "mpu6050",
+  "name": "MPU-6050 IMU breakout (GY-521)",
+  "manufacturer": "Generic",
+  "category": "imu",
+  "description": "Three-axis accelerometer and gyroscope on the I2C bus.",
+  "dimensions_mm": [
+    21,
+    4,
+    16
+  ],
+  "pins": [
+    {
+      "name": "VCC",
+      "kind": "power_in",
+      "position": [
+        -3.81,
+        1.6,
+        -6
+      ],
+      "voltage": 3.3,
+      "max_voltage": 5.5,
+      "required": true
+    },
+    {
+      "name": "GND",
+      "kind": "ground",
+      "position": [
+        -1.27,
+        1.6,
+        -6
+      ],
+      "required": true
+    },
+    {
+      "name": "SCL",
+      "kind": "digital_in",
+      "position": [
+        1.27,
+        1.6,
+        -6
+      ],
+      "max_voltage": 3.6,
+      "functions": [
+        "i2c_scl"
+      ]
+    },
+    {
+      "name": "SDA",
+      "kind": "digital_io",
+      "position": [
+        3.81,
+        1.6,
+        -6
+      ],
+      "max_voltage": 3.6,
+      "functions": [
+        "i2c_sda"
+      ]
+    }
+  ],
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        21,
+        1.6,
+        16
+      ],
+      "position": [
+        0,
+        0.8,
+        0
+      ],
+      "color": "#1b4f9c"
+    },
+    {
+      "shape": "box",
+      "size": [
+        4,
+        1,
+        4
+      ],
+      "position": [
+        0,
+        2.1,
+        1
+      ],
+      "color": "#0d0e0f"
+    }
+  ],
+  "verification": "unverified",
+  "protocols": [
+    "i2c"
+  ],
+  "i2c_address": 104,
+  "supply_current_ma": 4,
+  "references": [
+    "https://invensense.tdk.com/products/motion-tracking/6-axis/mpu-6050/"
+  ]
+}

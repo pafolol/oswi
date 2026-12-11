@@ -1,0 +1,65 @@
+{
+  "id": "n20-gear-motor",
+  "name": "N20 micro metal gearmotor",
+  "manufacturer": "Generic",
+  "category": "motor",
+  "description": "Brushed micro gearmotor with an open brass spur gearbox and a 3 mm D shaft.",
+  "dimensions_mm": [
+    37,
+    10,
+    12
+  ],
+  "pins": [
+    {
+      "name": "M-",
+      "kind": "motor_terminal",
+      "position": [
+        -17.2,
+        5,
+        3
+      ]
+    },
+    {
+      "name": "M+",
+      "kind": "motor_terminal",
+      "position": [
+        -17.2,
+        5,
+        -3
+      ]
+    }
+  ],
+  "verification": "unverified",
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        17,
+        10,
+        12
+      ],
+      "position": [
+        -6,
+        5,
+        0
+      ],
+      "color": "#c3c6c8",
+      "metal": true
+    },
+    {
+      "shape": "box",
+      "size": [
+        8.4,
+        10,
+        12
+      ],
+      "position": [
+        5.0,
+        5,
+        0
+      ],
+      "color": "#b99451",
+      "metal": true
+    }
+  ]
+}

@@ -1,0 +1,182 @@
+{
+  "id": "gps-neo6m",
+  "name": "NEO-6M GPS receiver with patch antenna",
+  "manufacturer": "Generic",
+  "category": "gnss_receiver",
+  "description": "UART GPS receiver, backup cell and a cabled ceramic patch antenna.",
+  "dimensions_mm": [
+    72.95,
+    9.65,
+    25.5
+  ],
+  "pins": [
+    {
+      "name": "VCC",
+      "kind": "power_in",
+      "position": [
+        -34.474999999999994,
+        9.65,
+        3.81
+      ]
+    },
+    {
+      "name": "RX",
+      "kind": "digital_in",
+      "position": [
+        -34.474999999999994,
+        9.65,
+        1.27
+      ]
+    },
+    {
+      "name": "TX",
+      "kind": "digital_out",
+      "position": [
+        -34.474999999999994,
+        9.65,
+        -1.27
+      ]
+    },
+    {
+      "name": "GND",
+      "kind": "ground",
+      "position": [
+        -34.474999999999994,
+        9.65,
+        -3.81
+      ]
+    }
+  ],
+  "verification": "unverified",
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        35.5,
+        1.55,
+        25.5
+      ],
+      "position": [
+        -18.724999999999998,
+        0.775,
+        0
+      ],
+      "color": "#1e4671"
+    },
+    {
+      "shape": "box",
+      "size": [
+        24.8,
+        5.4,
+        24.8
+      ],
+      "position": [
+        24.075,
+        2.7,
+        0
+      ],
+      "color": "#cabea4"
+    },
+    {
+      "shape": "box",
+      "size": [
+        11.47,
+        1.65,
+        15.35
+      ],
+      "position": [
+        -20.375,
+        3.525,
+        -1.35
+      ],
+      "color": "#a4abb0"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        7.04,
+        1.64,
+        7.04
+      ],
+      "position": [
+        -9.175,
+        3.02,
+        4.65
+      ],
+      "color": "#a6afb6"
+    },
+    {
+      "shape": "box",
+      "size": [
+        2.47,
+        2.35,
+        10.09
+      ],
+      "position": [
+        -34.475,
+        2.765,
+        -0.0
+      ],
+      "color": "#343638"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.622,
+        9.65,
+        0.622
+      ],
+      "position": [
+        -34.475,
+        4.825,
+        -3.81
+      ],
+      "color": "#ba9659"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.622,
+        9.65,
+        0.622
+      ],
+      "position": [
+        -34.475,
+        4.825,
+        1.27
+      ],
+      "color": "#ba9659"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.622,
+        9.65,
+        0.622
+      ],
+      "position": [
+        -34.475,
+        4.825,
+        -1.27
+      ],
+      "color": "#ba9659"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.622,
+        9.65,
+        0.622
+      ],
+      "position": [
+        -34.475,
+        4.825,
+        3.81
+      ],
+      "color": "#ba9659"
+    }
+  ],
+  "protocols": [
+    "uart"
+  ]
+}

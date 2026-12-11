@@ -1,0 +1,10 @@
+component('BME280 environmental sensor breakout','environment_sensor','Six-contact pressure, humidity and temperature breakout for I²C or SPI.','Six-pin 3.3 V breakout layout. Board dimensions, passive placement and address strap vary by vendor.')
+board(18,15,1.45,'#623985');header(['VIN','GND','SCL','SDA','CSB','SDO'],[P,G,I,IO,I,IO],0,5.6,direction=-1)
+hole(-7,-5.45,1);hole(7,-5.45,1)
+box('LGA carrier',-2.1,-1.1,T,2.53,2.52,.26,black)
+roundbox('Metal sensor lid',-2.1,-1.1,T+.25,2.48,2.48,.69,.17,steel)
+disc('Pressure port',-2.82,-.43,T+.94,.25,.03,dark,32)
+print3('BME',-1.99,-1.35,T+.954,.62,plastic);outline(-2.1,-1.1,3.22,3.21)
+for i in range(3):part(1.85+i*1.6,-.9,i==2,True)
+part(-5.65,-.8,True,True,'C1')
+label(0,-5.23,1.35,'BME280');protocols=['i2c','spi'];addr=118

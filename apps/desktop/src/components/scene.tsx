@@ -9,7 +9,12 @@ import grainUrl from "../../../../assets/models/textures/plastic-grain.png";
 import esp32Url from "../../../../assets/models/esp32-devkitc.glb?url";
 import type { Vec3 } from "../lib/types";
 
-export const models: Record<string, string> = { "esp32-devkitc": esp32Url };
+const batches = import.meta.glob<string>("../../../../assets/models/{sensors,motors}/*/*.glb", { query: "?url", import: "default", eager: true });
+
+export const models: Record<string, string> = {
+  "esp32-devkitc": esp32Url,
+  ...Object.fromEntries(Object.entries(batches).map(([path, url]) => [path.split("/").at(-2)!, url])),
+};
 
 export function paint(object: THREE.Object3D, color: string | null, intensity: number) {
   object.traverse((child) => {

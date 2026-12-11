@@ -1,0 +1,169 @@
+{
+  "id": "hc-sr04",
+  "name": "HC-SR04 ultrasonic sensor",
+  "manufacturer": "Generic",
+  "category": "distance_sensor",
+  "description": "Ultrasonic distance sensor, 5 V supply. The ECHO output is 5 V and needs a divider before a 3.3 V input.",
+  "dimensions_mm": [
+    45,
+    20,
+    15
+  ],
+  "pins": [
+    {
+      "name": "VCC",
+      "kind": "power_in",
+      "position": [
+        -3.81,
+        1,
+        6
+      ],
+      "voltage": 5.0,
+      "max_voltage": 5.5,
+      "required": true
+    },
+    {
+      "name": "TRIG",
+      "kind": "digital_in",
+      "position": [
+        -1.27,
+        1,
+        6
+      ],
+      "max_voltage": 5.5
+    },
+    {
+      "name": "ECHO",
+      "kind": "digital_out",
+      "position": [
+        1.27,
+        1,
+        6
+      ],
+      "voltage": 5.0
+    },
+    {
+      "name": "GND",
+      "kind": "ground",
+      "position": [
+        3.81,
+        1,
+        6
+      ],
+      "required": true
+    }
+  ],
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        45,
+        20,
+        1.6
+      ],
+      "position": [
+        0,
+        10,
+        0
+      ],
+      "color": "#1b4f9c"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        16,
+        12,
+        16
+      ],
+      "position": [
+        -13,
+        10,
+        -6.8
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "color": "#c5c9ce",
+      "metal": true
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        16,
+        12,
+        16
+      ],
+      "position": [
+        13,
+        10,
+        -6.8
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "color": "#c5c9ce",
+      "metal": true
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        10,
+        1,
+        10
+      ],
+      "position": [
+        -13,
+        10,
+        -13
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "color": "#2a2c2f"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        10,
+        1,
+        10
+      ],
+      "position": [
+        13,
+        10,
+        -13
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "color": "#2a2c2f"
+    },
+    {
+      "shape": "box",
+      "size": [
+        10,
+        2,
+        6
+      ],
+      "position": [
+        0,
+        1,
+        4
+      ],
+      "color": "#101112"
+    }
+  ],
+  "verification": "unverified",
+  "supply_current_ma": 15,
+  "references": [
+    "https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf"
+  ]
+}

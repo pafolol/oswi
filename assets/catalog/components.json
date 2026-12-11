@@ -2554,5 +2554,3322 @@
    }
   ],
   "verification": "unverified"
- }
+ },
+  {
+    "id": "bme280",
+    "name": "BME280 environmental sensor breakout",
+    "manufacturer": "Generic",
+    "category": "environment_sensor",
+    "description": "Six-contact pressure, humidity and temperature breakout for I²C or SPI.",
+    "dimensions_mm": [
+      18.0,
+      9.55,
+      15.0
+    ],
+    "pins": [
+      {
+        "name": "VIN",
+        "kind": "power_in",
+        "position": [
+          -6.35,
+          9.55,
+          -5.6
+        ]
+      },
+      {
+        "name": "GND",
+        "kind": "ground",
+        "position": [
+          -3.81,
+          9.55,
+          -5.6
+        ]
+      },
+      {
+        "name": "SCL",
+        "kind": "digital_in",
+        "position": [
+          -1.27,
+          9.55,
+          -5.6
+        ]
+      },
+      {
+        "name": "SDA",
+        "kind": "digital_io",
+        "position": [
+          1.27,
+          9.55,
+          -5.6
+        ]
+      },
+      {
+        "name": "CSB",
+        "kind": "digital_in",
+        "position": [
+          3.81,
+          9.55,
+          -5.6
+        ]
+      },
+      {
+        "name": "SDO",
+        "kind": "digital_io",
+        "position": [
+          6.35,
+          9.55,
+          -5.6
+        ]
+      }
+    ],
+    "verification": "unverified",
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          18,
+          1.45,
+          15
+        ],
+        "position": [
+          0,
+          0.725,
+          0
+        ],
+        "color": "#623985"
+      },
+      {
+        "shape": "box",
+        "size": [
+          2.48,
+          0.69,
+          2.48
+        ],
+        "position": [
+          -2.1,
+          2.045,
+          1.1
+        ],
+        "color": "#adb4ba"
+      },
+      {
+        "shape": "box",
+        "size": [
+          15.17,
+          2.35,
+          2.47
+        ],
+        "position": [
+          0.0,
+          2.665,
+          -5.6
+        ],
+        "color": "#343638"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.55,
+          0.622
+        ],
+        "position": [
+          3.81,
+          4.775,
+          -5.6
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.55,
+          0.622
+        ],
+        "position": [
+          -3.81,
+          4.775,
+          -5.6
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.55,
+          0.622
+        ],
+        "position": [
+          -1.27,
+          4.775,
+          -5.6
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.55,
+          0.622
+        ],
+        "position": [
+          1.27,
+          4.775,
+          -5.6
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.55,
+          0.622
+        ],
+        "position": [
+          6.35,
+          4.775,
+          -5.6
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.55,
+          0.622
+        ],
+        "position": [
+          -6.35,
+          4.775,
+          -5.6
+        ],
+        "color": "#ba9659"
+      }
+    ],
+    "protocols": [
+      "i2c",
+      "spi"
+    ],
+    "i2c_address": 118
+  },
+  {
+    "id": "dht22",
+    "name": "DHT22 temperature and humidity sensor",
+    "manufacturer": "Generic",
+    "category": "environment_sensor",
+    "description": "Four-lead AM2302/DHT22 vented package with a single-wire digital interface.",
+    "dimensions_mm": [
+      15.1,
+      7.34,
+      32.0
+    ],
+    "pins": [
+      {
+        "name": "VDD",
+        "kind": "power_in",
+        "position": [
+          -3.81,
+          1.25,
+          16
+        ]
+      },
+      {
+        "name": "DATA",
+        "kind": "digital_io",
+        "position": [
+          -1.27,
+          1.25,
+          16
+        ]
+      },
+      {
+        "name": "NC",
+        "kind": "passive",
+        "position": [
+          1.27,
+          1.25,
+          16
+        ]
+      },
+      {
+        "name": "GND",
+        "kind": "ground",
+        "position": [
+          3.81,
+          1.25,
+          16
+        ]
+      }
+    ],
+    "verification": "unverified",
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          15.1,
+          7.2,
+          20.8
+        ],
+        "position": [
+          0,
+          3.6,
+          -1
+        ],
+        "color": "#e7e5df"
+      },
+      {
+        "shape": "cylinder",
+        "size": [
+          6.4,
+          2.5,
+          6.4
+        ],
+        "position": [
+          0.0,
+          1.3,
+          -12.8
+        ],
+        "color": "#e8e6df"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.55,
+          0.3,
+          6.9
+        ],
+        "position": [
+          -1.27,
+          1.25,
+          12.55
+        ],
+        "color": "#aeb5ba"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.55,
+          0.3,
+          6.9
+        ],
+        "position": [
+          3.81,
+          1.25,
+          12.55
+        ],
+        "color": "#aeb5ba"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.55,
+          0.3,
+          6.9
+        ],
+        "position": [
+          1.27,
+          1.25,
+          12.55
+        ],
+        "color": "#aeb5ba"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.55,
+          0.3,
+          6.9
+        ],
+        "position": [
+          -3.81,
+          1.25,
+          12.55
+        ],
+        "color": "#aeb5ba"
+      }
+    ],
+    "protocols": [
+      "dht"
+    ]
+  },
+  {
+    "id": "ds18b20",
+    "name": "DS18B20 digital thermometer",
+    "manufacturer": "Generic",
+    "category": "temperature_sensor",
+    "description": "Three-lead TO-92 digital thermometer with a 1-Wire bus.",
+    "dimensions_mm": [
+      4.86,
+      17.05,
+      3.869
+    ],
+    "pins": [
+      {
+        "name": "GND",
+        "kind": "ground",
+        "position": [
+          -1.27,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "DQ",
+        "kind": "digital_io",
+        "position": [
+          0.0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "VDD",
+        "kind": "power_in",
+        "position": [
+          1.27,
+          0,
+          0
+        ]
+      }
+    ],
+    "verification": "unverified",
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          4.86,
+          4.65,
+          3.86
+        ],
+        "position": [
+          0,
+          14.725,
+          0
+        ],
+        "color": "#27292a"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.44,
+          13.0,
+          0.38
+        ],
+        "position": [
+          0.0,
+          6.5,
+          -0.0
+        ],
+        "color": "#aeb5ba"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.44,
+          13.0,
+          0.38
+        ],
+        "position": [
+          -1.27,
+          6.5,
+          -0.0
+        ],
+        "color": "#aeb5ba"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.44,
+          13.0,
+          0.38
+        ],
+        "position": [
+          1.27,
+          6.5,
+          -0.0
+        ],
+        "color": "#aeb5ba"
+      }
+    ],
+    "protocols": [
+      "1-wire"
+    ]
+  },
+  {
+    "id": "gps-neo6m",
+    "name": "NEO-6M GPS receiver with patch antenna",
+    "manufacturer": "Generic",
+    "category": "gnss_receiver",
+    "description": "UART GPS receiver, backup cell and a cabled ceramic patch antenna.",
+    "dimensions_mm": [
+      72.95,
+      9.65,
+      25.5
+    ],
+    "pins": [
+      {
+        "name": "VCC",
+        "kind": "power_in",
+        "position": [
+          -34.474999999999994,
+          9.65,
+          3.81
+        ]
+      },
+      {
+        "name": "RX",
+        "kind": "digital_in",
+        "position": [
+          -34.474999999999994,
+          9.65,
+          1.27
+        ]
+      },
+      {
+        "name": "TX",
+        "kind": "digital_out",
+        "position": [
+          -34.474999999999994,
+          9.65,
+          -1.27
+        ]
+      },
+      {
+        "name": "GND",
+        "kind": "ground",
+        "position": [
+          -34.474999999999994,
+          9.65,
+          -3.81
+        ]
+      }
+    ],
+    "verification": "unverified",
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          35.5,
+          1.55,
+          25.5
+        ],
+        "position": [
+          -18.724999999999998,
+          0.775,
+          0
+        ],
+        "color": "#1e4671"
+      },
+      {
+        "shape": "box",
+        "size": [
+          24.8,
+          5.4,
+          24.8
+        ],
+        "position": [
+          24.075,
+          2.7,
+          0
+        ],
+        "color": "#cabea4"
+      },
+      {
+        "shape": "box",
+        "size": [
+          11.47,
+          1.65,
+          15.35
+        ],
+        "position": [
+          -20.375,
+          3.525,
+          -1.35
+        ],
+        "color": "#a4abb0"
+      },
+      {
+        "shape": "cylinder",
+        "size": [
+          7.04,
+          1.64,
+          7.04
+        ],
+        "position": [
+          -9.175,
+          3.02,
+          4.65
+        ],
+        "color": "#a6afb6"
+      },
+      {
+        "shape": "box",
+        "size": [
+          2.47,
+          2.35,
+          10.09
+        ],
+        "position": [
+          -34.475,
+          2.765,
+          -0.0
+        ],
+        "color": "#343638"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.65,
+          0.622
+        ],
+        "position": [
+          -34.475,
+          4.825,
+          -3.81
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.65,
+          0.622
+        ],
+        "position": [
+          -34.475,
+          4.825,
+          1.27
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.65,
+          0.622
+        ],
+        "position": [
+          -34.475,
+          4.825,
+          -1.27
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.65,
+          0.622
+        ],
+        "position": [
+          -34.475,
+          4.825,
+          3.81
+        ],
+        "color": "#ba9659"
+      }
+    ],
+    "protocols": [
+      "uart"
+    ]
+  },
+  {
+    "id": "light-ldr-module",
+    "name": "Photoresistor comparator module",
+    "manufacturer": "Generic",
+    "category": "light_sensor",
+    "description": "CdS light sensor with analog output and an adjustable LM393 digital threshold.",
+    "dimensions_mm": [
+      32.0,
+      9.6,
+      14.0
+    ],
+    "pins": [
+      {
+        "name": "AO",
+        "kind": "passive",
+        "position": [
+          -14,
+          9.6,
+          3.81
+        ]
+      },
+      {
+        "name": "DO",
+        "kind": "digital_out",
+        "position": [
+          -14,
+          9.6,
+          1.27
+        ]
+      },
+      {
+        "name": "GND",
+        "kind": "ground",
+        "position": [
+          -14,
+          9.6,
+          -1.27
+        ]
+      },
+      {
+        "name": "VCC",
+        "kind": "power_in",
+        "position": [
+          -14,
+          9.6,
+          -3.81
+        ]
+      }
+    ],
+    "verification": "unverified",
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          32,
+          1.5,
+          14
+        ],
+        "position": [
+          0,
+          0.75,
+          0
+        ],
+        "color": "#164f88"
+      },
+      {
+        "shape": "cylinder",
+        "size": [
+          6.4,
+          1.08,
+          6.4
+        ],
+        "position": [
+          10.8,
+          4.19,
+          0.55
+        ],
+        "color": "#a96947"
+      },
+      {
+        "shape": "cylinder",
+        "size": [
+          5.72,
+          0.055,
+          5.72
+        ],
+        "position": [
+          10.8,
+          4.757,
+          0.55
+        ],
+        "color": "#d6ac81"
+      },
+      {
+        "shape": "box",
+        "size": [
+          3.8,
+          0.87,
+          4.85
+        ],
+        "position": [
+          2.05,
+          2.055,
+          -1.0
+        ],
+        "color": "#26282a"
+      },
+      {
+        "shape": "box",
+        "size": [
+          2.411,
+          0.0,
+          0.644
+        ],
+        "position": [
+          2.049,
+          2.505,
+          -1.038
+        ],
+        "color": "#26282a"
+      },
+      {
+        "shape": "box",
+        "size": [
+          6.6,
+          4.1,
+          6.5
+        ],
+        "position": [
+          -6.4,
+          3.55,
+          -0.55
+        ],
+        "color": "#1259ae"
+      },
+      {
+        "shape": "cylinder",
+        "size": [
+          4.9,
+          0.62,
+          4.9
+        ],
+        "position": [
+          -6.4,
+          5.81,
+          -0.55
+        ],
+        "color": "#e1dfd8"
+      },
+      {
+        "shape": "box",
+        "size": [
+          2.47,
+          2.35,
+          10.09
+        ],
+        "position": [
+          -14.0,
+          2.715,
+          -0.0
+        ],
+        "color": "#343638"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.6,
+          0.622
+        ],
+        "position": [
+          -14.0,
+          4.8,
+          3.81
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.6,
+          0.622
+        ],
+        "position": [
+          -14.0,
+          4.8,
+          1.27
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.6,
+          0.622
+        ],
+        "position": [
+          -14.0,
+          4.8,
+          -1.27
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.6,
+          0.622
+        ],
+        "position": [
+          -14.0,
+          4.8,
+          -3.81
+        ],
+        "color": "#ba9659"
+      }
+    ]
+  },
+  {
+    "id": "line-follower-tcrt5000",
+    "name": "TCRT5000 line follower module",
+    "manufacturer": "Generic",
+    "category": "reflectance_sensor",
+    "description": "Reflective infrared emitter and phototransistor with an adjustable digital threshold.",
+    "dimensions_mm": [
+      36.0,
+      9.6,
+      12.0
+    ],
+    "pins": [
+      {
+        "name": "OUT",
+        "kind": "digital_out",
+        "position": [
+          -16.1,
+          9.6,
+          2.54
+        ]
+      },
+      {
+        "name": "GND",
+        "kind": "ground",
+        "position": [
+          -16.1,
+          9.6,
+          -0.0
+        ]
+      },
+      {
+        "name": "VCC",
+        "kind": "power_in",
+        "position": [
+          -16.1,
+          9.6,
+          -2.54
+        ]
+      }
+    ],
+    "verification": "unverified",
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          36,
+          1.5,
+          12
+        ],
+        "position": [
+          0,
+          0.75,
+          0
+        ],
+        "color": "#154b75"
+      },
+      {
+        "shape": "box",
+        "size": [
+          5.8,
+          2.76,
+          9.85
+        ],
+        "position": [
+          12.85,
+          4.48,
+          -0.0
+        ],
+        "color": "#222528"
+      },
+      {
+        "shape": "cylinder",
+        "size": [
+          3.48,
+          1.49,
+          3.48
+        ],
+        "position": [
+          12.85,
+          6.595,
+          2.34
+        ],
+        "color": "#373544"
+      },
+      {
+        "shape": "cylinder",
+        "size": [
+          3.48,
+          1.49,
+          3.48
+        ],
+        "position": [
+          12.85,
+          6.595,
+          -2.34
+        ],
+        "color": "#373544"
+      },
+      {
+        "shape": "box",
+        "size": [
+          6.6,
+          4.1,
+          6.5
+        ],
+        "position": [
+          -8.1,
+          3.55,
+          -1.42
+        ],
+        "color": "#1259ae"
+      },
+      {
+        "shape": "cylinder",
+        "size": [
+          4.9,
+          0.62,
+          4.9
+        ],
+        "position": [
+          -8.1,
+          5.81,
+          -1.42
+        ],
+        "color": "#e1dfd8"
+      },
+      {
+        "shape": "box",
+        "size": [
+          2.47,
+          2.35,
+          7.55
+        ],
+        "position": [
+          -16.1,
+          2.715,
+          -0.0
+        ],
+        "color": "#343638"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.6,
+          0.622
+        ],
+        "position": [
+          -16.1,
+          4.8,
+          -0.0
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.6,
+          0.622
+        ],
+        "position": [
+          -16.1,
+          4.8,
+          2.54
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.6,
+          0.622
+        ],
+        "position": [
+          -16.1,
+          4.8,
+          -2.54
+        ],
+        "color": "#ba9659"
+      }
+    ]
+  },
+  {
+    "id": "load-cell-hx711",
+    "name": "HX711 load cell amplifier",
+    "manufacturer": "Generic",
+    "category": "load_cell_interface",
+    "description": "Dual-channel 24-bit bridge ADC breakout with excitation terminals and a clocked digital interface.",
+    "dimensions_mm": [
+      33.0,
+      9.65,
+      20.0
+    ],
+    "pins": [
+      {
+        "name": "GND",
+        "kind": "ground",
+        "position": [
+          -14.5,
+          9.65,
+          3.81
+        ]
+      },
+      {
+        "name": "DT",
+        "kind": "digital_out",
+        "position": [
+          -14.5,
+          9.65,
+          1.27
+        ]
+      },
+      {
+        "name": "SCK",
+        "kind": "digital_in",
+        "position": [
+          -14.5,
+          9.65,
+          -1.27
+        ]
+      },
+      {
+        "name": "VCC",
+        "kind": "power_in",
+        "position": [
+          -14.5,
+          9.65,
+          -3.81
+        ]
+      },
+      {
+        "name": "E+",
+        "kind": "power_out",
+        "position": [
+          15.13,
+          1.615,
+          -6.35
+        ]
+      },
+      {
+        "name": "E-",
+        "kind": "ground",
+        "position": [
+          15.13,
+          1.615,
+          -3.81
+        ]
+      },
+      {
+        "name": "A-",
+        "kind": "analog_in",
+        "position": [
+          15.13,
+          1.615,
+          -1.27
+        ]
+      },
+      {
+        "name": "A+",
+        "kind": "analog_in",
+        "position": [
+          15.13,
+          1.615,
+          1.27
+        ]
+      },
+      {
+        "name": "B-",
+        "kind": "analog_in",
+        "position": [
+          15.13,
+          1.615,
+          3.81
+        ]
+      },
+      {
+        "name": "B+",
+        "kind": "analog_in",
+        "position": [
+          15.13,
+          1.615,
+          6.35
+        ]
+      }
+    ],
+    "verification": "unverified",
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          33,
+          1.55,
+          20
+        ],
+        "position": [
+          0,
+          0.775,
+          0
+        ],
+        "color": "#973333"
+      },
+      {
+        "shape": "box",
+        "size": [
+          3.95,
+          0.87,
+          9.8
+        ],
+        "position": [
+          0.65,
+          2.105,
+          0.12
+        ],
+        "color": "#252729"
+      },
+      {
+        "shape": "box",
+        "size": [
+          2.449,
+          0.0,
+          0.636
+        ],
+        "position": [
+          0.593,
+          2.555,
+          0.086
+        ],
+        "color": "#252729"
+      },
+      {
+        "shape": "box",
+        "size": [
+          2.47,
+          2.35,
+          10.09
+        ],
+        "position": [
+          -14.5,
+          2.765,
+          -0.0
+        ],
+        "color": "#343638"
+      },
+      {
+        "shape": "box",
+        "size": [
+          2.04,
+          0.065,
+          2.04
+        ],
+        "position": [
+          14.55,
+          1.582,
+          1.27
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          2.04,
+          0.065,
+          2.04
+        ],
+        "position": [
+          14.55,
+          1.582,
+          -1.27
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          2.04,
+          0.065,
+          2.04
+        ],
+        "position": [
+          14.55,
+          1.582,
+          6.35
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          2.04,
+          0.065,
+          2.04
+        ],
+        "position": [
+          14.55,
+          1.582,
+          3.81
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.65,
+          0.622
+        ],
+        "position": [
+          -14.5,
+          4.825,
+          1.27
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          2.04,
+          0.065,
+          2.04
+        ],
+        "position": [
+          14.55,
+          1.582,
+          -6.35
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          2.04,
+          0.065,
+          2.04
+        ],
+        "position": [
+          14.55,
+          1.582,
+          -3.81
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.65,
+          0.622
+        ],
+        "position": [
+          -14.5,
+          4.825,
+          3.81
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.65,
+          0.622
+        ],
+        "position": [
+          -14.5,
+          4.825,
+          -1.27
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.65,
+          0.622
+        ],
+        "position": [
+          -14.5,
+          4.825,
+          -3.81
+        ],
+        "color": "#ba9659"
+      }
+    ],
+    "protocols": [
+      "hx711"
+    ]
+  },
+  {
+    "id": "microphone-max4466",
+    "name": "MAX4466 electret microphone amplifier",
+    "manufacturer": "Generic",
+    "category": "audio_sensor",
+    "description": "Electret microphone breakout with adjustable gain and a DC-biased analog output.",
+    "dimensions_mm": [
+      20.0,
+      12.1,
+      14.0
+    ],
+    "pins": [
+      {
+        "name": "OUT",
+        "kind": "passive",
+        "position": [
+          -8.2,
+          12.1,
+          2.54
+        ]
+      },
+      {
+        "name": "GND",
+        "kind": "ground",
+        "position": [
+          -8.2,
+          12.1,
+          -0.0
+        ]
+      },
+      {
+        "name": "VCC",
+        "kind": "power_in",
+        "position": [
+          -8.2,
+          12.1,
+          -2.54
+        ]
+      }
+    ],
+    "verification": "unverified",
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          20,
+          1.55,
+          14
+        ],
+        "position": [
+          0,
+          3.225,
+          0
+        ],
+        "color": "#503870"
+      },
+      {
+        "shape": "cylinder",
+        "size": [
+          9.36,
+          5.58,
+          9.36
+        ],
+        "position": [
+          5.14,
+          7.09,
+          -0.0
+        ],
+        "color": "#b5bdc3"
+      },
+      {
+        "shape": "cylinder",
+        "size": [
+          8.12,
+          0.18,
+          8.12
+        ],
+        "position": [
+          5.14,
+          9.54,
+          -0.0
+        ],
+        "color": "#39393b"
+      },
+      {
+        "shape": "box",
+        "size": [
+          2.47,
+          2.35,
+          7.55
+        ],
+        "position": [
+          -8.2,
+          5.215,
+          -0.0
+        ],
+        "color": "#343638"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.65,
+          0.622
+        ],
+        "position": [
+          -8.2,
+          7.275,
+          -0.0
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.65,
+          0.622
+        ],
+        "position": [
+          -8.2,
+          7.275,
+          2.54
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.65,
+          0.622
+        ],
+        "position": [
+          -8.2,
+          7.275,
+          -2.54
+        ],
+        "color": "#ba9659"
+      }
+    ]
+  },
+  {
+    "id": "mq2-gas",
+    "name": "MQ-2 gas sensor module",
+    "manufacturer": "Generic",
+    "category": "gas_sensor",
+    "description": "Heated metal-oxide gas sensor with analog output and an adjustable comparator.",
+    "dimensions_mm": [
+      36.0,
+      15.56,
+      22.0
+    ],
+    "pins": [
+      {
+        "name": "AO",
+        "kind": "passive",
+        "position": [
+          -16,
+          9.7,
+          3.81
+        ]
+      },
+      {
+        "name": "DO",
+        "kind": "digital_out",
+        "position": [
+          -16,
+          9.7,
+          1.27
+        ]
+      },
+      {
+        "name": "GND",
+        "kind": "ground",
+        "position": [
+          -16,
+          9.7,
+          -1.27
+        ]
+      },
+      {
+        "name": "VCC",
+        "kind": "power_in",
+        "position": [
+          -16,
+          9.7,
+          -3.81
+        ]
+      }
+    ],
+    "verification": "unverified",
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          36,
+          1.6,
+          22
+        ],
+        "position": [
+          0,
+          0.8,
+          0
+        ],
+        "color": "#175487"
+      },
+      {
+        "shape": "cylinder",
+        "size": [
+          19.3,
+          14,
+          19.3
+        ],
+        "position": [
+          6.65,
+          8.6,
+          0
+        ],
+        "color": "#aeb1b0"
+      },
+      {
+        "shape": "cylinder",
+        "size": [
+          19.28,
+          2.6,
+          19.28
+        ],
+        "position": [
+          6.65,
+          2.9,
+          -0.0
+        ],
+        "color": "#813c2e"
+      },
+      {
+        "shape": "box",
+        "size": [
+          6.6,
+          4.1,
+          6.5
+        ],
+        "position": [
+          -8.5,
+          3.65,
+          -4.4
+        ],
+        "color": "#1259ae"
+      },
+      {
+        "shape": "cylinder",
+        "size": [
+          4.9,
+          0.62,
+          4.9
+        ],
+        "position": [
+          -8.5,
+          5.91,
+          -4.4
+        ],
+        "color": "#e1dfd8"
+      },
+      {
+        "shape": "box",
+        "size": [
+          2.47,
+          2.35,
+          10.09
+        ],
+        "position": [
+          -16.0,
+          2.815,
+          -0.0
+        ],
+        "color": "#343638"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.7,
+          0.622
+        ],
+        "position": [
+          -16.0,
+          4.85,
+          3.81
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.7,
+          0.622
+        ],
+        "position": [
+          -16.0,
+          4.85,
+          1.27
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.7,
+          0.622
+        ],
+        "position": [
+          -16.0,
+          4.85,
+          -1.27
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.7,
+          0.622
+        ],
+        "position": [
+          -16.0,
+          4.85,
+          -3.81
+        ],
+        "color": "#ba9659"
+      }
+    ]
+  },
+  {
+    "id": "pir-hc-sr501",
+    "name": "HC-SR501 PIR motion detector",
+    "manufacturer": "Generic",
+    "category": "motion_sensor",
+    "description": "Passive infrared motion module with a segmented polyethylene lens and adjustable timing and sensitivity.",
+    "dimensions_mm": [
+      32.0,
+      23.85,
+      24.0
+    ],
+    "pins": [
+      {
+        "name": "VCC",
+        "kind": "power_in",
+        "position": [
+          13.6,
+          0,
+          2.54
+        ]
+      },
+      {
+        "name": "OUT",
+        "kind": "digital_out",
+        "position": [
+          13.6,
+          0,
+          -0.0
+        ]
+      },
+      {
+        "name": "GND",
+        "kind": "ground",
+        "position": [
+          13.6,
+          0,
+          -2.54
+        ]
+      }
+    ],
+    "verification": "unverified",
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          32,
+          1.6,
+          24
+        ],
+        "position": [
+          0,
+          8.9,
+          0
+        ],
+        "color": "#175c43"
+      },
+      {
+        "shape": "cylinder",
+        "size": [
+          23,
+          14,
+          23
+        ],
+        "position": [
+          -0.9,
+          16.7,
+          0
+        ],
+        "color": "#e1e4df"
+      },
+      {
+        "shape": "box",
+        "size": [
+          5.9,
+          5.4,
+          6.1
+        ],
+        "position": [
+          -11.4,
+          5.4,
+          5.4
+        ],
+        "color": "#215aa3"
+      },
+      {
+        "shape": "box",
+        "size": [
+          5.9,
+          5.4,
+          6.1
+        ],
+        "position": [
+          -11.4,
+          5.4,
+          -5.4
+        ],
+        "color": "#215aa3"
+      },
+      {
+        "shape": "box",
+        "size": [
+          2.46,
+          2.4,
+          7.54
+        ],
+        "position": [
+          13.6,
+          6.9,
+          -0.0
+        ],
+        "color": "#343638"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.61,
+          10.12,
+          0.61
+        ],
+        "position": [
+          13.6,
+          5.06,
+          -2.54
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.61,
+          10.12,
+          0.61
+        ],
+        "position": [
+          13.6,
+          5.06,
+          -0.0
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.61,
+          10.12,
+          0.61
+        ],
+        "position": [
+          13.6,
+          5.06,
+          2.54
+        ],
+        "color": "#ba9659"
+      }
+    ]
+  },
+  {
+    "id": "rfid-rc522",
+    "name": "MFRC522 RFID reader module",
+    "manufacturer": "Generic",
+    "category": "rfid_reader",
+    "description": "13.56 MHz reader board with a printed loop antenna and an eight-contact host header configured for SPI.",
+    "dimensions_mm": [
+      60.0,
+      9.7,
+      40.0
+    ],
+    "pins": [
+      {
+        "name": "SDA",
+        "kind": "digital_in",
+        "position": [
+          -27.8,
+          9.7,
+          8.89
+        ]
+      },
+      {
+        "name": "SCK",
+        "kind": "digital_in",
+        "position": [
+          -27.8,
+          9.7,
+          6.35
+        ]
+      },
+      {
+        "name": "MOSI",
+        "kind": "digital_in",
+        "position": [
+          -27.8,
+          9.7,
+          3.81
+        ]
+      },
+      {
+        "name": "MISO",
+        "kind": "digital_out",
+        "position": [
+          -27.8,
+          9.7,
+          1.27
+        ]
+      },
+      {
+        "name": "IRQ",
+        "kind": "digital_out",
+        "position": [
+          -27.8,
+          9.7,
+          -1.27
+        ]
+      },
+      {
+        "name": "GND",
+        "kind": "ground",
+        "position": [
+          -27.8,
+          9.7,
+          -3.81
+        ]
+      },
+      {
+        "name": "RST",
+        "kind": "digital_in",
+        "position": [
+          -27.8,
+          9.7,
+          -6.35
+        ]
+      },
+      {
+        "name": "3.3V",
+        "kind": "power_in",
+        "position": [
+          -27.8,
+          9.7,
+          -8.89
+        ]
+      }
+    ],
+    "verification": "unverified",
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          60,
+          1.6,
+          40
+        ],
+        "position": [
+          0,
+          0.8,
+          0
+        ],
+        "color": "#195595"
+      },
+      {
+        "shape": "box",
+        "size": [
+          5.0,
+          0.87,
+          5.0
+        ],
+        "position": [
+          -15.45,
+          2.155,
+          -1.0
+        ],
+        "color": "#26282a"
+      },
+      {
+        "shape": "box",
+        "size": [
+          3.639,
+          0.0,
+          0.644
+        ],
+        "position": [
+          -15.432,
+          2.605,
+          -1.038
+        ],
+        "color": "#26282a"
+      },
+      {
+        "shape": "box",
+        "size": [
+          7.56,
+          1.24,
+          3.23
+        ],
+        "position": [
+          -14.7,
+          2.54,
+          7.5
+        ],
+        "color": "#aab0b6"
+      },
+      {
+        "shape": "box",
+        "size": [
+          2.47,
+          2.35,
+          20.25
+        ],
+        "position": [
+          -27.8,
+          2.815,
+          -0.0
+        ],
+        "color": "#343638"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.7,
+          0.622
+        ],
+        "position": [
+          -27.8,
+          4.85,
+          -8.89
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.7,
+          0.622
+        ],
+        "position": [
+          -27.8,
+          4.85,
+          -3.81
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.7,
+          0.622
+        ],
+        "position": [
+          -27.8,
+          4.85,
+          -1.27
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.7,
+          0.622
+        ],
+        "position": [
+          -27.8,
+          4.85,
+          1.27
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.7,
+          0.622
+        ],
+        "position": [
+          -27.8,
+          4.85,
+          3.81
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.7,
+          0.622
+        ],
+        "position": [
+          -27.8,
+          4.85,
+          -6.35
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.7,
+          0.622
+        ],
+        "position": [
+          -27.8,
+          4.85,
+          6.35
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.7,
+          0.622
+        ],
+        "position": [
+          -27.8,
+          4.85,
+          8.89
+        ],
+        "color": "#ba9659"
+      }
+    ],
+    "protocols": [
+      "spi"
+    ]
+  },
+  {
+    "id": "soil-moisture",
+    "name": "Capacitive soil moisture sensor v1.2",
+    "manufacturer": "Generic",
+    "category": "moisture_sensor",
+    "description": "Coated capacitive probe with a three-contact analog output connector.",
+    "dimensions_mm": [
+      98.8,
+      7.02,
+      22.8
+    ],
+    "pins": [
+      {
+        "name": "GND",
+        "kind": "ground",
+        "position": [
+          -43.75,
+          4.57,
+          2
+        ]
+      },
+      {
+        "name": "VCC",
+        "kind": "power_in",
+        "position": [
+          -43.75,
+          4.57,
+          0
+        ]
+      },
+      {
+        "name": "AO",
+        "kind": "passive",
+        "position": [
+          -43.75,
+          4.57,
+          -2
+        ]
+      }
+    ],
+    "verification": "unverified",
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          98.8,
+          1.65,
+          22.8
+        ],
+        "position": [
+          0,
+          0.825,
+          0
+        ],
+        "color": "#222b29"
+      },
+      {
+        "shape": "box",
+        "size": [
+          5.2,
+          0.62,
+          7.75
+        ],
+        "position": [
+          -41.55,
+          6.71,
+          -0.0
+        ],
+        "color": "#e8e5de"
+      },
+      {
+        "shape": "box",
+        "size": [
+          6.4,
+          0.9,
+          8.1
+        ],
+        "position": [
+          -42.1,
+          2.1,
+          -0.0
+        ],
+        "color": "#e8e5de"
+      },
+      {
+        "shape": "box",
+        "size": [
+          3.95,
+          0.87,
+          5.04
+        ],
+        "position": [
+          -31.2,
+          2.205,
+          0.45
+        ],
+        "color": "#282a29"
+      },
+      {
+        "shape": "box",
+        "size": [
+          2.965,
+          0.0,
+          0.644
+        ],
+        "position": [
+          -31.221,
+          2.655,
+          0.412
+        ],
+        "color": "#282a29"
+      }
+    ]
+  },
+  {
+    "id": "vl53l0x",
+    "name": "VL53L0X time-of-flight breakout",
+    "manufacturer": "Generic",
+    "category": "distance_sensor",
+    "description": "Optical time-of-flight ranging carrier with shutdown and interrupt contacts.",
+    "dimensions_mm": [
+      20.0,
+      9.6,
+      13.0
+    ],
+    "pins": [
+      {
+        "name": "VIN",
+        "kind": "power_in",
+        "position": [
+          -6.35,
+          9.6,
+          -4.7
+        ]
+      },
+      {
+        "name": "GND",
+        "kind": "ground",
+        "position": [
+          -3.81,
+          9.6,
+          -4.7
+        ]
+      },
+      {
+        "name": "SCL",
+        "kind": "digital_in",
+        "position": [
+          -1.27,
+          9.6,
+          -4.7
+        ]
+      },
+      {
+        "name": "SDA",
+        "kind": "digital_io",
+        "position": [
+          1.27,
+          9.6,
+          -4.7
+        ]
+      },
+      {
+        "name": "GPIO1",
+        "kind": "digital_out",
+        "position": [
+          3.81,
+          9.6,
+          -4.7
+        ]
+      },
+      {
+        "name": "XSHUT",
+        "kind": "digital_in",
+        "position": [
+          6.35,
+          9.6,
+          -4.7
+        ]
+      }
+    ],
+    "verification": "unverified",
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          20,
+          1.5,
+          13
+        ],
+        "position": [
+          0,
+          0.75,
+          0
+        ],
+        "color": "#224968"
+      },
+      {
+        "shape": "box",
+        "size": [
+          4.42,
+          0.9,
+          2.39
+        ],
+        "position": [
+          -1.95,
+          2.25,
+          1.15
+        ],
+        "color": "#26282a"
+      },
+      {
+        "shape": "cylinder",
+        "size": [
+          0.9,
+          0.05,
+          0.9
+        ],
+        "position": [
+          -3.03,
+          2.725,
+          1.15
+        ],
+        "color": "#302a36"
+      },
+      {
+        "shape": "cylinder",
+        "size": [
+          1.12,
+          0.05,
+          1.12
+        ],
+        "position": [
+          -0.99,
+          2.725,
+          1.15
+        ],
+        "color": "#302a36"
+      },
+      {
+        "shape": "box",
+        "size": [
+          15.17,
+          2.35,
+          2.47
+        ],
+        "position": [
+          0.0,
+          2.715,
+          -4.7
+        ],
+        "color": "#343638"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.6,
+          0.622
+        ],
+        "position": [
+          -3.81,
+          4.8,
+          -4.7
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.6,
+          0.622
+        ],
+        "position": [
+          3.81,
+          4.8,
+          -4.7
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.6,
+          0.622
+        ],
+        "position": [
+          -1.27,
+          4.8,
+          -4.7
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.6,
+          0.622
+        ],
+        "position": [
+          1.27,
+          4.8,
+          -4.7
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.6,
+          0.622
+        ],
+        "position": [
+          -6.35,
+          4.8,
+          -4.7
+        ],
+        "color": "#ba9659"
+      },
+      {
+        "shape": "box",
+        "size": [
+          0.622,
+          9.6,
+          0.622
+        ],
+        "position": [
+          6.35,
+          4.8,
+          -4.7
+        ],
+        "color": "#ba9659"
+      }
+    ],
+    "protocols": [
+      "i2c"
+    ],
+    "i2c_address": 41
+  },
+  {
+    "id": "a4988-driver",
+    "name": "A4988 stepper driver carrier",
+    "manufacturer": "Generic",
+    "category": "motor_driver",
+    "description": "Adjustable bipolar microstepping driver on a two-row StepStick-format carrier.",
+    "dimensions_mm": [
+      20.32,
+      12.35,
+      15.24
+    ],
+    "pins": [
+      {
+        "name": "VMOT",
+        "kind": "power_in",
+        "position": [
+          -8.89,
+          0,
+          -6.35
+        ]
+      },
+      {
+        "name": "GND_M",
+        "kind": "ground",
+        "position": [
+          -6.35,
+          0,
+          -6.35
+        ]
+      },
+      {
+        "name": "2B",
+        "kind": "motor_out",
+        "position": [
+          -3.81,
+          0,
+          -6.35
+        ]
+      },
+      {
+        "name": "2A",
+        "kind": "motor_out",
+        "position": [
+          -1.27,
+          0,
+          -6.35
+        ]
+      },
+      {
+        "name": "1A",
+        "kind": "motor_out",
+        "position": [
+          1.27,
+          0,
+          -6.35
+        ]
+      },
+      {
+        "name": "1B",
+        "kind": "motor_out",
+        "position": [
+          3.81,
+          0,
+          -6.35
+        ]
+      },
+      {
+        "name": "VDD",
+        "kind": "power_in",
+        "position": [
+          6.35,
+          0,
+          -6.35
+        ]
+      },
+      {
+        "name": "GND",
+        "kind": "ground",
+        "position": [
+          8.89,
+          0,
+          -6.35
+        ]
+      },
+      {
+        "name": "EN",
+        "kind": "digital_in",
+        "position": [
+          -8.89,
+          0,
+          6.35
+        ]
+      },
+      {
+        "name": "MS1",
+        "kind": "digital_in",
+        "position": [
+          -6.35,
+          0,
+          6.35
+        ]
+      },
+      {
+        "name": "MS2",
+        "kind": "digital_in",
+        "position": [
+          -3.81,
+          0,
+          6.35
+        ]
+      },
+      {
+        "name": "MS3",
+        "kind": "digital_in",
+        "position": [
+          -1.27,
+          0,
+          6.35
+        ]
+      },
+      {
+        "name": "RST",
+        "kind": "digital_in",
+        "position": [
+          1.27,
+          0,
+          6.35
+        ]
+      },
+      {
+        "name": "SLP",
+        "kind": "digital_in",
+        "position": [
+          3.81,
+          0,
+          6.35
+        ]
+      },
+      {
+        "name": "STEP",
+        "kind": "digital_in",
+        "position": [
+          6.35,
+          0,
+          6.35
+        ]
+      },
+      {
+        "name": "DIR",
+        "kind": "digital_in",
+        "position": [
+          8.89,
+          0,
+          6.35
+        ]
+      }
+    ],
+    "verification": "unverified",
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          20.32,
+          1.6,
+          15.24
+        ],
+        "position": [
+          0,
+          8.2,
+          0
+        ],
+        "color": "#266751",
+        "metal": false
+      },
+      {
+        "shape": "box",
+        "size": [
+          5,
+          1,
+          5
+        ],
+        "position": [
+          0.1,
+          9.5,
+          0
+        ],
+        "color": "#222426",
+        "metal": false
+      }
+    ]
+  },
+  {
+    "id": "fan-30mm",
+    "name": "30 mm axial fan",
+    "manufacturer": "Generic",
+    "category": "motor",
+    "description": "30 × 30 × 10 mm two-wire brushless DC fan, 5 V variant.",
+    "dimensions_mm": [
+      30,
+      10,
+      30
+    ],
+    "pins": [
+      {
+        "name": "V+",
+        "kind": "power_in",
+        "position": [
+          14.37,
+          4.8,
+          2.495
+        ],
+        "voltage": 5
+      },
+      {
+        "name": "GND",
+        "kind": "ground",
+        "position": [
+          14.37,
+          5.72,
+          2.2550000000000003
+        ]
+      }
+    ],
+    "verification": "unverified",
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          30,
+          10,
+          30
+        ],
+        "position": [
+          0,
+          5,
+          0
+        ],
+        "color": "#24272b",
+        "metal": false
+      }
+    ]
+  },
+  {
+    "id": "l298n-driver",
+    "name": "L298N dual H-bridge module",
+    "manufacturer": "Generic",
+    "category": "motor_driver",
+    "description": "Dual H-bridge module with onboard 5 V regulator, screw terminals and independent channel enables.",
+    "dimensions_mm": [
+      43,
+      26,
+      43
+    ],
+    "pins": [
+      {
+        "name": "VS",
+        "kind": "power_in",
+        "position": [
+          -12.5,
+          3.85,
+          19.6
+        ]
+      },
+      {
+        "name": "GND",
+        "kind": "ground",
+        "position": [
+          -7.42,
+          3.85,
+          19.6
+        ]
+      },
+      {
+        "name": "5V",
+        "kind": "power_out",
+        "position": [
+          -2.34,
+          3.85,
+          19.6
+        ]
+      },
+      {
+        "name": "OUT1",
+        "kind": "motor_out",
+        "position": [
+          -20.5,
+          3.85,
+          -1.2999999999999998
+        ]
+      },
+      {
+        "name": "OUT2",
+        "kind": "motor_out",
+        "position": [
+          -20.5,
+          3.85,
+          -6.38
+        ]
+      },
+      {
+        "name": "OUT3",
+        "kind": "motor_out",
+        "position": [
+          20.5,
+          3.85,
+          -1.2999999999999998
+        ]
+      },
+      {
+        "name": "OUT4",
+        "kind": "motor_out",
+        "position": [
+          20.5,
+          3.85,
+          -6.38
+        ]
+      },
+      {
+        "name": "ENA",
+        "kind": "digital_in",
+        "position": [
+          2.4,
+          9.33,
+          13.8
+        ]
+      },
+      {
+        "name": "ENA_5V",
+        "kind": "power_out",
+        "position": [
+          2.4,
+          9.33,
+          11.26
+        ],
+        "voltage": 5
+      },
+      {
+        "name": "IN1",
+        "kind": "digital_in",
+        "position": [
+          4.9399999999999995,
+          9.33,
+          13.8
+        ]
+      },
+      {
+        "name": "IN2",
+        "kind": "digital_in",
+        "position": [
+          7.48,
+          9.33,
+          13.8
+        ]
+      },
+      {
+        "name": "IN3",
+        "kind": "digital_in",
+        "position": [
+          10.02,
+          9.33,
+          13.8
+        ]
+      },
+      {
+        "name": "IN4",
+        "kind": "digital_in",
+        "position": [
+          12.56,
+          9.33,
+          13.8
+        ]
+      },
+      {
+        "name": "ENB",
+        "kind": "digital_in",
+        "position": [
+          15.1,
+          9.33,
+          13.8
+        ]
+      },
+      {
+        "name": "ENB_5V",
+        "kind": "power_out",
+        "position": [
+          15.1,
+          9.33,
+          11.26
+        ],
+        "voltage": 5
+      }
+    ],
+    "verification": "unverified",
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          43,
+          1.6,
+          43
+        ],
+        "position": [
+          0,
+          0.8,
+          0
+        ],
+        "color": "#ae242e",
+        "metal": false
+      },
+      {
+        "shape": "box",
+        "size": [
+          23,
+          22.8,
+          8
+        ],
+        "position": [
+          0,
+          14.6,
+          -13.3
+        ],
+        "color": "#292a2d",
+        "metal": true
+      }
+    ]
+  },
+  {
+    "id": "mg996r-servo",
+    "name": "MG996R metal-gear servo",
+    "manufacturer": "Generic",
+    "category": "servo",
+    "description": "Standard-size metal-gear RC servo with a splined output and three-wire PWM lead.",
+    "dimensions_mm": [
+      54.5,
+      42.9,
+      19.7
+    ],
+    "pins": [
+      {
+        "name": "SIG",
+        "kind": "digital_in",
+        "position": [
+          -26.8,
+          6,
+          -1.55
+        ]
+      },
+      {
+        "name": "VCC",
+        "kind": "power_in",
+        "position": [
+          -26.8,
+          6,
+          -0.0
+        ]
+      },
+      {
+        "name": "GND",
+        "kind": "ground",
+        "position": [
+          -26.8,
+          6,
+          1.55
+        ]
+      }
+    ],
+    "verification": "unverified",
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          40.7,
+          35.7,
+          19.7
+        ],
+        "position": [
+          0,
+          17.85,
+          0
+        ],
+        "color": "#282b30",
+        "metal": false
+      },
+      {
+        "shape": "box",
+        "size": [
+          54.5,
+          2.7,
+          19.7
+        ],
+        "position": [
+          0,
+          27.7,
+          0
+        ],
+        "color": "#25282b",
+        "metal": false
+      }
+    ]
+  },
+  {
+    "id": "n20-gear-motor",
+    "name": "N20 micro metal gearmotor",
+    "manufacturer": "Generic",
+    "category": "motor",
+    "description": "Brushed micro gearmotor with an open brass spur gearbox and a 3 mm D shaft.",
+    "dimensions_mm": [
+      37,
+      10,
+      12
+    ],
+    "pins": [
+      {
+        "name": "M-",
+        "kind": "motor_terminal",
+        "position": [
+          -17.2,
+          5,
+          3
+        ]
+      },
+      {
+        "name": "M+",
+        "kind": "motor_terminal",
+        "position": [
+          -17.2,
+          5,
+          -3
+        ]
+      }
+    ],
+    "verification": "unverified",
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          17,
+          10,
+          12
+        ],
+        "position": [
+          -6,
+          5,
+          0
+        ],
+        "color": "#c3c6c8",
+        "metal": true
+      },
+      {
+        "shape": "box",
+        "size": [
+          8.4,
+          10,
+          12
+        ],
+        "position": [
+          5.0,
+          5,
+          0
+        ],
+        "color": "#b99451",
+        "metal": true
+      }
+    ]
+  },
+  {
+    "id": "nema17-stepper",
+    "name": "NEMA 17 bipolar stepper",
+    "manufacturer": "Generic",
+    "category": "motor",
+    "description": "42 mm square-frame bipolar stepper with a 40 mm body, 5 mm D shaft and four winding contacts.",
+    "dimensions_mm": [
+      42.3,
+      64,
+      42.3
+    ],
+    "pins": [
+      {
+        "name": "A+",
+        "kind": "motor_terminal",
+        "position": [
+          -5,
+          4.45,
+          20.4
+        ]
+      },
+      {
+        "name": "A-",
+        "kind": "motor_terminal",
+        "position": [
+          -2.5,
+          4.45,
+          20.4
+        ]
+      },
+      {
+        "name": "B+",
+        "kind": "motor_terminal",
+        "position": [
+          2.5,
+          4.45,
+          20.4
+        ]
+      },
+      {
+        "name": "B-",
+        "kind": "motor_terminal",
+        "position": [
+          5,
+          4.45,
+          20.4
+        ]
+      }
+    ],
+    "verification": "unverified",
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          42.3,
+          40,
+          42.3
+        ],
+        "position": [
+          0,
+          20,
+          0
+        ],
+        "color": "#373b40",
+        "metal": true
+      },
+      {
+        "shape": "cylinder",
+        "size": [
+          5,
+          24,
+          5
+        ],
+        "position": [
+          0,
+          52,
+          0
+        ],
+        "color": "#b4b9bf",
+        "metal": true
+      }
+    ]
+  },
+  {
+    "id": "solenoid-12v",
+    "name": "12 V open-frame solenoid",
+    "manufacturer": "Generic",
+    "category": "motor",
+    "description": "Spring-return linear solenoid with an open steel yoke, sliding plunger and cross-drilled linkage eye.",
+    "dimensions_mm": [
+      48,
+      19,
+      16
+    ],
+    "pins": [
+      {
+        "name": "COIL1",
+        "kind": "passive",
+        "position": [
+          -22.515,
+          3.5500000000000003,
+          6.2
+        ]
+      },
+      {
+        "name": "COIL2",
+        "kind": "passive",
+        "position": [
+          -22.515,
+          5.199999999999999,
+          4.65
+        ]
+      }
+    ],
+    "verification": "unverified",
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          30,
+          19,
+          16
+        ],
+        "position": [
+          -1,
+          9.5,
+          0
+        ],
+        "color": "#a9afb4",
+        "metal": true
+      },
+      {
+        "shape": "box",
+        "size": [
+          8,
+          6,
+          6
+        ],
+        "position": [
+          19,
+          9.5,
+          0
+        ],
+        "color": "#b7bbc1",
+        "metal": true
+      }
+    ]
+  },
+  {
+    "id": "stepper-28byj48",
+    "name": "28BYJ-48 geared stepper",
+    "manufacturer": "Generic",
+    "category": "motor",
+    "description": "Five-wire unipolar geared stepper, 5 V winding variant, with an offset double-flat output.",
+    "dimensions_mm": [
+      42,
+      29,
+      36
+    ],
+    "pins": [
+      {
+        "name": "IN1",
+        "kind": "motor_terminal",
+        "position": [
+          -2.92,
+          4.25,
+          18
+        ]
+      },
+      {
+        "name": "IN2",
+        "kind": "motor_terminal",
+        "position": [
+          -1.35,
+          4.25,
+          18
+        ]
+      },
+      {
+        "name": "IN3",
+        "kind": "motor_terminal",
+        "position": [
+          0.22,
+          4.25,
+          18
+        ]
+      },
+      {
+        "name": "IN4",
+        "kind": "motor_terminal",
+        "position": [
+          1.79,
+          4.25,
+          18
+        ]
+      },
+      {
+        "name": "COM",
+        "kind": "power_in",
+        "position": [
+          3.3600000000000003,
+          4.25,
+          18
+        ],
+        "voltage": 5
+      }
+    ],
+    "verification": "unverified",
+    "geometry": [
+      {
+        "shape": "cylinder",
+        "size": [
+          28,
+          19,
+          28
+        ],
+        "position": [
+          0,
+          9.5,
+          -4
+        ],
+        "color": "#b6bac1",
+        "metal": true
+      },
+      {
+        "shape": "box",
+        "size": [
+          14,
+          14,
+          7
+        ],
+        "position": [
+          0,
+          8,
+          10.5
+        ],
+        "color": "#326fc2",
+        "metal": false
+      }
+    ]
+  },
+  {
+    "id": "water-pump-mini",
+    "name": "Mini submersible DC water pump",
+    "manufacturer": "Generic",
+    "category": "motor",
+    "description": "Two-wire low-voltage centrifugal pump with axial inlet and radial hose outlet.",
+    "dimensions_mm": [
+      46,
+      32,
+      23
+    ],
+    "pins": [
+      {
+        "name": "V+",
+        "kind": "power_in",
+        "position": [
+          -23,
+          11.700000000000001,
+          1.5
+        ]
+      },
+      {
+        "name": "GND",
+        "kind": "ground",
+        "position": [
+          -23,
+          11.700000000000001,
+          -1.5
+        ]
+      }
+    ],
+    "verification": "unverified",
+    "geometry": [
+      {
+        "shape": "box",
+        "size": [
+          25,
+          19,
+          19
+        ],
+        "position": [
+          -5,
+          12,
+          0
+        ],
+        "color": "#ecebe1",
+        "metal": false
+      },
+      {
+        "shape": "box",
+        "size": [
+          9,
+          23,
+          23
+        ],
+        "position": [
+          10,
+          12,
+          0
+        ],
+        "color": "#51a4c1",
+        "metal": false
+      }
+    ]
+  }
 ]

@@ -1,0 +1,306 @@
+{
+  "id": "load-cell-hx711",
+  "name": "HX711 load cell amplifier",
+  "manufacturer": "Generic",
+  "category": "load_cell_interface",
+  "description": "Dual-channel 24-bit bridge ADC breakout with excitation terminals and a clocked digital interface.",
+  "dimensions_mm": [
+    33.0,
+    9.65,
+    20.0
+  ],
+  "pins": [
+    {
+      "name": "GND",
+      "kind": "ground",
+      "position": [
+        -14.5,
+        9.65,
+        3.81
+      ]
+    },
+    {
+      "name": "DT",
+      "kind": "digital_out",
+      "position": [
+        -14.5,
+        9.65,
+        1.27
+      ]
+    },
+    {
+      "name": "SCK",
+      "kind": "digital_in",
+      "position": [
+        -14.5,
+        9.65,
+        -1.27
+      ]
+    },
+    {
+      "name": "VCC",
+      "kind": "power_in",
+      "position": [
+        -14.5,
+        9.65,
+        -3.81
+      ]
+    },
+    {
+      "name": "E+",
+      "kind": "power_out",
+      "position": [
+        15.13,
+        1.615,
+        -6.35
+      ]
+    },
+    {
+      "name": "E-",
+      "kind": "ground",
+      "position": [
+        15.13,
+        1.615,
+        -3.81
+      ]
+    },
+    {
+      "name": "A-",
+      "kind": "analog_in",
+      "position": [
+        15.13,
+        1.615,
+        -1.27
+      ]
+    },
+    {
+      "name": "A+",
+      "kind": "analog_in",
+      "position": [
+        15.13,
+        1.615,
+        1.27
+      ]
+    },
+    {
+      "name": "B-",
+      "kind": "analog_in",
+      "position": [
+        15.13,
+        1.615,
+        3.81
+      ]
+    },
+    {
+      "name": "B+",
+      "kind": "analog_in",
+      "position": [
+        15.13,
+        1.615,
+        6.35
+      ]
+    }
+  ],
+  "verification": "unverified",
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        33,
+        1.55,
+        20
+      ],
+      "position": [
+        0,
+        0.775,
+        0
+      ],
+      "color": "#973333"
+    },
+    {
+      "shape": "box",
+      "size": [
+        3.95,
+        0.87,
+        9.8
+      ],
+      "position": [
+        0.65,
+        2.105,
+        0.12
+      ],
+      "color": "#252729"
+    },
+    {
+      "shape": "box",
+      "size": [
+        2.449,
+        0.0,
+        0.636
+      ],
+      "position": [
+        0.593,
+        2.555,
+        0.086
+      ],
+      "color": "#252729"
+    },
+    {
+      "shape": "box",
+      "size": [
+        2.47,
+        2.35,
+        10.09
+      ],
+      "position": [
+        -14.5,
+        2.765,
+        -0.0
+      ],
+      "color": "#343638"
+    },
+    {
+      "shape": "box",
+      "size": [
+        2.04,
+        0.065,
+        2.04
+      ],
+      "position": [
+        14.55,
+        1.582,
+        1.27
+      ],
+      "color": "#ba9659"
+    },
+    {
+      "shape": "box",
+      "size": [
+        2.04,
+        0.065,
+        2.04
+      ],
+      "position": [
+        14.55,
+        1.582,
+        -1.27
+      ],
+      "color": "#ba9659"
+    },
+    {
+      "shape": "box",
+      "size": [
+        2.04,
+        0.065,
+        2.04
+      ],
+      "position": [
+        14.55,
+        1.582,
+        6.35
+      ],
+      "color": "#ba9659"
+    },
+    {
+      "shape": "box",
+      "size": [
+        2.04,
+        0.065,
+        2.04
+      ],
+      "position": [
+        14.55,
+        1.582,
+        3.81
+      ],
+      "color": "#ba9659"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.622,
+        9.65,
+        0.622
+      ],
+      "position": [
+        -14.5,
+        4.825,
+        1.27
+      ],
+      "color": "#ba9659"
+    },
+    {
+      "shape": "box",
+      "size": [
+        2.04,
+        0.065,
+        2.04
+      ],
+      "position": [
+        14.55,
+        1.582,
+        -6.35
+      ],
+      "color": "#ba9659"
+    },
+    {
+      "shape": "box",
+      "size": [
+        2.04,
+        0.065,
+        2.04
+      ],
+      "position": [
+        14.55,
+        1.582,
+        -3.81
+      ],
+      "color": "#ba9659"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.622,
+        9.65,
+        0.622
+      ],
+      "position": [
+        -14.5,
+        4.825,
+        3.81
+      ],
+      "color": "#ba9659"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.622,
+        9.65,
+        0.622
+      ],
+      "position": [
+        -14.5,
+        4.825,
+        -1.27
+      ],
+      "color": "#ba9659"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.622,
+        9.65,
+        0.622
+      ],
+      "position": [
+        -14.5,
+        4.825,
+        -3.81
+      ],
+      "color": "#ba9659"
+    }
+  ],
+  "protocols": [
+    "hx711"
+  ]
+}

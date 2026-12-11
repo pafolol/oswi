@@ -1,0 +1,103 @@
+{
+  "id": "ds18b20",
+  "name": "DS18B20 digital thermometer",
+  "manufacturer": "Generic",
+  "category": "temperature_sensor",
+  "description": "Three-lead TO-92 digital thermometer with a 1-Wire bus.",
+  "dimensions_mm": [
+    4.86,
+    17.05,
+    3.869
+  ],
+  "pins": [
+    {
+      "name": "GND",
+      "kind": "ground",
+      "position": [
+        -1.27,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "DQ",
+      "kind": "digital_io",
+      "position": [
+        0.0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "VDD",
+      "kind": "power_in",
+      "position": [
+        1.27,
+        0,
+        0
+      ]
+    }
+  ],
+  "verification": "unverified",
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        4.86,
+        4.65,
+        3.86
+      ],
+      "position": [
+        0,
+        14.725,
+        0
+      ],
+      "color": "#27292a"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.44,
+        13.0,
+        0.38
+      ],
+      "position": [
+        0.0,
+        6.5,
+        -0.0
+      ],
+      "color": "#aeb5ba"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.44,
+        13.0,
+        0.38
+      ],
+      "position": [
+        -1.27,
+        6.5,
+        -0.0
+      ],
+      "color": "#aeb5ba"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.44,
+        13.0,
+        0.38
+      ],
+      "position": [
+        1.27,
+        6.5,
+        -0.0
+      ],
+      "color": "#aeb5ba"
+    }
+  ],
+  "protocols": [
+    "1-wire"
+  ]
+}

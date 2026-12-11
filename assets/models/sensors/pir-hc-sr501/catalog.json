@@ -1,0 +1,156 @@
+{
+  "id": "pir-hc-sr501",
+  "name": "HC-SR501 PIR motion detector",
+  "manufacturer": "Generic",
+  "category": "motion_sensor",
+  "description": "Passive infrared motion module with a segmented polyethylene lens and adjustable timing and sensitivity.",
+  "dimensions_mm": [
+    32.0,
+    23.85,
+    24.0
+  ],
+  "pins": [
+    {
+      "name": "VCC",
+      "kind": "power_in",
+      "position": [
+        13.6,
+        0,
+        2.54
+      ]
+    },
+    {
+      "name": "OUT",
+      "kind": "digital_out",
+      "position": [
+        13.6,
+        0,
+        -0.0
+      ]
+    },
+    {
+      "name": "GND",
+      "kind": "ground",
+      "position": [
+        13.6,
+        0,
+        -2.54
+      ]
+    }
+  ],
+  "verification": "unverified",
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        32,
+        1.6,
+        24
+      ],
+      "position": [
+        0,
+        8.9,
+        0
+      ],
+      "color": "#175c43"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        23,
+        14,
+        23
+      ],
+      "position": [
+        -0.9,
+        16.7,
+        0
+      ],
+      "color": "#e1e4df"
+    },
+    {
+      "shape": "box",
+      "size": [
+        5.9,
+        5.4,
+        6.1
+      ],
+      "position": [
+        -11.4,
+        5.4,
+        5.4
+      ],
+      "color": "#215aa3"
+    },
+    {
+      "shape": "box",
+      "size": [
+        5.9,
+        5.4,
+        6.1
+      ],
+      "position": [
+        -11.4,
+        5.4,
+        -5.4
+      ],
+      "color": "#215aa3"
+    },
+    {
+      "shape": "box",
+      "size": [
+        2.46,
+        2.4,
+        7.54
+      ],
+      "position": [
+        13.6,
+        6.9,
+        -0.0
+      ],
+      "color": "#343638"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.61,
+        10.12,
+        0.61
+      ],
+      "position": [
+        13.6,
+        5.06,
+        -2.54
+      ],
+      "color": "#ba9659"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.61,
+        10.12,
+        0.61
+      ],
+      "position": [
+        13.6,
+        5.06,
+        -0.0
+      ],
+      "color": "#ba9659"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.61,
+        10.12,
+        0.61
+      ],
+      "position": [
+        13.6,
+        5.06,
+        2.54
+      ],
+      "color": "#ba9659"
+    }
+  ]
+}

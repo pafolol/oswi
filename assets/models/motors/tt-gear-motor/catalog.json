@@ -1,0 +1,94 @@
+{
+  "id": "tt-gear-motor",
+  "name": "TT gear motor",
+  "manufacturer": "Generic",
+  "category": "motor",
+  "description": "Yellow plastic DC gear motor, typically 3 to 6 V, with a double-D output shaft.",
+  "dimensions_mm": [
+    70,
+    22.5,
+    18.8
+  ],
+  "pins": [
+    {
+      "name": "M+",
+      "kind": "motor_terminal",
+      "position": [
+        -33,
+        11,
+        -5
+      ],
+      "required": true
+    },
+    {
+      "name": "M-",
+      "kind": "motor_terminal",
+      "position": [
+        -33,
+        11,
+        5
+      ],
+      "required": true
+    }
+  ],
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        45,
+        22.5,
+        18.8
+      ],
+      "position": [
+        4,
+        11.25,
+        0
+      ],
+      "color": "#f2c014"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        20,
+        22,
+        20
+      ],
+      "position": [
+        -26,
+        11.25,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        90
+      ],
+      "color": "#b8bcc1",
+      "metal": true
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        5.4,
+        37,
+        5.4
+      ],
+      "position": [
+        14,
+        11.25,
+        0
+      ],
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "color": "#eeeeea"
+    }
+  ],
+  "verification": "unverified",
+  "supply_current_ma": 150,
+  "references": [
+    "https://www.adafruit.com/product/3777"
+  ]
+}

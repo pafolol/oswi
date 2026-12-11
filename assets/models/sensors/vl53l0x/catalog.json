@@ -1,0 +1,229 @@
+{
+  "id": "vl53l0x",
+  "name": "VL53L0X time-of-flight breakout",
+  "manufacturer": "Generic",
+  "category": "distance_sensor",
+  "description": "Optical time-of-flight ranging carrier with shutdown and interrupt contacts.",
+  "dimensions_mm": [
+    20.0,
+    9.6,
+    13.0
+  ],
+  "pins": [
+    {
+      "name": "VIN",
+      "kind": "power_in",
+      "position": [
+        -6.35,
+        9.6,
+        -4.7
+      ]
+    },
+    {
+      "name": "GND",
+      "kind": "ground",
+      "position": [
+        -3.81,
+        9.6,
+        -4.7
+      ]
+    },
+    {
+      "name": "SCL",
+      "kind": "digital_in",
+      "position": [
+        -1.27,
+        9.6,
+        -4.7
+      ]
+    },
+    {
+      "name": "SDA",
+      "kind": "digital_io",
+      "position": [
+        1.27,
+        9.6,
+        -4.7
+      ]
+    },
+    {
+      "name": "GPIO1",
+      "kind": "digital_out",
+      "position": [
+        3.81,
+        9.6,
+        -4.7
+      ]
+    },
+    {
+      "name": "XSHUT",
+      "kind": "digital_in",
+      "position": [
+        6.35,
+        9.6,
+        -4.7
+      ]
+    }
+  ],
+  "verification": "unverified",
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        20,
+        1.5,
+        13
+      ],
+      "position": [
+        0,
+        0.75,
+        0
+      ],
+      "color": "#224968"
+    },
+    {
+      "shape": "box",
+      "size": [
+        4.42,
+        0.9,
+        2.39
+      ],
+      "position": [
+        -1.95,
+        2.25,
+        1.15
+      ],
+      "color": "#26282a"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        0.9,
+        0.05,
+        0.9
+      ],
+      "position": [
+        -3.03,
+        2.725,
+        1.15
+      ],
+      "color": "#302a36"
+    },
+    {
+      "shape": "cylinder",
+      "size": [
+        1.12,
+        0.05,
+        1.12
+      ],
+      "position": [
+        -0.99,
+        2.725,
+        1.15
+      ],
+      "color": "#302a36"
+    },
+    {
+      "shape": "box",
+      "size": [
+        15.17,
+        2.35,
+        2.47
+      ],
+      "position": [
+        0.0,
+        2.715,
+        -4.7
+      ],
+      "color": "#343638"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.622,
+        9.6,
+        0.622
+      ],
+      "position": [
+        -3.81,
+        4.8,
+        -4.7
+      ],
+      "color": "#ba9659"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.622,
+        9.6,
+        0.622
+      ],
+      "position": [
+        3.81,
+        4.8,
+        -4.7
+      ],
+      "color": "#ba9659"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.622,
+        9.6,
+        0.622
+      ],
+      "position": [
+        -1.27,
+        4.8,
+        -4.7
+      ],
+      "color": "#ba9659"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.622,
+        9.6,
+        0.622
+      ],
+      "position": [
+        1.27,
+        4.8,
+        -4.7
+      ],
+      "color": "#ba9659"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.622,
+        9.6,
+        0.622
+      ],
+      "position": [
+        -6.35,
+        4.8,
+        -4.7
+      ],
+      "color": "#ba9659"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.622,
+        9.6,
+        0.622
+      ],
+      "position": [
+        6.35,
+        4.8,
+        -4.7
+      ],
+      "color": "#ba9659"
+    }
+  ],
+  "protocols": [
+    "i2c"
+  ],
+  "i2c_address": 41
+}

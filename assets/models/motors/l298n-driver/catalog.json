@@ -1,0 +1,184 @@
+{
+  "id": "l298n-driver",
+  "name": "L298N dual H-bridge module",
+  "manufacturer": "Generic",
+  "category": "motor_driver",
+  "description": "Dual H-bridge module with onboard 5 V regulator, screw terminals and independent channel enables.",
+  "dimensions_mm": [
+    43,
+    26,
+    43
+  ],
+  "pins": [
+    {
+      "name": "VS",
+      "kind": "power_in",
+      "position": [
+        -12.5,
+        3.85,
+        19.6
+      ]
+    },
+    {
+      "name": "GND",
+      "kind": "ground",
+      "position": [
+        -7.42,
+        3.85,
+        19.6
+      ]
+    },
+    {
+      "name": "5V",
+      "kind": "power_out",
+      "position": [
+        -2.34,
+        3.85,
+        19.6
+      ]
+    },
+    {
+      "name": "OUT1",
+      "kind": "motor_out",
+      "position": [
+        -20.5,
+        3.85,
+        -1.2999999999999998
+      ]
+    },
+    {
+      "name": "OUT2",
+      "kind": "motor_out",
+      "position": [
+        -20.5,
+        3.85,
+        -6.38
+      ]
+    },
+    {
+      "name": "OUT3",
+      "kind": "motor_out",
+      "position": [
+        20.5,
+        3.85,
+        -1.2999999999999998
+      ]
+    },
+    {
+      "name": "OUT4",
+      "kind": "motor_out",
+      "position": [
+        20.5,
+        3.85,
+        -6.38
+      ]
+    },
+    {
+      "name": "ENA",
+      "kind": "digital_in",
+      "position": [
+        2.4,
+        9.33,
+        13.8
+      ]
+    },
+    {
+      "name": "ENA_5V",
+      "kind": "power_out",
+      "position": [
+        2.4,
+        9.33,
+        11.26
+      ],
+      "voltage": 5
+    },
+    {
+      "name": "IN1",
+      "kind": "digital_in",
+      "position": [
+        4.9399999999999995,
+        9.33,
+        13.8
+      ]
+    },
+    {
+      "name": "IN2",
+      "kind": "digital_in",
+      "position": [
+        7.48,
+        9.33,
+        13.8
+      ]
+    },
+    {
+      "name": "IN3",
+      "kind": "digital_in",
+      "position": [
+        10.02,
+        9.33,
+        13.8
+      ]
+    },
+    {
+      "name": "IN4",
+      "kind": "digital_in",
+      "position": [
+        12.56,
+        9.33,
+        13.8
+      ]
+    },
+    {
+      "name": "ENB",
+      "kind": "digital_in",
+      "position": [
+        15.1,
+        9.33,
+        13.8
+      ]
+    },
+    {
+      "name": "ENB_5V",
+      "kind": "power_out",
+      "position": [
+        15.1,
+        9.33,
+        11.26
+      ],
+      "voltage": 5
+    }
+  ],
+  "verification": "unverified",
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        43,
+        1.6,
+        43
+      ],
+      "position": [
+        0,
+        0.8,
+        0
+      ],
+      "color": "#ae242e",
+      "metal": false
+    },
+    {
+      "shape": "box",
+      "size": [
+        23,
+        22.8,
+        8
+      ],
+      "position": [
+        0,
+        14.6,
+        -13.3
+      ],
+      "color": "#292a2d",
+      "metal": true
+    }
+  ]
+}

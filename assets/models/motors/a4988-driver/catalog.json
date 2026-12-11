@@ -1,0 +1,191 @@
+{
+  "id": "a4988-driver",
+  "name": "A4988 stepper driver carrier",
+  "manufacturer": "Generic",
+  "category": "motor_driver",
+  "description": "Adjustable bipolar microstepping driver on a two-row StepStick-format carrier.",
+  "dimensions_mm": [
+    20.32,
+    12.35,
+    15.24
+  ],
+  "pins": [
+    {
+      "name": "VMOT",
+      "kind": "power_in",
+      "position": [
+        -8.89,
+        0,
+        -6.35
+      ]
+    },
+    {
+      "name": "GND_M",
+      "kind": "ground",
+      "position": [
+        -6.35,
+        0,
+        -6.35
+      ]
+    },
+    {
+      "name": "2B",
+      "kind": "motor_out",
+      "position": [
+        -3.81,
+        0,
+        -6.35
+      ]
+    },
+    {
+      "name": "2A",
+      "kind": "motor_out",
+      "position": [
+        -1.27,
+        0,
+        -6.35
+      ]
+    },
+    {
+      "name": "1A",
+      "kind": "motor_out",
+      "position": [
+        1.27,
+        0,
+        -6.35
+      ]
+    },
+    {
+      "name": "1B",
+      "kind": "motor_out",
+      "position": [
+        3.81,
+        0,
+        -6.35
+      ]
+    },
+    {
+      "name": "VDD",
+      "kind": "power_in",
+      "position": [
+        6.35,
+        0,
+        -6.35
+      ]
+    },
+    {
+      "name": "GND",
+      "kind": "ground",
+      "position": [
+        8.89,
+        0,
+        -6.35
+      ]
+    },
+    {
+      "name": "EN",
+      "kind": "digital_in",
+      "position": [
+        -8.89,
+        0,
+        6.35
+      ]
+    },
+    {
+      "name": "MS1",
+      "kind": "digital_in",
+      "position": [
+        -6.35,
+        0,
+        6.35
+      ]
+    },
+    {
+      "name": "MS2",
+      "kind": "digital_in",
+      "position": [
+        -3.81,
+        0,
+        6.35
+      ]
+    },
+    {
+      "name": "MS3",
+      "kind": "digital_in",
+      "position": [
+        -1.27,
+        0,
+        6.35
+      ]
+    },
+    {
+      "name": "RST",
+      "kind": "digital_in",
+      "position": [
+        1.27,
+        0,
+        6.35
+      ]
+    },
+    {
+      "name": "SLP",
+      "kind": "digital_in",
+      "position": [
+        3.81,
+        0,
+        6.35
+      ]
+    },
+    {
+      "name": "STEP",
+      "kind": "digital_in",
+      "position": [
+        6.35,
+        0,
+        6.35
+      ]
+    },
+    {
+      "name": "DIR",
+      "kind": "digital_in",
+      "position": [
+        8.89,
+        0,
+        6.35
+      ]
+    }
+  ],
+  "verification": "unverified",
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        20.32,
+        1.6,
+        15.24
+      ],
+      "position": [
+        0,
+        8.2,
+        0
+      ],
+      "color": "#266751",
+      "metal": false
+    },
+    {
+      "shape": "box",
+      "size": [
+        5,
+        1,
+        5
+      ],
+      "position": [
+        0.1,
+        9.5,
+        0
+      ],
+      "color": "#222426",
+      "metal": false
+    }
+  ]
+}

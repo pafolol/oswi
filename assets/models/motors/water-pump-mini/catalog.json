@@ -1,0 +1,65 @@
+{
+  "id": "water-pump-mini",
+  "name": "Mini submersible DC water pump",
+  "manufacturer": "Generic",
+  "category": "motor",
+  "description": "Two-wire low-voltage centrifugal pump with axial inlet and radial hose outlet.",
+  "dimensions_mm": [
+    46,
+    32,
+    23
+  ],
+  "pins": [
+    {
+      "name": "V+",
+      "kind": "power_in",
+      "position": [
+        -23,
+        11.700000000000001,
+        1.5
+      ]
+    },
+    {
+      "name": "GND",
+      "kind": "ground",
+      "position": [
+        -23,
+        11.700000000000001,
+        -1.5
+      ]
+    }
+  ],
+  "verification": "unverified",
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        25,
+        19,
+        19
+      ],
+      "position": [
+        -5,
+        12,
+        0
+      ],
+      "color": "#ecebe1",
+      "metal": false
+    },
+    {
+      "shape": "box",
+      "size": [
+        9,
+        23,
+        23
+      ],
+      "position": [
+        10,
+        12,
+        0
+      ],
+      "color": "#51a4c1",
+      "metal": false
+    }
+  ]
+}

@@ -1,0 +1,274 @@
+{
+  "id": "rfid-rc522",
+  "name": "MFRC522 RFID reader module",
+  "manufacturer": "Generic",
+  "category": "rfid_reader",
+  "description": "13.56 MHz reader board with a printed loop antenna and an eight-contact host header configured for SPI.",
+  "dimensions_mm": [
+    60.0,
+    9.7,
+    40.0
+  ],
+  "pins": [
+    {
+      "name": "SDA",
+      "kind": "digital_in",
+      "position": [
+        -27.8,
+        9.7,
+        8.89
+      ]
+    },
+    {
+      "name": "SCK",
+      "kind": "digital_in",
+      "position": [
+        -27.8,
+        9.7,
+        6.35
+      ]
+    },
+    {
+      "name": "MOSI",
+      "kind": "digital_in",
+      "position": [
+        -27.8,
+        9.7,
+        3.81
+      ]
+    },
+    {
+      "name": "MISO",
+      "kind": "digital_out",
+      "position": [
+        -27.8,
+        9.7,
+        1.27
+      ]
+    },
+    {
+      "name": "IRQ",
+      "kind": "digital_out",
+      "position": [
+        -27.8,
+        9.7,
+        -1.27
+      ]
+    },
+    {
+      "name": "GND",
+      "kind": "ground",
+      "position": [
+        -27.8,
+        9.7,
+        -3.81
+      ]
+    },
+    {
+      "name": "RST",
+      "kind": "digital_in",
+      "position": [
+        -27.8,
+        9.7,
+        -6.35
+      ]
+    },
+    {
+      "name": "3.3V",
+      "kind": "power_in",
+      "position": [
+        -27.8,
+        9.7,
+        -8.89
+      ]
+    }
+  ],
+  "verification": "unverified",
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        60,
+        1.6,
+        40
+      ],
+      "position": [
+        0,
+        0.8,
+        0
+      ],
+      "color": "#195595"
+    },
+    {
+      "shape": "box",
+      "size": [
+        5.0,
+        0.87,
+        5.0
+      ],
+      "position": [
+        -15.45,
+        2.155,
+        -1.0
+      ],
+      "color": "#26282a"
+    },
+    {
+      "shape": "box",
+      "size": [
+        3.639,
+        0.0,
+        0.644
+      ],
+      "position": [
+        -15.432,
+        2.605,
+        -1.038
+      ],
+      "color": "#26282a"
+    },
+    {
+      "shape": "box",
+      "size": [
+        7.56,
+        1.24,
+        3.23
+      ],
+      "position": [
+        -14.7,
+        2.54,
+        7.5
+      ],
+      "color": "#aab0b6"
+    },
+    {
+      "shape": "box",
+      "size": [
+        2.47,
+        2.35,
+        20.25
+      ],
+      "position": [
+        -27.8,
+        2.815,
+        -0.0
+      ],
+      "color": "#343638"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.622,
+        9.7,
+        0.622
+      ],
+      "position": [
+        -27.8,
+        4.85,
+        -8.89
+      ],
+      "color": "#ba9659"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.622,
+        9.7,
+        0.622
+      ],
+      "position": [
+        -27.8,
+        4.85,
+        -3.81
+      ],
+      "color": "#ba9659"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.622,
+        9.7,
+        0.622
+      ],
+      "position": [
+        -27.8,
+        4.85,
+        -1.27
+      ],
+      "color": "#ba9659"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.622,
+        9.7,
+        0.622
+      ],
+      "position": [
+        -27.8,
+        4.85,
+        1.27
+      ],
+      "color": "#ba9659"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.622,
+        9.7,
+        0.622
+      ],
+      "position": [
+        -27.8,
+        4.85,
+        3.81
+      ],
+      "color": "#ba9659"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.622,
+        9.7,
+        0.622
+      ],
+      "position": [
+        -27.8,
+        4.85,
+        -6.35
+      ],
+      "color": "#ba9659"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.622,
+        9.7,
+        0.622
+      ],
+      "position": [
+        -27.8,
+        4.85,
+        6.35
+      ],
+      "color": "#ba9659"
+    },
+    {
+      "shape": "box",
+      "size": [
+        0.622,
+        9.7,
+        0.622
+      ],
+      "position": [
+        -27.8,
+        4.85,
+        8.89
+      ],
+      "color": "#ba9659"
+    }
+  ],
+  "protocols": [
+    "spi"
+  ]
+}

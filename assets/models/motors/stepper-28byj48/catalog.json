@@ -1,0 +1,93 @@
+{
+  "id": "stepper-28byj48",
+  "name": "28BYJ-48 geared stepper",
+  "manufacturer": "Generic",
+  "category": "motor",
+  "description": "Five-wire unipolar geared stepper, 5 V winding variant, with an offset double-flat output.",
+  "dimensions_mm": [
+    42,
+    29,
+    36
+  ],
+  "pins": [
+    {
+      "name": "IN1",
+      "kind": "motor_terminal",
+      "position": [
+        -2.92,
+        4.25,
+        18
+      ]
+    },
+    {
+      "name": "IN2",
+      "kind": "motor_terminal",
+      "position": [
+        -1.35,
+        4.25,
+        18
+      ]
+    },
+    {
+      "name": "IN3",
+      "kind": "motor_terminal",
+      "position": [
+        0.22,
+        4.25,
+        18
+      ]
+    },
+    {
+      "name": "IN4",
+      "kind": "motor_terminal",
+      "position": [
+        1.79,
+        4.25,
+        18
+      ]
+    },
+    {
+      "name": "COM",
+      "kind": "power_in",
+      "position": [
+        3.3600000000000003,
+        4.25,
+        18
+      ],
+      "voltage": 5
+    }
+  ],
+  "verification": "unverified",
+  "geometry": [
+    {
+      "shape": "cylinder",
+      "size": [
+        28,
+        19,
+        28
+      ],
+      "position": [
+        0,
+        9.5,
+        -4
+      ],
+      "color": "#b6bac1",
+      "metal": true
+    },
+    {
+      "shape": "box",
+      "size": [
+        14,
+        14,
+        7
+      ],
+      "position": [
+        0,
+        8,
+        10.5
+      ],
+      "color": "#326fc2",
+      "metal": false
+    }
+  ]
+}

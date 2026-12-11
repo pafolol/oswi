@@ -1,0 +1,114 @@
+{
+  "id": "soil-moisture",
+  "name": "Capacitive soil moisture sensor v1.2",
+  "manufacturer": "Generic",
+  "category": "moisture_sensor",
+  "description": "Coated capacitive probe with a three-contact analog output connector.",
+  "dimensions_mm": [
+    98.8,
+    7.02,
+    22.8
+  ],
+  "pins": [
+    {
+      "name": "GND",
+      "kind": "ground",
+      "position": [
+        -43.75,
+        4.57,
+        2
+      ]
+    },
+    {
+      "name": "VCC",
+      "kind": "power_in",
+      "position": [
+        -43.75,
+        4.57,
+        0
+      ]
+    },
+    {
+      "name": "AO",
+      "kind": "passive",
+      "position": [
+        -43.75,
+        4.57,
+        -2
+      ]
+    }
+  ],
+  "verification": "unverified",
+  "geometry": [
+    {
+      "shape": "box",
+      "size": [
+        98.8,
+        1.65,
+        22.8
+      ],
+      "position": [
+        0,
+        0.825,
+        0
+      ],
+      "color": "#222b29"
+    },
+    {
+      "shape": "box",
+      "size": [
+        5.2,
+        0.62,
+        7.75
+      ],
+      "position": [
+        -41.55,
+        6.71,
+        -0.0
+      ],
+      "color": "#e8e5de"
+    },
+    {
+      "shape": "box",
+      "size": [
+        6.4,
+        0.9,
+        8.1
+      ],
+      "position": [
+        -42.1,
+        2.1,
+        -0.0
+      ],
+      "color": "#e8e5de"
+    },
+    {
+      "shape": "box",
+      "size": [
+        3.95,
+        0.87,
+        5.04
+      ],
+      "position": [
+        -31.2,
+        2.205,
+        0.45
+      ],
+      "color": "#282a29"
+    },
+    {
+      "shape": "box",
+      "size": [
+        2.965,
+        0.0,
+        0.644
+      ],
+      "position": [
+        -31.221,
+        2.655,
+        0.412
+      ],
+      "color": "#282a29"
+    }
+  ]
+}
