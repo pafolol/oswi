@@ -75,6 +75,24 @@ function Form({ initial }: { initial: Workshop }) {
           ))}
         </fieldset>
       )}
+      {bed && (
+        <fieldset className="mt-3 flex flex-wrap items-center gap-2">
+          <legend className="mb-1 text-muted">Tu impresora (vacío = valor por defecto sin verificar: 0.4, 0.2 y 0)</legend>
+          {([["nozzle_mm", "Boquilla mm"], ["clearance_mm", "Holgura mm"], ["shrink_percent", "Contracción %"]] as const).map(([key, label]) => (
+            <label key={key} className="flex items-center gap-1.5">
+              <span className="text-[12.5px] text-muted">{label}</span>
+              <input
+                type="number"
+                step={0.05}
+                min={0}
+                value={draft.printer?.[key] ?? ""}
+                onChange={(e) => setDraft({ ...draft, printer: { nozzle_mm: null, clearance_mm: null, shrink_percent: null, ...draft.printer, [key]: e.target.value === "" ? null : Number(e.target.value) } })}
+                className="h-8 w-20 rounded-lg bg-active px-2 tabular-nums"
+              />
+            </label>
+          ))}
+        </fieldset>
+      )}
       <div className="mt-4 flex justify-end">
         <Button variant="primary" disabled={busy || (bed?.some((v) => v < 20 || v >= 2000) ?? false)} onClick={() => void save()}>
           Guardar mis herramientas

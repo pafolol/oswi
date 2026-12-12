@@ -3,7 +3,7 @@ use crate::checks::bounds;
 use crate::fasteners::{self, Box3, Fastener};
 use crate::layout::CutItem;
 use crate::{HardwareNeed, made_parts};
-use oswi_catalog::{Family, Catalog, FastenerKind, Form};
+use oswi_catalog::{Family, Catalog, FastenerKind, Form, Process};
 use oswi_core::graph::Part;
 use oswi_core::ProductGraph;
 use serde::Serialize;
@@ -281,7 +281,7 @@ pub fn steps(
         return Vec::new();
     }
     let all: Vec<String> = made.iter().map(|(p, _)| p.id.clone()).collect();
-    let is_printed = |id: &str| made.iter().any(|(p, m)| p.id == id && m.form == Form::Filament);
+    let is_printed = |id: &str| made.iter().any(|(p, m)| p.id == id && m.has_process(Process::FdmPrint));
     let family = |id: &str| made.iter().find(|(p, _)| p.id == id).map(|(_, m)| m.family);
     let wood: Vec<String> = all.iter().filter(|id| !is_printed(id) && family(id) == Some(Family::Wood)).cloned().collect();
     let sewn_only = made.iter().all(|(_, m)| m.family == Family::Textile);
@@ -388,13 +388,27 @@ pub fn steps(
         };
         sawn.push(Sawn { cut, family: material.family, size, details, tools: used, safety, done });
     }
+    // Laser: flat parts of a laser-cuttable material have a DXF outline; offered inside the saw cut step.
+    let laser_hint = |parts: &[String]| -> Option<String> {
+        let files: Vec<String> = made
+            .iter()
+            .filter(|(p, m)| {
+                parts.contains(&p.id)
+                    && m.has_process(Process::Laser)
+                    && p.solid.as_ref().zip(p.resolved.as_ref()).is_some_and(|(solid, r)| crate::cad::is_flat(m.form, solid.shape, r.size))
+            })
+            .map(|(p, _)| format!("{}-{}.dxf", p.id, crate::cad::slug(&p.name)))
+            .collect();
+        (!files.is_empty()).then(|| format!("¿Tienes cortadora láser, o un taller que la preste? Corta con ella estos contornos en vez de serrar: {}. Prueba velocidad y potencia en un recorte del mismo material antes (no hay valores universales) y no la dejes sin vigilar.", files.join(", ")))
+    };
     // Cuts in the same material are one job at the same bench, so they share a step.
     while !sawn.is_empty() {
         let family = sawn[0].family;
         let (mut group, rest): (Vec<Sawn>, Vec<Sawn>) = sawn.into_iter().partition(|s| s.family == family);
         sawn = rest;
         if group.len() == 1 {
-            let one = group.remove(0);
+            let mut one = group.remove(0);
+            one.details.extend(laser_hint(&one.cut.parts));
             let title = format!("Corta la pieza {}: {}", one.cut.label, one.cut.name);
             push("cut", title, one.details, tools(one.tools), &one.cut.parts, &one.cut.parts, Some(one.safety), one.done);
             continue;
@@ -411,6 +425,7 @@ pub fn steps(
             Family::Plastic => Some("Deja puesta la película protectora y corta despacio para que no se agriete.".into()),
         });
         let parts: Vec<String> = group.iter().flat_map(|s| s.cut.parts.clone()).collect();
+        details.extend(laser_hint(&parts));
         let what = match family {
             Family::Wood => "de madera",
             Family::Metal => "de metal",
@@ -423,7 +438,7 @@ pub fn steps(
     }
 
     for (part, material) in &made {
-        if material.family == Family::Textile && material.form == Form::Sheet {
+        if material.has_process(Process::Sew) && material.form == Form::Sheet {
             push(
                 "sew",
                 format!("Haz el dobladillo de {}", part.name),
@@ -440,7 +455,7 @@ pub fn steps(
         }
     }
 
-    let printed: Vec<(&Part, &oswi_catalog::Material)> = made.iter().filter(|(_, m)| m.form == Form::Filament).map(|(p, m)| (*p, *m)).collect();
+    let printed: Vec<(&Part, &oswi_catalog::Material)> = made.iter().filter(|(_, m)| m.has_process(Process::FdmPrint)).map(|(p, m)| (*p, *m)).collect();
     if !printed.is_empty() {
         let size = |part: &Part| part.resolved.as_ref().map_or([0.0; 3], |r| r.size);
         let measures = |part: &Part| format!("{} × {} × {} mm", mm(size(part)[0]), mm(size(part)[1]), mm(size(part)[2]));
@@ -450,6 +465,7 @@ pub fn steps(
         };
         let mut details: Vec<String> = printed.iter().map(|(part, material)| format!("{}: {}, en {}.", part.name, measures(part), lower_first(&material.name))).collect();
         details.push("Abre el archivo STL de cada pieza en tu software de laminado (slicer). La cama de tu impresora debe ser al menos del tamaño de la pieza más grande.".into());
+        details.push("Los archivos STL y 3MF ya salen con la orientación de impresión que menos soportes necesita (está en los avisos del proyecto). Los agujeros que reciben un eje, rodamiento o tornillo ya llevan la holgura de tu perfil de impresora, y la pieza se escala por la contracción del material si la indicaste.".into());
         details.push("¿No tienes impresora? Manda los STL a un servicio de impresión o a un taller maker.".into());
         let parts: Vec<String> = printed.iter().map(|(p, _)| p.id.clone()).collect();
         push(
@@ -466,7 +482,7 @@ pub fn steps(
 
     let mut drilled: Vec<(String, Vec<Fastener>, Vec<Mark>)> = Vec::new();
     for (part, material) in &made {
-        if material.form == Form::Filament || material.family == Family::Textile {
+        if material.has_process(Process::FdmPrint) || material.has_process(Process::Sew) {
             continue;
         }
         let mut lines = hole_lines(part);
