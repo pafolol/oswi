@@ -433,7 +433,7 @@ export interface BuildStep {
 
 const still: never[] = [];
 
-export default function Viewport({ step, hole = 1, onHole }: { step?: BuildStep; hole?: number; onHole?: (n: number) => void }) {
+export default function Viewport({ step, hole = 1, onHole, inside = false }: { step?: BuildStep; hole?: number; onHole?: (n: number) => void; inside?: boolean }) {
   const parts = useStore((s) => s.snapshot?.graph.parts);
   const wires = useStore((s) => s.snapshot?.graph.wires);
   const motions = useStore((s) => s.snapshot?.graph.motions) ?? still;
@@ -442,7 +442,7 @@ export default function Viewport({ step, hole = 1, onHole }: { step?: BuildStep;
   const selected = useStore((s) => s.selectedPart);
   const theme = useStore((s) => s.theme);
   const effects = useStore((s) => s.effects);
-  const [xray, setXray] = useState(false);
+  const [xray, setXray] = useState(inside);
   const [playing, setPlaying] = useState(false);
   const [exploded, setExploded] = useState(false);
   const [showWires, setShowWires] = useState(true);

@@ -1,6 +1,7 @@
-import { Box, FileSpreadsheet, FileText, FolderOpen, Layers, PenTool, RefreshCw } from "lucide-react";
+import { Box, Eye, FileSpreadsheet, FileText, FolderOpen, Layers, PenTool, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { BookletButton } from "../components/BookletButton";
+import { FilePreview, previewable } from "../components/FilePreview";
 import { PresentationButton } from "../components/PresentationButton";
 import { Button, Empty } from "../components/ui";
 import { useStore } from "../lib/store";
@@ -27,6 +28,7 @@ export default function Files() {
   const made = useStore((s) => s.snapshot!.fabrication !== null);
   const running = useStore((s) => s.snapshot!.running);
   const [busy, setBusy] = useState(false);
+  const [shown, setShown] = useState<string | null>(null);
 
   const generate = async () => {
     setBusy(true);
@@ -79,14 +81,20 @@ export default function Files() {
         {files?.files.map((f) => {
           const kind = about[f.kind] ?? about.guide;
           return (
-            <li key={f.path} className={`flex items-center gap-3 rounded-2xl bg-raised p-3 shadow-float ${files.outdated ? "opacity-60" : ""}`}>
+            <li key={f.path} className={`flex flex-wrap items-center gap-3 rounded-2xl bg-raised p-3 shadow-float ${shown === f.path ? "col-span-full" : ""} ${files.outdated ? "opacity-60" : ""}`}>
               <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-active">
                 <kind.icon size={18} />
               </span>
-              <span className="min-w-0">
+              <span className="min-w-0 flex-1">
                 <span className="selectable block truncate font-semibold">{f.path}</span>
                 <span className="block truncate text-[12.5px] text-muted">{kind.label}</span>
               </span>
+              {previewable(f.kind) && (
+                <button type="button" aria-pressed={shown === f.path} aria-label={`Ver ${f.path}`} title="Ver en 3D" onClick={() => setShown(shown === f.path ? null : f.path)} className={`grid size-8 shrink-0 place-items-center rounded-full ${shown === f.path ? "bg-accent text-accent-ink" : "bg-active text-muted hover:text-ink"}`}>
+                  <Eye size={15} />
+                </button>
+              )}
+              {shown === f.path && <FilePreview source={{ project: projectId, path: f.path }} className="h-64 w-full" />}
             </li>
           );
         })}
