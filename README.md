@@ -1,26 +1,26 @@
 # OSWI
 
-Describe something you want to build in one sentence. A team of ten AI agents designs it — circuit, firmware, enclosure or furniture, shopping list — checks its own work, and teaches you to assemble it step by step.
+Describe en una frase algo que quieras construir. Un equipo de diez agentes de IA lo diseña — circuito, firmware, carcasa o mueble, lista de compras —, revisa su propio trabajo y te enseña a armarlo paso a paso.
 
-- **Desktop app** (macOS, Tauri + React): `apps/desktop`. Setup and run: [docs/SETUP.md](docs/SETUP.md).
-- **iPhone app** (scan a project's QR, see it in AR, magic loupe): `apps/ios`.
-- **Share service and community gallery**: `apps/share`.
-- **Deska panel** (OSWI inside Deska, with actions other agents can call): `apps/deska-panel`.
-- **Pitch video**: [apps/pitch/out/oswi-pitch.mp4](apps/pitch/out/oswi-pitch.mp4).
+- **App de escritorio** (macOS, Tauri + React): `apps/desktop`. Instalación y ejecución: [docs/SETUP.md](docs/SETUP.md).
+- **App de iPhone** (escanea el QR de un proyecto, míralo en AR, lupa mágica): `apps/ios`.
+- **Servicio para compartir y galería de la comunidad**: `apps/share`.
+- **Panel de Deska** (OSWI dentro de Deska, con acciones que otros agentes pueden llamar): `apps/deska-panel`.
+- **Video del pitch**: [apps/pitch/out/oswi-pitch.mp4](apps/pitch/out/oswi-pitch.mp4).
 
-How it works: [ARCHITECTURE.md](ARCHITECTURE.md). What is built: [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md).
+Cómo funciona: [ARCHITECTURE.md](ARCHITECTURE.md). Qué está construido: [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md).
 
-## OSWI inside Deska
+## OSWI dentro de Deska
 
-OSWI runs as a community panel in [Deska](https://deska.dev). The agents working in Deska become the design team: they search OSWI's parts catalog, add and wire parts, write the firmware, add the build steps and run OSWI's design checks, while the panel shows the design live on your canvas.
+OSWI funciona como panel de la comunidad en [Deska](https://deska.dev). Los agentes que trabajan en Deska se vuelven el equipo de diseño: buscan en el catálogo de piezas de OSWI, agregan y conectan piezas, escriben el firmware, agregan los pasos de armado y corren las revisiones de diseño de OSWI, mientras el panel muestra el diseño en vivo en tu canvas.
 
-Install it:
+Para instalarlo:
 
-1. Clone this repository.
-2. In Deska open **Marketplace → Yours → My panels → Create a panel → Load a folder** and pick `apps/deska-panel`.
-3. Allow its agent access (MCP) when Deska asks.
-4. Ask any agent in Deska:
+1. Clona este repositorio.
+2. En Deska abre **Marketplace → Yours → My panels → Create a panel → Load a folder** y elige `apps/deska-panel`.
+3. Permite su acceso de agente (MCP) cuando Deska lo pida.
+4. Pídele a cualquier agente en Deska:
 
-   > Call panels_connected and use the OSWI panel to design a desk weather station under 30 USD: search the catalog, add the parts, wire them, write the firmware, add the build steps and run its design check until it is clean.
+   > Llama a panels_connected y usa el panel OSWI para diseñar una estación meteorológica de escritorio por menos de 30 USD: busca en el catálogo, agrega las piezas, conéctalas, escribe el firmware, agrega los pasos de armado y corre su revisión de diseño hasta que salga limpia.
 
-The panel needs no server and no network: the catalog and photos ship in the folder. Actions, limits and how to submit it to the Marketplace: [apps/deska-panel/README.md](apps/deska-panel/README.md).
+El panel no necesita servidor ni red: el catálogo y las fotos vienen en la carpeta. Acciones, límites y cómo enviarlo al Marketplace: [apps/deska-panel/README.md](apps/deska-panel/README.md).
