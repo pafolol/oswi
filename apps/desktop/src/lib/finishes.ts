@@ -41,6 +41,12 @@ export function finishOfMaterial(id: string): Finish | null {
   return null;
 }
 
+/** The look of a made part: its material's own finish, or, when the user chose a colour for a printed or wooden
+ * material that only has a catalog texture, a plain finish that shows that colour instead of the texture. */
+export function finishOfSolid(material: string, chosenColor?: string): Finish | null {
+  return finishOfMaterial(material) ?? (chosenColor ? (/^filament|acrylic/.test(material) ? "plastic" : "wood") : null);
+}
+
 function hash(x: number, y: number) {
   const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
   return n - Math.floor(n);

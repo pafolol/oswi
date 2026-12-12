@@ -110,6 +110,36 @@ fn loose_groups(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
         .collect()
 }
 
+/// Names that usually belong to something curved. Matched as whole words (or the stem for `curv`), so `casa` or `masa` never match.
+const CURVED_WORDS: [&str; 14] =
+    ["strap", "straps", "tirante", "tirantes", "asa", "asas", "handle", "gancho", "ganchos", "hook", "hooks", "correa", "correas", "manija"];
+
+/// A part named like a strap, handle or hook but modelled as a plain box: a hint, never an error,
+/// because a flat strap or a straight bar is sometimes exactly right.
+fn straight_curved_things(graph: &ProductGraph) -> Option<Finding> {
+    let lowered = |name: &str| name.to_lowercase();
+    let suspects: Vec<&Part> = graph
+        .parts
+        .iter()
+        .filter(|p| p.solid.as_ref().is_some_and(|s| s.shape == SolidShape::Box))
+        .filter(|p| {
+            let name = lowered(&p.name);
+            name.contains("curv") || name.split(|c: char| !c.is_alphanumeric()).any(|w| CURVED_WORDS.contains(&w))
+        })
+        .collect();
+    if suspects.is_empty() {
+        return None;
+    }
+    let names: Vec<&str> = suspects.iter().map(|p| p.name.as_str()).collect();
+    Some(finding(
+        "curved_part_as_box",
+        Severity::Info,
+        format!("{} se modela como caja recta, pero por su nombre podría ser algo curvo.", names.join(", ")),
+        "Si en la realidad se curva (un tirante sobre el hombro, un asa, un gancho), modélala con la forma sweep y una trayectoria; si de verdad es recta y plana, ignora este aviso.",
+        suspects.iter().map(|p| p.id.clone()).collect(),
+    ))
+}
+
 pub fn check(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
     let made: Vec<_> = made_parts(graph, catalog).collect();
     let mut out = Vec::new();
@@ -227,6 +257,7 @@ pub fn check(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
             Vec::new(),
         ));
     }
+    out.extend(straight_curved_things(graph));
     out.sort_by_key(|f| f.severity);
     out.extend(crate::fasteners::layout(graph, catalog).findings);
     out.extend(through_walls(graph, catalog));

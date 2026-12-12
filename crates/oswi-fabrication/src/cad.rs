@@ -138,7 +138,7 @@ pub fn job_parts(graph: &ProductGraph, catalog: &Catalog) -> Vec<Value> {
             Some(json!({
                 "id": part.id,
                 "name": part.name,
-                "color": material.color,
+                "color": solid.color.as_deref().unwrap_or(&material.color),
                 "material_name": material.name,
                 "textile": textile,
                 "fabric": textile.then(|| material.id.clone()),
