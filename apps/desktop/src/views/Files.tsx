@@ -10,6 +10,12 @@ const about: Record<string, { label: string; icon: typeof Box }> = {
   "3mf": { label: "Pieza lista para el laminador de una impresora 3D, en milímetros", icon: Layers },
   dxf: { label: "Contorno plano para una fresadora CNC o cortadora láser", icon: PenTool },
   svg: { label: "Cómo se acomodan las piezas en cada plancha", icon: PenTool },
+  plate_3mf: { label: "Plancha lista para el laminador, con las piezas ya colocadas", icon: Layers },
+  pattern_dxf: { label: "Contorno de una pieza de tela, con línea de corte y de costura", icon: PenTool },
+  pattern_nest_dxf: { label: "Patrón de tela acomodado sobre su ancho, para cortadora o plotter", icon: PenTool },
+  pattern_nest_svg: { label: "Dibujo del patrón de tela acomodado, a escala real", icon: PenTool },
+  pattern_pdf: { label: "Patrón de tela a escala 1:1 para imprimir en hojas A4", icon: FileText },
+  glb: { label: "Malla de una pieza para visores 3D", icon: Box },
   csv: { label: "Hoja de cálculo", icon: FileSpreadsheet },
   guide: { label: "Instrucciones paso a paso", icon: FileText },
 };

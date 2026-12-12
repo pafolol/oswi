@@ -360,6 +360,89 @@ def rotate_pair(cut, sewn):
     return affinity.translate(cut, -minx, -miny), affinity.translate(sewn, -minx, -miny)
 
 
+A4_MM = (210.0, 297.0)
+TILE_MARGIN_MM = 10.0
+TILE_OVERLAP_MM = 10.0
+TEST_SQUARE_MM = 100.0
+
+
+def write_tiled_pdf(path, width, length, shapes):
+    """The nest at 1:1 on A4 pages. Every page shows a window of the fabric with its cut line (solid) and sewing
+    line (dashed), corner registration crosses, its column and row, and the first page also a 10 cm test square."""
+    from reportlab.pdfgen import canvas
+    from reportlab.lib.units import mm
+    pw, ph = A4_MM
+    inner_w, inner_h = pw - 2 * TILE_MARGIN_MM, ph - 2 * TILE_MARGIN_MM
+    step_x, step_y = inner_w - TILE_OVERLAP_MM, inner_h - TILE_OVERLAP_MM
+    cols = max(1, math.ceil(max(width - TILE_OVERLAP_MM, 1) / step_x))
+    rows = max(1, math.ceil(max(length - TILE_OVERLAP_MM, 1) / step_y))
+    pdf = canvas.Canvas(str(path), pagesize=(pw * mm, ph * mm))
+    pdf.setTitle("Patrón a escala 1:1")
+
+    def outline(poly, dash):
+        pdf.setDash(*dash) if dash else pdf.setDash()
+        for ring in [poly.exterior, *poly.interiors]:
+            pts = list(ring.coords)
+            path_ = pdf.beginPath()
+            path_.moveTo(pts[0][0], pts[0][1])
+            for x, y in pts[1:]:
+                path_.lineTo(x, y)
+            path_.close()
+            pdf.drawPath(path_, stroke=1, fill=0)
+
+    pdf.setFont("Helvetica-Bold", 14)
+    pdf.drawString(TILE_MARGIN_MM * mm, (ph - 20) * mm, "Hoja de prueba")
+    pdf.setFont("Helvetica", 10)
+    for i, line in enumerate((
+        f"Imprime esta hoja al 100 %, sin ajustar a la página, y mide el cuadrado: debe medir {TEST_SQUARE_MM / 10:g} cm por lado.",
+        "Si mide otra cosa, la impresora escaló el PDF: corrige la escala antes de imprimir las demás hojas.",
+        f"Siguen {rows * cols} hojas ({cols} columnas por {rows} filas). Se traslapan {TILE_OVERLAP_MM:g} mm; une las cruces de las esquinas.",
+        "Línea continua: corte, con margen de costura. Línea punteada: costura.",
+    )):
+        pdf.drawString(TILE_MARGIN_MM * mm, (ph - 30 - 6 * i) * mm, line)
+    pdf.setLineWidth(0.4)
+    pdf.rect(TILE_MARGIN_MM * mm, (ph - 50 - TEST_SQUARE_MM) * mm, TEST_SQUARE_MM * mm, TEST_SQUARE_MM * mm, stroke=1, fill=0)
+    pdf.showPage()
+    for row in range(rows):
+        for col in range(cols):
+            ox, oy = col * step_x, row * step_y
+            pdf.saveState()
+            pdf.setLineWidth(0.4)
+            pdf.setFont("Helvetica", 7)
+            pdf.drawString(TILE_MARGIN_MM * mm, (ph - 6) * mm, f"Hoja {row * cols + col + 1} de {rows * cols}   columna {col + 1} de {cols}, fila {row + 1} de {rows}   Imprime al 100 %, sin ajustar a la página")
+            # Registration crosses on the four corners of the printable window, to glue neighbours edge to edge.
+            for cx, cy in ((TILE_MARGIN_MM, TILE_MARGIN_MM), (pw - TILE_MARGIN_MM, TILE_MARGIN_MM), (TILE_MARGIN_MM, ph - TILE_MARGIN_MM), (pw - TILE_MARGIN_MM, ph - TILE_MARGIN_MM)):
+                pdf.line((cx - 4) * mm, cy * mm, (cx + 4) * mm, cy * mm)
+                pdf.line(cx * mm, (cy - 4) * mm, cx * mm, (cy + 4) * mm)
+            pdf.rect(TILE_MARGIN_MM * mm, TILE_MARGIN_MM * mm, inner_w * mm, inner_h * mm, stroke=0, fill=0)
+            clip = pdf.beginPath()
+            clip.rect(TILE_MARGIN_MM * mm, TILE_MARGIN_MM * mm, inner_w * mm, inner_h * mm)
+            pdf.clipPath(clip, stroke=0, fill=0)
+            pdf.translate(TILE_MARGIN_MM * mm, (TILE_MARGIN_MM + inner_h) * mm)
+            pdf.scale(mm, -mm)
+            pdf.translate(-ox, -oy)
+            pdf.setLineWidth(0.3)
+            for cut, sewn, label in shapes:
+                pdf.setStrokeColorRGB(0.75, 0, 0)
+                outline(cut, None)
+                pdf.setStrokeColorRGB(0, 0.4, 0.8)
+                outline(sewn, (4, 3))
+            pdf.setStrokeColorRGB(0, 0, 0)
+            pdf.setDash()
+            pdf.restoreState()
+            # Piece labels, drawn upright in page space.
+            pdf.saveState()
+            pdf.setFont("Helvetica", 8)
+            for cut, sewn, label in shapes:
+                lx, ly = cut.centroid.x - ox, cut.centroid.y - oy
+                if 0 <= lx <= inner_w and 0 <= ly <= inner_h:
+                    pdf.drawCentredString((TILE_MARGIN_MM + lx) * mm, (ph - TILE_MARGIN_MM - ly) * mm, label)
+            pdf.restoreState()
+            pdf.showPage()
+    pdf.save()
+    return rows * cols
+
+
 def build_patterns(job, out, files):
     from shapely import affinity
     seam = float(next((p.get("seam_allowance_mm") for p in job["parts"] if p.get("textile")), None) or 10)
@@ -403,11 +486,12 @@ def build_patterns(job, out, files):
         used = y + row
         doc, msp = new_doc()
         msp.add_lwpolyline([(0, 0), (width, 0), (width, used), (0, used)], close=True, dxfattribs={"layer": "FABRIC"})
-        shapes, listed = [], []
+        shapes, listed, tiles = [], [], []
         for item, px, py in placements:
             cut, sewn = affinity.translate(item["cut"], px, py), affinity.translate(item["sew"], px, py)
             draw(msp, cut, "CUT")
             draw(msp, sewn, "SEW")
+            tiles.append((cut, sewn, item["label"]))
             cx, cy = cut.centroid.x, cut.centroid.y
             text_height = max(6.0, min(20.0, (cut.bounds[2] - cut.bounds[0]) / 12))
             msp.add_text(item["label"], dxfattribs={"layer": "LABEL", "height": text_height, "insert": (cx, cy)})
@@ -417,7 +501,7 @@ def build_patterns(job, out, files):
                 f'<path d="{svg_path(sewn)}" fill="none" stroke="#06c" stroke-width="1" stroke-dasharray="6 4"/>'
                 f'<text x="{cx:.1f}" y="{cy:.1f}" font-size="{text_height * 1.4:.0f}" text-anchor="middle" font-family="sans-serif">{label}</text>'
             )
-            listed.append({"part": item["part"], "label": item["label"], "width_mm": round(cut.bounds[2] - cut.bounds[0], 1), "height_mm": round(cut.bounds[3] - cut.bounds[1], 1), "approximate": item["approximate"]})
+            listed.append({"part": item["part"], "label": item["label"], "width_mm": round(cut.bounds[2] - cut.bounds[0], 1), "height_mm": round(cut.bounds[3] - cut.bounds[1], 1), "sew_width_mm": round(sewn.bounds[2] - sewn.bounds[0], 1), "sew_height_mm": round(sewn.bounds[3] - sewn.bounds[1], 1), "approximate": item["approximate"]})
         slug = "".join(c if c.isalnum() else "-" for c in fabric.lower()).strip("-") or "tela"
         dxf, svg = out / f"pattern-{slug}.dxf", out / f"pattern-{slug}.svg"
         doc.saveas(str(dxf))
@@ -427,6 +511,12 @@ def build_patterns(job, out, files):
         )
         files.append({"path": dxf.name, "kind": "pattern_nest_dxf", "part": None})
         files.append({"path": svg.name, "kind": "pattern_nest_svg", "part": None})
+        try:
+            pdf = out / f"pattern-{slug}-1a1.pdf"
+            write_tiled_pdf(pdf, width, used, tiles)
+            files.append({"path": pdf.name, "kind": "pattern_pdf", "part": None})
+        except Exception as error:
+            notes.append(f"No se pudo crear el PDF a escala 1:1: {error}")
         sheets.append({"fabric": fabric, "fabric_width_mm": width, "length_used_mm": round(used, 1), "pieces": listed})
     if not sheets:
         return {"seam_allowance_mm": seam, "sheets": [], "notes": notes} if notes[1:] else None
@@ -471,6 +561,9 @@ def main(job_path):
                     printable = oriented(shape, analysis["up"], float(settings.get("shrink_percent") or 0.0))
                 except Exception as error:
                     warnings.append(f"No se pudieron calcular las comprobaciones de impresión: {error}")
+        if part.get("print"):
+            pb = printable.BoundingBox()
+            report["print_size_mm"] = [round(pb.xlen, 2), round(pb.ylen, 2), round(pb.zlen, 2)]
         cq.exporters.export(printable, str(stl), tolerance=0.05, angularTolerance=0.2)
         files.append({"path": stl.name, "kind": "stl", "part": part["id"]})
         if trimesh is None:

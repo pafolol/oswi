@@ -20,6 +20,7 @@ const WORKER: &str = include_str!("../../../tools/cad/worker.py");
 const BOOKLET: &str = include_str!("../../../tools/cad/booklet.py");
 const COLLIDE: &str = include_str!("../../../tools/cad/collide.py");
 const PRINTCHECK: &str = include_str!("../../../tools/cad/printcheck.py");
+pub(crate) const PLATE: &str = include_str!("../../../tools/cad/plate.py");
 const LIMIT: Duration = Duration::from_secs(180);
 pub(crate) static ONE_AT_A_TIME: Semaphore = Semaphore::const_new(1);
 
@@ -44,6 +45,9 @@ pub struct PartReport {
     /// Printed parts only: measurements of the real mesh in its chosen print orientation.
     #[serde(default)]
     pub print: Option<PrintReport>,
+    /// Printed parts only: size in the orientation the STL and 3MF use (x, y on the bed, z up).
+    #[serde(default)]
+    pub print_size_mm: Option<[f64; 3]>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -105,6 +109,11 @@ pub struct PatternPiece {
     pub label: String,
     pub width_mm: f64,
     pub height_mm: f64,
+    /// Size of the finished piece (the sewing line), without seam allowance.
+    #[serde(default)]
+    pub sew_width_mm: Option<f64>,
+    #[serde(default)]
+    pub sew_height_mm: Option<f64>,
     /// True when the piece comes from a surface that cannot be flattened exactly.
     pub approximate: bool,
 }
@@ -458,6 +467,7 @@ pub(crate) async fn run_python(script: &str, input: Value, out: &Path) -> Result
     tokio::fs::write(scratch.join("booklet.py"), BOOKLET).await?;
     tokio::fs::write(scratch.join("collide.py"), COLLIDE).await?;
     tokio::fs::write(scratch.join("printcheck.py"), PRINTCHECK).await?;
+    tokio::fs::write(scratch.join("plate.py"), PLATE).await?;
     tokio::fs::write(&job, serde_json::to_vec(&input)?).await?;
 
     let home = home()?;

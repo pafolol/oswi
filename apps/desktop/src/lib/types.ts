@@ -205,10 +205,63 @@ export interface Fabrication {
   steps: FabStep[];
 }
 
+export interface PatternPiece {
+  part: string;
+  label: string;
+  /** Cut size, seam allowance included. */
+  width_mm: number;
+  height_mm: number;
+  /** Finished size, at the sewing line. */
+  sew_width_mm?: number | null;
+  sew_height_mm?: number | null;
+  approximate: boolean;
+}
+
+export interface PatternSheet {
+  fabric: string;
+  fabric_width_mm: number;
+  length_used_mm: number;
+  pieces: PatternPiece[];
+}
+
+export interface PatternReport {
+  seam_allowance_mm: number;
+  sheets: PatternSheet[];
+  notes: string[];
+}
+
+export interface PlateSlot {
+  part: string;
+  name: string;
+  x: number;
+  y: number;
+  w: number;
+  d: number;
+  turned: boolean;
+  height_mm: number;
+}
+
+export interface Plate {
+  index: number;
+  slots: PlateSlot[];
+  covered_percent: number;
+  grams: number | null;
+  grams_range: [number, number] | null;
+  file: string | null;
+}
+
+export interface PlatePlan {
+  status: "ready" | "no_bed" | "no_files" | "outdated";
+  bed_mm: [number, number, number] | null;
+  gap_mm: number;
+  materials: { material: string; name: string; color: string; density_kg_m3: number | null; density_range_kg_m3: [number, number] | null; density_source: string | null; plates: Plate[] }[];
+  oversize: { part: string; name: string; size_mm: [number, number, number] }[];
+}
+
 export interface Files {
   fingerprint?: string;
   files: { path: string; kind: string; part: string | null }[];
-  cad: { parts: { id: string; valid: boolean; warnings: string[] }[]; overlaps: unknown[]; step_solids: number } | null;
+  cad: { parts: { id: string; valid: boolean; warnings: string[]; volume_mm3?: number }[]; overlaps: unknown[]; step_solids: number; patterns?: PatternReport | null } | null;
   cad_error: string | null;
   outdated: boolean;
 }
@@ -358,6 +411,7 @@ export interface Snapshot {
   missingTools: { name: string; instead: string }[];
   fabrication: Fabrication | null;
   files: Files | null;
+  plates?: PlatePlan | null;
 }
 
 export interface ProviderStatus {

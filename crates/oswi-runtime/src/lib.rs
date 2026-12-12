@@ -316,6 +316,7 @@ impl App {
                     "missingTools": missing_tools,
                     "fabrication": fabrication,
                     "files": files,
+                    "plates": oswi_fabrication::plate_plan(&graph, &self.engine.catalog, files.as_ref(), workshop.printer_bed_mm),
                     "project": project,
                     "categories": graph.categories(&self.engine.catalog),
                     "graph": graph,
@@ -620,6 +621,25 @@ impl App {
                 let manifest = oswi_fabrication::read_manifest(&folder, &graph, &self.engine.catalog).await;
                 let (file, fingerprint) = part_mesh_file(&folder, manifest.as_ref(), &graph, &by.part)?;
                 json!({ "fingerprint": fingerprint, "glb": BASE64.encode(tokio::fs::read(&file).await?) })
+            }
+            "file.data" => {
+                #[derive(Deserialize)]
+                struct ByFile {
+                    id: Uuid,
+                    path: String,
+                    #[serde(default)]
+                    reveal: bool,
+                }
+                let by: ByFile = params(input)?;
+                let graph = store.graph(by.id).await?;
+                let folder = self.engine.exports.join(by.id.to_string());
+                let manifest = oswi_fabrication::read_manifest(&folder, &graph, &self.engine.catalog).await.context("primero crea los archivos")?;
+                let file = manifest.listed_file(&folder, &by.path)?;
+                if by.reveal {
+                    std::process::Command::new("/usr/bin/open").arg("-R").arg(&file).spawn().context("no se pudo abrir la carpeta")?;
+                    return Ok(json!(null));
+                }
+                json!({ "name": by.path, "data": BASE64.encode(tokio::fs::read(&file).await?) })
             }
             "photo.render" => {
                 let id = params::<ById>(json!({ "id": input["id"] }))?.id;
