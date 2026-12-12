@@ -21,6 +21,8 @@ const Booklet = lazy(() => import("./views/Booklet"));
 const Simulate = lazy(() => import("./views/Simulate"));
 const Shop = lazy(() => import("./views/Shop"));
 const CutList = lazy(() => import("./views/CutList"));
+const Pattern = lazy(() => import("./views/Pattern"));
+const Plate = lazy(() => import("./views/Plate"));
 const Files = lazy(() => import("./views/Files"));
 
 function CentralView() {
@@ -48,6 +50,10 @@ function CentralView() {
       return <HistoryView />;
     case "cuts":
       return <CutList />;
+    case "pattern":
+      return <Pattern />;
+    case "plate":
+      return <Plate />;
     case "files":
       return <Files />;
   }

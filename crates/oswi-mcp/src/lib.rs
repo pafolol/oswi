@@ -57,7 +57,12 @@ pub fn check_project(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
 pub async fn generate_files(store: &Store, catalog: &Catalog, exports: &Path, project: Uuid, origin: Origin<'_>) -> Result<Manifest> {
     let graph = store.graph(project).await?;
     let materials = shop::shopping_list(&graph, catalog).to_csv();
-    let manifest = oswi_fabrication::generate(&graph, catalog, &exports.join(project.to_string()), &[("shopping-list.csv", "csv", materials)]).await?;
+    let folder = exports.join(project.to_string());
+    let mut manifest = oswi_fabrication::generate(&graph, catalog, &folder, &[("shopping-list.csv", "csv", materials)]).await?;
+    let bed = oswi_fabrication::Workshop::load(&workshop_file(exports)).printer_bed_mm;
+    if let Ok(with_plates) = oswi_fabrication::export_plates(&graph, catalog, &folder, bed).await {
+        manifest = with_plates;
+    }
     let (ok, message) = match (&manifest.cad, &manifest.cad_error) {
         (Some(cad), None) => {
             let invalid = cad.parts.iter().filter(|p| !p.valid).count();

@@ -895,6 +895,11 @@ async fn a_textile_rectangle_gets_a_dxf_with_the_seam_allowance() {
     let svg = std::fs::read_to_string(out.join(file_of(&cad, "pattern_nest_svg"))).unwrap();
     assert!(svg.contains("<svg") && svg.matches("<path").count() == 4, "{svg}");
     assert!(cad.files.iter().all(|f| out.join(&f.path).is_file()));
+    // The 1:1 PDF: a test page plus A4 tiles with 10 mm margins and 10 mm overlap: ceil(1490 / 180) = 9 columns, ceil(360 / 267) = 2 rows.
+    let pdf = std::fs::read(out.join(file_of(&cad, "pattern_pdf"))).unwrap();
+    assert!(pdf.starts_with(b"%PDF"));
+    let pages = String::from_utf8_lossy(&pdf).matches("/Type /Page\n").count() + String::from_utf8_lossy(&pdf).matches("/Type /Page ").count();
+    assert_eq!(pages, 1 + 9 * 2, "test sheet plus tiles");
     let _ = std::fs::remove_dir_all(out);
 }
 
@@ -959,4 +964,122 @@ fn freeform_shapes_have_a_weight_and_old_designs_load_without_them() {
     let old = r#"{"shape":"sling","material":"canvas-cotton","size":[1,1,1],"position":[0,0,0]}"#;
     let solid: Solid = serde_json::from_str(old).unwrap();
     assert!(solid.path.is_empty() && solid.sections.is_empty() && solid.section.is_none() && !solid.smooth);
+}
+
+// ---- Print plates ----
+
+fn printed_box(size: [&str; 3], material: &str) -> Solid {
+    let mut s = solid(size, ["0", "0", "0"]);
+    s.material = material.into();
+    s
+}
+
+fn fake_manifest(graph: &ProductGraph, volume_mm3: f64, size: [f64; 3]) -> Manifest {
+    let parts = graph
+        .parts
+        .iter()
+        .map(|p| PartReport { id: p.id.clone(), valid: true, volume_mm3, size_mm: size, warnings: Vec::new(), path_length_mm: None, print_size_mm: Some(size) })
+        .collect();
+    Manifest { fingerprint: "f".into(), files: Vec::new(), cad: Some(CadReport { parts, ..Default::default() }), cad_error: None, outdated: false }
+}
+
+#[test]
+fn plate_mass_comes_from_volume_and_catalog_density_never_a_guess() {
+    let catalog = Catalog::builtin().unwrap();
+    let graph = product(&catalog, vec![("A", printed_box(["40", "10", "30"], "filament-pla")), ("B", printed_box(["40", "10", "30"], "filament-asa"))]);
+    let manifest = fake_manifest(&graph, 12_000.0, [40.0, 30.0, 10.0]);
+    let plan = plate_plan(&graph, &catalog, Some(&manifest), Some([220.0, 220.0, 250.0])).unwrap();
+    assert_eq!(plan.status, "ready");
+    let pla = plan.materials.iter().find(|m| m.material == "filament-pla").unwrap();
+    assert_eq!(pla.plates.len(), 1);
+    // 12 cm3 x 1.24 g/cm3 (catalog, with its source)
+    assert_eq!(pla.plates[0].grams, Some(14.9));
+    assert!(pla.density_source.is_some());
+    let asa = plan.materials.iter().find(|m| m.material == "filament-asa").unwrap();
+    assert_eq!(asa.plates[0].grams, None, "ASA has no sourced density in the catalog");
+    assert_eq!(plan.plate_count(), 2, "two filaments never share a plate");
+}
+
+#[test]
+fn plates_need_a_printer_current_files_and_flag_oversize_parts() {
+    let catalog = Catalog::builtin().unwrap();
+    let graph = product(&catalog, vec![("Pequeña", printed_box(["40", "10", "30"], "filament-pla")), ("Enorme", printed_box(["400", "10", "30"], "filament-pla"))]);
+    let mut manifest = fake_manifest(&graph, 1000.0, [40.0, 30.0, 10.0]);
+    manifest.cad.as_mut().unwrap().parts[1].print_size_mm = Some([400.0, 30.0, 10.0]);
+    assert_eq!(plate_plan(&graph, &catalog, Some(&manifest), None).unwrap().status, "no_bed");
+    assert_eq!(plate_plan(&graph, &catalog, None, Some([220.0, 220.0, 250.0])).unwrap().status, "no_files");
+    let mut old = manifest.clone();
+    old.outdated = true;
+    assert_eq!(plate_plan(&graph, &catalog, Some(&old), Some([220.0, 220.0, 250.0])).unwrap().status, "outdated");
+    let plan = plate_plan(&graph, &catalog, Some(&manifest), Some([220.0, 220.0, 250.0])).unwrap();
+    assert_eq!(plan.oversize.len(), 1);
+    assert_eq!(plan.oversize[0].name, "Enorme");
+    assert_eq!(plan.plate_count(), 1);
+    let (catalog2, desk_graph) = desk();
+    assert!(plate_plan(&desk_graph, &catalog2, None, Some([220.0, 220.0, 250.0])).is_none(), "nothing printed, no plates");
+}
+
+const READ_PLATE: &str = r#"
+import sys, json, zipfile, re
+z = zipfile.ZipFile(sys.argv[1])
+assert z.testzip() is None
+text = z.read("3D/3dmodel.model").decode()
+pts = [tuple(float(v) for v in m) for m in re.findall(r'<vertex x="([-\d.e]+)" y="([-\d.e]+)" z="([-\d.e]+)"', text)]
+objects = len(re.findall(r"<object ", text))
+items = len(re.findall(r"<item ", text))
+tris = len(re.findall(r"<triangle ", text))
+print(json.dumps({"parts": objects, "items": items, "triangles": tris, "unit": re.search(r'unit="(\w+)"', text).group(1), "low": [min(p[i] for p in pts) for i in range(3)], "high": [max(p[i] for p in pts) for i in range(3)]}))
+"#;
+
+#[tokio::test]
+async fn plate_3mf_holds_every_part_inside_the_bed_and_is_listed() {
+    if find_cad_python().is_none() {
+        eprintln!("skipped: CAD engine not installed");
+        return;
+    }
+    let catalog = Catalog::builtin().unwrap();
+    let graph = product(
+        &catalog,
+        vec![
+            ("Carrete", bobbin()),
+            ("Tapa", printed_box(["60", "20", "50"], "filament-pla")),
+            ("Base", printed_box(["70", "12", "45"], "filament-pla")),
+            ("Gancho", printed_box(["30", "10", "25"], "filament-petg")),
+            ("Enorme", printed_box(["300", "10", "20"], "filament-pla")),
+        ],
+    );
+    let out = std::env::temp_dir().join(format!("oswi-plate-{}", std::process::id()));
+    let manifest = generate(&graph, &catalog, &out, &[]).await.unwrap();
+    assert_eq!(manifest.cad_error, None);
+    let bed = [100.0_f32, 100.0, 120.0];
+    let manifest = export_plates(&graph, &catalog, &out, Some(bed)).await.unwrap();
+    let plan = plate_plan(&graph, &catalog, Some(&manifest), Some(bed)).unwrap();
+    assert_eq!(plan.oversize.len(), 1, "{:?}", plan.oversize);
+    assert_eq!(plan.oversize[0].name, "Enorme");
+    assert!(plan.plate_count() >= 2, "{} plates", plan.plate_count());
+    let listed: Vec<&str> = manifest.files.iter().filter(|f| f.kind == "plate_3mf").map(|f| f.path.as_str()).collect();
+    assert_eq!(listed.len(), plan.plate_count(), "{listed:?}");
+    let mut parts_on_plates = 0;
+    for material in &plan.materials {
+        for plate in &material.plates {
+            let file = plate.file.as_ref().expect("the plan finds its 3MF");
+            let found = inspect(READ_PLATE, &out.join(file));
+            assert_eq!(found["parts"].as_u64().unwrap() as usize, plate.slots.len(), "{found}");
+            assert_eq!(found["items"], found["parts"], "every object is on the build plate");
+            assert_eq!(found["unit"], "millimeter");
+            assert!(found["triangles"].as_u64().unwrap() > 10, "{found}");
+            parts_on_plates += plate.slots.len();
+            let (low, high) = (found["low"].as_array().unwrap(), found["high"].as_array().unwrap());
+            for axis in 0..3 {
+                assert!(low[axis].as_f64().unwrap() >= -0.01, "{found}");
+                assert!(high[axis].as_f64().unwrap() <= bed[axis] as f64 + 0.01, "{found} outside the {bed:?} bed");
+            }
+            assert!(low[2].as_f64().unwrap().abs() < 0.01, "parts sit on the bed: {found}");
+        }
+    }
+    assert_eq!(parts_on_plates, 4, "every part but the oversize one is on a plate");
+    // A different printer means a different plate file name, so the old 3MF is never shown as current.
+    let other = plate_plan(&graph, &catalog, Some(&manifest), Some([150.0, 150.0, 120.0])).unwrap();
+    assert!(other.materials.iter().flat_map(|m| &m.plates).all(|p| p.file.is_none()));
+    let _ = std::fs::remove_dir_all(out);
 }

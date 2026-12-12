@@ -16,6 +16,7 @@ use tokio::sync::Semaphore;
 
 const WORKER: &str = include_str!("../../../tools/cad/worker.py");
 const BOOKLET: &str = include_str!("../../../tools/cad/booklet.py");
+pub(crate) const PLATE: &str = include_str!("../../../tools/cad/plate.py");
 const LIMIT: Duration = Duration::from_secs(180);
 static ONE_AT_A_TIME: Semaphore = Semaphore::const_new(1);
 
@@ -37,6 +38,9 @@ pub struct PartReport {
     /// Sweeps only: length of the centre line as the CAD built it.
     #[serde(default)]
     pub path_length_mm: Option<f64>,
+    /// Printed parts only: size in the orientation the STL and 3MF use (x, y on the bed, z up).
+    #[serde(default)]
+    pub print_size_mm: Option<[f64; 3]>,
 }
 
 /// One piece laid out on a fabric sheet, sizes include the seam allowance.
@@ -46,6 +50,11 @@ pub struct PatternPiece {
     pub label: String,
     pub width_mm: f64,
     pub height_mm: f64,
+    /// Size of the finished piece (the sewing line), without seam allowance.
+    #[serde(default)]
+    pub sew_width_mm: Option<f64>,
+    #[serde(default)]
+    pub sew_height_mm: Option<f64>,
     /// True when the piece comes from a surface that cannot be flattened exactly.
     pub approximate: bool,
 }
@@ -272,7 +281,7 @@ pub async fn picture(mut job: Value, out: &Path) -> Result<PathBuf> {
     Ok(png)
 }
 
-async fn run_python(script: &str, input: Value, out: &Path) -> Result<String> {
+pub(crate) async fn run_python(script: &str, input: Value, out: &Path) -> Result<String> {
     let python = find_cad_python().context("El motor CAD no está instalado. Ejecuta tools/cad/setup.sh una vez.")?;
     let venv = python.parent().and_then(Path::parent).context("el motor CAD está en una ubicación inesperada")?;
     let interpreter = tokio::fs::canonicalize(&python).await?;
@@ -283,6 +292,7 @@ async fn run_python(script: &str, input: Value, out: &Path) -> Result<String> {
     let job = scratch.join("job.json");
     tokio::fs::write(scratch.join("worker.py"), WORKER).await?;
     tokio::fs::write(scratch.join("booklet.py"), BOOKLET).await?;
+    tokio::fs::write(scratch.join("plate.py"), PLATE).await?;
     tokio::fs::write(&job, serde_json::to_vec(&input)?).await?;
 
     let home = home()?;

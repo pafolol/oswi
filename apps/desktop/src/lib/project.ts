@@ -6,6 +6,10 @@ export interface Workspace {
   electronics: boolean;
   /// Cut list: something is cut from sheet or board stock (wood, metal, fabric, acrylic).
   stock: boolean;
+  /// Any part is cut from fabric, so a flat pattern exists.
+  textile: boolean;
+  /// Everything cut is fabric: the cut list is replaced by the pattern.
+  textileOnly: boolean;
   /// Print list ("Piezas"): something is 3D printed.
   printed: boolean;
   /// Any part with real geometry: the files can be generated.
@@ -26,7 +30,7 @@ export function workspaceFor(graph: Graph | undefined, categories: Category[] | 
   const made = solids.length > 0;
   const textileOnly = stock && has("textile") && !has("furniture") && !has("metalwork");
   const piecesLabel = stock && printed ? "Cortes y piezas" : stock ? (textileOnly ? "Corte de tela" : "Lista de cortes") : printed ? "Piezas" : null;
-  return { electronics, stock, printed, made, simulatable: made || electronics || (graph?.motions?.length ?? 0) > 0, piecesLabel };
+  return { electronics, stock, textile: solids.some((p) => materials[p.solid!.material]?.family === "textile"), textileOnly, printed, made, simulatable: made || electronics || (graph?.motions?.length ?? 0) > 0, piecesLabel };
 }
 
 export const categoryLabel: Record<Category, string> = {

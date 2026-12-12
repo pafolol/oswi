@@ -6,6 +6,7 @@ mod fasteners;
 mod sculpt;
 mod simulate;
 mod layout;
+mod plate;
 mod steps;
 mod workshop;
 
@@ -14,7 +15,8 @@ pub use checks::check;
 pub use export::csv_field;
 pub use fasteners::Fastener;
 pub use sculpt::{SCRIPT as MODEL_SCRIPT, find_blender, photograph, sculpt};
-pub use layout::{CutItem, Piece, Placement, Stock, plan_stock};
+pub use plate::{MaterialPlates, PlateOut, PlatePlan, export_plates, plate_plan};
+pub use layout::{PLATE_GAP_MM, PlateItem, PlatePack, PlateSlot, pack_plates, CutItem, Piece, Placement, Stock, plan_stock};
 pub use steps::{Mark, Measure, Step, steps};
 pub use simulate::{Simulation, simulate};
 pub use workshop::{Missing, TOOLS, Workshop};

@@ -1,4 +1,4 @@
-import { Activity, Library, BookOpen, Box, ChevronDown, CircuitBoard, Code2, FolderOpen, ListChecks, Scissors, Moon, PanelRight, Plus, Printer, Search, ShoppingBag, Square, Sun, Users, Wrench } from "lucide-react";
+import { Activity, Library, BookOpen, Box, ChevronDown, CircuitBoard, Code2, FolderOpen, ListChecks, Scissors, Shirt, LayoutGrid, Moon, PanelRight, Plus, Printer, Search, ShoppingBag, Square, Sun, Users, Wrench } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { workspaceFor } from "../lib/project";
@@ -16,6 +16,8 @@ const booklet: Tab = { id: "booklet", label: "Cuadernillo", icon: BookOpen };
 const simulate: Tab = { id: "simulate", label: "Simulación", icon: Activity };
 const cuts: Tab = { id: "cuts", label: "Lista de cortes", icon: Scissors };
 const prints: Tab = { id: "cuts", label: "Piezas", icon: Printer };
+const pattern: Tab = { id: "pattern", label: "Patrón de tela", icon: Shirt };
+const plate: Tab = { id: "plate", label: "Plancha de impresión", icon: LayoutGrid };
 const circuit: Tab = { id: "circuit", label: "Circuito", icon: CircuitBoard };
 const team: Tab = { id: "team", label: "Equipo", icon: Users };
 const code: Tab = { id: "code", label: "Código", icon: Code2 };
@@ -23,7 +25,10 @@ const files: Tab = { id: "files", label: "Archivos", icon: FolderOpen };
 
 export function tabsFor(mode: Mode, snapshot: Pick<Snapshot, "graph" | "categories"> | null | undefined, materials: Record<string, Material>): Tab[] {
   const space = workspaceFor(snapshot?.graph, snapshot?.categories, materials);
-  const pieces = space.piecesLabel ? [{ ...(space.stock ? cuts : prints), label: space.piecesLabel }] : [];
+  const fabricOnly = space.textileOnly && !space.printed;
+  const pieces = space.piecesLabel ? [{ ...(fabricOnly ? pattern : space.stock ? cuts : prints), label: space.piecesLabel }] : [];
+  if (space.textile && !fabricOnly) pieces.push(pattern);
+  if (space.printed) pieces.push(plate);
   const manual = snapshot && snapshot.graph.parts.length > 0 ? [booklet] : [];
   const watch = space.simulatable ? [simulate] : [];
   if (mode === "simple") return [product, guide, ...manual, ...watch, ...pieces, shop];
