@@ -3,8 +3,9 @@ import { useEffect, useRef, useState } from "react";
 import { Prose } from "../components/Activity";
 import { PartPicture } from "../components/PartPicture";
 import { Pet } from "../components/Pet";
+import { ToolPicture, ToolStores } from "../components/ToolPicture";
 import { Button, Empty } from "../components/ui";
-import { priceRange, useShoppingList } from "../lib/shop";
+import { hasToolLink, priceRange, useShoppingList } from "../lib/shop";
 import { useStore } from "../lib/store";
 import type { ShopLine } from "../lib/types";
 
@@ -43,6 +44,19 @@ function Item({ line }: { line: ShopLine }) {
           ))}
         </div>
       )}
+    </li>
+  );
+}
+
+function MissingTool({ tool }: { tool: { id: string; name: string; instead: string } }) {
+  return (
+    <li className="flex flex-col rounded-3xl bg-raised p-3 shadow-float">
+      <ToolPicture id={tool.id} className="aspect-[4/3] w-full rounded-2xl" />
+      <h3 className="mt-3 text-[15px] leading-snug font-semibold">{tool.name}</h3>
+      <p className="mt-1 line-clamp-3 text-[12.5px] text-muted">{tool.instead}</p>
+      <div className="mt-auto pt-3">
+        <ToolStores id={tool.id} name={tool.name} />
+      </div>
     </li>
   );
 }
@@ -146,12 +160,13 @@ export default function Shop() {
   const list = useShoppingList();
   const buy = list?.lines.filter((l) => l.catalog_id || l.search) ?? [];
   const make = list?.lines.filter((l) => !l.catalog_id && !l.search) ?? [];
+  const tools = useStore((s) => s.snapshot!.missingTools).filter((t) => hasToolLink(t.id));
   return (
     <div className="flex h-full">
       <div className="board min-w-0 flex-1 overflow-y-auto p-5">
         {!list ? (
           <Empty title="Armando tu lista" />
-        ) : list.lines.length === 0 ? (
+        ) : list.lines.length === 0 && tools.length === 0 ? (
           <Empty title="Aún no hay nada que comprar">Las piezas aparecen aquí a medida que tu equipo las agrega.</Empty>
         ) : (
           <>
@@ -186,6 +201,16 @@ export default function Shop() {
                 <ul className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-4">
                   {make.map((line) => (
                     <Item key={line.catalog_id ?? line.part_ids[0]} line={line} />
+                  ))}
+                </ul>
+              </>
+            )}
+            {tools.length > 0 && (
+              <>
+                <h2 className="mt-6 mb-3 text-[17px] font-semibold">Herramientas que te faltan</h2>
+                <ul className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-4">
+                  {tools.map((tool) => (
+                    <MissingTool key={tool.id} tool={tool} />
                   ))}
                 </ul>
               </>

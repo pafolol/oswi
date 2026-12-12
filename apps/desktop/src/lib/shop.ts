@@ -7,6 +7,11 @@ const pictures = import.meta.glob<string>("../assets/parts/*.webp", { query: "?u
 
 export const picture = (catalogId: string | null): string | undefined => (catalogId ? pictures[`../assets/parts/${catalogId}.webp`] : undefined);
 
+const toolPictures = import.meta.glob<string>("../assets/tools/*.webp", { query: "?url", import: "default", eager: true });
+
+/** Photo of a workshop tool, or undefined when there is none yet. */
+export const toolPicture = (id: string): string | undefined => toolPictures[`../assets/tools/${id}.webp`];
+
 export function useShoppingList(): ShoppingList | null {
   const id = useStore((s) => s.activeId);
   const parts = useStore((s) => s.snapshot!.graph.parts);
@@ -27,3 +32,9 @@ export function useShoppingList(): ShoppingList | null {
 const dollars = (value: number) => (value < 10 ? `$${value.toFixed(2).replace(/\.00$/, "")}` : `$${Math.round(value)}`);
 
 export const priceRange = (low: number, high: number) => (dollars(low) === dollars(high) ? `Unos ${dollars(low)}` : `${dollars(low)} – ${dollars(high)}`);
+
+/** Opens a store search for a workshop tool (an id from `missingTools`) in the user's browser. */
+export const openToolLink = (tool: string, store: string): Promise<boolean> => useStore.getState().run("shop.open", { tool, store });
+
+/** The 3D printer is the only workshop "tool" that has no store search. */
+export const hasToolLink = (id: string): boolean => id !== "printer";

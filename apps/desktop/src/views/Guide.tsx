@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Prose } from "../components/Activity";
 import { Board } from "../components/Board";
 import { PartPicture } from "../components/PartPicture";
+import { ToolPicture, ToolStores } from "../components/ToolPicture";
 import { Button, Empty } from "../components/ui";
 import Viewport, { type BuildStep } from "../components/Viewport";
 import { colorName, friendly, installTitle, placeDetails, placeTitle, steps, type Step } from "../lib/guide";
@@ -31,10 +32,16 @@ function Tools() {
       {missing.length > 0 && (
         <>
           <p className="font-semibold">Tendrás que comprar o pedir prestado</p>
-          <ul className="mt-1 space-y-1">
+          <ul className="mt-2 space-y-3">
             {missing.map((m) => (
-              <li key={m.name}>
-                {m.name}. <span className="text-muted">{m.instead}</span>
+              <li key={m.id} className="flex items-start gap-3">
+                <ToolPicture id={m.id} className="size-14 rounded-xl" />
+                <div className="min-w-0 space-y-1.5">
+                  <p>
+                    {m.name}. <span className="text-muted">{m.instead}</span>
+                  </p>
+                  <ToolStores id={m.id} name={m.name} />
+                </div>
               </li>
             ))}
           </ul>

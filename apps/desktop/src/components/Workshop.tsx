@@ -1,9 +1,11 @@
-import { Check, X } from "lucide-react";
+import { Check, ExternalLink, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
+import { openToolLink } from "../lib/shop";
 import { useStore } from "../lib/store";
 import { rpc } from "../lib/transport";
 import type { Workshop } from "../lib/types";
+import { ToolPicture } from "./ToolPicture";
 import { Button } from "./ui";
 
 const tools: [string, string, string][] = [
@@ -21,15 +23,28 @@ const tools: [string, string, string][] = [
   ["sewing", "Máquina de coser o aguja", "Cose costuras y dobladillos"],
 ];
 
-function Toggle({ on, label, hint, onClick }: { on: boolean; label: string; hint: string; onClick: () => void }) {
+function Toggle({ on, label, hint, onClick, id, buy }: { on: boolean; label: string; hint: string; onClick: () => void; id?: string; buy?: boolean }) {
+  // The buy link is a sibling of the checkbox button (never nested in it), so it can't flip the row.
   return (
-    <button type="button" role="checkbox" aria-checked={on} onClick={onClick} className={`flex items-center gap-3 rounded-2xl p-3 text-left transition ${on ? "bg-accent-soft ring-2 ring-accent" : "bg-active hover:brightness-95"}`}>
-      <span className={`grid size-5 shrink-0 place-items-center rounded-md ${on ? "bg-accent text-accent-ink" : "bg-raised ring-1 ring-line"}`}>{on && <Check size={13} strokeWidth={3} />}</span>
-      <span>
-        <span className="block font-semibold">{label}</span>
-        <span className="block text-[12px] text-muted">{hint}</span>
-      </span>
-    </button>
+    <div className={`flex flex-col rounded-2xl transition ${on ? "bg-accent-soft ring-2 ring-accent" : "bg-active hover:brightness-95"}`}>
+      <button type="button" role="checkbox" aria-checked={on} onClick={onClick} className="flex items-center gap-3 rounded-2xl p-3 text-left">
+        <span className={`grid size-5 shrink-0 place-items-center rounded-md ${on ? "bg-accent text-accent-ink" : "bg-raised ring-1 ring-line"}`}>{on && <Check size={13} strokeWidth={3} />}</span>
+        {id && <ToolPicture id={id} className="size-11 rounded-xl" />}
+        <span className="min-w-0">
+          <span className="block font-semibold">{label}</span>
+          <span className="block text-[12px] text-muted">{hint}</span>
+        </span>
+      </button>
+      {id && buy && (
+        // Always laid out (hidden once owned) so ticking a tool doesn't change the row's height.
+        <div className={`-mt-1 pb-3 pl-11 ${on ? "invisible" : ""}`}>
+          <Button variant="secondary" className="!h-7 !px-2.5 text-[12px]" onClick={() => void openToolLink(id, "Amazon")} title={`Buscar ${label} en Amazon`} aria-label={`Comprar ${label} en Amazon`}>
+            Comprar
+            <ExternalLink size={11} aria-hidden="true" />
+          </Button>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -51,7 +66,7 @@ function Form({ initial }: { initial: Workshop }) {
     <>
       <div className="grid grid-cols-2 gap-2">
         {tools.map(([id, label, hint]) => (
-          <Toggle key={id} on={draft.tools.includes(id)} label={label} hint={hint} onClick={() => flip(id)} />
+          <Toggle key={id} id={id} buy on={draft.tools.includes(id)} label={label} hint={hint} onClick={() => flip(id)} />
         ))}
         <Toggle on={draft.store_cuts} label="La tienda corta por mí" hint="Muchas ferreterías lo hacen" onClick={() => setDraft({ ...draft, store_cuts: !draft.store_cuts })} />
         <Toggle on={bed !== null} label="Impresora 3D" hint="Tuya, o una que puedas usar" onClick={() => setDraft({ ...draft, printer_bed_mm: bed ? null : [0, 0, 0] })} />
@@ -108,7 +123,7 @@ export function WorkshopDialog() {
             animate={{ scale: 1, y: 0 }}
             exit={{ scale: 0.96, y: 10 }}
             onClick={(e) => e.stopPropagation()}
-            className="max-h-full w-[540px] max-w-full overflow-y-auto rounded-3xl bg-raised p-5 shadow-float"
+            className="max-h-full w-[640px] max-w-full overflow-y-auto rounded-3xl bg-raised p-5 shadow-float"
           >
             <div className="mb-3 flex items-start justify-between gap-3">
               <div>
