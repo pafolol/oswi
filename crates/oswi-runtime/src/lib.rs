@@ -58,6 +58,8 @@ struct ShopLink {
     id: Option<Uuid>,
     #[serde(default)]
     part: Option<String>,
+    #[serde(default)]
+    tool: Option<String>,
     store: String,
 }
 
@@ -378,15 +380,16 @@ impl App {
             }
             "shop.open" => {
                 let link: ShopLink = params(input)?;
-                let url = match (&link.component, link.id, &link.part) {
-                    (Some(component), _, _) => oswi_mcp::store_url(&self.engine.catalog, component, &link.store),
-                    (None, Some(id), Some(part)) => {
+                let url = match (&link.tool, &link.component, link.id, &link.part) {
+                    (Some(tool), ..) => oswi_fabrication::tool_search(tool).and_then(|query| oswi_mcp::search_url(query, &link.store)),
+                    (None, Some(component), _, _) => oswi_mcp::store_url(&self.engine.catalog, component, &link.store),
+                    (None, None, Some(id), Some(part)) => {
                         let graph = store.graph(id).await?;
                         graph.part(part).and_then(|p| p.bought.as_ref()).and_then(|b| oswi_mcp::search_url(&b.search, &link.store))
                     }
                     _ => None,
                 }
-                .context("no hay enlace para esa pieza")?;
+                .context("no hay enlace de compra para eso")?;
                 std::process::Command::new("/usr/bin/open").arg(&url).spawn().context("no se pudo abrir tu navegador")?;
                 json!(url)
             }
@@ -695,6 +698,14 @@ mod tests {
         assert_eq!(project_name("smart plant pot"), "Smart plant pot");
         assert_eq!(project_name("A desk plant monitor with a small screen"), "Desk plant monitor");
         assert_eq!(project_name("   "), "Producto sin nombre");
+    }
+
+    #[test]
+    fn every_workshop_tool_links_to_an_amazon_search() {
+        for (id, _, _) in oswi_fabrication::TOOLS {
+            let url = oswi_fabrication::tool_search(id).and_then(|query| oswi_mcp::search_url(query, "Amazon"));
+            assert!(url.is_some_and(|u| u.starts_with("https://www.amazon.com/s?k=")), "{id}");
+        }
     }
 
     #[test]

@@ -370,8 +370,17 @@ fn the_workshop_flags_what_the_user_cannot_do() {
     let missing: Vec<String> = basic.missing(&plan.steps).into_iter().map(|m| m.name).collect();
     assert!(missing.contains(&"Broca avellanadora".to_string()) && missing.contains(&"Sierra de copa".to_string()), "{missing:?}");
     assert!(!missing.contains(&"Taladro".to_string()) && !missing.contains(&"Sierra".to_string()), "{missing:?}");
+    let ids: Vec<String> = basic.missing(&plan.steps).into_iter().map(|m| m.id).collect();
+    assert!(ids.contains(&"countersink".to_string()) && ids.contains(&"hole_saw".to_string()), "{ids:?}");
     assert!(basic.describe().unwrap().contains("Usa tornillos, no tarugos"));
     assert!(Workshop::default().check(&graph, &catalog).is_empty() && Workshop::default().missing(&plan.steps).is_empty());
+}
+
+#[test]
+fn only_known_tools_have_a_store_search() {
+    assert_eq!(tool_search("drill"), Some("cordless drill driver"));
+    assert!(TOOLS.iter().all(|(id, _, _)| tool_search(id).is_some()));
+    assert_eq!(tool_search("../etc"), None);
 }
 
 #[test]

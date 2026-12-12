@@ -17,7 +17,7 @@ pub use sculpt::{SCRIPT as MODEL_SCRIPT, find_blender, photograph, sculpt};
 pub use layout::{CutItem, Piece, Placement, Stock, plan_stock};
 pub use steps::{Mark, Measure, Step, steps};
 pub use simulate::{Simulation, simulate};
-pub use workshop::{Missing, TOOLS, Workshop};
+pub use workshop::{Missing, TOOLS, Workshop, tool_search};
 
 use oswi_catalog::{Family, Catalog, Form, Material};
 use oswi_core::graph::Part;

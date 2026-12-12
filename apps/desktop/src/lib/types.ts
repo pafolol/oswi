@@ -318,7 +318,7 @@ export interface Snapshot {
   running: boolean;
   advisorBusy: boolean;
   guide: GuideStep[];
-  missingTools: { name: string; instead: string }[];
+  missingTools: { id: string; name: string; instead: string }[];
   fabrication: Fabrication | null;
   files: Files | null;
 }
