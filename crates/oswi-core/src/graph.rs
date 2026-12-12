@@ -148,6 +148,9 @@ pub struct ProductGraph {
     pub budget_usd: Option<f64>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub motions: Vec<Motion>,
+    /// Typed mechanical links (hinge, slider, gear, crank). Drive the kinematics simulation.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub links: Vec<crate::link::Link>,
     /// Kinds the Chief Engineer declared. `categories()` adds the ones the content shows.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub declared_categories: Vec<Category>,
@@ -173,6 +176,8 @@ pub enum Patch {
     SetBudget { usd: f64 },
     SetModel { part_id: String, model: String },
     SetMotion { motion: Motion },
+    SetLink { link: crate::link::Link },
+    RemoveLink { link_id: String },
     SetCategories { categories: Vec<Category> },
 }
 
@@ -260,7 +265,17 @@ impl ProductGraph {
         if !self.wires.is_empty() || !self.firmware.is_empty() {
             found.insert(Category::Electronics);
         }
-        if self.motions.iter().any(|m| m.kind != MotionKind::Swing) {
+        // A flap that hinges or slides on a bag is cloth moving, not a mechanism: only motions that involve
+        // something other than textile (or something unknown, or no part at all) count.
+        let is_cloth = |id: &String| {
+            self.parts
+                .iter()
+                .find(|p| &p.id == id)
+                .and_then(|p| p.solid.as_ref())
+                .and_then(|s| catalog.material(&s.material))
+                .is_some_and(|m| m.family == Family::Textile)
+        };
+        if self.motions.iter().any(|m| m.kind != MotionKind::Swing && !(!m.parts.is_empty() && m.parts.iter().all(is_cloth))) {
             found.insert(Category::Mechanism);
         }
         for part in &self.parts {
@@ -298,7 +313,8 @@ impl ProductGraph {
             .iter()
             .map(|p| &p.id)
             .chain(self.wires.iter().map(|w| &w.id))
-            .chain(self.requirements.iter().map(|r| &r.id));
+            .chain(self.requirements.iter().map(|r| &r.id))
+            .chain(self.links.iter().map(|l| &l.id));
         ids.map(|id| id_number(id)).max().unwrap_or(0)
     }
 
@@ -360,6 +376,17 @@ impl ProductGraph {
             if pairs.contains(&(&wire.to, &wire.from)) || !pairs.insert((&wire.from, &wire.to)) {
                 return Err(PatchError::DuplicateWire);
             }
+        }
+        if self.links.len() > 40 {
+            return Err(PatchError::Invalid("a project is limited to 40 links".into()));
+        }
+        let mut ids = HashSet::new();
+        for link in &self.links {
+            if !ids.insert(link.id.as_str()) {
+                return Err(duplicate("link", &link.id));
+            }
+            check_text("link name", &link.name)?;
+            link.clone().validate().map_err(PatchError::Invalid)?;
         }
         let mut paths = HashSet::new();
         for file in &self.firmware {
@@ -526,6 +553,74 @@ impl ProductGraph {
                 }
                 Ok(vec![EventPayload::MotionSet { motion }])
             }
+            Patch::SetLink { mut link } => {
+                link.validate().map_err(PatchError::Invalid)?;
+                if link.name.trim().is_empty() || link.parts.is_empty() {
+                    return Err(PatchError::Invalid("un enlace necesita nombre y al menos una pieza que se mueva".into()));
+                }
+                if let Some(missing) = link.moved().find(|id| self.part(id).is_none()) {
+                    return Err(PatchError::UnknownPart(missing.clone()));
+                }
+                if link.id.is_empty() {
+                    link.id = self.next_id("L");
+                } else if !self.links.iter().any(|l| l.id == link.id) {
+                    return Err(PatchError::Invalid(format!("no existe el enlace `{}`; deja id vacío para crear uno nuevo", link.id)));
+                }
+                if self.links.len() >= 40 && !self.links.iter().any(|l| l.id == link.id) {
+                    return Err(PatchError::Invalid("demasiados enlaces (máximo 40)".into()));
+                }
+                // A part is moved by one link only.
+                for other in self.links.iter().filter(|l| l.id != link.id) {
+                    if let Some(shared) = link.moved().find(|id| other.moved().any(|o| o == *id)) {
+                        return Err(PatchError::Invalid(format!("la pieza `{shared}` ya la mueve el enlace `{}`; una pieza se mueve por un solo enlace", other.id)));
+                    }
+                }
+                let mut seen: Vec<&String> = Vec::new();
+                for id in link.moved() {
+                    if seen.contains(&id) {
+                        return Err(PatchError::Invalid(format!("la pieza `{id}` aparece dos veces en el mismo enlace")));
+                    }
+                    seen.push(id);
+                }
+                // Parent and driver must exist and must not lead back to this link.
+                let mut others: Vec<&crate::link::Link> = self.links.iter().filter(|l| l.id != link.id).collect();
+                let copy = link.clone();
+                others.push(&copy);
+                for (what, start) in [("parent", link.parent.as_deref()), ("driver", link.driver.as_deref())] {
+                    let mut at = start;
+                    let mut steps = 0;
+                    while let Some(id) = at {
+                        if id == link.id {
+                            return Err(PatchError::Invalid(format!("el {what} forma un ciclo con este enlace")));
+                        }
+                        let found = others.iter().find(|l| l.id == id).ok_or_else(|| PatchError::Invalid(format!("no existe el enlace `{id}` indicado como {what}")))?;
+                        if what == "driver" && !(found.is_rotation() || found.kind == crate::link::LinkKind::Prismatic) {
+                            return Err(PatchError::Invalid("el driver debe ser un enlace que se mueva".into()));
+                        }
+                        at = if what == "parent" { found.parent.as_deref() } else { found.driver.as_deref() };
+                        steps += 1;
+                        if steps > 64 {
+                            return Err(PatchError::Invalid(format!("el {what} forma un ciclo")));
+                        }
+                    }
+                }
+                if let Some(slot) = self.links.iter_mut().find(|l| l.id == link.id) {
+                    *slot = link.clone();
+                } else {
+                    self.links.push(link.clone());
+                }
+                Ok(vec![EventPayload::LinkSet { link }])
+            }
+            Patch::RemoveLink { link_id } => {
+                if !self.links.iter().any(|l| l.id == link_id) {
+                    return Err(PatchError::Invalid(format!("no existe el enlace `{link_id}`")));
+                }
+                if let Some(user) = self.links.iter().find(|l| l.id != link_id && (l.parent.as_deref() == Some(&link_id) || l.driver.as_deref() == Some(&link_id))) {
+                    return Err(PatchError::Invalid(format!("el enlace `{}` depende de `{link_id}`; quítalo primero", user.id)));
+                }
+                self.links.retain(|l| l.id != link_id);
+                Ok(vec![EventPayload::LinkRemoved { link_id }])
+            }
             Patch::RemovePart { part_id } => {
                 if self.part(&part_id).is_none() {
                     return Err(PatchError::UnknownPart(part_id));
@@ -549,6 +644,9 @@ impl ProductGraph {
                     motion.parts.retain(|id| *id != part_id);
                 }
                 self.motions.retain(|m| !m.parts.is_empty());
+                let broken: Vec<String> = self.links.iter().filter(|l| l.moved().any(|id| *id == part_id)).map(|l| l.id.clone()).collect();
+                self.links.retain(|l| !broken.contains(&l.id));
+                events.extend(broken.into_iter().map(|link_id| EventPayload::LinkRemoved { link_id }));
                 events.push(EventPayload::ComponentRemoved { part_id });
                 Ok(events)
             }
@@ -720,6 +818,12 @@ impl ProductGraph {
         let resolved = fabrication::resolve(&solid, parameters).map_err(PatchError::Invalid)?;
         part.position = resolved.position;
         part.rotation = check_vector(solid.rotation)?;
+        if let Some(color) = &solid.color {
+            let hex = color.strip_prefix('#').unwrap_or("");
+            if hex.len() != 6 || !hex.chars().all(|c| c.is_ascii_hexdigit()) {
+                return Err(PatchError::Invalid(format!("el color `{color}` debe tener la forma #rrggbb")));
+            }
+        }
         part.custom = Some(Geometry {
             shape: match solid.shape {
                 SolidShape::Cylinder => Shape::Cylinder,
@@ -727,7 +831,8 @@ impl ProductGraph {
                 _ => Shape::Box,
             },
             size: resolved.size,
-            color: material.color.clone(),
+            // The colour the user chose wins; the material's catalog colour is only the default.
+            color: solid.color.clone().unwrap_or_else(|| material.color.clone()),
         });
         part.catalog_id = None;
         part.solid = Some(solid);
@@ -1006,6 +1111,39 @@ mod tests {
         let catalog = Catalog::builtin().unwrap();
         let bag = made_of(&catalog, &["canvas-cotton", "webbing-25"]);
         assert_eq!(bag.categories(&catalog), vec![Category::Textile]);
+    }
+
+    #[test]
+    fn the_chosen_colour_of_a_piece_wins_over_the_material_colour() {
+        let catalog = Catalog::builtin().unwrap();
+        let mut graph = made_of(&catalog, &["filament-petg"]);
+        assert_eq!(graph.parts[0].custom.as_ref().unwrap().color, catalog.material("filament-petg").unwrap().color);
+        let mut black = solid("filament-petg");
+        black.color = Some("#1d1f22".into());
+        graph.apply(&catalog, Patch::AddSolid { name: "gancho negro".into(), solid: black.clone() }).unwrap();
+        assert_eq!(graph.parts[1].custom.as_ref().unwrap().color, "#1d1f22");
+        black.color = Some("negro".into());
+        assert!(graph.apply(&catalog, Patch::AddSolid { name: "x".into(), solid: black }).is_err());
+    }
+
+    #[test]
+    fn a_hinging_pocket_flap_does_not_make_a_bag_a_mechanism() {
+        let catalog = Catalog::builtin().unwrap();
+        let mut bag = made_of(&catalog, &["canvas-cotton", "webbing-25"]);
+        let motion = |parts: Vec<String>| -> Motion {
+            serde_json::from_value(serde_json::json!({
+                "name": "solapa", "kind": "hinge", "parts": parts, "pivot": [0, 0, 0], "axis": "x", "amount": 90, "seconds": 2
+            }))
+            .unwrap()
+        };
+        let flap = bag.parts[0].id.clone();
+        bag.apply(&catalog, Patch::SetMotion { motion: motion(vec![flap]) }).unwrap();
+        assert_eq!(bag.categories(&catalog), vec![Category::Textile]);
+        // A motion that also moves a non-textile part still counts.
+        let mut mixed = made_of(&catalog, &["canvas-cotton", "plywood-birch-18"]);
+        let both: Vec<String> = mixed.parts.iter().map(|p| p.id.clone()).collect();
+        mixed.apply(&catalog, Patch::SetMotion { motion: motion(both) }).unwrap();
+        assert!(mixed.categories(&catalog).contains(&Category::Mechanism));
     }
 
     #[test]

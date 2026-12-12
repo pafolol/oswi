@@ -27,6 +27,7 @@ pub fn definitions(role: Role) -> Vec<Value> {
         "sections": { "type": "array", "minItems": 2, "maxItems": 8, "items": { "type": "object", "properties": { "kind": { "type": "string", "enum": ["rect", "ellipse", "circle"] }, "width": { "type": ["number", "string"], "description": "Along x." }, "thickness": { "type": ["number", "string"], "description": "Along z." }, "radius": { "type": ["number", "string"] }, "corner_radius": { "type": ["number", "string"] }, "height": { "type": ["number", "string"], "description": "Where this section sits, in y. Strictly increasing from one section to the next." }, "offset": { "type": "array", "items": { "type": ["number", "string"] }, "minItems": 2, "maxItems": 2, "description": "[x, z] of the section centre, default [0, 0]; use it to lean or bulge a body." } }, "required": ["height"], "additionalProperties": false }, "description": "Loft only. Example backpack body 300 x 120 mm at the bottom, 280 x 100 mm at the top, 400 mm tall: [{\"kind\":\"rect\",\"width\":300,\"thickness\":120,\"corner_radius\":25,\"height\":0},{\"kind\":\"rect\",\"width\":280,\"thickness\":100,\"corner_radius\":25,\"height\":400}]. A smooth loft through 3 or more different sections can bulge about 2% past the largest one." },
         "wall": { "type": ["number", "string"], "description": "For shell: wall and floor thickness in mm. Default 2.4." },
         "material": { "type": "string", "description": "A sheet, board or filament id from search_materials." },
+        "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "description": "The colour the user chose for this piece, as #rrggbb (black PETG: #1d1f22). Always set it when the user named a colour; the catalog colour of the material (PETG is teal) is only the default." },
         "size": { "type": "array", "items": { "type": ["number", "string"] }, "minItems": 3, "maxItems": 3, "description": "[x, y, z] in mm, each a number or an expression of parameters such as \"width - 2*t\". Cylinder: [diameter, height, diameter]. Extrusion: only z (its length) is used." },
         "position": { "type": "array", "items": { "type": ["number", "string"] }, "minItems": 3, "maxItems": 3, "description": "Centre of the bottom face, numbers or expressions." },
         "rotation": vec3,
@@ -82,6 +83,21 @@ pub fn definitions(role: Role) -> Vec<Value> {
             "amount": { "type": "number", "description": "Degrees (swing to each side, or how far a hinge opens; negative goes the other way), or mm for slide." },
             "seconds": { "type": "number", "description": "Seconds for one full cycle." }
         }), &["name", "kind", "parts", "pivot", "axis", "amount"])),
+        ("set_link", "Define how parts move relative to each other, so the app computes the motion (positions, travel, jams, collisions). The drawn pose is value 0. kind: revolute (hinge: parts turn around `axis` through `pivot`, min/max degrees), prismatic (slider along `axis`, min/max mm), gear (turns opposite to `driver` by `ratio` = driver turns per turn of this one), belt (same direction as driver), crank (crank arm `parts` turn about `axis` through `pivot`; `rod_parts` and `slider_parts` follow; the drawing must show the crank pointing along `slide_axis`; slider travels along `slide_axis`, `offset` mm off the crank axis), fixed (rides on `parent`). A part belongs to one link. Omit `id` to create, send an existing id to replace.", object(json!({
+            "id": text, "name": text,
+            "kind": { "type": "string", "enum": ["fixed", "revolute", "prismatic", "gear", "belt", "crank"] },
+            "parts": { "type": "array", "items": text, "minItems": 1, "description": "Ids of the parts that move together." },
+            "parent": { "type": "string", "description": "Id of another link that carries this one; leave out for the product frame." },
+            "pivot": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3, "description": "A point on the rotation axis, mm, as drawn." },
+            "axis": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3, "description": "Rotation axis, or sliding direction for prismatic." },
+            "min": { "type": "number", "description": "Lower limit in degrees or mm." }, "max": { "type": "number", "description": "Upper limit in degrees or mm. A crank turns 0 to 360 if both are left out." },
+            "driver": { "type": "string", "description": "Gear and belt: id of the link that drives it." }, "ratio": { "type": "number", "description": "Gear and belt: driver turns per turn of this link, above 0." },
+            "slide_axis": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3, "description": "Crank: direction the slider moves, perpendicular to axis." },
+            "crank_radius": { "type": "number" }, "rod_length": { "type": "number" }, "offset": { "type": "number" },
+            "rod_parts": { "type": "array", "items": text }, "slider_parts": { "type": "array", "items": text }
+        }), &["name", "kind", "parts"])),
+        ("remove_link", "Remove a link by id. Links that use it as parent or driver must be removed first.", object(json!({ "link_id": text }), &["link_id"])),
+        ("check_motion", "Computes, from the links, the range of every link and the travel of its outputs (for example the stroke of a crank slider), and where a crank jams. With `link_id`, also moves that link through its range and looks for the first mesh collision (needs generate_files to be current). Does not calculate forces, friction or strength.", object(json!({ "link_id": text, "steps": { "type": "integer", "description": "Poses sampled along the range, default 36, at most 180." } }), &[])),
         ("remove_joint", "Remove a joint by id. To remove several, use remove_joints.", object(json!({ "joint_id": text }), &["joint_id"])),
         ("remove_joints", "Remove many joints in one call.", object(json!({ "joint_ids": { "type": "array", "items": text, "minItems": 1, "maxItems": 150 } }), &["joint_ids"])),
         ("change_joints", "Change what holds many joints in one call, for example to switch every bolt to a cheaper screw. Fields you leave out stay as they are. The joints get new ids.", object(json!({
@@ -355,6 +371,17 @@ struct NewJoint {
 }
 
 #[derive(Deserialize)]
+struct LinkId {
+    link_id: String,
+}
+
+#[derive(Deserialize)]
+struct CheckMotion {
+    link_id: Option<String>,
+    steps: Option<usize>,
+}
+
+#[derive(Deserialize)]
 struct JointId {
     joint_id: String,
 }
@@ -579,6 +606,24 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
             store.append(project, origin, EventPayload::ValidationCompleted { findings: crate::check_project(&graph, catalog) }).await?;
             return Ok(json!({ "findings": findings, "note": "Geometry and stock checks only. Strength is not calculated." }));
         }
+        "check_motion" => {
+            let a: CheckMotion = args(input)?;
+            let graph = store.graph(project).await?;
+            if graph.links.is_empty() {
+                bail!("todavía no hay enlaces: defínelos con set_link");
+            }
+            let links = oswi_fabrication::kinematics::analyze(&graph).map_err(|e| anyhow::anyhow!(e))?;
+            let mut result = json!({ "links": links, "not_calculated": "fuerzas, par, fricción, esfuerzo, tiempos" });
+            if let Some(id) = a.link_id {
+                let link = graph.links.iter().find(|l| l.id == id).ok_or_else(|| anyhow::anyhow!("no existe el enlace `{id}`"))?;
+                let swept = oswi_fabrication::kinematics::sweep(&graph, &id, link.min, link.max, a.steps.unwrap_or(36).min(180), &Default::default()).map_err(|e| anyhow::anyhow!(e))?;
+                match oswi_fabrication::collision::collide(&graph, catalog, &context.exports.join(project.to_string()), &swept).await {
+                    Ok(collisions) => result["collisions"] = json!(collisions),
+                    Err(error) => result["collisions_error"] = json!(format!("{error:#}")),
+                }
+            }
+            return Ok(result);
+        }
         "get_manufacturing_plan" => return Ok(readable_plan(&oswi_fabrication::plan(&store.graph(project).await?, catalog))),
         "generate_files" => {
             let manifest = crate::generate_files(store, catalog, &context.exports, project, origin).await?;
@@ -685,6 +730,8 @@ pub async fn call(store: &Store, catalog: &Catalog, context: &ToolContext, name:
             }
             Patch::SetMotion { motion: args(input)? }
         }
+        "set_link" => Patch::SetLink { link: args(input)? },
+        "remove_link" => Patch::RemoveLink { link_id: args::<LinkId>(input)?.link_id },
         "remove_joint" => Patch::RemoveJoint { joint_id: args::<JointId>(input)?.joint_id },
         "add_requirement" => Patch::AddRequirement { text: args::<Text>(input)?.text },
         "add_assumption" => Patch::AddAssumption { text: args::<Text>(input)?.text },

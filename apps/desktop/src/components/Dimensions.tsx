@@ -1,4 +1,4 @@
-import { Ruler } from "lucide-react";
+import { ChevronDown, Ruler } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useStore } from "../lib/store";
 import type { Parameter } from "../lib/types";
@@ -58,7 +58,8 @@ export function Dimensions() {
   return (
     <div className="absolute bottom-3 left-3 z-10 flex max-h-[60%] w-64 flex-col rounded-2xl bg-glass shadow-float backdrop-blur-xl">
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex h-10 shrink-0 items-center gap-2 px-4 font-semibold">
-        <Ruler size={15} /> Dimensiones
+        <Ruler size={16} aria-hidden="true" /> <span className="flex-1 text-left">Dimensiones</span>
+        <ChevronDown size={16} className={`text-muted transition-transform motion-reduce:transition-none ${open ? "" : "-rotate-90"}`} aria-hidden="true" />
       </button>
       {open && (
         <div className="min-h-0 space-y-3 overflow-y-auto px-4 pb-4">

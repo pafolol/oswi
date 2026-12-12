@@ -16,7 +16,7 @@ React UI ──rpc / updates──▶ oswi-runtime ──▶ oswi-storage ──
 | `oswi-core` | Product Graph, validated patches, events, tasks, agent roles |
 | `oswi-electronics` | Deterministic electrical rule checks |
 | `oswi-storage` | Managed PostgreSQL, migrations, event log |
-| `oswi-providers` | Claude Code and Codex process adapters |
+| `oswi-providers` | Claude Code and Codex process adapters, and the cloud agent loop (Anthropic Messages API, OpenAI-compatible chat) with Keychain-backed secrets |
 | `oswi-mcp` | The tools agents use, scoped by role and session |
 | `oswi-runtime` | Orchestration, request dispatch, development server |
 | `apps/desktop` | React frontend and Tauri shell |
@@ -37,5 +37,8 @@ React UI ──rpc / updates──▶ oswi-runtime ──▶ oswi-storage ──
 - Agent processes receive a minimal environment and are killed as a process group.
 - PostgreSQL does not listen on TCP. Its socket directory is readable only by the user.
 - The development server is for local development only. It binds to loopback and requires a token.
+
+- Cloud engine (Ajustes, "Nube"): the loop runs the same role-scoped tools in-process for exactly one session and role, so no MCP token is minted. API keys live only in the macOS Keychain, are read inside the Rust backend when a request is made, and the interface only sees whether one is set and its last 4 characters. Requests go over https (http only to this computer) and redirects are never followed.
+- Every agent run is recorded in `model_runs` (model, role, duration, tokens when the provider reported them, tool calls, retries, outcome, later goal-check result) and aggregated by `runs.stats`.
 
 These are application-level controls, not an operating system sandbox around the agent processes.

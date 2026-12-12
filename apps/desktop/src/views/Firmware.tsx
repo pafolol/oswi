@@ -3,12 +3,13 @@ import * as monaco from "monaco-editor/editor/editor.api";
 import EditorWorker from "monaco-editor/editor/editor.worker?worker";
 import "monaco-editor/languages/definitions/cpp/register";
 import "monaco-editor/languages/definitions/markdown/register";
-import { Check, CircleDashed, Hammer, X } from "lucide-react";
+import { Check, CircleDashed, Code2, Hammer, X } from "lucide-react";
 import { motion } from "motion/react";
 import { useState } from "react";
 import { Board } from "../components/Board";
 import { Presence } from "../components/Presence";
-import { Button, Empty, Segmented } from "../components/ui";
+import { EmptyState } from "../components/kit";
+import { Button, Segmented } from "../components/ui";
 import { useStore } from "../lib/store";
 import type { CompileReport } from "../lib/types";
 
@@ -94,10 +95,10 @@ function BuildStatus() {
         {!compiling && flash !== null && <Meter label="Espacio del programa" value={flash} />}
         {!compiling && ram !== null && <Meter label="Memoria" value={ram} />}
         <Button variant="primary" className="!h-9 !px-4" disabled={compiling || running} onClick={() => void compile()}>
-          <Hammer size={15} /> Compilar
+          <Hammer size={14} aria-hidden="true" /> Compilar
         </Button>
       </div>
-      {state === "failed" && <pre className="selectable mt-3 max-h-40 overflow-auto rounded-xl bg-active p-3 font-mono text-[11.5px] whitespace-pre-wrap">{build!.report.diagnostics}</pre>}
+      {state === "failed" && <pre className="selectable mt-3 max-h-40 overflow-auto rounded-xl bg-active p-3 font-mono text-[12px] whitespace-pre-wrap">{build!.report.diagnostics}</pre>}
     </section>
   );
 }
@@ -111,7 +112,7 @@ export default function Firmware() {
   if (!file)
     return (
       <div className="board relative h-full">
-        <Empty title="Aún no hay programa">Aparece aquí cuando tu equipo lo escriba.</Empty>
+        <div className="h-full [&>div]:h-full"><EmptyState icon={Code2} title="Aún no hay programa">Aparece aquí cuando tu equipo lo escriba.</EmptyState></div>
         <Presence />
       </div>
     );

@@ -240,6 +240,9 @@ pub struct Hole {
 pub struct Solid {
     pub shape: SolidShape,
     pub material: String,
+    /// The colour the user chose for this piece, `#rrggbb`. Wins over the material's catalog colour everywhere it is drawn.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub color: Option<String>,
     pub size: [Expr; 3],
     pub position: [Expr; 3],
     #[serde(default)]

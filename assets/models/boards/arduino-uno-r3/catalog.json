@@ -272,6 +272,70 @@
       "functions": [
         "i2c_scl"
       ]
+    },
+    {
+      "name": "SCL",
+      "kind": "digital_io",
+      "position": [
+        -15.494,
+        10.1,
+        -24.13
+      ],
+      "max_voltage": 5.5,
+      "functions": [
+        "i2c_scl"
+      ]
+    },
+    {
+      "name": "SDA",
+      "kind": "digital_io",
+      "position": [
+        -12.954,
+        10.1,
+        -24.13
+      ],
+      "max_voltage": 5.5,
+      "functions": [
+        "i2c_sda"
+      ]
+    },
+    {
+      "name": "AREF",
+      "kind": "passive",
+      "position": [
+        -10.414,
+        10.1,
+        -24.13
+      ]
+    },
+    {
+      "name": "GND3",
+      "kind": "ground",
+      "position": [
+        -7.874,
+        10.1,
+        -24.13
+      ]
+    },
+    {
+      "name": "IOREF",
+      "kind": "power_out",
+      "position": [
+        -3.81,
+        10.1,
+        24.13
+      ],
+      "voltage": 5.0
+    },
+    {
+      "name": "RESET",
+      "kind": "digital_in",
+      "position": [
+        -1.27,
+        10.1,
+        24.13
+      ],
+      "max_voltage": 5.5
     }
   ],
   "geometry": [
@@ -361,7 +425,7 @@
       "color": "#101112"
     }
   ],
-  "verification": "unverified",
+  "verification": "datasheet_checked",
   "protocols": [
     "i2c",
     "spi",
@@ -370,7 +434,14 @@
   ],
   "supply_current_ma": 50,
   "references": [
-    "https://docs.arduino.cc/hardware/uno-rev3/"
+    "https://docs.arduino.cc/hardware/uno-rev3/",
+    "https://docs.arduino.cc/static/6bb7a3ca51ebee82a252f60c0b418787/A000066-cad-files.zip (UNO-TH_Rev3e.brd, Eagle board: header pads and holes)"
   ],
-  "usb_powered": true
+  "usb_powered": true,
+  "unverified_fields": [
+    "geometry (component placement on the 3D model is representative, not traced)",
+    "dimensions_mm[1] height 15 mm and 53.4 (Eagle outline is 68.58 x 53.34 mm)",
+    "supply_current_ma",
+    "pin functions: PWM/SPI tags are not per-pin"
+  ]
 }

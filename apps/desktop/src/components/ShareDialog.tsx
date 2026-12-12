@@ -1,4 +1,4 @@
-import { Check, Copy, Loader2, Share2, X } from "lucide-react";
+import { Check, Copy, Link2, Loader2, QrCode, RefreshCw, Share2, X } from "lucide-react";
 import QRCode from "qrcode";
 import { useRef, useState } from "react";
 import { assemblySteps, steps } from "../lib/guide";
@@ -68,11 +68,11 @@ export function ShareDialog() {
         className="m-auto w-[min(92vw,380px)] rounded-3xl bg-raised p-5 text-ink shadow-float backdrop:bg-black/40"
       >
         <div className="flex items-center justify-between gap-3">
-          <h2 id="share-title" className="text-[17px] font-semibold">
-            Compartir diseño
+          <h2 id="share-title" className="flex items-center gap-2 font-display text-[17px] font-semibold">
+            <Share2 size={18} aria-hidden="true" />Compartir diseño
           </h2>
-          <Button onClick={() => dialog.current?.close()} aria-label="Cerrar">
-            <X size={15} />
+          <Button onClick={() => dialog.current?.close()} aria-label="Cerrar" title="Cerrar">
+            <X size={16} />
           </Button>
         </div>
 
@@ -84,22 +84,22 @@ export function ShareDialog() {
               Subiendo diseño…
             </span>
           )}
-          {shared.status === "error" && <span className="px-3 text-center text-[13px] text-[#5f6480]">Sin código QR</span>}
+          {shared.status === "error" && <span className="flex flex-col items-center gap-1 px-3 text-center text-[13px] text-[#5f6480]"><QrCode size={22} aria-hidden="true" />Sin código QR</span>}
         </div>
 
         {shared.status === "error" && (
           <div role="alert" className="mt-4 text-center">
             <p className="selectable text-danger">{shared.message}</p>
             <Button variant="secondary" className="mt-3" onClick={() => void upload()}>
-              Reintentar
+              <RefreshCw size={14} aria-hidden="true" /> Reintentar
             </Button>
           </div>
         )}
 
         {shared.status !== "error" && (
           <>
-            <label htmlFor="share-link" className="mt-4 block text-[12.5px] font-medium text-muted">
-              Link del diseño
+            <label htmlFor="share-link" className="mt-4 flex items-center gap-1.5 text-[12px] font-medium text-muted">
+              <Link2 size={14} aria-hidden="true" />Link del diseño
             </label>
             <div className="mt-1 flex items-center gap-2">
               <input
@@ -117,7 +117,7 @@ export function ShareDialog() {
                 <span aria-live="polite">{copied ? "Copiado" : "Copiar link"}</span>
               </Button>
             </div>
-            <p className="mt-3 text-[12.5px] text-muted">Escanéalo con OSWI en el iPhone para verlo en AR, o pega el link en OSWI escritorio. Cualquiera con el link ve el diseño y su firmware: no dejes contraseñas de WiFi en el código.</p>
+            <p className="mt-3 text-[12px] text-muted">Escanéalo con OSWI en el iPhone para verlo en AR, o pega el link en OSWI escritorio. Cualquiera con el link ve el diseño y su firmware: no dejes contraseñas de WiFi en el código.</p>
           </>
         )}
       </dialog>

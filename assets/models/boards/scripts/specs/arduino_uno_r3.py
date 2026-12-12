@@ -12,13 +12,12 @@ def make():
     for p in entry["pins"]:
         x, _, z = p["position"]
         n = p["name"]
-        lab = ("~" if n[0] == "D" and int(n[1:]) in PWM else "") + n[1:] if n[0] == "D" else n.rstrip("2") if n.startswith("GND") else n
+        lab = ("~" if n[0] == "D" and int(n[1:]) in PWM else "") + n[1:] if n[0] == "D" else n.rstrip("0123456789") if n.startswith("GND") else n
         (top if z < 0 else bot).append((P(n, p["kind"], lab), x, -z))
     top.sort(key=lambda t: t[1])
     bot.sort(key=lambda t: t[1])
     mil = lambda m: (m - 1350) * 0.0254
-    top += [(NC(lab), mil(m), top[0][2]) for lab, m in (("SCL", 740), ("SDA", 840), ("AREF", 940), ("GND", 1040))]
-    bot += [(NC(lab), mil(m), bot[0][2]) for lab, m in (("", 1100), ("IOREF", 1200), ("RESET", 1300))]
+    bot += [(NC(""), mil(1100), bot[0][2])]          # the unconnected first power-header socket
     top.sort(key=lambda t: t[1])
     bot.sort(key=lambda t: t[1])
     b.header("female_up", top, lab=(0, -1, 1.75, 90, 1.0), inward=(0, -1), stub=5.4)
@@ -78,8 +77,8 @@ def make():
     b.cam_el = 38.0
     b.meta["normal_div"] = 1
     b.notes = [
-        "header positions follow the Arduino Uno R3 drawing (2.54 mm grid from the left edge: digital SCL..D8 from 740 mil and D7..D0 from 1800 mil (the 160 mil gap), power NC..VIN from 1100 mil and A0..A5 from 2000 mil, so D0 lines up with A5, as measured on Arduino's official A000066 pinout); the catalog entry was corrected to match and D0/D1 were added",
-        "SCL, SDA, AREF, the extra GND, IOREF and RESET sockets are modelled and labelled but are not catalog pins",
+        "header positions follow the Arduino Uno R3 drawing (2.54 mm grid from the left edge: digital SCL..D8 from 740 mil and D7..D0 from 1800 mil (the 160 mil gap), power NC..VIN from 1100 mil and A0..A5 from 2000 mil, so D0 lines up with A5, as measured on Arduino's official A000066 pinout)",
+        "SCL, SDA, AREF, the extra GND (GND3), IOREF and RESET are catalog pins since the check against Arduino's Eagle file UNO-TH_Rev3e.brd (all header pads and holes matched to 0.05 mm); only the unconnected first power-header socket is not a catalog pin",
         "USB-B and barrel jack overhang the PCB edge as on the real board, so the model is 74.8 mm long against dimensions_mm 68.6 (PCB size)",
         "board outline is a plain rounded rectangle (the real PCB has a stepped right edge)",
         "component placement around the ATmega16U2/regulator is representative, not traced from the real layout; no Arduino logo",

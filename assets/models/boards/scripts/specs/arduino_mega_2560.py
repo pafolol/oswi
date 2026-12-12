@@ -26,10 +26,10 @@ def make():
         return [(s, mm(x0 + 100 * i, y)[0], mm(0, y)[1]) for i, s in enumerate(specs)]
 
     lab_t, lab_b = (0, -1, 1.75, 90, 0.95), (0, 1, 1.75, 90, 0.95)
-    b.header("female_up", run([NC("SCL"), NC("SDA"), NC("AREF"), gnd()] + [D(n) for n in range(13, 7, -1)], 740, 2000), lab=lab_t, inward=(0, -1), stub=5.2)
+    b.header("female_up", run([P("SCL", "digital_io", "SCL", fn=["i2c_scl"]), P("SDA", "digital_io", "SDA", fn=["i2c_sda"]), P("AREF", "passive", "AREF"), gnd()] + [D(n) for n in range(13, 7, -1)], 740, 2000), lab=lab_t, inward=(0, -1), stub=5.2)
     b.header("female_up", run([D(n) for n in range(7, -1, -1)], 1800, 2000), lab=lab_t, inward=(0, -1), stub=5.2)
     b.header("female_up", run([D(n) for n in range(14, 22)], 2700, 2000), lab=lab_t, inward=(0, -1), stub=5.2)
-    pw = [NC(""), NC("IOREF"), P("RESET", "digital_in", "RESET"), P("3V3", "power_out", "3V3", v=3.3), P("5V", "power_out", "5V", v=5.0),
+    pw = [NC(""), P("IOREF", "power_out", "IOREF", v=5.0), P("RESET", "digital_in", "RESET"), P("3V3", "power_out", "3V3", v=3.3), P("5V", "power_out", "5V", v=5.0),
           gnd(), gnd(), P("VIN", "power_in", "VIN", v=9.0, vmax=12.0)]
     b.header("female_up", run(pw, 1100, 100), lab=lab_b, inward=(0, 1), stub=5.2)
     b.header("female_up", run([P("A%d" % n, "analog_in") for n in range(0, 8)], 2000, 100), lab=lab_b, inward=(0, 1), stub=5.2)
@@ -87,11 +87,9 @@ def make():
     b.cam_el = 38.0
     b.meta["normal_div"] = 2
     b.notes = [
-        "single-row header positions follow the published 100 mil grid; the 2x18 header rows are placed from 5V at y = 1950 mil down to GND at 250 mil, "
-        "which is the only spacing I could make consistent with the mounting holes - verify against the Arduino drawing",
-        "even pins (22..52) are on the inner column and odd pins (23..53) on the outer one, from memory",
-        "the duplicate SDA/SCL sockets, AREF, IOREF and the unconnected power-header socket are modelled and labelled but are not catalog pins",
-        "USB-B and barrel jack overhang the PCB edge, so the model is 107.7 mm long against dimensions_mm 101.52 (PCB size); outline is a plain rounded rectangle",
+        "header positions, mounting holes and outline are measured from Arduino's Eagle board file MEGA2560_Rev3e.brd (A000067 CAD zip): single rows on the 100 mil grid, the 2x18 rows with 5V at y = 2000 mil down to GND at 300 mil, even pins (22..52) on the inner column x = 3700 mil and odd pins (23..53) on the outer column x = 3800 mil; D0..D53 to ATmega ports checked against ArduinoCore-avr pins_arduino.h",
+        "SCL, SDA, AREF and IOREF are catalog pins (IOREF is the +5V net on the Rev3 board); SDA/SCL are the same nets as D20/D21; only the unconnected first power-header socket is modelled and labelled but not a catalog pin",
+        "USB-B and barrel jack overhang the PCB edge, so the model is 107.7 mm long against dimensions_mm 101.6 (Eagle PCB outline; the modelled outline is 101.52 mm, 0.08 mm shorter); outline is a plain rounded rectangle",
         "component placement is representative; no Arduino logo",
     ]
     return b

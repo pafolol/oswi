@@ -1,5 +1,5 @@
 import { Command } from "cmdk";
-import { History, Package } from "lucide-react";
+import { CircuitBoard, History, Moon, Package, Plus, Sun } from "lucide-react";
 import { useStore } from "../lib/store";
 import { allTabs } from "./TopBar";
 
@@ -26,36 +26,36 @@ export function CommandPalette() {
       overlayClassName="fixed inset-0 z-40 bg-black/25"
       contentClassName="fixed top-[16vh] left-1/2 z-50 w-[520px] max-w-[90vw] -translate-x-1/2 overflow-hidden rounded-2xl bg-raised shadow-float"
     >
-      <Command.Input placeholder="Ir a cualquier lugar" className="h-12 w-full border-b border-line bg-transparent px-5 text-[15px] outline-none" />
+      <Command.Input placeholder="Buscar una vista o un producto" className="h-12 w-full border-b border-line bg-transparent px-5 text-[15px] outline-none" />
       <Command.List className="max-h-80 overflow-y-auto p-2">
         <Command.Empty className="p-4 text-center text-muted">No hay resultados.</Command.Empty>
         {activeId && (
           <Command.Group heading="Ir a" className={group}>
             {places.map((v) => (
               <Command.Item key={v.id} className={item} onSelect={run(() => setView(v.id))}>
-                <v.icon size={15} className="text-muted" /> {v.label}
+                <v.icon size={16} className="text-muted" aria-hidden="true" /> {v.label}
               </Command.Item>
             ))}
           </Command.Group>
         )}
         <Command.Group heading="Acciones" className={group}>
           <Command.Item className={item} onSelect={run(() => void useStore.getState().open(null))}>
-            Nuevo producto
+            <Plus size={16} className="text-muted" aria-hidden="true" /> Nuevo producto
           </Command.Item>
           {activeId && (
             <Command.Item className={item} onSelect={run(() => void useStore.getState().run("checks.run", { id: activeId }))}>
-              Probar el circuito
+              <CircuitBoard size={16} className="text-muted" aria-hidden="true" /> Probar el circuito
             </Command.Item>
           )}
           <Command.Item className={item} onSelect={run(() => setTheme(theme === "dark" ? "light" : "dark"))}>
-            Usar apariencia {theme === "dark" ? "clara" : "oscura"}
+            {theme === "dark" ? <Sun size={16} className="text-muted" aria-hidden="true" /> : <Moon size={16} className="text-muted" aria-hidden="true" />} Usar apariencia {theme === "dark" ? "clara" : "oscura"}
           </Command.Item>
         </Command.Group>
         {projects.length > 0 && (
           <Command.Group heading="Productos" className={group}>
             {projects.map((p) => (
               <Command.Item key={p.id} value={`${p.name} ${p.id}`} className={item} onSelect={run(() => void useStore.getState().open(p.id))}>
-                {p.name}
+                <Package size={16} className="text-muted" aria-hidden="true" /> <span className="truncate">{p.name}</span>
               </Command.Item>
             ))}
           </Command.Group>

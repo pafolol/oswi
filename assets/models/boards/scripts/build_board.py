@@ -389,6 +389,14 @@ def plated_holes(g, M, h, T):
         g.emit(lathe([(0.5, -0.035), (r, -0.035), (r, 0.0)], 20, cap_bottom=True), lambda n, c: M["dark"] if abs(c.x) + abs(c.y) < 0.2 else M["gold"], Pm)
 
 
+def pads_bottom(g, M, h, T):
+    """Bare SMD pads on the underside (Teensy 4.0 pins 24-39, USB host, SD card): thin gold rectangles flush with the laminate."""
+    w, d = h["pad"]
+    for p in h["pins"]:
+        for sx in (-1, 1):                       # two halves so a vertex sits on the pad centre line
+            g.emit(box(w / 2, d, 0.06), M["gold"], TR(p["x"] + sx * w / 4, p["y"], -0.02))
+
+
 def header_runs(h):
     """Split a header's pins into straight contiguous runs: [(cx, cy, rot_deg, n)]."""
     ps, runs, cur = h["pins"], [], []
@@ -908,7 +916,8 @@ def build(sp):
     g.finish(col, root)
     g = Group(sp.id + "_headers")
     for h in sp.headers:
-        {"male_down": male_down, "male_up": male_up, "female_up": female_up, "holes": plated_holes}[h["kind"]](g, M, h, sp.T)
+        {"male_down": male_down, "male_up": male_up, "female_up": female_up, "holes": plated_holes,
+         "pads_bottom": pads_bottom}[h["kind"]](g, M, h, sp.T)
     if len(g.bm.verts):
         g.bm.loops.layers.uv.remove(g.uv)          # untextured: no UVs keeps the GLB small
         g.finish(col, root)

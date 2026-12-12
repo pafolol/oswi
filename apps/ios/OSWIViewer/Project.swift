@@ -154,5 +154,18 @@ enum ProjectLoader {
         return file
     }
 
+    /// A USDZ file on this device. It is copied into Caches first: a file handed over by Files or AirDrop is only
+    /// readable while its security scope is open, and RealityKit loads it later.
+    static func local(usdz url: URL) async throws -> Project {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        let folder = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("local")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let copy = folder.appendingPathComponent(UUID().uuidString).appendingPathExtension("usdz")
+        try FileManager.default.copyItem(at: url, to: copy)
+        let name = url.deletingPathExtension().lastPathComponent
+        return Project(id: copy.lastPathComponent, name: name, summary: "Modelo del producto completo, a tamaño real.", model: copy.absoluteString, scale: 1)
+    }
+
     static let demo = Project(id: "demo", name: "Demo", summary: "Proyecto local para probar sin internet.", model: nil, scale: 1)
 }

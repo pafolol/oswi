@@ -1,9 +1,11 @@
 import { Background, BackgroundVariant, BaseEdge, getBezierPath, Handle, Position, ReactFlow, type Edge, type EdgeProps, type Node, type NodeProps } from "@xyflow/react";
-import { Check, X } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { Check, Lightbulb, ListOrdered, Target, Users, X } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useMemo, useState } from "react";
 import { Pet, type Mood } from "../components/Pet";
 import { useTurns } from "../components/Presence";
+import { taskStatusIcon } from "../components/icons";
+import { EmptyState } from "../components/kit";
 import { Button } from "../components/ui";
 import { flowLabels } from "../lib/flow";
 import { roles, taskStatusLabel } from "../lib/roles";
@@ -33,13 +35,14 @@ function Step({ data }: NodeProps<Node<StepData>>) {
       <Pet role={data.role} mood={mood} size={54} />
       <span className="min-w-0 flex-1">
         <span className="line-clamp-2 font-semibold leading-snug">{data.title}</span>
-        <span className="mt-0.5 block truncate text-[11.5px]" style={{ color: live ? color : "var(--muted)" }}>
+        <span className="mt-0.5 block truncate text-[12px] text-muted" title={data.note}>
+          {live && <span aria-hidden="true" className="mr-1.5 inline-block size-1.5 animate-pulse rounded-full align-middle motion-reduce:animate-none" style={{ background: color }} />}
           {data.note}
         </span>
       </span>
       {data.status === "completed" && (
         <span className="grid size-5 shrink-0 place-items-center rounded-full bg-ok text-white" aria-label="Lista">
-          <Check size={13} strokeWidth={3} />
+          <Check size={14} strokeWidth={3} aria-hidden="true" />
         </span>
       )}
       <Handle type="source" position={Position.Right} className="!border-0 !bg-transparent" />
@@ -95,6 +98,7 @@ function Details({ id, onClose }: { id: string; onClose: () => void }) {
   const events = useStore((s) => s.snapshot!.events);
   const graph = useStore((s) => s.snapshot!.graph);
   const catalog = useStore((s) => s.catalog);
+  const calm = useReducedMotion();
   const task = tasks.find((t) => t.key === id);
   const role = task?.role ?? "chief";
   const steps = events.flatMap((e) =>
@@ -104,19 +108,26 @@ function Details({ id, onClose }: { id: string; onClose: () => void }) {
   );
   return (
     <motion.aside
-      initial={{ x: 24, opacity: 0 }}
+      initial={{ x: calm ? 0 : 24, opacity: 0 }}
       animate={{ x: 0, opacity: 1 }}
-      exit={{ x: 24, opacity: 0 }}
-      className="absolute inset-y-3 right-3 z-10 flex w-80 flex-col rounded-3xl bg-raised shadow-float"
+      exit={{ x: calm ? 0 : 24, opacity: 0 }}
+      aria-label="Detalles del paso"
+      className="absolute inset-y-3 right-3 z-10 flex w-80 max-w-[calc(100%-1.5rem)] flex-col rounded-3xl bg-raised shadow-float"
     >
       <div className="flex items-center gap-3 p-4 pb-2">
         <Pet role={role} size={46} />
         <div className="min-w-0 flex-1">
           <h2 className="text-[15px] font-semibold">{roles[role].short}</h2>
-          <p className="text-muted">{task ? taskStatusLabel[task.status] : "Planeó el trabajo"}</p>
+          <p className="flex items-center gap-1.5 text-muted">
+            {(() => {
+              const Icon = taskStatusIcon[task?.status ?? "completed"];
+              return <Icon size={14} aria-hidden="true" />;
+            })()}
+            {task ? taskStatusLabel[task.status] : "Planeó el trabajo"}
+          </p>
         </div>
-        <Button onClick={onClose} aria-label="Cerrar detalles">
-          <X size={15} />
+        <Button onClick={onClose} aria-label="Cerrar detalles" title="Cerrar">
+          <X size={16} aria-hidden="true" />
         </Button>
       </div>
       <div className="selectable min-h-0 flex-1 space-y-4 overflow-y-auto p-4 pt-2">
@@ -129,7 +140,7 @@ function Details({ id, onClose }: { id: string; onClose: () => void }) {
           <>
             {graph.requirements.length > 0 && (
               <section>
-                <h3 className="font-semibold">Lo que tiene que hacer</h3>
+                <h3 className="flex items-center gap-1.5 font-semibold"><Target size={16} className="text-muted" aria-hidden="true" /> Lo que tiene que hacer</h3>
                 <ul className="mt-1 list-disc space-y-1 pl-5">
                   {graph.requirements.map((r) => (
                     <li key={r.id}>{r.text}</li>
@@ -139,7 +150,7 @@ function Details({ id, onClose }: { id: string; onClose: () => void }) {
             )}
             {graph.assumptions.length > 0 && (
               <section>
-                <h3 className="font-semibold">Suposiciones del equipo</h3>
+                <h3 className="flex items-center gap-1.5 font-semibold"><Lightbulb size={16} className="text-muted" aria-hidden="true" /> Suposiciones del equipo</h3>
                 <ul className="mt-1 list-disc space-y-1 pl-5 text-muted">
                   {graph.assumptions.map((a, i) => (
                     <li key={i}>{a}</li>
@@ -151,7 +162,7 @@ function Details({ id, onClose }: { id: string; onClose: () => void }) {
         )}
         {steps.length > 0 && (
           <section>
-            <h3 className="font-semibold">Pasos que dio</h3>
+            <h3 className="flex items-center gap-1.5 font-semibold"><ListOrdered size={16} className="text-muted" aria-hidden="true" /> Pasos que dio</h3>
             <ol className="mt-1 space-y-1 text-muted">
               {steps.map((s) => (
                 <li key={s.seq}>{s.text}</li>
@@ -216,18 +227,20 @@ export default function Team() {
 
   return (
     <div className="board relative flex h-full flex-col">
-      <div className="grid shrink-0 grid-cols-5 gap-3 p-3">
+      <div className="grid max-h-[45%] shrink-0 gap-3 overflow-y-auto p-3" style={{ gridTemplateColumns: `repeat(auto-fit, minmax(${members.length > 5 ? 132 : 150}px, 1fr))` }}>
         {members.map((m) => (
           <button
             key={m.role}
             type="button"
             onClick={() => m.focus && useStore.getState().select(m.focus)}
-            className="flex min-w-0 flex-col items-center rounded-3xl bg-raised px-2 pt-2 pb-3 shadow-float"
+            aria-label={m.focus ? `${roles[m.role].short}: ${m.line}. Ver en el producto` : `${roles[m.role].short}: ${m.line}`}
+            className={`flex min-w-0 flex-col items-center rounded-3xl bg-raised px-2 pt-2 pb-3 shadow-float transition-shadow ${m.focus ? "hover:brightness-[0.98] active:scale-[0.98]" : "cursor-default"}`}
             style={{ outline: m.mood === "working" ? `2.5px solid ${roles[m.role].color}` : "none" }}
           >
-            <Pet role={m.role} mood={m.mood} size={104} />
+            <Pet role={m.role} mood={m.mood} size={members.length > 5 ? 84 : 104} />
             <span className="mt-1 font-display text-[15px] font-semibold">{roles[m.role].short}</span>
-            <span className="line-clamp-2 min-h-[2.6em] text-center text-[12px] leading-snug" style={{ color: m.mood === "working" ? roles[m.role].color : "var(--muted)" }}>
+            <span className={`line-clamp-2 min-h-[2.6em] text-center text-[12px] leading-snug ${m.mood === "working" ? "font-medium text-ink" : "text-muted"}`}>
+              {m.mood === "working" && <span aria-hidden="true" className="mr-1.5 inline-block size-1.5 animate-pulse rounded-full align-middle motion-reduce:animate-none" style={{ background: roles[m.role].color }} />}
               {m.line}
             </span>
           </button>
@@ -235,7 +248,7 @@ export default function Team() {
       </div>
       <div className="relative min-h-0 flex-1">
         {turns.length === 0 && tasks.length === 0 ? (
-          <p className="grid h-full place-items-center text-muted">Pide algo y el plan aparecerá aquí.</p>
+          <div className="grid h-full"><EmptyState icon={Users} title="Todavía no hay plan">Pídele algo a tu equipo y aquí verás quién hace cada paso.</EmptyState></div>
         ) : (
           <ReactFlow
             key={focus.map((n) => n.id).join()}

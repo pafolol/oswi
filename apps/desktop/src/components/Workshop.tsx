@@ -1,4 +1,4 @@
-import { Check, ExternalLink, X } from "lucide-react";
+import { Check, ExternalLink, Printer, Wrench, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { openToolLink } from "../lib/shop";
@@ -73,10 +73,10 @@ function Form({ initial }: { initial: Workshop }) {
       </div>
       {bed && (
         <fieldset className="mt-3 flex flex-wrap items-center gap-2">
-          <legend className="mb-1 text-muted">Lo más grande que puede imprimir tu impresora, en mm</legend>
+          <legend className="mb-1 flex items-center gap-1.5 text-muted"><Printer size={14} aria-hidden="true" /> Tamaño máximo que imprime, en mm</legend>
           {["Ancho", "Fondo", "Alto"].map((label, i) => (
             <label key={label} className="flex items-center gap-1.5">
-              <span className="text-[12.5px] text-muted">{label}</span>
+              <span className="text-[12px] text-muted">{label}</span>
               <input
                 type="number"
                 min={20}
@@ -90,9 +90,27 @@ function Form({ initial }: { initial: Workshop }) {
           ))}
         </fieldset>
       )}
+      {bed && (
+        <fieldset className="mt-3 flex flex-wrap items-center gap-2">
+          <legend className="mb-1 text-muted">Ajustes de tu impresora. Vacío usa 0.4, 0.2 y 0, sin verificar</legend>
+          {([["nozzle_mm", "Boquilla mm"], ["clearance_mm", "Holgura mm"], ["shrink_percent", "Contracción %"]] as const).map(([key, label]) => (
+            <label key={key} className="flex items-center gap-1.5">
+              <span className="text-[12px] text-muted">{label}</span>
+              <input
+                type="number"
+                step={0.05}
+                min={0}
+                value={draft.printer?.[key] ?? ""}
+                onChange={(e) => setDraft({ ...draft, printer: { nozzle_mm: null, clearance_mm: null, shrink_percent: null, ...draft.printer, [key]: e.target.value === "" ? null : Number(e.target.value) } })}
+                className="h-8 w-20 rounded-lg bg-active px-2 tabular-nums"
+              />
+            </label>
+          ))}
+        </fieldset>
+      )}
       <div className="mt-4 flex justify-end">
         <Button variant="primary" disabled={busy || (bed?.some((v) => v < 20 || v >= 2000) ?? false)} onClick={() => void save()}>
-          Guardar mis herramientas
+          <Check size={16} aria-hidden="true" /> Guardar herramientas
         </Button>
       </div>
     </>
@@ -127,11 +145,11 @@ export function WorkshopDialog() {
           >
             <div className="mb-3 flex items-start justify-between gap-3">
               <div>
-                <h2 className="text-[21px] font-semibold">¿Qué herramientas tienes?</h2>
-                <p className="text-muted">Tu equipo diseña con ellas en mente y te dice qué pedir prestado.</p>
+                <h2 className="flex items-center gap-2 text-[21px] font-semibold"><Wrench size={20} className="text-muted" aria-hidden="true" /> ¿Qué herramientas tienes?</h2>
+                <p className="text-muted">Tu equipo diseña con ellas y te dice qué pedir prestado.</p>
               </div>
-              <Button onClick={close} aria-label="Cerrar">
-                <X size={16} />
+              <Button onClick={close} aria-label="Cerrar" title="Cerrar">
+                <X size={16} aria-hidden="true" />
               </Button>
             </div>
             {saved && <Form initial={saved} />}

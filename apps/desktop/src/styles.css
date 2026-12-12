@@ -179,9 +179,14 @@ button:not(:disabled) {
 }
 .prose-agent h1,
 .prose-agent h2,
-.prose-agent h3 {
-  font-weight: 600;
-  margin: 0.8em 0 0.35em;
+.prose-agent h3,
+.prose-agent h4 {
+  font-size: inherit;
+  font-weight: 500;
+  margin: 0.5em 0 0.25em;
+}
+.prose-agent strong {
+  font-weight: 500;
 }
 .prose-agent code {
   font-family: var(--font-sans);
@@ -698,5 +703,28 @@ button:not(:disabled) {
   .q-plastic .q-spin,
   .q-pos .pet-shadow {
     animation: none;
+
+/* Guide print view: only the sheet prints, on as many A4 pages as it needs. */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  html,
+  body {
+    height: auto;
+    overflow: visible;
+    background: #fff;
+    user-select: text;
+  }
+  body.printing-guide > #root {
+    display: none;
+  }
+  body.printing-guide .guide-print {
+    position: static;
+    overflow: visible;
+    background: #fff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }

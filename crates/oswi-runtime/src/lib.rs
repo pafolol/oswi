@@ -1,4 +1,8 @@
+mod community;
+pub mod ai;
+mod ai_rpc;
 mod engine;
+mod render;
 
 pub use engine::{Engine, MAX_CONCURRENT_AGENTS};
 pub use oswi_storage::Update;
@@ -23,6 +27,7 @@ pub struct App {
     postgres: Option<Arc<ManagedPostgres>>,
     data_dir: PathBuf,
     monitor: Arc<tokio::sync::Mutex<Option<oswi_firmware::Monitor>>>,
+    flash_gate: Arc<oswi_firmware::FlashGate>,
 }
 
 #[derive(Deserialize)]
@@ -30,7 +35,9 @@ pub struct App {
 struct CreateProject {
     prompt: String,
     mode: Mode,
-    provider: ProviderKind,
+    /// Left out, it is the engine chosen in Ajustes.
+    #[serde(default)]
+    provider: Option<ProviderKind>,
     model: Option<String>,
 }
 
@@ -68,17 +75,53 @@ struct Upload {
     id: Uuid,
     port: String,
     hash: String,
+    #[serde(default)]
+    token: String,
+}
+
+#[derive(Deserialize)]
+struct Confirm {
+    id: Uuid,
+    port: String,
+    hash: String,
 }
 
 #[derive(Deserialize)]
 struct SerialStart {
     id: Uuid,
     port: String,
+    #[serde(default)]
+    baud: Option<u32>,
+}
+
+#[derive(Deserialize)]
+struct SerialSave {
+    id: Uuid,
+    text: String,
 }
 
 #[derive(Deserialize)]
 struct ById {
     id: Uuid,
+}
+
+#[derive(Deserialize)]
+struct Kinematics {
+    id: Uuid,
+    #[serde(default)]
+    values: std::collections::BTreeMap<String, f32>,
+    #[serde(default)]
+    link: String,
+    #[serde(default)]
+    steps: Option<usize>,
+}
+
+/// The poses of one link over its whole range, the others held at the values the user set.
+fn sweep_of(graph: &ProductGraph, by: &Kinematics) -> Result<oswi_fabrication::kinematics::Sweep> {
+    let link = graph.links.iter().find(|l| l.id == by.link).with_context(|| format!("no existe el enlace `{}`", by.link))?;
+    let mut others = by.values.clone();
+    others.remove(&by.link);
+    oswi_fabrication::kinematics::sweep(graph, &by.link, link.min, link.max, by.steps.unwrap_or(72), &others).map_err(|e| anyhow::anyhow!(e))
 }
 
 #[derive(Deserialize)]
@@ -152,7 +195,21 @@ fn project_name(prompt: &str) -> String {
 }
 
 impl App {
+    /// The macOS app: API keys go to the Keychain.
+    pub async fn boot_native(data_dir: &Path) -> Result<Self> {
+        #[cfg(target_os = "macos")]
+        let secrets: Arc<dyn oswi_providers::SecretStore> = Arc::new(oswi_providers::Keychain::new(ai::KEYCHAIN_SERVICE));
+        #[cfg(not(target_os = "macos"))]
+        let secrets: Arc<dyn oswi_providers::SecretStore> = Arc::new(oswi_providers::NoSecrets);
+        Self::boot_with(data_dir, secrets).await
+    }
+
+    /// Without secure storage (the browser development server): API keys cannot be saved.
     pub async fn boot(data_dir: &Path) -> Result<Self> {
+        Self::boot_with(data_dir, Arc::new(oswi_providers::NoSecrets)).await
+    }
+
+    pub async fn boot_with(data_dir: &Path, secrets: Arc<dyn oswi_providers::SecretStore>) -> Result<Self> {
         std::fs::create_dir_all(data_dir)?;
         let (store, postgres) = match std::env::var("OSWI_DATABASE_URL") {
             Ok(url) => (Store::connect_url(&url).await?, None),
@@ -163,8 +220,9 @@ impl App {
             }
         };
         let catalog = Arc::new(Catalog::builtin()?);
-        let engine = Engine::new(store, catalog, data_dir.join("workspaces")).await?;
-        Ok(Self { engine, postgres, data_dir: data_dir.to_owned(), monitor: Arc::default() })
+        let ai = Arc::new(ai::Ai::load(data_dir.join("ai-settings.json"), secrets));
+        let engine = Engine::new(store, catalog, data_dir.join("workspaces"), ai).await?;
+        Ok(Self { engine, postgres, data_dir: data_dir.to_owned(), monitor: Arc::default(), flash_gate: Arc::default() })
     }
 
     pub async fn shutdown(&self) {
@@ -203,6 +261,15 @@ impl App {
 
     pub async fn dispatch(&self, method: &str, input: Value) -> Result<Value> {
         let store = &self.engine.store;
+        // The one place every fault-scenario method passes through: never with a real board attached.
+        if oswi_firmware::is_fault_rpc(method) {
+            if self.monitor.lock().await.is_some() {
+                bail!(
+                    "hay una placa real conectada. Cierra el monitor serial y desconéctala antes de simular fallas."
+                );
+            }
+            oswi_firmware::fault_guard(method).await?;
+        }
         Ok(match method {
             "system.status" => json!({
                 "providers": oswi_providers::detect().await,
@@ -211,8 +278,10 @@ impl App {
                 "maxConcurrentAgents": MAX_CONCURRENT_AGENTS,
                 "roles": Role::ALL.map(|r| json!({ "id": r, "title": r.title() })),
             }),
+            m if m.starts_with("ai.") || m == "runs.stats" => self.ai_rpc(m, input).await?,
             "catalog.list" => json!(self.engine.catalog.all()),
             "catalog.materials" => json!(self.engine.catalog.materials()),
+            m if m.starts_with("community.") => community::call(&self.data_dir, m, input)?,
             "projects.list" => json!(store.projects().await?),
             "projects.create" => {
                 let new: CreateProject = params(input)?;
@@ -226,8 +295,15 @@ impl App {
                 {
                     bail!("ese nombre de modelo tiene caracteres no admitidos");
                 }
+                let (provider, model) = match new.provider {
+                    Some(provider) => (provider, model.map(str::to_owned)),
+                    None => {
+                        let default = self.engine.ai.default_choice();
+                        (default.provider, model.map(str::to_owned).or(default.model))
+                    }
+                };
                 let project = store
-                    .create_project(&project_name(prompt), prompt, new.mode, new.provider, model)
+                    .create_project(&project_name(prompt), prompt, new.mode, provider, model.as_deref())
                     .await?;
                 self.engine.send_message(project.id, prompt.to_owned()).await?;
                 json!(project)
@@ -272,6 +348,7 @@ impl App {
                     "missingTools": missing_tools,
                     "fabrication": fabrication,
                     "files": files,
+                    "plates": oswi_fabrication::plate_plan(&graph, &self.engine.catalog, files.as_ref(), workshop.printer_bed_mm),
                     "project": project,
                     "categories": graph.categories(&self.engine.catalog),
                     "graph": graph,
@@ -322,11 +399,51 @@ impl App {
                 let by: ById = params(input)?;
                 let graph = store.graph(by.id).await?;
                 let fqbn = oswi_mcp::board_of(&graph, &self.engine.catalog)?;
+                let ports = oswi_firmware::list_ports().await?;
+                let ports: Vec<Value> = ports
+                    .iter()
+                    .map(|p| json!({ "address": p.address, "name": p.name, "fqbns": p.fqbns, "check": oswi_firmware::board_check(p, fqbn) }))
+                    .collect();
                 json!({
                     "fqbn": fqbn,
                     "hash": oswi_firmware::program_hash(&graph.firmware, fqbn),
-                    "ports": oswi_firmware::list_ports().await?,
+                    "ports": ports,
+                    "core": oswi_firmware::core_status(fqbn).await.ok(),
+                    "bauds": oswi_firmware::BAUD_RATES,
+                    "baud": oswi_firmware::baud_rate(&graph.firmware),
                 })
+            }
+            "device.confirm" => {
+                // Issued only here, from the button the user presses in the confirmation dialog.
+                let request: Confirm = params(input)?;
+                let graph = store.graph(request.id).await?;
+                let fqbn = oswi_mcp::board_of(&graph, &self.engine.catalog)?;
+                if oswi_firmware::program_hash(&graph.firmware, fqbn) != request.hash {
+                    bail!("el programa cambió desde que lo viste. Revísalo y vuelve a intentarlo.");
+                }
+                let ports = oswi_firmware::list_ports().await?;
+                let Some(port) = ports.iter().find(|p| p.address == request.port) else {
+                    bail!("no hay ninguna placa USB en ese puerto. Conéctala y vuelve a buscar.");
+                };
+                let check = oswi_firmware::board_check(port, fqbn);
+                if check.level == oswi_firmware::BoardLevel::Block {
+                    bail!("{}", check.message);
+                }
+                let token = self
+                    .flash_gate
+                    .issue(request.id, &request.port, &request.hash);
+                json!({ "token": token, "expiresInSeconds": oswi_firmware::TOKEN_LIFETIME.as_secs() })
+            }
+            "device.install_core" => {
+                // The approval itself: the UI has already shown the exact commands and sources.
+                let by: ById = params(input)?;
+                if self.engine.is_running(by.id) {
+                    bail!("espera a que tu equipo termine antes de instalar la placa");
+                }
+                let graph = store.graph(by.id).await?;
+                let fqbn = oswi_mcp::board_of(&graph, &self.engine.catalog)?;
+                oswi_firmware::install_core(fqbn).await?;
+                json!(oswi_firmware::core_status(fqbn).await?)
             }
             "device.upload" => {
                 let request: Upload = params(input)?;
@@ -335,27 +452,76 @@ impl App {
                 }
                 let graph = store.graph(request.id).await?;
                 let fqbn = oswi_mcp::board_of(&graph, &self.engine.catalog)?;
-                if oswi_firmware::program_hash(&graph.firmware, fqbn) != request.hash {
-                    bail!("el programa cambió desde que lo confirmaste. Revísalo y vuelve a cargarlo.");
+                let hash = oswi_firmware::program_hash(&graph.firmware, fqbn);
+                self.flash_gate.consume(
+                    &request.token,
+                    request.id,
+                    &request.port,
+                    &request.hash,
+                )?;
+                if hash != request.hash {
+                    bail!(
+                        "el programa cambió desde que lo confirmaste. Revísalo y vuelve a cargarlo."
+                    );
                 }
                 self.close_monitor().await;
-                oswi_firmware::upload(&graph.firmware, fqbn, &request.port, &self.engine.builds.join(request.id.to_string())).await?;
+                oswi_firmware::upload(
+                    &graph.firmware,
+                    fqbn,
+                    &request.port,
+                    &self.engine.builds.join(request.id.to_string()),
+                )
+                .await?;
                 json!(null)
             }
             "serial.start" => {
                 let request: SerialStart = params(input)?;
                 let graph = store.graph(request.id).await?;
                 self.close_monitor().await;
-                let monitor = oswi_firmware::Monitor::start(&request.port, oswi_firmware::baud_rate(&graph.firmware)).await?;
+                let baud = request
+                    .baud
+                    .unwrap_or_else(|| oswi_firmware::baud_rate(&graph.firmware));
+                let (sink_store, port) = (store.clone(), request.port.clone());
+                let sink: oswi_firmware::LineSink =
+                    Box::new(move |lines| sink_store.publish_serial(port.clone(), lines));
+                let monitor =
+                    oswi_firmware::Monitor::start(&request.port, baud, Some(sink)).await?;
                 *self.monitor.lock().await = Some(monitor);
-                json!(null)
+                json!({ "baud": baud })
             }
             "serial.read" => {
                 let after = input.get("after").and_then(Value::as_u64).unwrap_or(0);
                 match self.monitor.lock().await.as_mut() {
-                    Some(monitor) => json!({ "open": monitor.alive(), "lines": monitor.since(after) }),
+                    Some(monitor) => {
+                        json!({ "open": monitor.alive(), "lines": monitor.since(after) })
+                    }
                     None => json!({ "open": false, "lines": [] }),
                 }
+            }
+            "serial.send" => {
+                let text = input
+                    .get("text")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default();
+                match self.monitor.lock().await.as_mut() {
+                    Some(monitor) => monitor.send(text).await?,
+                    None => bail!("primero abre la conversación con la placa"),
+                }
+                json!(null)
+            }
+            "serial.save" => {
+                let request: SerialSave = params(input)?;
+                if request.text.len() > 200_000 {
+                    bail!("el registro es demasiado grande para guardarlo");
+                }
+                let folder = self.engine.exports.join(format!("{}-serial", request.id));
+                tokio::fs::create_dir_all(&folder).await?;
+                let file = folder.join(format!(
+                    "serial-{}.txt",
+                    chrono::Local::now().format("%Y%m%d-%H%M%S")
+                ));
+                tokio::fs::write(&file, request.text).await?;
+                json!({ "path": file.display().to_string() })
             }
             "serial.stop" => {
                 self.close_monitor().await;
@@ -443,6 +609,35 @@ impl App {
                 let (_, graph, _, _) = store.snapshot(params::<ById>(input)?.id).await?;
                 json!(oswi_fabrication::simulate(&graph, &self.engine.catalog))
             }
+            "kinematics.analyze" => {
+                let (_, graph, _, _) = store.snapshot(params::<ById>(input)?.id).await?;
+                json!({ "links": oswi_fabrication::kinematics::analyze(&graph).map_err(|e| anyhow::anyhow!(e))? })
+            }
+            "kinematics.pose" => {
+                let by: Kinematics = params(input)?;
+                let (_, graph, _, _) = store.snapshot(by.id).await?;
+                json!(oswi_fabrication::kinematics::solve(&graph, &by.values).map_err(|e| anyhow::anyhow!(e))?)
+            }
+            "kinematics.sweep" => {
+                let by: Kinematics = params(input)?;
+                let (_, graph, _, _) = store.snapshot(by.id).await?;
+                json!(sweep_of(&graph, &by)?)
+            }
+            "kinematics.collide" => {
+                let by: Kinematics = params(input)?;
+                if self.engine.is_running(by.id) {
+                    bail!("espera a que tu equipo termine antes de buscar colisiones");
+                }
+                let (_, graph, _, _) = store.snapshot(by.id).await?;
+                let swept = sweep_of(&graph, &by)?;
+                let folder = self.engine.exports.join(by.id.to_string());
+                // The collision uses the CAD meshes: make them first when they are missing or out of date.
+                let current = oswi_fabrication::read_manifest(&folder, &graph, &self.engine.catalog).await.is_some_and(|m| !m.outdated && m.cad_error.is_none());
+                if !current {
+                    oswi_mcp::generate_files(store, &self.engine.catalog, &self.engine.exports, by.id, Origin::default()).await?;
+                }
+                json!(oswi_fabrication::collision::collide(&graph, &self.engine.catalog, &folder, &swept).await?)
+            }
             "model.data" => {
                 let (entry, file) = oswi_mcp::find_model(&self.engine.exports, input["key"].as_str().unwrap_or_default())?;
                 json!({ "size": entry.size, "glb": BASE64.encode(tokio::fs::read(&file).await?) })
@@ -460,6 +655,25 @@ impl App {
                 let (file, fingerprint) = part_mesh_file(&folder, manifest.as_ref(), &graph, &by.part)?;
                 json!({ "fingerprint": fingerprint, "glb": BASE64.encode(tokio::fs::read(&file).await?) })
             }
+            "file.data" => {
+                #[derive(Deserialize)]
+                struct ByFile {
+                    id: Uuid,
+                    path: String,
+                    #[serde(default)]
+                    reveal: bool,
+                }
+                let by: ByFile = params(input)?;
+                let graph = store.graph(by.id).await?;
+                let folder = self.engine.exports.join(by.id.to_string());
+                let manifest = oswi_fabrication::read_manifest(&folder, &graph, &self.engine.catalog).await.context("primero crea los archivos")?;
+                let file = manifest.listed_file(&folder, &by.path)?;
+                if by.reveal {
+                    std::process::Command::new("/usr/bin/open").arg("-R").arg(&file).spawn().context("no se pudo abrir la carpeta")?;
+                    return Ok(json!(null));
+                }
+                json!({ "name": by.path, "data": BASE64.encode(tokio::fs::read(&file).await?) })
+            }
             "photo.render" => {
                 let id = params::<ById>(json!({ "id": input["id"] }))?.id;
                 let scene = BASE64.decode(input["scene"].as_str().unwrap_or_default()).context("la escena llegó incompleta")?;
@@ -467,6 +681,7 @@ impl App {
                 oswi_fabrication::photograph(&input["job"], scene, &file).await?;
                 json!({ "png": BASE64.encode(tokio::fs::read(&file).await?), "path": file.display().to_string() })
             }
+            m if m.starts_with("render.") => self.render_rpc(m, input).await?,
             "photo.reveal" => {
                 let id = params::<ById>(input)?.id;
                 let file = self.engine.exports.join(format!("{id}-photo")).join("foto.png");
@@ -581,7 +796,7 @@ mod tests {
         made.solid = Some(serde_json::from_value(serde_json::json!({ "shape": "box", "material": "m", "size": [1, 1, 1], "position": [0, 0, 0] })).unwrap());
         let graph = ProductGraph { parts: vec![made, part("p2", None)], ..Default::default() };
         let entry = |path: &str, part: &str| FileEntry { path: path.into(), kind: "glb".into(), part: Some(part.into()) };
-        let manifest = |files: Vec<FileEntry>, outdated: bool| Manifest { fingerprint: "f".into(), files, cad: None, cad_error: None, outdated };
+        let manifest = |files: Vec<FileEntry>, outdated: bool| Manifest { fingerprint: "f".into(), files, cad: None, cad_error: None, print_settings: None, outdated };
         let current = manifest(vec![entry("p1-strap.glb", "p1"), entry("../secret.glb", "p2")], false);
 
         let (file, fingerprint) = part_mesh_file(&folder, Some(&current), &graph, "p1").unwrap();

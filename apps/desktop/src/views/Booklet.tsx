@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, FileDown, LoaderCircle } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, FileDown, LoaderCircle, RefreshCw, TriangleAlert, Hourglass } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { GlobalWorkerOptions, getDocument, type PDFDocumentProxy } from "pdfjs-dist/legacy/build/pdf.mjs";
 import PdfWorker from "pdfjs-dist/legacy/build/pdf.worker.min.mjs?worker";
@@ -82,7 +82,7 @@ function Sheet({ number, url, side }: { number: number; url: string | undefined;
         <img src={url} alt={`Página ${number}`} draggable={false} className="size-full" />
       ) : (
         <div className="grid size-full place-items-center">
-          <LoaderCircle size={22} className="animate-spin text-[#9aa0b4]" />
+          <LoaderCircle size={22} aria-label="Cargando página" className="animate-spin text-[#9aa0b4] motion-reduce:animate-none" />
         </div>
       )}
       <div className="pointer-events-none absolute inset-0" style={{ background: shade }} />
@@ -143,18 +143,18 @@ export default function Booklet() {
     setExporting(false);
   };
 
-  if (empty) return <Empty title="Tu cuadernillo aún no está listo">Aparece cuando tu equipo haya diseñado las piezas.</Empty>;
+  if (empty) return <Empty icon={BookOpen} title="Tu cuadernillo aún no está listo">Aparece cuando tu equipo diseñe las piezas.</Empty>;
   if (!doc) {
     if (problem)
       return (
-        <Empty title="No se pudo hacer el cuadernillo">
-          {problem}
-          <Button variant="secondary" className="mx-auto mt-3" onClick={retry}>
-            Intentar de nuevo
+        <Empty icon={TriangleAlert} title="No se pudo hacer el cuadernillo">
+          {problem} Inténtalo otra vez; si sigue fallando, pídele a tu equipo que revise el diseño.
+          <Button variant="secondary" className="mt-3" onClick={retry}>
+            <RefreshCw size={16} aria-hidden="true" /> Intentar de nuevo
           </Button>
         </Empty>
       );
-    return <Empty title={running ? "Tu cuadernillo ya viene" : "Dibujando tu cuadernillo…"}>{running ? "Se dibuja cuando tu equipo termine." : "Cada paso se está dibujando a partir de tu diseño."}</Empty>;
+    return <Empty icon={running ? Hourglass : LoaderCircle} title={running ? "Tu cuadernillo ya viene" : "Dibujando tu cuadernillo…"}>{running ? "Se dibuja cuando tu equipo termine." : "Cada paso sale de tu diseño."}</Empty>;
   }
 
   const height = Math.max(0, Math.min(size.height, (size.width / 2) * A4));
@@ -169,10 +169,12 @@ export default function Booklet() {
 
   return (
     <div className="board flex h-full flex-col">
-      <div className="flex items-center justify-between gap-3 px-5 pt-4">
-        <p className="text-muted">{running ? "Tu equipo todavía está cambiando el diseño." : "Pasa las páginas con las flechas o con el teclado."}</p>
-        <Button variant="primary" disabled={exporting || running} onClick={() => void exportPdf()}>
-          {exporting ? <LoaderCircle size={15} className="animate-spin" /> : <FileDown size={15} />}
+      <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-4">
+        <p className="flex items-center gap-2 text-muted">
+          <BookOpen size={16} aria-hidden="true" /> {running ? "Tu equipo sigue cambiando el diseño." : "Pasa las páginas con las flechas."}
+        </p>
+        <Button variant="primary" disabled={exporting || running} aria-busy={exporting} onClick={() => void exportPdf()}>
+          {exporting ? <LoaderCircle size={16} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <FileDown size={16} aria-hidden="true" />}
           Exportar PDF
         </Button>
       </div>
@@ -210,8 +212,8 @@ export default function Booklet() {
         </div>
       </div>
       <div className="flex items-center gap-3 px-5 pb-4">
-        <Button variant="secondary" className="!h-10 w-10 !px-0" aria-label="Retroceder una página" disabled={spread === 0} onClick={() => go(spread - 1)}>
-          <ChevronLeft size={18} />
+        <Button variant="secondary" className="!h-10 w-10 !px-0" aria-label="Retroceder una página" title="Página anterior" disabled={spread === 0} onClick={() => go(spread - 1)}>
+          <ChevronLeft size={18} aria-hidden="true" />
         </Button>
         <input
           type="range"
@@ -225,11 +227,11 @@ export default function Booklet() {
           }}
           className="flex-1 accent-[var(--accent)]"
         />
-        <p className="min-w-36 text-center whitespace-nowrap tabular-nums text-muted">
+        <p className="min-w-28 text-center whitespace-nowrap tabular-nums text-muted">
           {first === end ? `Página ${first}` : `Páginas ${first}–${end}`} de {total}
         </p>
-        <Button variant="secondary" className="!h-10 w-10 !px-0" aria-label="Avanzar una página" disabled={spread === last} onClick={() => go(spread + 1)}>
-          <ChevronRight size={18} />
+        <Button variant="secondary" className="!h-10 w-10 !px-0" aria-label="Avanzar una página" title="Página siguiente" disabled={spread === last} onClick={() => go(spread + 1)}>
+          <ChevronRight size={18} aria-hidden="true" />
         </Button>
       </div>
     </div>

@@ -1,12 +1,13 @@
 import { create } from "zustand";
+import { emitSerial } from "./serial";
 import { rpc, subscribe } from "./transport";
 import type { Component, Material, OswiEvent, Project, RoleId, Snapshot, SystemStatus, Update } from "./types";
 import { wiresOf } from "./story";
 
-export type View = "product" | "guide" | "shop" | "circuit" | "team" | "code" | "components" | "history" | "cuts" | "files" | "booklet" | "simulate";
+export type View = "product" | "guide" | "shop" | "circuit" | "team" | "code" | "components" | "history" | "cuts" | "files" | "booklet" | "simulate" | "pattern" | "plate";
 export type Mode = "simple" | "advanced";
 
-const simpleViews: View[] = ["product", "guide", "booklet", "simulate", "cuts", "shop"];
+const simpleViews: View[] = ["product", "guide", "booklet", "simulate", "cuts", "pattern", "plate", "shop"];
 export type Theme = "light" | "dark";
 
 export interface Effect {
@@ -32,6 +33,7 @@ interface State {
   activityOpen: boolean;
   paletteOpen: boolean;
   workshopOpen: boolean;
+  settingsOpen: boolean;
   theme: Theme;
   mode: Mode;
   boot: () => Promise<() => void>;
@@ -43,7 +45,7 @@ interface State {
   /** The question or proposal card the user closed to look at the product. */
   hiddenPrompt: number;
   select: (part: string | null) => void;
-  toggle: (key: "activityOpen" | "paletteOpen" | "workshopOpen") => void;
+  toggle: (key: "activityOpen" | "paletteOpen" | "workshopOpen" | "settingsOpen") => void;
   setTheme: (theme: Theme) => void;
   setMode: (mode: Mode) => void;
   dismissError: () => void;
@@ -55,6 +57,8 @@ const graphEvents = new Set([
   "ComponentMoved",
   "ModelSet",
   "MotionSet",
+  "LinkSet",
+  "LinkRemoved",
   "WireConnected",
   "WireDisconnected",
   "ParameterChanged",
@@ -104,6 +108,12 @@ function reduce(snapshot: Snapshot, event: OswiEvent): Snapshot {
       next.graph = { ...graph, motions: p.motion.parts.length ? [...others, p.motion] : others };
       break;
     }
+    case "LinkSet":
+      next.graph = { ...graph, links: [...(graph.links ?? []).filter((l) => l.id !== p.link.id), p.link] };
+      break;
+    case "LinkRemoved":
+      next.graph = { ...graph, links: (graph.links ?? []).filter((l) => l.id !== p.link_id) };
+      break;
     case "CategoriesSet":
       next.graph = { ...graph, declared_categories: p.categories };
       break;
@@ -205,6 +215,10 @@ export const useStore = create<State>((set, get) => {
       void get().refreshProjects();
       return;
     }
+    if (update.kind === "serial") {
+      emitSerial(update.port, update.lines);
+      return;
+    }
     if (update.kind === "delta") {
       if (update.project_id !== get().activeId) return;
       const current = deltaBuffer[update.session_id];
@@ -256,6 +270,7 @@ export const useStore = create<State>((set, get) => {
     activityOpen: true,
     paletteOpen: false,
     workshopOpen: false,
+    settingsOpen: false,
     theme: initialTheme(),
     mode: (localStorage.getItem("oswi.mode") as Mode | null) ?? "simple",
 

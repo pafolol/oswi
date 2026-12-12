@@ -22,7 +22,21 @@ macro_rules! text_enum {
 }
 
 text_enum!(Mode { Autopilot => "autopilot", Collaborative => "collaborative" });
-text_enum!(ProviderKind { ClaudeCode => "claude_code", Codex => "codex" });
+text_enum!(ProviderKind {
+    ClaudeCode => "claude_code",
+    Codex => "codex",
+    Anthropic => "anthropic",
+    OpenAi => "open_ai",
+    OpenRouter => "open_router",
+    OpenAiCompatible => "open_ai_compatible",
+});
+
+impl ProviderKind {
+    /// True for the engines that run through a provider's HTTP API instead of the user's own CLI.
+    pub fn is_cloud(self) -> bool {
+        !matches!(self, Self::ClaudeCode | Self::Codex)
+    }
+}
 text_enum!(ProjectStatus {
     Idle => "idle",
     Planning => "planning",
@@ -83,4 +97,21 @@ pub struct Finding {
     pub message: String,
     pub suggestion: String,
     pub parts: Vec<String>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn old_provider_values_still_parse_and_cloud_ones_are_flagged() {
+        assert_eq!(ProviderKind::parse("claude_code"), Some(ProviderKind::ClaudeCode));
+        assert_eq!(ProviderKind::parse("codex"), Some(ProviderKind::Codex));
+        assert!(!ProviderKind::Codex.is_cloud());
+        for kind in [ProviderKind::Anthropic, ProviderKind::OpenAi, ProviderKind::OpenRouter, ProviderKind::OpenAiCompatible] {
+            assert!(kind.is_cloud());
+            assert_eq!(ProviderKind::parse(kind.as_str()), Some(kind));
+            assert_eq!(serde_json::from_value::<ProviderKind>(serde_json::json!(kind.as_str())).unwrap(), kind);
+        }
+    }
 }

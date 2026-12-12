@@ -3,6 +3,7 @@ use crate::fasteners::{Fastener, blocks, contact};
 use oswi_catalog::FastenerKind;
 use oswi_core::ProductGraph;
 use oswi_core::fabrication::Joint;
+use serde::Serialize;
 use std::collections::BTreeSet;
 
 type Group = BTreeSet<String>;
@@ -165,4 +166,60 @@ pub(crate) fn plan<'a>(graph: &'a ProductGraph, fasteners: &'a [Fastener]) -> Ve
         planner.build(group, &joints, &mut out);
     }
     out
+}
+
+/// Where a part (or a fastener) sits before it is put in, as an offset from its assembled position:
+/// `direction` is a unit vector pointing away from the assembled place, `distance` is in mm.
+#[derive(Debug, Clone, Serialize)]
+pub struct Insertion {
+    pub part: String,
+    pub direction: [f32; 3],
+    pub distance: f32,
+}
+
+fn unit(axis: usize, sign: f32) -> [f32; 3] {
+    std::array::from_fn(|k| if k == axis { sign } else { 0.0 })
+}
+
+/// The direction a group of parts comes from when it is put in: the way it slides over its dowels, otherwise away from the face it touches.
+fn approach(graph: &ProductGraph, join: &Join) -> [f32; 3] {
+    if let Some((axis, sign)) = join.slide {
+        return unit(axis, sign);
+    }
+    let moving: Group = join.moving.iter().cloned().collect();
+    let mut votes = [0.0f32; 3];
+    for joint in &join.joints {
+        if let Some((axis, sign)) = pull(graph, joint, &moving) {
+            votes[axis] += sign;
+        }
+    }
+    if let Some(axis) = (0..3).filter(|&k| votes[k] != 0.0).max_by(|&a, &b| votes[a].abs().total_cmp(&votes[b].abs())) {
+        return unit(axis, votes[axis].signum());
+    }
+    let mean = |ids: &[String]| -> [f32; 3] {
+        let all: Vec<[f32; 3]> = ids.iter().map(|id| centre(graph, id)).collect();
+        std::array::from_fn(|k| all.iter().map(|c| c[k]).sum::<f32>() / all.len().max(1) as f32)
+    };
+    let (m, f) = (mean(&join.moving), mean(&join.fixed));
+    let delta: [f32; 3] = std::array::from_fn(|k| m[k] - f[k]);
+    let axis = (0..3).max_by(|&a, &b| delta[a].abs().total_cmp(&delta[b].abs())).unwrap_or(1);
+    unit(axis, if delta[axis] < 0.0 { -1.0 } else { 1.0 })
+}
+
+/// How the parts of one assembly step come in. Every moving part travels the same way, as one rigid group,
+/// far enough to clear the part it joins and never less than a visible gap.
+pub(crate) fn insertion(graph: &ProductGraph, join: &Join) -> Vec<Insertion> {
+    let direction = approach(graph, join);
+    let axis = (0..3).find(|&k| direction[k] != 0.0).unwrap_or(1);
+    let boxes: Vec<([f32; 3], [f32; 3])> = join.moving.iter().filter_map(|id| graph.part(id).and_then(bounds)).collect();
+    let low: [f32; 3] = std::array::from_fn(|k| boxes.iter().map(|b| b.0[k]).fold(f32::MAX, f32::min));
+    let high: [f32; 3] = std::array::from_fn(|k| boxes.iter().map(|b| b.1[k]).fold(f32::MIN, f32::max));
+    let (along, biggest) = if boxes.is_empty() { (0.0, 0.0) } else { (high[axis] - low[axis], (0..3).map(|k| high[k] - low[k]).fold(0.0, f32::max)) };
+    let distance = (along + 40.0).max(biggest * 0.35).clamp(80.0, 500.0);
+    join.moving.iter().map(|id| Insertion { part: id.clone(), direction, distance }).collect()
+}
+
+/// A fastener enters along its own axis, from the side its head is on: it starts that far out and travels in.
+pub(crate) fn fastener_insertion(fastener: &Fastener) -> Insertion {
+    Insertion { part: fastener.through.clone(), direction: fastener.direction.map(|d| -d), distance: (fastener.length * 0.9).clamp(25.0, 80.0) }
 }
