@@ -86,10 +86,10 @@ export function Presentation({ project, onClose }: { project: string; onClose: (
       <div className="max-h-full w-full max-w-4xl overflow-y-auto rounded-3xl bg-surface p-6 shadow-2xl" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Presentación">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-[22px] font-semibold">Presentación</h2>
+            <h2 className="flex items-center gap-2 font-display text-[20px] font-semibold"><Clapperboard size={18} aria-hidden="true" />Presentación</h2>
             <p className="mt-1 text-muted">Renders, una hoja y archivos 3D hechos con las piezas reales del producto. Todo queda en tu computadora; nada se publica.</p>
           </div>
-          <Button variant="plain" onClick={onClose} aria-label="Cerrar">
+          <Button variant="plain" onClick={onClose} aria-label="Cerrar" title="Cerrar">
             <X size={16} />
           </Button>
         </div>
@@ -106,7 +106,7 @@ export function Presentation({ project, onClose }: { project: string; onClose: (
           </p>
         )}
         {status && (
-          <p className="mt-3 text-[12.5px] text-muted">
+          <p className="mt-3 text-[12px] text-muted">
             Escena: {status.scene.cad} piezas CAD, {status.scene.models} modelos listos, {status.scene.stand_ins} formas simples. Los cables no se dibujan.
           </p>
         )}
@@ -123,7 +123,7 @@ export function Presentation({ project, onClose }: { project: string; onClose: (
               <Icon size={18} className="mt-0.5 shrink-0" />
               <span>
                 <span className="block font-medium">{label}</span>
-                <span className="block text-[12.5px] text-muted">{note}</span>
+                <span className="block text-[12px] text-muted">{note}</span>
               </span>
             </button>
           ))}
@@ -138,7 +138,7 @@ export function Presentation({ project, onClose }: { project: string; onClose: (
               </span>
               {running && (
                 <Button variant="secondary" onClick={() => void cancel()}>
-                  Cancelar
+                  <X size={14} aria-hidden="true" /> Cancelar
                 </Button>
               )}
             </div>
@@ -162,7 +162,7 @@ export function Presentation({ project, onClose }: { project: string; onClose: (
             {images.map((f) => (
               <figure key={f.name}>
                 <Preview project={project} file={f} />
-                <figcaption className="mt-1 flex justify-between text-[12.5px] text-muted">
+                <figcaption className="mt-1 flex justify-between text-[12px] text-muted">
                   <span>{f.label}</span>
                   <span>{size(f.size)}</span>
                 </figcaption>
@@ -175,9 +175,9 @@ export function Presentation({ project, onClose }: { project: string; onClose: (
             {others.map((f) => (
               <li key={f.name} className="flex items-center justify-between gap-3 px-4 py-2.5">
                 <span>
-                  {f.label} <span className="text-[12.5px] text-muted">· {size(f.size)}</span>
+                  {f.label} <span className="text-[12px] text-muted">({size(f.size)})</span>
                 </span>
-                <span className="selectable text-[12.5px] text-muted">{f.name}</span>
+                <span className="selectable text-[12px] text-muted">{f.name}</span>
               </li>
             ))}
           </ul>
@@ -185,7 +185,7 @@ export function Presentation({ project, onClose }: { project: string; onClose: (
         {status && status.outputs.length > 0 && (
           <div className="mt-4 flex justify-end">
             <Button variant="secondary" onClick={() => void rpc("render.reveal", { id: project })}>
-              <FolderOpen size={15} /> Mostrar en Finder
+              <FolderOpen size={14} aria-hidden="true" /> Mostrar en Finder
             </Button>
           </div>
         )}

@@ -1,4 +1,4 @@
-import { Eraser, Pause, Play, Save, Send } from "lucide-react";
+import { Eraser, Pause, Play, Save, Send, Square } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { type Readings, type SerialLine, addReadings, onSerial } from "../lib/serial";
 import { rpc } from "../lib/transport";
@@ -133,14 +133,14 @@ export function SerialMonitor({ projectId, port, bauds, defaultBaud, onClose }: 
           <Button variant="secondary" onClick={() => void save()}>
             <Save size={14} /> Guardar
           </Button>
-          <Button onClick={onClose}>Dejar de escuchar</Button>
+          <Button onClick={onClose}><Square size={12} fill="currentColor" aria-hidden="true" /> Dejar de escuchar</Button>
         </div>
       </div>
       {error ? (
         <p className="selectable text-danger">{error}</p>
       ) : (
         <div className="flex flex-wrap gap-3">
-          <pre ref={box} className="selectable h-36 min-w-64 flex-1 overflow-auto rounded-xl bg-active p-3 font-mono text-[11.5px] whitespace-pre-wrap">
+          <pre ref={box} className="selectable h-36 min-w-64 flex-1 overflow-auto rounded-xl bg-active p-3 font-mono text-[12px] whitespace-pre-wrap">
             {lines.current.length
               ? lines.current.map(([n, line]) => <div key={n}>{line}</div>)
               : open

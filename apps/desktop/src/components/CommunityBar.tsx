@@ -13,11 +13,11 @@ export function CommunityButtons() {
   return (
     <>
       <Button onClick={() => setOpen(!open)} aria-pressed={open} aria-label="Comunidad" title="Comunidad: explora y haz fork de productos de otras personas">
-        <Globe size={16} />
+        <Globe size={16} aria-hidden="true" />
       </Button>
       {activeId && (
         <Button onClick={() => setPublishOpen(true)} disabled={!hasParts} aria-label="Publicar en la comunidad" title={hasParts ? "Publicar en la comunidad (te pedimos confirmar antes de subir nada)" : "Agrega piezas al diseño para poder publicarlo"}>
-          <Upload size={16} />
+          <Upload size={16} aria-hidden="true" />
         </Button>
       )}
     </>
@@ -37,10 +37,10 @@ export function ForkCredit() {
   }, [id]);
   if (!from) return null;
   return (
-    <span className="ml-2 flex min-w-0 items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-1 text-[12px] text-accent" title={`Fork de ${from.title}, por ${from.author} · ${licenceLabel(from.licence)}`}>
-      <GitFork size={12} className="shrink-0" />
+    <span className="ml-2 flex min-w-0 items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-1 text-[12px] text-accent" title={`Fork de ${from.title}, por ${from.author}. Licencia ${licenceLabel(from.licence)}`}>
+      <GitFork size={14} className="shrink-0" aria-hidden="true" />
       <span className="truncate">
-        Fork de {from.title} · {from.author} · {from.licence}
+        Fork de {from.title}, por {from.author}
       </span>
     </span>
   );

@@ -1,6 +1,7 @@
-import { Flag, GitFork, Globe, Loader2, Search, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Flag, GitFork, Globe, Loader2, RefreshCw, Search, SearchX, WifiOff, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { Button, Empty } from "../components/ui";
+import { EmptyState } from "../components/kit";
+import { Button } from "../components/ui";
 import { categories, categoryLabel, fork, licenceLabel, licences, listCommunity, report, reportReasons, thumbnailUrl, useCommunity, viewerUrl, type CommunityItem } from "../lib/community";
 import { useStore } from "../lib/store";
 import type { ProviderKind } from "../lib/types";
@@ -26,7 +27,7 @@ function Chips({ ids }: { ids: string[] }) {
   return (
     <div className="flex flex-wrap gap-1">
       {ids.map((c) => (
-        <span key={c} className="rounded-full bg-accent-soft px-2 py-0.5 text-[11.5px] font-medium text-accent">
+        <span key={c} className="rounded-full bg-accent-soft px-2 py-0.5 text-[12px] font-medium text-accent">
           {categoryLabel(c)}
         </span>
       ))}
@@ -80,7 +81,7 @@ function Detail({ item, onClose }: { item: CommunityItem; onClose: () => void })
     <aside aria-label={`Detalle de ${item.title}`} className="flex h-full w-[380px] shrink-0 flex-col overflow-y-auto border-l border-line p-5">
       <div className="flex items-start justify-between gap-2">
         <h2 className="selectable font-display text-[18px] leading-tight font-semibold">{item.title}</h2>
-        <Button onClick={onClose} aria-label="Cerrar detalle">
+        <Button onClick={onClose} aria-label="Cerrar detalle" title="Cerrar">
           <X size={15} />
         </Button>
       </div>
@@ -110,11 +111,11 @@ function Detail({ item, onClose }: { item: CommunityItem; onClose: () => void })
         <dt className="text-muted">Publicado</dt>
         <dd>{item.created ? new Date(item.created).toLocaleDateString("es") : "—"}</dd>
       </dl>
-      <p className="mt-2 text-[12.5px] text-muted">{licence?.note}</p>
+      <p className="mt-2 text-[12px] text-muted">{licence?.note}</p>
 
       {step === "idle" && (
         <Button variant="primary" className="mt-5 !h-10" onClick={() => setStep("confirm")}>
-          <GitFork size={15} /> Hacer fork
+          <GitFork size={14} aria-hidden="true" /> Hacer fork
         </Button>
       )}
       {(step === "confirm" || step === "working") && (
@@ -243,7 +244,7 @@ export function Community() {
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="flex flex-wrap items-center gap-3 p-5 pb-3">
             <div>
-              <h1 className="font-display text-[20px] font-semibold">Comunidad</h1>
+              <h1 className="flex items-center gap-2 font-display text-[20px] font-semibold"><Globe size={18} aria-hidden="true" />Comunidad</h1>
               <p className="text-[13px] text-muted">Productos que otras personas publicaron. Haz un fork para modificarlos con tus propios agentes.</p>
             </div>
             <div className="ml-auto flex items-center gap-2">
@@ -251,7 +252,7 @@ export function Community() {
                 <Search size={14} className="pointer-events-none absolute top-2.5 left-3 text-muted" />
                 <input aria-label="Buscar en la comunidad" value={query} maxLength={60} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar" className="h-9 w-56 rounded-full bg-active pr-3 pl-8 text-[13.5px]" />
               </div>
-              <Button onClick={() => useCommunity.getState().setOpen(false)} aria-label="Cerrar la comunidad">
+              <Button onClick={() => useCommunity.getState().setOpen(false)} aria-label="Cerrar la comunidad" title="Cerrar">
                 <X size={16} />
               </Button>
             </div>
@@ -266,7 +267,7 @@ export function Community() {
                   setCategory(c.id);
                   setPage(1);
                 }}
-                className={`h-7 rounded-full px-3 text-[12.5px] font-medium transition ${category === c.id ? "bg-accent text-accent-ink" : "bg-active text-muted hover:text-ink"}`}
+                className={`h-7 rounded-full px-3 text-[12px] font-medium transition ${category === c.id ? "bg-accent text-accent-ink" : "bg-active text-muted hover:text-ink"}`}
               >
                 {c.label}
               </button>
@@ -276,16 +277,17 @@ export function Community() {
             {error ? (
               <div role="alert" className="grid h-full place-items-center text-center">
                 <div>
+                  <WifiOff size={26} className="mx-auto mb-2 text-faint" aria-hidden="true" />
                   <p className="selectable text-danger">{error}</p>
                   <Button variant="secondary" className="mt-3" onClick={() => void load()}>
-                    Reintentar
+                    <RefreshCw size={14} aria-hidden="true" /> Reintentar
                   </Button>
                 </div>
               </div>
             ) : !data ? (
-              <Empty title="Cargando la comunidad" />
+              <div className="h-full [&>div]:h-full"><EmptyState icon={Loader2} title="Cargando la comunidad" /></div>
             ) : data.items.length === 0 ? (
-              <Empty title={q || category ? "Nada con ese filtro" : "Todavía no hay publicaciones"}>{q || category ? "Prueba con otra búsqueda o categoría." : "Publica el primero desde un proyecto: botón Publicar en la barra superior."}</Empty>
+              <div className="h-full [&>div]:h-full"><EmptyState icon={q || category ? SearchX : Globe} title={q || category ? "Nada con ese filtro" : "Todavía no hay publicaciones"}>{q || category ? "Prueba con otra búsqueda o categoría." : "Publica el primero desde un proyecto, con el botón de subir de la barra superior."}</EmptyState></div>
             ) : (
               <>
                 <ul className="grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))" }}>
@@ -296,7 +298,7 @@ export function Community() {
                         <div className="space-y-1.5 p-3">
                           <p className="truncate font-display text-[14.5px] font-semibold">{item.title}</p>
                           <Chips ids={item.categories} />
-                          <p className="flex items-center justify-between text-[12.5px] text-muted">
+                          <p className="flex items-center justify-between text-[12px] text-muted">
                             <span className="truncate">{item.author}</span>
                             <span className="flex shrink-0 items-center gap-1" title="Forks">
                               <GitFork size={12} /> {item.forks}
@@ -310,13 +312,13 @@ export function Community() {
                 {data.pages > 1 && (
                   <div className="mt-5 flex items-center justify-center gap-3 text-[13px]">
                     <Button variant="secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-                      Anterior
+                      <ChevronLeft size={14} aria-hidden="true" /> Anterior
                     </Button>
                     <span className="text-muted">
                       Página {page} de {data.pages}
                     </span>
                     <Button variant="secondary" disabled={page >= data.pages} onClick={() => setPage(page + 1)}>
-                      Siguiente
+                      Siguiente <ChevronRight size={14} aria-hidden="true" />
                     </Button>
                   </div>
                 )}

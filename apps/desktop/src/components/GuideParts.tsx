@@ -1,4 +1,4 @@
-import { Check, Lightbulb, TriangleAlert } from "lucide-react";
+import { Box, Check, Hammer, Lightbulb, Nut, TriangleAlert, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 import { reducedMotion } from "../lib/assembly";
 import { friendly, type Step } from "../lib/guide";
@@ -60,10 +60,10 @@ export function HardwareIcon({ kind, size = 34 }: { kind: Hardware["kind"]; size
   );
 }
 
-function Group({ title, children }: { title: string; children: ReactNode }) {
+function Group({ title, icon: Icon, children }: { title: string; icon: LucideIcon; children: ReactNode }) {
   return (
     <div className="flex shrink-0 flex-col gap-1">
-      <p className="text-[11.5px] font-medium text-muted">{title}</p>
+      <p className="flex items-center gap-1 text-[12px] font-medium text-muted"><Icon size={14} aria-hidden="true" />{title}</p>
       <div className="flex items-start gap-2.5">{children}</div>
     </div>
   );
@@ -80,7 +80,7 @@ export function NeedsStrip({ needs, tint }: { needs: Needs; tint: string }) {
   return (
     <div className="flex items-start gap-5 overflow-x-auto px-4 py-2.5" role="list" aria-label="Lo que necesitas para este paso">
       {needs.parts.length > 0 && (
-        <Group title={needs.parts.length === 1 ? "Pieza" : "Piezas"}>
+        <Group icon={Box} title={needs.parts.length === 1 ? "Pieza" : "Piezas"}>
           {needs.parts.slice(0, 8).map((p) => (
             <div key={p.id} role="listitem" className="flex w-[78px] flex-col items-center gap-1 text-center" title={`${friendly(p.name)}${sizeOf(p, catalog) ? `, ${sizeOf(p, catalog)!.map((v) => trim(v)).join(" × ")} mm` : ""}`}>
               <span className="relative grid h-[50px] w-full place-items-center rounded-xl border border-line bg-raised">
@@ -91,14 +91,14 @@ export function NeedsStrip({ needs, tint }: { needs: Needs; tint: string }) {
                   </span>
                 )}
               </span>
-              <span className="line-clamp-2 text-[11.5px] leading-tight">{friendly(p.name)}</span>
+              <span className="line-clamp-2 text-[12px] leading-tight">{friendly(p.name)}</span>
             </div>
           ))}
           {needs.parts.length > 8 && <span className="self-center text-[12px] text-muted">y {needs.parts.length - 8} más</span>}
         </Group>
       )}
       {needs.hardware.length > 0 && (
-        <Group title="Tornillería">
+        <Group icon={Nut} title="Tornillería">
           {needs.hardware.map((h) => (
             <div key={h.key} role="listitem" className="flex w-[84px] flex-col items-center gap-1 text-center">
               <span className="relative grid h-[50px] w-full place-items-center rounded-xl border border-line bg-raised">
@@ -107,7 +107,7 @@ export function NeedsStrip({ needs, tint }: { needs: Needs; tint: string }) {
                   {h.count}×
                 </span>
               </span>
-              <span className="text-[11.5px] leading-tight">
+              <span className="text-[12px] leading-tight">
                 {h.name}
                 <span className="block text-muted tabular-nums">{h.size}</span>
               </span>
@@ -116,7 +116,7 @@ export function NeedsStrip({ needs, tint }: { needs: Needs; tint: string }) {
         </Group>
       )}
       {needs.tools.length > 0 && (
-        <Group title="Herramientas">
+        <Group icon={Hammer} title="Herramientas">
           {needs.tools.map((t) => {
             const Icon = toolIcon(t);
             const absent = lacking(t, missing);
@@ -125,7 +125,7 @@ export function NeedsStrip({ needs, tint }: { needs: Needs; tint: string }) {
                 <span className={`grid h-[50px] w-full place-items-center rounded-xl border bg-raised ${absent ? "border-warn ring-1 ring-warn" : "border-line"}`}>
                   <Icon size={22} strokeWidth={1.7} className={absent ? "text-warn" : "text-ink"} />
                 </span>
-                <span className="line-clamp-2 text-[11.5px] leading-tight">{t}</span>
+                <span className="line-clamp-2 text-[12px] leading-tight">{t}</span>
                 {absent && <span className="-mt-0.5 text-[11px] font-semibold text-warn">Te falta</span>}
               </div>
             );

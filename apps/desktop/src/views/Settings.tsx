@@ -1,4 +1,4 @@
-import { AlertTriangle, Check, Cloud, KeyRound, Laptop, Loader2, X } from "lucide-react";
+import { AlertTriangle, BarChart3, Check, Cloud, Cpu, KeyRound, Laptop, Loader2, Save, Settings as SettingsIcon, Trash2, Users, Wrench, X, type LucideIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { Button, RoleMark, Segmented } from "../components/ui";
@@ -25,11 +25,11 @@ const localModels = [
 
 const field = "h-9 rounded-xl bg-active px-3 outline-none focus:ring-2 focus:ring-accent";
 
-function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+function Section({ title, icon: Icon, hint, children }: { title: string; icon: LucideIcon; hint?: string; children: ReactNode }) {
   return (
     <section className="rounded-2xl bg-active/60 p-4">
-      <h3 className="text-[15px] font-semibold">{title}</h3>
-      {hint && <p className="mt-0.5 mb-3 text-[12.5px] text-muted">{hint}</p>}
+      <h3 className="flex items-center gap-2 text-[15px] font-semibold"><Icon size={18} className="text-muted" aria-hidden="true" />{title}</h3>
+      {hint && <p className="mt-0.5 mb-3 text-[12px] text-muted">{hint}</p>}
       {!hint && <div className="mb-3" />}
       {children}
     </section>
@@ -51,7 +51,7 @@ function Dot({ ok }: { ok: boolean }) {
 
 function LocalPanel({ status, draft, set }: { status: AiStatus; draft: AiSettings; set: (s: AiSettings) => void }) {
   return (
-    <Section title="Tus propias herramientas" hint="OSWI usa los programas que ya tienes instalados, con tu propia sesión. No se envía ninguna clave a OSWI.">
+    <Section icon={Wrench} title="Tus propias herramientas" hint="OSWI usa los programas que ya tienes instalados, con tu propia sesión. No se envía ninguna clave a OSWI.">
       <div className="grid gap-2">
         {status.local.map((p) => {
           const id = p.harness as "claude_code" | "codex";
@@ -70,7 +70,7 @@ function LocalPanel({ status, draft, set }: { status: AiStatus; draft: AiSetting
                 <span className="block font-semibold">
                   {p.name} {p.version && <span className="font-normal text-muted tabular-nums">{p.version}</span>}
                 </span>
-                <span className="block text-[12.5px] text-muted">
+                <span className="block text-[12px] text-muted">
                   {!p.installed ? "No está instalado en este equipo." : p.authenticated ? "Instalado, con sesión iniciada." : "Instalado, pero sin sesión iniciada."}
                   {p.help && !(p.installed && p.authenticated) ? ` ${p.help}` : ""}
                 </span>
@@ -128,13 +128,13 @@ function KeyRow({ provider, secure, onChanged }: { provider: CloudProvider; secu
     return (
       <div className="flex flex-wrap items-center gap-2">
         <span className="flex h-9 items-center gap-2 rounded-xl bg-raised px-3">
-          <Check size={14} className="text-ok" /> Clave configurada <span className="tabular-nums text-muted">····{provider.key.last4}</span>
+          <Check size={14} className="text-ok" aria-hidden="true" /> Clave configurada <span className="tabular-nums text-muted">terminada en {provider.key.last4}</span>
         </span>
         <Button variant="secondary" onClick={() => setEditing(true)}>
-          Cambiar
+          <KeyRound size={14} aria-hidden="true" /> Cambiar
         </Button>
         <Button disabled={busy} onClick={() => void change("ai.key.clear")}>
-          Borrar clave
+          <Trash2 size={14} aria-hidden="true" /> Borrar clave
         </Button>
         {error && <span className="text-danger">{error}</span>}
       </div>
@@ -161,7 +161,7 @@ function KeyRow({ provider, secure, onChanged }: { provider: CloudProvider; secu
       <Button variant="primary" disabled={busy || !key.trim()} type="submit">
         <KeyRound size={14} /> Guardar en el Llavero
       </Button>
-      {editing && <Button onClick={() => (setEditing(false), setKey(""))}>Cancelar</Button>}
+      {editing && <Button onClick={() => (setEditing(false), setKey(""))}><X size={14} aria-hidden="true" /> Cancelar</Button>}
       {error && <span className="text-danger">{error}</span>}
     </form>
   );
@@ -194,7 +194,7 @@ function CloudPanel({ status, draft, set, reload, save }: { status: AiStatus; dr
   };
   return (
     <div className="grid gap-3">
-      <Section title="Inferencia en la nube" hint="Tu equipo piensa a través de la API de un proveedor. Tú eliges y controlas qué modelo trabaja y puedes ver abajo cuál lo hace mejor.">
+      <Section icon={Cloud} title="Inferencia en la nube" hint="Tu equipo piensa a través de la API de un proveedor. Tú eliges y controlas qué modelo trabaja y puedes ver abajo cuál lo hace mejor.">
         <div className="grid gap-3">
           <label className="flex flex-wrap items-center gap-2">
             <span className="w-24 text-muted">Proveedor</span>
@@ -260,11 +260,11 @@ function CloudPanel({ status, draft, set, reload, save }: { status: AiStatus; dr
             </p>
           )}
         </div>
-        <p className="mt-3 rounded-xl bg-raised p-3 text-[12.5px] text-muted">
+        <p className="mt-3 rounded-xl bg-raised p-3 text-[12px] text-muted">
           Cada token que usa tu equipo cuesta dinero en tu cuenta de {provider.name}. OSWI nunca compra, recarga ni activa nada por ti: el saldo, los límites y el gasto los controlas tú en el panel de tu proveedor.
         </p>
       </Section>
-      <Section title="Un modelo por rol" hint="Deja vacío para usar el modelo de arriba. Por ejemplo, un modelo fuerte para el arquitecto y uno más rápido para carpintería.">
+      <Section icon={Users} title="Un modelo por rol" hint="Deja vacío para usar el modelo de arriba. Por ejemplo, un modelo fuerte para el arquitecto y uno más rápido para carpintería.">
         <ul className="grid gap-1.5 sm:grid-cols-2">
           {(Object.keys(roles) as RoleId[]).map((id) => {
             const choice = draft.roleModels[id];
@@ -272,7 +272,7 @@ function CloudPanel({ status, draft, set, reload, save }: { status: AiStatus; dr
             return (
               <li key={id} className="flex items-center gap-2 rounded-xl bg-raised p-2">
                 <RoleMark role={id} size={26} />
-                <span className="w-24 shrink-0 truncate text-[12.5px]">{roles[id].title}</span>
+                <span className="w-24 shrink-0 truncate text-[12px]">{roles[id].title}</span>
                 <input
                   list={list}
                   value={choice?.model ?? ""}
@@ -280,7 +280,7 @@ function CloudPanel({ status, draft, set, reload, save }: { status: AiStatus; dr
                   placeholder={model || "Predeterminado"}
                   aria-label={`Modelo para ${roles[id].title}`}
                   spellCheck={false}
-                  className="h-8 min-w-0 flex-1 rounded-lg bg-active px-2 text-[12.5px] outline-none focus:ring-2 focus:ring-accent"
+                  className="h-8 min-w-0 flex-1 rounded-lg bg-active px-2 text-[12px] outline-none focus:ring-2 focus:ring-accent"
                 />
                 {other && <span className="text-[11px] text-muted">{providerLabel[choice.provider]}</span>}
               </li>
@@ -300,10 +300,10 @@ function StatsTable({ rows, byRole }: { rows: RunStat[]; byRole: boolean }) {
   const cell = "px-2 py-1.5 text-right tabular-nums first:text-left";
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[640px] text-[12.5px]">
+      <table className="w-full min-w-[640px] text-[12px]">
         <thead>
           <tr>
-            <th className={head}>{byRole ? "Rol · modelo" : "Modelo"}</th>
+            <th className={head}>{byRole ? "Rol y modelo" : "Modelo"}</th>
             <th className={head}>Ejecuciones</th>
             <th className={head}>Terminadas</th>
             <th className={head}>Tiempo medio</th>
@@ -317,7 +317,7 @@ function StatsTable({ rows, byRole }: { rows: RunStat[]; byRole: boolean }) {
           {rows.map((r) => (
             <tr key={`${r.provider}|${r.model}|${r.role}`} className="border-t border-line">
               <td className={cell}>
-                {r.role && <span className="mr-1.5 text-muted">{roles[r.role as RoleId]?.title ?? r.role} ·</span>}
+                {r.role && <span className="mr-1.5 text-muted">{roles[r.role as RoleId]?.title ?? r.role}:</span>}
                 <span className="font-medium">{r.model ?? "sin especificar"}</span> <span className="text-muted">{providerLabel[r.provider]}</span>
               </td>
               <td className={cell}>{r.runs}</td>
@@ -345,7 +345,7 @@ function Performance() {
   }, []);
   const rows = stats ? (byRole ? stats.byRole : stats.byModel) : [];
   return (
-    <Section title="Rendimiento de modelos" hint="Lo que cada modelo hizo de verdad en tus proyectos. «—» significa que el proveedor no informó ese dato.">
+    <Section icon={BarChart3} title="Rendimiento de modelos" hint="Lo que cada modelo hizo de verdad en tus proyectos. «—» significa que el proveedor no informó ese dato.">
       {stats && rows.length === 0 ? (
         <p className="text-muted">Aún no hay ejecuciones. Cuando tu equipo trabaje, aquí verás qué modelo lo hace mejor.</p>
       ) : (
@@ -401,8 +401,8 @@ function Body({ onClose }: { onClose: () => void }) {
     <div className="grid gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-[15px] font-semibold">Motor de IA</h3>
-          <p className="text-[12.5px] text-muted">Quién piensa y trabaja en tus proyectos nuevos. Cada proyecto conserva el motor con el que empezó.</p>
+          <h3 className="flex items-center gap-2 text-[15px] font-semibold"><Cpu size={18} className="text-muted" aria-hidden="true" />Motor de IA</h3>
+          <p className="text-[12px] text-muted">Quién piensa y trabaja en tus proyectos nuevos. Cada proyecto conserva el motor con el que empezó.</p>
         </div>
         <Segmented<"local" | "cloud">
           value={draft.engine}
@@ -414,7 +414,7 @@ function Body({ onClose }: { onClose: () => void }) {
         />
       </div>
       {blocked && <Banner>{blocked}</Banner>}
-      {!blocked && dirty && <p className="text-[12.5px] text-muted">Hay cambios sin guardar.</p>}
+      {!blocked && dirty && <p className="text-[12px] text-muted">Hay cambios sin guardar.</p>}
       {draft.engine === "local" ? (
         <LocalPanel status={status} draft={draft} set={set} />
       ) : (
@@ -424,7 +424,7 @@ function Body({ onClose }: { onClose: () => void }) {
         {problem && <span className="selectable text-danger">{problem}</span>}
         {saved && !dirty && <span className="flex items-center gap-1 text-ok"><Check size={14} /> Guardado</span>}
         <Button variant="primary" disabled={saving || !dirty} onClick={() => void save()}>
-          Guardar ajustes
+          {saving ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <Save size={14} aria-hidden="true" />} Guardar ajustes
         </Button>
         <Button onClick={onClose}>Cerrar</Button>
       </div>
@@ -457,8 +457,8 @@ export function SettingsDialog() {
             className="max-h-full w-[820px] max-w-full overflow-y-auto rounded-3xl bg-raised p-5 shadow-float"
           >
             <div className="mb-4 flex items-start justify-between gap-3">
-              <h2 className="text-[21px] font-semibold">Ajustes</h2>
-              <Button onClick={close} aria-label="Cerrar">
+              <h2 className="flex items-center gap-2 font-display text-[20px] font-semibold"><SettingsIcon size={18} aria-hidden="true" />Ajustes</h2>
+              <Button onClick={close} aria-label="Cerrar" title="Cerrar">
                 <X size={16} />
               </Button>
             </div>
