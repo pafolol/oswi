@@ -960,3 +960,146 @@ fn freeform_shapes_have_a_weight_and_old_designs_load_without_them() {
     let solid: Solid = serde_json::from_str(old).unwrap();
     assert!(solid.path.is_empty() && solid.sections.is_empty() && solid.section.is_none() && !solid.smooth);
 }
+
+// ---- Print preparation: profile, process, fit and mesh checks on non-desk products ----
+
+async fn print_build(parts: Vec<(&str, Solid)>, name: &str, bed: [f32; 3]) -> (ProductGraph, crate::Manifest, std::path::PathBuf) {
+    let catalog = Catalog::builtin().unwrap();
+    let graph = product(&catalog, parts);
+    let out = std::env::temp_dir().join(format!("oswi-{name}-{}", std::process::id()));
+    let workshop = Workshop { configured: true, printer_bed_mm: Some(bed), ..Workshop::default() };
+    let manifest = generate_with(&graph, &catalog, &out, &[], &workshop.print_settings()).await.unwrap();
+    assert_eq!(manifest.cad_error, None);
+    (graph, manifest, out)
+}
+
+fn rules(manifest: &crate::Manifest, graph: &ProductGraph) -> Vec<String> {
+    manifest.findings(graph).into_iter().map(|f| f.rule).collect()
+}
+
+fn pla(mut s: Solid) -> Solid {
+    s.material = "filament-pla".into();
+    s
+}
+
+fn t_bracket() -> Solid {
+    let mut s = pla(solid(["1", "1", "30"], ["0", "0", "0"]));
+    s.shape = SolidShape::Extrusion;
+    s.profile = [(0, 0), (60, 0), (60, 6), (36, 6), (36, 40), (24, 40), (24, 6), (0, 6)]
+        .map(|(x, y)| [Expr::from(x.to_string().as_str()), Expr::from(y.to_string().as_str())])
+        .to_vec();
+    s
+}
+
+#[tokio::test]
+async fn an_overhanging_bracket_gets_the_orientation_with_least_overhang() {
+    if find_cad_python().is_none() {
+        eprintln!("skipped: CAD engine not installed");
+        return;
+    }
+    let (graph, manifest, out) = print_build(vec![("Soporte en T", t_bracket())], "tbracket", [220.0, 220.0, 250.0]).await;
+    let print = manifest.cad.as_ref().unwrap().parts[0].print.as_ref().expect("a printed part is analysed");
+    assert!(print.worst_overhang_mm2 > 100.0, "some orientation must overhang: {print:?}");
+    assert!(print.overhang_area_mm2 < print.worst_overhang_mm2 / 2.0, "{print:?}");
+    assert!(print.orientations.iter().all(|o| o.overhang_area_mm2 >= print.overhang_area_mm2 - 1.0));
+    assert!(print.contact_area_mm2 > 100.0);
+    assert!(rules(&manifest, &graph).contains(&"print_orientation".to_string()));
+    // The file really is in the chosen orientation: sits on the bed.
+    let stl = inspect("import sys,json,trimesh\nm=trimesh.load(sys.argv[1])\nprint(json.dumps({'zmin':float(m.bounds[0][2]),'height':float(m.extents[2])}))", &out.join(file_of(manifest.cad.as_ref().unwrap(), "stl")));
+    assert!(stl["zmin"].as_f64().unwrap().abs() < 0.01, "{stl}");
+    assert!((stl["height"].as_f64().unwrap() - print.oriented_size_mm[2]).abs() < 0.1, "{stl} vs {print:?}");
+    // The manifest on disk records the choice.
+    let text = std::fs::read_to_string(out.join("manifest.json")).unwrap();
+    assert!(text.contains("\"up\""));
+    let _ = std::fs::remove_dir_all(out);
+}
+
+#[tokio::test]
+async fn a_300_mm_part_on_a_220_mm_bed_is_told_to_split() {
+    if find_cad_python().is_none() {
+        eprintln!("skipped: CAD engine not installed");
+        return;
+    }
+    let (graph, manifest, out) = print_build(vec![("Riel", pla(solid(["300", "20", "10"], ["0", "0", "0"])))], "rail", [220.0, 220.0, 250.0]).await;
+    let found = manifest.findings(&graph);
+    assert!(!found.iter().any(|f| f.rule == "print_too_big"), "one finding per problem");
+    // The oversize error comes from the workshop check, which now carries the split plan.
+    let workshop = Workshop { configured: true, printer_bed_mm: Some([220.0, 220.0, 250.0]), ..Workshop::default() };
+    let big = workshop.check(&graph, &Catalog::builtin().unwrap()).into_iter().find(|f| f.rule == "printer_too_small").expect("must flag the size");
+    assert_eq!(big.severity, Severity::Error);
+    assert!(big.suggestion.contains("2 piezas") && big.suggestion.contains("150"), "{}", big.suggestion);
+    let print = manifest.cad.as_ref().unwrap().parts[0].print.as_ref().unwrap();
+    assert_eq!(print.fits_bed, Some(false));
+    let _ = std::fs::remove_dir_all(out);
+}
+
+#[tokio::test]
+async fn a_0_4_mm_wall_is_flagged_as_thin() {
+    if find_cad_python().is_none() {
+        eprintln!("skipped: CAD engine not installed");
+        return;
+    }
+    let (graph, manifest, out) = print_build(vec![("Lámina", pla(solid(["40", "0.4", "40"], ["0", "0", "0"])))], "film", [220.0, 220.0, 250.0]).await;
+    let print = manifest.cad.as_ref().unwrap().parts[0].print.as_ref().unwrap();
+    assert!((print.min_wall_mm.unwrap() - 0.4).abs() < 0.05, "{print:?}");
+    let found = manifest.findings(&graph);
+    let thin = found.iter().find(|f| f.rule == "print_thin_wall").expect("thin wall");
+    assert!(thin.message.contains("pared"), "{}", thin.message);
+    // A solid 10 mm block is not flagged.
+    let (graph, manifest, out2) = print_build(vec![("Bloque", pla(solid(["40", "10", "40"], ["0", "0", "0"])))], "block", [220.0, 220.0, 250.0]).await;
+    assert!(!rules(&manifest, &graph).contains(&"print_thin_wall".to_string()));
+    let _ = std::fs::remove_dir_all(out);
+    let _ = std::fs::remove_dir_all(out2);
+}
+
+#[test]
+fn split_to_fit_cuts_into_equal_pieces() {
+    let plan = split_to_fit([300.0, 20.0, 10.0], [220.0, 220.0, 250.0]).unwrap();
+    assert_eq!((plan.pieces, plan.cuts_mm.clone()), (2, vec![150.0]));
+    let plan = split_to_fit([500.0, 20.0, 10.0], [220.0, 200.0, 250.0]).unwrap();
+    assert_eq!((plan.pieces, plan.cuts_mm.len()), (3, 2));
+    assert!(split_to_fit([200.0, 20.0, 10.0], [220.0, 220.0, 250.0]).is_none());
+}
+
+#[test]
+fn printer_defaults_are_flagged_and_user_values_are_not() {
+    let blank = PrinterProfile::default().resolve(None);
+    assert_eq!((blank.nozzle_mm, blank.min_wall_mm, blank.overhang_deg), (0.4, 0.8, 45.0));
+    assert!(blank.defaulted.contains(&"clearance_mm".to_string()));
+    let own = PrinterProfile { nozzle_mm: Some(0.6), clearance_mm: Some(0.3), ..Default::default() }.resolve(None);
+    assert_eq!((own.nozzle_mm, own.clearance_mm, own.min_wall_mm), (0.6, 0.3, 1.2000001));
+    assert!(!own.defaulted.contains(&"nozzle_mm".to_string()) && own.defaulted.contains(&"min_wall_mm".to_string()));
+    // Nonsense values fall back to the flagged default instead of being trusted.
+    assert!(PrinterProfile { nozzle_mm: Some(-1.0), ..Default::default() }.resolve(None).defaulted.contains(&"nozzle_mm".to_string()));
+    assert!(DEFAULTS_NOTE.contains("confirmada"));
+}
+
+#[test]
+fn processes_come_from_the_catalog_with_a_fallback() {
+    use oswi_catalog::Process;
+    let catalog = Catalog::builtin().unwrap();
+    let has = |id: &str, p| catalog.material(id).unwrap().has_process(p);
+    assert!(has("filament-pla", Process::FdmPrint) && has("canvas-cotton", Process::Sew) && has("plywood-birch-18", Process::Wood));
+    assert!(has("acrylic-sheet-3", Process::Laser) && !has("acrylic-sheet-3", Process::FdmPrint));
+    assert!(!Process::Weld.supported() && Process::Laser.supported());
+}
+
+#[test]
+fn holes_that_receive_a_shaft_get_the_clearance_and_a_joint_can_override_it() {
+    let catalog = Catalog::builtin().unwrap();
+    let mut hub = pla(solid(["30", "10", "30"], ["0", "0", "0"]));
+    hub.holes.push(Hole { diameter: "8".into(), purpose: "eje del motor".into(), ..plain_hole() });
+    hub.holes.push(Hole { diameter: "5".into(), purpose: "decoración".into(), position: ["10".into(), "0".into(), "0".into()], ..plain_hole() });
+    let graph = product(&catalog, vec![("Cubo", hub)]);
+    let diameters = |settings: &PrintSettings, graph: &ProductGraph| -> Vec<f64> {
+        job_parts_with(graph, &catalog, settings)[0]["features"].as_array().unwrap().iter().map(|h| h["diameter"].as_f64().unwrap()).collect()
+    };
+    let settings = PrinterProfile { clearance_mm: Some(0.25), ..Default::default() }.resolve(None);
+    let got = diameters(&settings, &graph);
+    assert!((got[0] - 8.25).abs() < 1e-6 && (got[1] - 5.0).abs() < 1e-6, "{got:?}");
+    // The product parameter replaces the profile value.
+    let mut with_param = graph.clone();
+    with_param.parameters.push(serde_json::from_str(r#"{"name":"clearance_mm","label":"holgura","value":0.4}"#).expect("parameter shape"));
+    assert!((diameters(&settings, &with_param)[0] - 8.4).abs() < 1e-6);
+    assert_eq!(clearance_for(&graph, &graph.parts[0], 0.25), 0.25);
+}

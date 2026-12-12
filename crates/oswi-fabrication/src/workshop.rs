@@ -20,6 +20,72 @@ pub const TOOLS: [(&str, &str); 12] = [
     ("sewing", "Máquina de coser o aguja"),
 ];
 
+/// 3D printer settings the user can edit. Every field left empty falls back to a documented
+/// default that is NOT verified against a primary source (see `DEFAULTS_NOTE`): the app says so
+/// in the findings it produces, and the user is expected to put in the numbers of their printer.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct PrinterProfile {
+    pub nozzle_mm: Option<f32>,
+    pub layer_height_mm: Option<f32>,
+    /// Catalog id of the filament they print with, for example "filament-pla".
+    pub material: Option<String>,
+    /// Extra diameter added to a hole that receives a shaft, bearing or screw.
+    pub clearance_mm: Option<f32>,
+    /// Linear shrink of the material, percent; the printed part is scaled up by it. 0 = no compensation.
+    pub shrink_percent: Option<f32>,
+    /// Faces tilted more than this from vertical need support.
+    pub overhang_deg: Option<f32>,
+    pub min_wall_mm: Option<f32>,
+    pub max_bridge_mm: Option<f32>,
+}
+
+/// Where the defaults come from. Primary sources could not be fetched (Prusa's knowledge base
+/// pages returned 404 or no text), so the values below are common community starting points.
+pub const DEFAULTS_NOTE: &str = "Valores por defecto sin verificar con una fuente primaria. Son reglas prácticas de la comunidad que aparecen en resultados de búsqueda (no se leyeron las páginas completas, así que ninguna cifra está confirmada): 0.4 mm de boquilla y 0.2 mm de capa como valores habituales, 45° de voladizo, 0.2 mm de holgura (se citan 0.15-0.40 mm según el ajuste) y 10 mm de puente (este último sin fuente alguna). La pared mínima es 2 perímetros de boquilla. Pon aquí los de tu impresora.";
+
+/// The numbers the print checks and the CAD worker actually use.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct PrintSettings {
+    pub bed_mm: Option<[f32; 3]>,
+    pub nozzle_mm: f32,
+    pub layer_height_mm: f32,
+    pub clearance_mm: f32,
+    pub shrink_percent: f32,
+    pub overhang_deg: f32,
+    pub min_wall_mm: f32,
+    pub max_bridge_mm: f32,
+    /// Names of the fields that came from the unverified defaults.
+    pub defaulted: Vec<String>,
+}
+
+impl Default for PrintSettings {
+    fn default() -> Self {
+        PrinterProfile::default().resolve(None)
+    }
+}
+
+impl PrinterProfile {
+    pub fn resolve(&self, bed: Option<[f32; 3]>) -> PrintSettings {
+        let mut defaulted = Vec::new();
+        let mut pick = |name: &str, value: Option<f32>, low: f32, high: f32, default: f32| match value.filter(|v| v.is_finite() && *v >= low && *v <= high) {
+            Some(v) => v,
+            None => {
+                defaulted.push(name.to_owned());
+                default
+            }
+        };
+        let nozzle_mm = pick("nozzle_mm", self.nozzle_mm, 0.1, 2.0, 0.4);
+        let layer_height_mm = pick("layer_height_mm", self.layer_height_mm, 0.04, 1.0, 0.2);
+        let clearance_mm = pick("clearance_mm", self.clearance_mm, 0.0, 2.0, 0.2);
+        let shrink_percent = pick("shrink_percent", self.shrink_percent, 0.0, 5.0, 0.0);
+        let overhang_deg = pick("overhang_deg", self.overhang_deg, 10.0, 80.0, 45.0);
+        let min_wall_mm = pick("min_wall_mm", self.min_wall_mm, 0.1, 10.0, 2.0 * nozzle_mm);
+        let max_bridge_mm = pick("max_bridge_mm", self.max_bridge_mm, 1.0, 200.0, 10.0);
+        PrintSettings { bed_mm: bed, nozzle_mm, layer_height_mm, clearance_mm, shrink_percent, overhang_deg, min_wall_mm, max_bridge_mm, defaulted }
+    }
+}
+
 /// What the user owns, so designs and instructions can fit it.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
@@ -28,6 +94,7 @@ pub struct Workshop {
     pub tools: Vec<String>,
     pub printer_bed_mm: Option<[f32; 3]>,
     pub store_cuts: bool,
+    pub printer: PrinterProfile,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -46,8 +113,22 @@ impl Workshop {
         clean.configured = true;
         clean.tools.retain(|t| TOOLS.iter().any(|(id, _)| id == t));
         clean.printer_bed_mm = clean.printer_bed_mm.filter(|bed| bed.iter().all(|v| v.is_finite() && *v > 10.0 && *v < 2000.0));
+        // Out-of-range numbers are dropped so they resolve to the flagged defaults.
+        let settings = clean.printer.resolve(None);
+        let kept = |name: &str| !settings.defaulted.iter().any(|d| d == name);
+        let p = &mut clean.printer;
+        for (name, field) in [("nozzle_mm", &mut p.nozzle_mm), ("layer_height_mm", &mut p.layer_height_mm), ("clearance_mm", &mut p.clearance_mm), ("shrink_percent", &mut p.shrink_percent), ("overhang_deg", &mut p.overhang_deg), ("min_wall_mm", &mut p.min_wall_mm), ("max_bridge_mm", &mut p.max_bridge_mm)] {
+            if !kept(name) {
+                *field = None;
+            }
+        }
+        p.material = p.material.take().filter(|m| m.starts_with("filament-"));
         std::fs::write(path, serde_json::to_vec_pretty(&clean)?)?;
         Ok(())
+    }
+
+    pub fn print_settings(&self) -> PrintSettings {
+        self.printer.resolve(self.printer_bed_mm)
     }
 
     fn has(&self, id: &str) -> bool {
@@ -119,11 +200,21 @@ impl Workshop {
                 size.sort_by(f32::total_cmp);
                 let [flat, short, long] = size;
                 if long > x.max(y) || short > x.min(y) || flat > z {
+                    let suggestion = match crate::cad::split_to_fit([long.into(), short.into(), flat.into()], [x, y, z]) {
+                        Some(plan) => format!(
+                            "Divídela en {} piezas con {} corte(s) perpendicular(es) a su lado largo ({:.0} mm), a {} mm de un extremo, y únelas con pegamento o espigas. También puedes hacerla más pequeña.",
+                            plan.pieces,
+                            plan.cuts_mm.len(),
+                            plan.length_mm,
+                            plan.cuts_mm.iter().map(|c| format!("{c:.0}")).collect::<Vec<_>>().join(" y ")
+                        ),
+                        None => "Hazla más pequeña o divídela en piezas que quepan.".into(),
+                    };
                     out.push(Finding {
                         rule: "printer_too_small".into(),
                         severity: Severity::Error,
                         message: format!("{} mide {long:.0} × {short:.0} × {flat:.0} mm, es demasiado grande para tu impresora de {x:.0} × {y:.0} × {z:.0} mm.", part.name),
-                        suggestion: "Hazla más pequeña o divídela en piezas que quepan.".into(),
+                        suggestion,
                         parts: vec![part.id.clone()],
                     });
                 }
@@ -154,7 +245,14 @@ impl Workshop {
         let not: Vec<&str> = TOOLS.iter().filter(|(id, _)| !self.has(id)).map(|(_, name)| *name).collect();
         let list = |v: &[&str]| if v.is_empty() { "nada".to_string() } else { v.join(", ") };
         let printer = match self.printer_bed_mm {
-            Some([x, y, z]) => format!("Tiene una impresora 3D con un volumen de impresión de {x:.0} x {y:.0} x {z:.0} mm; toda pieza impresa debe caber en él."),
+            Some([x, y, z]) => {
+                let p = self.print_settings();
+                let flag = if p.defaulted.is_empty() { "" } else { " (algunos valores son por defecto sin verificar)" };
+                format!(
+                    "Tiene una impresora 3D con un volumen de impresión de {x:.0} x {y:.0} x {z:.0} mm; toda pieza impresa debe caber en él. Boquilla {} mm, capa {} mm, holgura de agujeros {} mm, pared mínima {} mm, voladizo máximo {}° respecto a la vertical{flag}.",
+                    p.nozzle_mm, p.layer_height_mm, p.clearance_mm, p.min_wall_mm, p.overhang_deg
+                )
+            }
             None => "No tiene impresora 3D.".into(),
         };
         let cuts = if self.store_cuts { "Una tienda puede hacerle cortes rectos." } else { "No tiene servicio de corte en tienda." };

@@ -578,7 +578,7 @@ mod tests {
         made.solid = Some(serde_json::from_value(serde_json::json!({ "shape": "box", "material": "m", "size": [1, 1, 1], "position": [0, 0, 0] })).unwrap());
         let graph = ProductGraph { parts: vec![made, part("p2", None)], ..Default::default() };
         let entry = |path: &str, part: &str| FileEntry { path: path.into(), kind: "glb".into(), part: Some(part.into()) };
-        let manifest = |files: Vec<FileEntry>, outdated: bool| Manifest { fingerprint: "f".into(), files, cad: None, cad_error: None, outdated };
+        let manifest = |files: Vec<FileEntry>, outdated: bool| Manifest { fingerprint: "f".into(), files, cad: None, cad_error: None, print_settings: None, outdated };
         let current = manifest(vec![entry("p1-strap.glb", "p1"), entry("../secret.glb", "p2")], false);
 
         let (file, fingerprint) = part_mesh_file(&folder, Some(&current), &graph, "p1").unwrap();

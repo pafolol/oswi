@@ -9,7 +9,7 @@ mod layout;
 mod steps;
 mod workshop;
 
-pub use cad::{CadReport, FileEntry, Manifest, Overlap, PartReport, PatternPiece, PatternReport, PatternSheet, seam_allowance, booklet, booklet_key, find_cad_python, fingerprint, generate, job_parts, picture, read_manifest};
+pub use cad::{PrintReport, SplitPlan, clearance_for, generate_with, job_parts_with, split_to_fit, CadReport, FileEntry, Manifest, Overlap, PartReport, PatternPiece, PatternReport, PatternSheet, seam_allowance, booklet, booklet_key, find_cad_python, fingerprint, generate, job_parts, picture, read_manifest};
 pub use checks::check;
 pub use export::csv_field;
 pub use fasteners::Fastener;
@@ -17,7 +17,7 @@ pub use sculpt::{SCRIPT as MODEL_SCRIPT, find_blender, photograph, sculpt};
 pub use layout::{CutItem, Piece, Placement, Stock, plan_stock};
 pub use steps::{Mark, Measure, Step, steps};
 pub use simulate::{Simulation, simulate};
-pub use workshop::{Missing, TOOLS, Workshop};
+pub use workshop::{DEFAULTS_NOTE, Missing, PrintSettings, PrinterProfile, TOOLS, Workshop};
 
 use oswi_catalog::{Family, Catalog, Form, Material};
 use oswi_core::graph::Part;

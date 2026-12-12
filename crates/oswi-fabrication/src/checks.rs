@@ -1,6 +1,6 @@
 use crate::layout::{dimensions, plan_stock};
 use crate::made_parts;
-use oswi_catalog::{Catalog, Form};
+use oswi_catalog::{Catalog, Form, Process};
 use oswi_core::fabrication::SolidShape;
 use oswi_core::graph::Part;
 use oswi_core::{Finding, ProductGraph, Severity};
@@ -146,6 +146,20 @@ pub fn check(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
         }
     }
 
+    // Laser is declared on the material; only a flat part has an outline to send to the cutter.
+    for (part, material) in &made {
+        let (Some(solid), Some(r)) = (part.solid.as_ref(), part.resolved.as_ref()) else { continue };
+        if material.has_process(Process::Laser) && !crate::cad::is_flat(material.form, solid.shape, r.size) {
+            out.push(finding(
+                "laser_not_flat",
+                Severity::Info,
+                format!("{} no es una pieza plana, así que no se genera un contorno DXF para cortarla con láser.", part.name),
+                "Hazla de grosor uniforme (una lámina con contorno y agujeros), o córtala con sierra.",
+                vec![part.id.clone()],
+            ));
+        }
+    }
+
     for stock in plan_stock(graph, catalog).1 {
         if stock.length_mm <= 0.0 || stock.width_mm <= 0.0 {
             if !stock.too_big.is_empty() {
@@ -204,7 +218,7 @@ pub fn check(graph: &ProductGraph, catalog: &Catalog) -> Vec<Finding> {
 
     if made.len() > 1 {
         for (part, material) in &made {
-            if material.form != Form::Filament && !graph.joints.iter().any(|j| j.a == part.id || j.b == part.id) {
+            if !material.has_process(Process::FdmPrint) && !graph.joints.iter().any(|j| j.a == part.id || j.b == part.id) {
                 out.push(finding(
                     "not_joined",
                     Severity::Warning,

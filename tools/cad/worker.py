@@ -201,6 +201,30 @@ def for_printing(shape):
     return shape.translate(cq.Vector(-box.center.x, -box.center.y, -box.zmin))
 
 
+def load_printcheck():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("printcheck", Path(__file__).with_name("printcheck.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+TURNS = {  # the side of the part that must point up -> rotations (angle, axis) that send it to +Z
+    "+Z": [], "-Z": [(180, (1, 0, 0))], "+Y": [(90, (1, 0, 0))], "-Y": [(-90, (1, 0, 0))],
+    "+X": [(-90, (0, 1, 0))], "-X": [(90, (0, 1, 0))],
+}
+
+
+def oriented(shape, up, shrink_percent):
+    """The part turned so the chosen side points up, scaled to make up for shrinkage, sitting on the bed."""
+    for angle, axis in TURNS[up]:
+        shape = shape.rotate(cq.Vector(0, 0, 0), cq.Vector(*axis), angle)
+    if shrink_percent:
+        shape = shape.scale(1.0 + shrink_percent / 100.0)
+    box = shape.BoundingBox()
+    return shape.translate(cq.Vector(-box.center.x, -box.center.y, -box.zmin))
+
+
 def thin_axis(size):
     return min(range(3), key=lambda i: size[i])
 
@@ -435,7 +459,18 @@ def main(job_path):
             report["path_length_mm"] = round(sweep_body(part)[1], 2)
         parts.append(report)
         stl = out / f"{name}.stl"
-        printable = for_printing(shape) if part.get("print") else z_up(shape)
+        printable = z_up(shape)
+        if part.get("print"):
+            printable = for_printing(shape)
+            settings = job.get("print")
+            if settings:
+                try:
+                    check = load_printcheck()
+                    analysis = check.analyze(shape, settings)
+                    report["print"] = analysis
+                    printable = oriented(shape, analysis["up"], float(settings.get("shrink_percent") or 0.0))
+                except Exception as error:
+                    warnings.append(f"No se pudieron calcular las comprobaciones de impresión: {error}")
         cq.exporters.export(printable, str(stl), tolerance=0.05, angularTolerance=0.2)
         files.append({"path": stl.name, "kind": "stl", "part": part["id"]})
         if trimesh is None:

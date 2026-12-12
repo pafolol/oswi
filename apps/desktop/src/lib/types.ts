@@ -385,4 +385,6 @@ export interface Workshop {
   tools: string[];
   printer_bed_mm: [number, number, number] | null;
   store_cuts: boolean;
+  /** Empty fields use defaults that are not verified against a primary source. */
+  printer?: { nozzle_mm: number | null; clearance_mm: number | null; shrink_percent: number | null };
 }
