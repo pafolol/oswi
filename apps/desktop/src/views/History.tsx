@@ -33,6 +33,10 @@ function summary(p: Payload): string {
       return `Se quitó ${p.part_id}`;
     case "MotionSet":
       return `Movimiento: ${p.motion.name}`;
+    case "LinkSet":
+      return `Enlace mecánico: ${p.link.name}`;
+    case "LinkRemoved":
+      return `Se quitó el enlace ${p.link_id}`;
     case "ModelSet":
       return `Se modeló ${p.part_id} en 3D`;
     case "ComponentMoved":

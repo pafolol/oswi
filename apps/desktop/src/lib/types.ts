@@ -223,8 +223,32 @@ export interface Motion {
   seconds: number;
 }
 
+export type LinkKind = "fixed" | "revolute" | "prismatic" | "gear" | "belt" | "crank";
+
+/** A typed mechanical link: how parts move relative to each other. The drawn pose is value 0. */
+export interface Link {
+  id: string;
+  name: string;
+  kind: LinkKind;
+  parent: string | null;
+  parts: string[];
+  pivot: Vec3;
+  axis: Vec3;
+  min: number;
+  max: number;
+  driver: string | null;
+  ratio: number;
+  slide_axis: Vec3;
+  crank_radius: number;
+  rod_length: number;
+  offset: number;
+  rod_parts: string[];
+  slider_parts: string[];
+}
+
 export interface Graph {
   motions?: Motion[];
+  links?: Link[];
   requirements: { id: string; text: string }[];
   assumptions: string[];
   parts: Part[];
@@ -276,6 +300,8 @@ export type Payload =
   | { type: "ComponentRemoved"; part_id: string }
   | { type: "ModelSet"; part_id: string; model: string }
   | { type: "MotionSet"; motion: Motion }
+  | { type: "LinkSet"; link: Link }
+  | { type: "LinkRemoved"; link_id: string }
   | { type: "ComponentMoved"; part_id: string; position: Vec3; rotation: Vec3 }
   | { type: "WireConnected"; wire: Wire }
   | { type: "WireDisconnected"; wire_id: string }

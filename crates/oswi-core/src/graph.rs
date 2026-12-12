@@ -148,6 +148,9 @@ pub struct ProductGraph {
     pub budget_usd: Option<f64>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub motions: Vec<Motion>,
+    /// Typed mechanical links (hinge, slider, gear, crank). Drive the kinematics simulation.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub links: Vec<crate::link::Link>,
     /// Kinds the Chief Engineer declared. `categories()` adds the ones the content shows.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub declared_categories: Vec<Category>,
@@ -173,6 +176,8 @@ pub enum Patch {
     SetBudget { usd: f64 },
     SetModel { part_id: String, model: String },
     SetMotion { motion: Motion },
+    SetLink { link: crate::link::Link },
+    RemoveLink { link_id: String },
     SetCategories { categories: Vec<Category> },
 }
 
@@ -308,7 +313,8 @@ impl ProductGraph {
             .iter()
             .map(|p| &p.id)
             .chain(self.wires.iter().map(|w| &w.id))
-            .chain(self.requirements.iter().map(|r| &r.id));
+            .chain(self.requirements.iter().map(|r| &r.id))
+            .chain(self.links.iter().map(|l| &l.id));
         ids.map(|id| id_number(id)).max().unwrap_or(0)
     }
 
@@ -370,6 +376,17 @@ impl ProductGraph {
             if pairs.contains(&(&wire.to, &wire.from)) || !pairs.insert((&wire.from, &wire.to)) {
                 return Err(PatchError::DuplicateWire);
             }
+        }
+        if self.links.len() > 40 {
+            return Err(PatchError::Invalid("a project is limited to 40 links".into()));
+        }
+        let mut ids = HashSet::new();
+        for link in &self.links {
+            if !ids.insert(link.id.as_str()) {
+                return Err(duplicate("link", &link.id));
+            }
+            check_text("link name", &link.name)?;
+            link.clone().validate().map_err(PatchError::Invalid)?;
         }
         let mut paths = HashSet::new();
         for file in &self.firmware {
@@ -536,6 +553,74 @@ impl ProductGraph {
                 }
                 Ok(vec![EventPayload::MotionSet { motion }])
             }
+            Patch::SetLink { mut link } => {
+                link.validate().map_err(PatchError::Invalid)?;
+                if link.name.trim().is_empty() || link.parts.is_empty() {
+                    return Err(PatchError::Invalid("un enlace necesita nombre y al menos una pieza que se mueva".into()));
+                }
+                if let Some(missing) = link.moved().find(|id| self.part(id).is_none()) {
+                    return Err(PatchError::UnknownPart(missing.clone()));
+                }
+                if link.id.is_empty() {
+                    link.id = self.next_id("L");
+                } else if !self.links.iter().any(|l| l.id == link.id) {
+                    return Err(PatchError::Invalid(format!("no existe el enlace `{}`; deja id vacío para crear uno nuevo", link.id)));
+                }
+                if self.links.len() >= 40 && !self.links.iter().any(|l| l.id == link.id) {
+                    return Err(PatchError::Invalid("demasiados enlaces (máximo 40)".into()));
+                }
+                // A part is moved by one link only.
+                for other in self.links.iter().filter(|l| l.id != link.id) {
+                    if let Some(shared) = link.moved().find(|id| other.moved().any(|o| o == *id)) {
+                        return Err(PatchError::Invalid(format!("la pieza `{shared}` ya la mueve el enlace `{}`; una pieza se mueve por un solo enlace", other.id)));
+                    }
+                }
+                let mut seen: Vec<&String> = Vec::new();
+                for id in link.moved() {
+                    if seen.contains(&id) {
+                        return Err(PatchError::Invalid(format!("la pieza `{id}` aparece dos veces en el mismo enlace")));
+                    }
+                    seen.push(id);
+                }
+                // Parent and driver must exist and must not lead back to this link.
+                let mut others: Vec<&crate::link::Link> = self.links.iter().filter(|l| l.id != link.id).collect();
+                let copy = link.clone();
+                others.push(&copy);
+                for (what, start) in [("parent", link.parent.as_deref()), ("driver", link.driver.as_deref())] {
+                    let mut at = start;
+                    let mut steps = 0;
+                    while let Some(id) = at {
+                        if id == link.id {
+                            return Err(PatchError::Invalid(format!("el {what} forma un ciclo con este enlace")));
+                        }
+                        let found = others.iter().find(|l| l.id == id).ok_or_else(|| PatchError::Invalid(format!("no existe el enlace `{id}` indicado como {what}")))?;
+                        if what == "driver" && !(found.is_rotation() || found.kind == crate::link::LinkKind::Prismatic) {
+                            return Err(PatchError::Invalid("el driver debe ser un enlace que se mueva".into()));
+                        }
+                        at = if what == "parent" { found.parent.as_deref() } else { found.driver.as_deref() };
+                        steps += 1;
+                        if steps > 64 {
+                            return Err(PatchError::Invalid(format!("el {what} forma un ciclo")));
+                        }
+                    }
+                }
+                if let Some(slot) = self.links.iter_mut().find(|l| l.id == link.id) {
+                    *slot = link.clone();
+                } else {
+                    self.links.push(link.clone());
+                }
+                Ok(vec![EventPayload::LinkSet { link }])
+            }
+            Patch::RemoveLink { link_id } => {
+                if !self.links.iter().any(|l| l.id == link_id) {
+                    return Err(PatchError::Invalid(format!("no existe el enlace `{link_id}`")));
+                }
+                if let Some(user) = self.links.iter().find(|l| l.id != link_id && (l.parent.as_deref() == Some(&link_id) || l.driver.as_deref() == Some(&link_id))) {
+                    return Err(PatchError::Invalid(format!("el enlace `{}` depende de `{link_id}`; quítalo primero", user.id)));
+                }
+                self.links.retain(|l| l.id != link_id);
+                Ok(vec![EventPayload::LinkRemoved { link_id }])
+            }
             Patch::RemovePart { part_id } => {
                 if self.part(&part_id).is_none() {
                     return Err(PatchError::UnknownPart(part_id));
@@ -559,6 +644,9 @@ impl ProductGraph {
                     motion.parts.retain(|id| *id != part_id);
                 }
                 self.motions.retain(|m| !m.parts.is_empty());
+                let broken: Vec<String> = self.links.iter().filter(|l| l.moved().any(|id| *id == part_id)).map(|l| l.id.clone()).collect();
+                self.links.retain(|l| !broken.contains(&l.id));
+                events.extend(broken.into_iter().map(|link_id| EventPayload::LinkRemoved { link_id }));
                 events.push(EventPayload::ComponentRemoved { part_id });
                 Ok(events)
             }

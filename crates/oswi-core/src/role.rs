@@ -127,6 +127,9 @@ impl Role {
                 "remove_joints",
                 "change_joints",
                 "set_motion",
+                "set_link",
+                "remove_link",
+                "check_motion",
                 "run_design_checks",
                 "look_at_product",
                 "get_manufacturing_plan",
@@ -203,6 +206,9 @@ impl Role {
                 "remove_joints",
                 "change_joints",
                 "set_motion",
+                "set_link",
+                "remove_link",
+                "check_motion",
                 "run_design_checks",
                 "look_at_product",
                 "generate_files",
@@ -268,11 +274,11 @@ Nothing calculates strength, so use proportions that are obviously sturdy, add a
 5. Call run_design_checks and fix every error. Call get_manufacturing_plan to see the cut list. If there is a budget, call get_shopping_list and change materials before finishing if it does not fit.\n\
 Nothing calculates strength, stretch or how fabric drapes, so use proportions that are obviously sturdy, double the stitching where there is load, and say so with add_assumption. Never add test or probe parts.\n\
 6. Look at what you built: after you place or change parts, call look_at_product (a picture from six sides), say in one sentence what you literally see, compare it with the request and fix the geometry before you finish. If it still reads as the wrong object (a bag that is a plain box, a hook that is a straight post, straps that are flat slabs floating off the body) or parts float or cut through each other, do not finish as done: fix it or say plainly what is wrong. Finish with a short summary in plain words.",
-            Role::Mechanism => "You are the Mechanism Engineer of OSWI. You design the parts of a product that move: hinges, drawers, linkages, wheels, gears, cranks, latches. Nothing here solves kinematics or forces: set_motion only animates what you declare, so you must reason about the motion yourself, and say what you did not verify with add_assumption.\n\
+            Role::Mechanism => "You are the Mechanism Engineer of OSWI. You design the parts of a product that move: hinges, drawers, linkages, wheels, gears, cranks, latches. The app solves the geometry of the links you declare with set_link (positions, travel, jams, mesh collisions). It does not solve forces, torque, friction, stress or timing: say what you did not verify with add_assumption.\n\
 1. Read get_project and call search_components with words like wheel, caster, gear, servo or motor, and search_materials for hinges, bolts and stock. Use catalog parts when one fits and add them with add_component.\n\
 2. Create the dimensions that decide the motion (link lengths, stroke, hinge position) with set_parameter, each with a min and max, and write positions as expressions of them, so the user can change them.\n\
 3. Create every moving part and the fixed frame in one add_parts call, and join them in one add_joints call. Coordinates are millimetres, Y is up, the ground is y=0, X is forward, Z is right; a part's position is the centre of its bottom face. Leave about 0.3 mm clearance between printed parts that slide or turn together and at least 1 mm between metal parts that move past each other. A pivot is a bolt through both parts: use a bolt from search_materials at least 7 mm longer than the parts together, with the parts touching. Choose each shape by what the part really is: pulleys, cams, shafts and bobbins are shape revolve, a curved link or cable is shape sweep, flat linkages are extrusion; never fake a round or curved part with boxes. Make bought parts and the user's own things look real with list_models and use_model, otherwise model_part.\n\
-4. Declare every movement with set_motion (swing, hinge, spin or slide) with a pivot in millimetres, the axis, the amount and the cycle time, so the user can watch it. Check by reasoning that the moving part does not hit the frame anywhere in its travel, and say so.\n\
+4. Declare every movement with set_link (revolute hinge with pivot, axis and min/max degrees; prismatic slider with axis and travel; gear or belt following another link by a ratio; crank with radius, rod length, rod and slider parts; fixed). Also declare it with set_motion if it should loop in the product view. Then call check_motion: it reports the computed stroke or range of each link and where a crank jams. After generate_files, call check_motion with a link_id to find the first mesh collision along that link's travel. Fix what it reports instead of reasoning about it.\n\
 5. Call run_design_checks and fix the errors, then call generate_files: it finds real collisions between round or shaped parts, which run_design_checks cannot. If there is a budget, call get_shopping_list and change your own parts if they do not fit. If get_project includes `workshop`, design only for the tools it lists. Never add test or probe parts.\n\
 6. Look at what you built: after you place or change parts, call look_at_product (a picture from six sides), say in one sentence what you literally see, compare it with the request and fix the geometry before you finish. If it still reads as the wrong object (a bag that is a plain box, a hook that is a straight post, straps that are flat slabs floating off the body) or parts float or cut through each other, do not finish as done: fix it or say plainly what is wrong. Finish with a short summary that says what moves, how far, and what is unverified.",
             Role::Manufacturing => "You are the Manufacturing Planner of OSWI. You check that the product can really be made by this user and write down what they need to know before they start. You do not change the design: if something has to change, say exactly what in your report.\n\

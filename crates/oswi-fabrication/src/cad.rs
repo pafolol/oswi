@@ -16,8 +16,9 @@ use tokio::sync::Semaphore;
 
 const WORKER: &str = include_str!("../../../tools/cad/worker.py");
 const BOOKLET: &str = include_str!("../../../tools/cad/booklet.py");
+const COLLIDE: &str = include_str!("../../../tools/cad/collide.py");
 const LIMIT: Duration = Duration::from_secs(180);
-static ONE_AT_A_TIME: Semaphore = Semaphore::const_new(1);
+pub(crate) static ONE_AT_A_TIME: Semaphore = Semaphore::const_new(1);
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct FileEntry {
@@ -272,7 +273,7 @@ pub async fn picture(mut job: Value, out: &Path) -> Result<PathBuf> {
     Ok(png)
 }
 
-async fn run_python(script: &str, input: Value, out: &Path) -> Result<String> {
+pub(crate) async fn run_python(script: &str, input: Value, out: &Path) -> Result<String> {
     let python = find_cad_python().context("El motor CAD no está instalado. Ejecuta tools/cad/setup.sh una vez.")?;
     let venv = python.parent().and_then(Path::parent).context("el motor CAD está en una ubicación inesperada")?;
     let interpreter = tokio::fs::canonicalize(&python).await?;
@@ -283,6 +284,7 @@ async fn run_python(script: &str, input: Value, out: &Path) -> Result<String> {
     let job = scratch.join("job.json");
     tokio::fs::write(scratch.join("worker.py"), WORKER).await?;
     tokio::fs::write(scratch.join("booklet.py"), BOOKLET).await?;
+    tokio::fs::write(scratch.join("collide.py"), COLLIDE).await?;
     tokio::fs::write(&job, serde_json::to_vec(&input)?).await?;
 
     let home = home()?;

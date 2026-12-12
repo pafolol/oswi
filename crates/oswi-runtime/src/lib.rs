@@ -80,6 +80,25 @@ struct ById {
 }
 
 #[derive(Deserialize)]
+struct Kinematics {
+    id: Uuid,
+    #[serde(default)]
+    values: std::collections::BTreeMap<String, f32>,
+    #[serde(default)]
+    link: String,
+    #[serde(default)]
+    steps: Option<usize>,
+}
+
+/// The poses of one link over its whole range, the others held at the values the user set.
+fn sweep_of(graph: &ProductGraph, by: &Kinematics) -> Result<oswi_fabrication::kinematics::Sweep> {
+    let link = graph.links.iter().find(|l| l.id == by.link).with_context(|| format!("no existe el enlace `{}`", by.link))?;
+    let mut others = by.values.clone();
+    others.remove(&by.link);
+    oswi_fabrication::kinematics::sweep(graph, &by.link, link.min, link.max, by.steps.unwrap_or(72), &others).map_err(|e| anyhow::anyhow!(e))
+}
+
+#[derive(Deserialize)]
 struct Message {
     id: Uuid,
     text: String,
@@ -439,6 +458,35 @@ impl App {
             "simulate" => {
                 let (_, graph, _, _) = store.snapshot(params::<ById>(input)?.id).await?;
                 json!(oswi_fabrication::simulate(&graph, &self.engine.catalog))
+            }
+            "kinematics.analyze" => {
+                let (_, graph, _, _) = store.snapshot(params::<ById>(input)?.id).await?;
+                json!({ "links": oswi_fabrication::kinematics::analyze(&graph).map_err(|e| anyhow::anyhow!(e))? })
+            }
+            "kinematics.pose" => {
+                let by: Kinematics = params(input)?;
+                let (_, graph, _, _) = store.snapshot(by.id).await?;
+                json!(oswi_fabrication::kinematics::solve(&graph, &by.values).map_err(|e| anyhow::anyhow!(e))?)
+            }
+            "kinematics.sweep" => {
+                let by: Kinematics = params(input)?;
+                let (_, graph, _, _) = store.snapshot(by.id).await?;
+                json!(sweep_of(&graph, &by)?)
+            }
+            "kinematics.collide" => {
+                let by: Kinematics = params(input)?;
+                if self.engine.is_running(by.id) {
+                    bail!("espera a que tu equipo termine antes de buscar colisiones");
+                }
+                let (_, graph, _, _) = store.snapshot(by.id).await?;
+                let swept = sweep_of(&graph, &by)?;
+                let folder = self.engine.exports.join(by.id.to_string());
+                // The collision uses the CAD meshes: make them first when they are missing or out of date.
+                let current = oswi_fabrication::read_manifest(&folder, &graph, &self.engine.catalog).await.is_some_and(|m| !m.outdated && m.cad_error.is_none());
+                if !current {
+                    oswi_mcp::generate_files(store, &self.engine.catalog, &self.engine.exports, by.id, Origin::default()).await?;
+                }
+                json!(oswi_fabrication::collision::collide(&graph, &self.engine.catalog, &folder, &swept).await?)
             }
             "model.data" => {
                 let (entry, file) = oswi_mcp::find_model(&self.engine.exports, input["key"].as_str().unwrap_or_default())?;

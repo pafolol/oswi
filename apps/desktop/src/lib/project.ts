@@ -26,7 +26,7 @@ export function workspaceFor(graph: Graph | undefined, categories: Category[] | 
   const made = solids.length > 0;
   const textileOnly = stock && has("textile") && !has("furniture") && !has("metalwork");
   const piecesLabel = stock && printed ? "Cortes y piezas" : stock ? (textileOnly ? "Corte de tela" : "Lista de cortes") : printed ? "Piezas" : null;
-  return { electronics, stock, printed, made, simulatable: made || electronics || (graph?.motions?.length ?? 0) > 0, piecesLabel };
+  return { electronics, stock, printed, made, simulatable: made || electronics || (graph?.motions?.length ?? 0) > 0 || (graph?.links?.length ?? 0) > 0, piecesLabel };
 }
 
 export const categoryLabel: Record<Category, string> = {
