@@ -15,6 +15,7 @@ pub use export::csv_field;
 pub use fasteners::Fastener;
 pub use sculpt::{SCRIPT as MODEL_SCRIPT, find_blender, photograph, sculpt};
 pub use layout::{CutItem, Piece, Placement, Stock, plan_stock};
+pub use assembly::Insertion;
 pub use steps::{Mark, Measure, Step, steps};
 pub use simulate::{Simulation, simulate};
 pub use workshop::{Missing, TOOLS, Workshop};

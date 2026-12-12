@@ -1,11 +1,13 @@
 import { AlertTriangle, ArrowLeft, ArrowRight, BookOpen, Check } from "lucide-react";
 import { motion } from "motion/react";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import { Prose } from "../components/Activity";
 import { Board } from "../components/Board";
 import { PartPicture } from "../components/PartPicture";
 import { Button, Empty } from "../components/ui";
 import Viewport, { type BuildStep } from "../components/Viewport";
+import { PlayerBar } from "../components/AssemblyPlayer";
+import { frameOf, Playback, poseOf } from "../lib/assembly";
 import { colorName, friendly, steps, type Step } from "../lib/guide";
 import { useStore } from "../lib/store";
 import { plainFinding } from "../lib/story";
@@ -325,13 +327,36 @@ export default function Guide() {
     return () => window.removeEventListener("keydown", onKey);
   });
 
+  const [playback] = useState(() => new Playback());
+  const step = all[index];
+  const catalog = useStore((s) => s.catalog);
+  const pose = useMemo(() => (step?.kind === "fab" ? poseOf(step.step) : undefined), [step]);
+  const built = useMemo(() => {
+    if (!step) return null;
+    const base = view(all, index, graph.parts.map((p) => p.id), graph.parts.filter((p) => p.bought?.owned).map((p) => p.id));
+    const shown = graph.parts.filter((p) => base.parts.includes(p.id));
+    const frame = frameOf(step.id, shown, base.lit.length ? base.lit : base.parts, pose, catalog);
+    return { ...base, frame, pose, playback };
+  }, [all, index, graph, pose, catalog, playback, step]);
+  useLayoutEffect(() => {
+    playback.onNext = () => {
+      if (index >= all.length - 1) return false;
+      go(index + 1);
+      return true;
+    };
+  });
+  const animated = pose !== undefined;
+  useLayoutEffect(() => playback.reset(animated), [step?.id, animated, playback]);
+  useEffect(() => () => playback.dispose(), [playback]);
+
   const [picked, setPicked] = useState({ step: "", hole: 1 });
   const hole = picked.step === all[index]?.id ? picked.hole : 1;
   const pickHole = (n: number) => setPicked({ step: all[index].id, hole: n });
 
   if (graph.parts.length === 0) return <Empty title="Tu guía de armado aún no está lista">Aparece cuando tu equipo haya elegido las piezas.</Empty>;
 
-  const step = all[index];
+  const group = step.kind === "fab" ? step.step.group : null;
+  const firstOfGroup = group && (index === 0 || !(all[index - 1].kind === "fab" && (all[index - 1] as { step: FabStep }).step.group === group));
   return (
     <div className="flex h-full">
       <section className="flex w-[340px] shrink-0 flex-col border-r border-line bg-raised">
@@ -345,6 +370,12 @@ export default function Guide() {
               <BookOpen size={15} /> Cuadernillo
             </Button>
           </div>
+          {group && (
+            <p className={`mt-2 text-[12.5px] font-semibold text-accent ${firstOfGroup ? "rounded-xl bg-accent-soft px-2.5 py-1" : ""}`}>
+              {firstOfGroup ? "Empieza el subconjunto: " : "Subconjunto: "}
+              {group}
+            </p>
+          )}
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-active">
             <motion.div className="h-full rounded-full bg-accent" animate={{ width: `${((index + 1) / all.length) * 100}%` }} />
           </div>
@@ -369,8 +400,9 @@ export default function Guide() {
           </Button>
         </div>
       </section>
-      <div className="min-w-0 flex-1">
-        <Viewport step={view(all, index, graph.parts.map((p) => p.id), graph.parts.filter((p) => p.bought?.owned).map((p) => p.id))} hole={hole} onHole={pickHole} />
+      <div className="relative min-w-0 flex-1">
+        <Viewport step={built!} hole={hole} onHole={pickHole} />
+        {pose && <PlayerBar playback={playback} onStep={(d) => go(index + d)} first={index === 0} last={index === all.length - 1} />}
       </div>
     </div>
   );

@@ -960,3 +960,39 @@ fn freeform_shapes_have_a_weight_and_old_designs_load_without_them() {
     let solid: Solid = serde_json::from_str(old).unwrap();
     assert!(solid.path.is_empty() && solid.sections.is_empty() && solid.section.is_none() && !solid.smooth);
 }
+
+#[test]
+fn a_shelf_side_panel_comes_in_sideways() {
+    let catalog = Catalog::builtin().unwrap();
+    let mut graph = ProductGraph::default();
+    let apply = |graph: &mut ProductGraph, patch| graph.apply(&catalog, patch).unwrap();
+    apply(&mut graph, Patch::AddSolid { name: "Shelf".into(), solid: solid(["564", "18", "300"], ["0", "100", "0"]) });
+    apply(&mut graph, Patch::AddSolid { name: "Left side".into(), solid: solid(["18", "400", "300"], ["-291", "0", "0"]) });
+    let ids: Vec<String> = graph.parts.iter().map(|p| p.id.clone()).collect();
+    apply(&mut graph, Patch::AddJoint { a: ids[0].clone(), b: ids[1].clone(), hardware: None, count: 1, glue: true });
+    let joins = assembly::plan(&graph, &[]);
+    assert_eq!(joins.len(), 1);
+    let coming = assembly::insertion(&graph, &joins[0]);
+    assert_eq!(coming.len(), 1);
+    assert_eq!(coming[0].part, ids[1], "the side panel is the one that moves");
+    assert_eq!(coming[0].direction, [-1.0, 0.0, 0.0], "it comes in from the left, not from above");
+    assert!(coming[0].distance >= 80.0 && coming[0].distance <= 500.0);
+}
+
+#[test]
+fn a_screw_enters_along_its_own_axis_from_its_head_side() {
+    let (catalog, graph) = desk();
+    let steps = plan(&graph, &catalog).steps;
+    let mut checked = 0;
+    for step in steps.iter().filter(|s| s.phase == "assemble") {
+        assert_eq!(step.fastener_insertion.len(), step.fasteners.len());
+        assert!(!step.insertion.is_empty(), "a step that joins parts says how they come in");
+        for (f, run) in step.fasteners.iter().zip(&step.fastener_insertion) {
+            assert_eq!(run.direction, f.direction.map(|d| -d), "starts outside the head and travels along the axis");
+            assert!(run.distance >= 25.0 && run.distance <= 80.0);
+            checked += 1;
+        }
+        assert!(step.insertion.iter().all(|i| i.direction.iter().filter(|d| **d != 0.0).count() == 1), "parts travel along one axis");
+    }
+    assert!(checked > 0);
+}

@@ -1,4 +1,4 @@
-use crate::assembly::{self, Join};
+use crate::assembly::{self, Insertion, Join};
 use crate::checks::bounds;
 use crate::fasteners::{self, Box3, Fastener};
 use crate::layout::CutItem;
@@ -33,6 +33,10 @@ pub struct Step {
     pub closes: bool,
     pub marks: Vec<Mark>,
     pub slide: Option<[f32; 3]>,
+    /// How the parts added by this step come in, from their exploded place to their assembled one.
+    pub insertion: Vec<Insertion>,
+    /// How each of `fasteners` enters, in the same order.
+    pub fastener_insertion: Vec<Insertion>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -299,6 +303,8 @@ pub fn steps(
             closes: false,
             marks: Vec::new(),
             slide: None,
+            insertion: Vec::new(),
+            fastener_insertion: Vec::new(),
         });
     };
     let hardware_layout = fasteners::layout(graph, catalog).fasteners;
@@ -535,7 +541,7 @@ pub fn steps(
         .filter_map(|(p, _)| bounds(p))
         .map(|(_, high)| high[1])
         .reduce(f32::max);
-    let mut assembled: Vec<(String, Vec<Fastener>, bool, Option<[f32; 3]>)> = Vec::new();
+    let mut assembled: Vec<(String, Vec<Fastener>, bool, Option<[f32; 3]>, Vec<Insertion>)> = Vec::new();
     for join in assembly::plan(graph, &hardware_layout) {
         let Join { moving, fixed, joints, slide, awkward } = &join;
         let moving_name = group_name(graph, moving);
@@ -701,7 +707,8 @@ pub fn steps(
         }
         let closes = case_top.is_some_and(|top| moving.iter().filter_map(|id| graph.part(id).and_then(bounds)).all(|(_, high)| high[1] >= top - 1.0));
         let away = slide.map(|(axis, sign)| std::array::from_fn(|k| if k == axis { sign } else { 0.0 }));
-        assembled.push((title.clone(), here, closes, away));
+        let coming = assembly::insertion(graph, &join);
+        assembled.push((title.clone(), here, closes, away, coming));
         let shown: Vec<String> = fixed.iter().chain(moving).cloned().collect();
         push(
             "assemble",
@@ -754,9 +761,11 @@ pub fn steps(
             step.fasteners = fasteners.clone();
         }
         if step.phase == "assemble"
-            && let Some((_, fasteners, closes, slide)) = assembled.iter().find(|a| a.0 == step.title)
+            && let Some((_, fasteners, closes, slide, coming)) = assembled.iter().find(|a| a.0 == step.title)
         {
             step.slide = *slide;
+            step.insertion = coming.clone();
+            step.fastener_insertion = fasteners.iter().map(assembly::fastener_insertion).collect();
             step.focus = around(fasteners);
             step.fasteners = fasteners.clone();
             step.closes = *closes;

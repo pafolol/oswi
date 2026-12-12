@@ -14,6 +14,8 @@ import { FinishMaterial } from "./Finish";
 import { Tree } from "./Tree";
 import { PhotoButton, PhotoStudio } from "./Photo";
 import { Moving } from "./Moving";
+import { PoseScene, Shifted, useCloseUp, useGlide } from "./AssemblyPlayer";
+import type { Frame, Playback, Pose } from "../lib/assembly";
 import { Sculpted } from "./Sculpted";
 import { GadgetModel, gadgetOf } from "./Gadgets";
 import { CadSolid, Solid, type Drilled } from "./Solid";
@@ -372,16 +374,17 @@ function closeUp(parts: Part[], step: BuildStep, hole: number) {
 }
 
 function Camera({ parts, request, held, step, hole }: { parts: Part[]; request: number; held: React.RefObject<boolean>; step?: BuildStep; hole: number }) {
-  const camera = useThree((s) => s.camera);
+  const glide = useGlide();
+  const closeNow = useCloseUp(step?.pose, step?.playback);
   const controls = useThree((s) => s.controls) as unknown as { target: THREE.Vector3; update: () => void } | null;
   const invalidate = useThree((s) => s.invalidate);
   const aspect = useThree((s) => s.size.width / Math.max(1, s.size.height));
-  const stepId = step?.hardware?.id;
+  const stepId = step?.frame?.id ?? step?.hardware?.id;
   useEffect(() => {
     held.current = false;
   }, [stepId, hole]);
   useEffect(() => {
-    if (!controls || (held.current && !step?.hardware)) return;
+    if (!controls || (held.current && !step?.hardware && !step?.frame)) return;
     const box = new THREE.Box3();
     const catalog = useStore.getState().catalog;
     for (const p of parts) {
@@ -391,15 +394,15 @@ function Camera({ parts, request, held, step, hole }: { parts: Part[]; request: 
       box.expandByPoint(new THREE.Vector3(x - reach, y, z - reach).multiplyScalar(SCALE));
       box.expandByPoint(new THREE.Vector3(x + reach, y + h, z + reach).multiplyScalar(SCALE));
     }
-    const near = step ? closeUp(parts, step, hole) : null;
-    const sphere = near?.sphere ?? (box.isEmpty() ? new THREE.Sphere(new THREE.Vector3(), 1.2) : box.getBoundingSphere(new THREE.Sphere()));
+    const near = step && closeNow ? closeUp(parts, step, hole) : null;
+    const framed = near ? undefined : step?.frame;
+    const sphere = near?.sphere ?? (framed ? new THREE.Sphere(new THREE.Vector3(...framed.center), framed.radius) : box.isEmpty() ? new THREE.Sphere(new THREE.Vector3(), 1.2) : box.getBoundingSphere(new THREE.Sphere()));
     const halfFov = THREE.MathUtils.degToRad(16);
-    const distance = Math.max(near ? 1 : 2, (sphere.radius / Math.sin(halfFov) / Math.min(1, aspect)) * 0.95);
-    controls.target.copy(sphere.center);
-    camera.position.copy(sphere.center).add((near?.direction ?? VIEW).clone().multiplyScalar(distance));
-    controls.update();
+    const distance = Math.max(near ? 1 : framed ? 0.8 : 2, (sphere.radius / Math.sin(halfFov) / Math.min(1, aspect)) * 0.95);
+    const direction = near?.direction ?? (framed ? new THREE.Vector3(...framed.direction) : VIEW);
+    glide(sphere.center, sphere.center.clone().add(direction.clone().multiplyScalar(distance)));
     invalidate();
-  }, [parts.length, request, controls, aspect > 1, stepId, hole, parts.map((p) => p.custom?.size.join()).join()]);
+  }, [parts.length, request, controls, aspect > 1, stepId, hole, closeNow, parts.map((p) => p.custom?.size.join()).join()]);
   return null;
 }
 
@@ -409,6 +412,9 @@ export interface BuildStep {
   wires: string[];
   wire: string | null;
   installed?: Fastener[];
+  frame?: Frame | null;
+  pose?: Pose;
+  playback?: Playback;
   hardware?: { id: string; fasteners: Fastener[]; focus: [Vec3, Vec3] | null; marks: Mark[]; drilling: boolean };
 }
 
@@ -527,7 +533,10 @@ export default function Viewport({ step, hole = 1, onHole }: { step?: BuildStep;
               drilled={drilled.get(part.id)}
             />
           );
-          if (step) return parts.filter((p) => step.parts.includes(p.id)).map(draw);
+          if (step) {
+            const { pose, playback } = step;
+            return parts.filter((p) => step.parts.includes(p.id)).map((p) => (pose && playback && pose.parts[p.id] ? <Shifted key={p.id} pose={pose} playback={playback} id={p.id}>{draw(p)}</Shifted> : draw(p)));
+          }
           const moves = new Map<string, number>();
           motions.forEach((m, i) => m.parts.forEach((id) => moves.has(id) || moves.set(id, i)));
           return (
@@ -542,7 +551,8 @@ export default function Viewport({ step, hole = 1, onHole }: { step?: BuildStep;
           );
         })()}
           {!step && explode === 0 && !xray && !playing && <Installed fasteners={bolts} scale={SCALE} />}
-          {step?.hardware && !step.hardware.drilling && <Hardware key={step.hardware.id} fasteners={step.hardware.fasteners} scale={SCALE} current={hole} />}
+          {step?.pose && step.playback && <PoseScene pose={step.pose} playback={step.playback} />}
+          {step?.hardware && !step.hardware.drilling && !step.pose && <Hardware key={step.hardware.id} fasteners={step.hardware.fasteners} scale={SCALE} current={hole} />}
           {step?.hardware && step.hardware.marks.length > 0 && <Measures marks={step.hardware.marks} selected={hole} scale={SCALE} dots={step.hardware.drilling} onSelect={(n) => onHole?.(n)} />}
           {step ? (
             <Wires wires={wires.filter((w) => step.wires.includes(w.id))} parts={parts} explode={0} active={step.wire} />

@@ -162,6 +162,18 @@ export interface FabStep {
   focus: [Vec3, Vec3] | null;
   closes: boolean;
   marks: Mark[];
+  /** Where each part added by this step comes from; absent in snapshots saved before the guide animated. */
+  insertion?: Insertion[];
+  /** How each of `fasteners` enters, in the same order. */
+  fastener_insertion?: Insertion[];
+  /** Subassembly this step belongs to, when the backend groups steps. */
+  group?: string | null;
+}
+
+export interface Insertion {
+  part: string;
+  direction: Vec3;
+  distance: number;
 }
 
 export interface Mark {
