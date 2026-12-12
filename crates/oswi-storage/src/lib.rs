@@ -19,6 +19,8 @@ use uuid::Uuid;
 pub enum Update {
     Event { event: Event },
     Delta { project_id: Uuid, session_id: Uuid, role: Role, text: String },
+    /// New lines from the serial monitor, pushed a few times a second. Not stored.
+    Serial { port: String, lines: Vec<(u64, String)> },
 }
 
 #[derive(Debug, Clone, Copy, Default)]
@@ -99,6 +101,10 @@ impl Store {
 
     pub fn publish_delta(&self, project_id: Uuid, session_id: Uuid, role: Role, text: String) {
         let _ = self.updates.send(Update::Delta { project_id, session_id, role, text });
+    }
+
+    pub fn publish_serial(&self, port: String, lines: Vec<(u64, String)>) {
+        let _ = self.updates.send(Update::Serial { port, lines });
     }
 
     async fn insert_event(

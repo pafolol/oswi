@@ -23,6 +23,7 @@ pub struct App {
     postgres: Option<Arc<ManagedPostgres>>,
     data_dir: PathBuf,
     monitor: Arc<tokio::sync::Mutex<Option<oswi_firmware::Monitor>>>,
+    flash_gate: Arc<oswi_firmware::FlashGate>,
 }
 
 #[derive(Deserialize)]
@@ -66,12 +67,29 @@ struct Upload {
     id: Uuid,
     port: String,
     hash: String,
+    #[serde(default)]
+    token: String,
+}
+
+#[derive(Deserialize)]
+struct Confirm {
+    id: Uuid,
+    port: String,
+    hash: String,
 }
 
 #[derive(Deserialize)]
 struct SerialStart {
     id: Uuid,
     port: String,
+    #[serde(default)]
+    baud: Option<u32>,
+}
+
+#[derive(Deserialize)]
+struct SerialSave {
+    id: Uuid,
+    text: String,
 }
 
 #[derive(Deserialize)]
@@ -181,7 +199,7 @@ impl App {
         };
         let catalog = Arc::new(Catalog::builtin()?);
         let engine = Engine::new(store, catalog, data_dir.join("workspaces")).await?;
-        Ok(Self { engine, postgres, data_dir: data_dir.to_owned(), monitor: Arc::default() })
+        Ok(Self { engine, postgres, data_dir: data_dir.to_owned(), monitor: Arc::default(), flash_gate: Arc::default() })
     }
 
     pub async fn shutdown(&self) {
@@ -220,6 +238,15 @@ impl App {
 
     pub async fn dispatch(&self, method: &str, input: Value) -> Result<Value> {
         let store = &self.engine.store;
+        // The one place every fault-scenario method passes through: never with a real board attached.
+        if oswi_firmware::is_fault_rpc(method) {
+            if self.monitor.lock().await.is_some() {
+                bail!(
+                    "hay una placa real conectada. Cierra el monitor serial y desconéctala antes de simular fallas."
+                );
+            }
+            oswi_firmware::fault_guard(method).await?;
+        }
         Ok(match method {
             "system.status" => json!({
                 "providers": oswi_providers::detect().await,
@@ -339,11 +366,51 @@ impl App {
                 let by: ById = params(input)?;
                 let graph = store.graph(by.id).await?;
                 let fqbn = oswi_mcp::board_of(&graph, &self.engine.catalog)?;
+                let ports = oswi_firmware::list_ports().await?;
+                let ports: Vec<Value> = ports
+                    .iter()
+                    .map(|p| json!({ "address": p.address, "name": p.name, "fqbns": p.fqbns, "check": oswi_firmware::board_check(p, fqbn) }))
+                    .collect();
                 json!({
                     "fqbn": fqbn,
                     "hash": oswi_firmware::program_hash(&graph.firmware, fqbn),
-                    "ports": oswi_firmware::list_ports().await?,
+                    "ports": ports,
+                    "core": oswi_firmware::core_status(fqbn).await.ok(),
+                    "bauds": oswi_firmware::BAUD_RATES,
+                    "baud": oswi_firmware::baud_rate(&graph.firmware),
                 })
+            }
+            "device.confirm" => {
+                // Issued only here, from the button the user presses in the confirmation dialog.
+                let request: Confirm = params(input)?;
+                let graph = store.graph(request.id).await?;
+                let fqbn = oswi_mcp::board_of(&graph, &self.engine.catalog)?;
+                if oswi_firmware::program_hash(&graph.firmware, fqbn) != request.hash {
+                    bail!("el programa cambió desde que lo viste. Revísalo y vuelve a intentarlo.");
+                }
+                let ports = oswi_firmware::list_ports().await?;
+                let Some(port) = ports.iter().find(|p| p.address == request.port) else {
+                    bail!("no hay ninguna placa USB en ese puerto. Conéctala y vuelve a buscar.");
+                };
+                let check = oswi_firmware::board_check(port, fqbn);
+                if check.level == oswi_firmware::BoardLevel::Block {
+                    bail!("{}", check.message);
+                }
+                let token = self
+                    .flash_gate
+                    .issue(request.id, &request.port, &request.hash);
+                json!({ "token": token, "expiresInSeconds": oswi_firmware::TOKEN_LIFETIME.as_secs() })
+            }
+            "device.install_core" => {
+                // The approval itself: the UI has already shown the exact commands and sources.
+                let by: ById = params(input)?;
+                if self.engine.is_running(by.id) {
+                    bail!("espera a que tu equipo termine antes de instalar la placa");
+                }
+                let graph = store.graph(by.id).await?;
+                let fqbn = oswi_mcp::board_of(&graph, &self.engine.catalog)?;
+                oswi_firmware::install_core(fqbn).await?;
+                json!(oswi_firmware::core_status(fqbn).await?)
             }
             "device.upload" => {
                 let request: Upload = params(input)?;
@@ -352,27 +419,76 @@ impl App {
                 }
                 let graph = store.graph(request.id).await?;
                 let fqbn = oswi_mcp::board_of(&graph, &self.engine.catalog)?;
-                if oswi_firmware::program_hash(&graph.firmware, fqbn) != request.hash {
-                    bail!("el programa cambió desde que lo confirmaste. Revísalo y vuelve a cargarlo.");
+                let hash = oswi_firmware::program_hash(&graph.firmware, fqbn);
+                self.flash_gate.consume(
+                    &request.token,
+                    request.id,
+                    &request.port,
+                    &request.hash,
+                )?;
+                if hash != request.hash {
+                    bail!(
+                        "el programa cambió desde que lo confirmaste. Revísalo y vuelve a cargarlo."
+                    );
                 }
                 self.close_monitor().await;
-                oswi_firmware::upload(&graph.firmware, fqbn, &request.port, &self.engine.builds.join(request.id.to_string())).await?;
+                oswi_firmware::upload(
+                    &graph.firmware,
+                    fqbn,
+                    &request.port,
+                    &self.engine.builds.join(request.id.to_string()),
+                )
+                .await?;
                 json!(null)
             }
             "serial.start" => {
                 let request: SerialStart = params(input)?;
                 let graph = store.graph(request.id).await?;
                 self.close_monitor().await;
-                let monitor = oswi_firmware::Monitor::start(&request.port, oswi_firmware::baud_rate(&graph.firmware)).await?;
+                let baud = request
+                    .baud
+                    .unwrap_or_else(|| oswi_firmware::baud_rate(&graph.firmware));
+                let (sink_store, port) = (store.clone(), request.port.clone());
+                let sink: oswi_firmware::LineSink =
+                    Box::new(move |lines| sink_store.publish_serial(port.clone(), lines));
+                let monitor =
+                    oswi_firmware::Monitor::start(&request.port, baud, Some(sink)).await?;
                 *self.monitor.lock().await = Some(monitor);
-                json!(null)
+                json!({ "baud": baud })
             }
             "serial.read" => {
                 let after = input.get("after").and_then(Value::as_u64).unwrap_or(0);
                 match self.monitor.lock().await.as_mut() {
-                    Some(monitor) => json!({ "open": monitor.alive(), "lines": monitor.since(after) }),
+                    Some(monitor) => {
+                        json!({ "open": monitor.alive(), "lines": monitor.since(after) })
+                    }
                     None => json!({ "open": false, "lines": [] }),
                 }
+            }
+            "serial.send" => {
+                let text = input
+                    .get("text")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default();
+                match self.monitor.lock().await.as_mut() {
+                    Some(monitor) => monitor.send(text).await?,
+                    None => bail!("primero abre la conversación con la placa"),
+                }
+                json!(null)
+            }
+            "serial.save" => {
+                let request: SerialSave = params(input)?;
+                if request.text.len() > 200_000 {
+                    bail!("el registro es demasiado grande para guardarlo");
+                }
+                let folder = self.engine.exports.join(format!("{}-serial", request.id));
+                tokio::fs::create_dir_all(&folder).await?;
+                let file = folder.join(format!(
+                    "serial-{}.txt",
+                    chrono::Local::now().format("%Y%m%d-%H%M%S")
+                ));
+                tokio::fs::write(&file, request.text).await?;
+                json!({ "path": file.display().to_string() })
             }
             "serial.stop" => {
                 self.close_monitor().await;
