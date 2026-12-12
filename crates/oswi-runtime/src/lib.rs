@@ -1,4 +1,5 @@
 mod engine;
+mod render;
 
 pub use engine::{Engine, MAX_CONCURRENT_AGENTS};
 pub use oswi_storage::Update;
@@ -464,6 +465,7 @@ impl App {
                 oswi_fabrication::photograph(&input["job"], scene, &file).await?;
                 json!({ "png": BASE64.encode(tokio::fs::read(&file).await?), "path": file.display().to_string() })
             }
+            m if m.starts_with("render.") => self.render_rpc(m, input).await?,
             "photo.reveal" => {
                 let id = params::<ById>(input)?.id;
                 let file = self.engine.exports.join(format!("{id}-photo")).join("foto.png");

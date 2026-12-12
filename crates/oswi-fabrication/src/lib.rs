@@ -3,6 +3,7 @@ mod cad;
 mod checks;
 mod export;
 mod fasteners;
+mod presentation;
 mod sculpt;
 mod simulate;
 mod layout;
@@ -13,6 +14,7 @@ pub use cad::{CadReport, FileEntry, Manifest, Overlap, PartReport, PatternPiece,
 pub use checks::check;
 pub use export::csv_field;
 pub use fasteners::Fastener;
+pub use presentation::{Make, ModelFile, Report, SceneCounts, SceneJob, SceneSummary, TURNTABLE_FPS, TURNTABLE_SECONDS, assemble, badges, blender as blender_make, build_scene, safe_name, sheet, sheet_job};
 pub use sculpt::{SCRIPT as MODEL_SCRIPT, find_blender, photograph, sculpt};
 pub use layout::{CutItem, Piece, Placement, Stock, plan_stock};
 pub use steps::{Mark, Measure, Step, steps};

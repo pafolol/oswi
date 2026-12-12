@@ -17,6 +17,14 @@ struct OSWIViewerApp: App {
     }
 
     private func open(_ url: URL) {
+        // A whole-product USDZ made on the desktop (Presentación > Realidad aumentada), opened from Files or AirDrop.
+        if url.isFileURL, url.pathExtension.lowercased() == "usdz" {
+            Task {
+                do { opened = try await ProjectLoader.local(usdz: url) }
+                catch { self.error = error.localizedDescription }
+            }
+            return
+        }
         guard let json = ProjectLoader.jsonURL(from: url) else {
             error = "El código no es un proyecto de OSWI."
             return
