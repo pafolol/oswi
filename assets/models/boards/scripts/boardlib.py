@@ -68,7 +68,7 @@ class Board:
 
     def header(self, kind, pins, lab=None, catalog=True, stub=3.4, inward=(0, 0), pad=1.75, square_first=False,
                castellated=False, group=None):
-        """kind: male_down | female_up | male_up | holes.  pins: [(P(...) or name, x, y)].
+        """kind: male_down | female_up | male_up | holes | pads_bottom (SMD pads on the underside; pad=(w, h) in mm).  pins: [(P(...) or name, x, y)].
         lab: (dirx, diry, gap, rot, cap) silkscreen label placement relative to each pin."""
         out = []
         for spec, x, y in pins:
@@ -100,7 +100,8 @@ class Board:
 
     # ---- queries ------------------------------------------------------------
     def pin_app_y(self, kind):
-        return {"male_down": self.T, "holes": self.T, "female_up": self.T + FEMALE_H, "male_up": self.T + MALE_UP}[kind]
+        return {"male_down": self.T, "holes": self.T, "female_up": self.T + FEMALE_H, "male_up": self.T + MALE_UP,
+                "pads_bottom": 0.0}[kind]
 
     def catalog_pins(self):
         out = []
@@ -391,7 +392,7 @@ def fallback_geometry(board):
             g["metal"] = True
         geo.append(g)
     for h in board.headers:
-        if h["kind"] == "holes" or not h["pins"]:
+        if h["kind"] in ("holes", "pads_bottom") or not h["pins"]:
             continue
         xs = [p["x"] for p in h["pins"]]
         ys = [p["y"] for p in h["pins"]]

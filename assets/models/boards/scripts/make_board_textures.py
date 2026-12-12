@@ -58,6 +58,8 @@ def make_pcb(sp, side, out):
 
     # ---- headers
     for h in sp.headers:
+        if h["kind"] == "pads_bottom":
+            continue                   # bare SMD pads are modelled as geometry, not drilled
         ix, iy = h["inward"]
         dd = 1.0 if h["pad"] >= 1.7 else 0.9
         for k, p in enumerate(h["pins"]):
@@ -115,6 +117,8 @@ def make_pcb(sp, side, out):
         bodies.append((bx, by, bw + 0.3, bh + 0.3, ci))
     if not top:
         for h in sp.headers:
+            if h["kind"] == "pads_bottom":
+                continue
             for p in h["pins"]:
                 MT.rect(keep, p["x"], p["y"], 2.6, 2.6)
 
