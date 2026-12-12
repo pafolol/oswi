@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { takeDraft, usePendingDraft } from "../lib/draft";
 import { roles } from "../lib/roles";
 import { sentence, type Turn } from "../lib/story";
 import { rpc } from "../lib/transport";
@@ -193,6 +194,17 @@ function Composer() {
   const running = useStore((s) => s.snapshot!.running);
   const asked = useStore((s) => s.snapshot!.events.findLast((e) => e.payload.type === "UserMessage" || e.payload.type === "QuestionAsked")?.payload.type === "QuestionAsked");
   const [text, setText] = useState("");
+  const box = useRef<HTMLTextAreaElement>(null);
+  const draft = usePendingDraft();
+  useEffect(() => {
+    const taken = draft && takeDraft();
+    if (!taken) return;
+    setText(taken.text);
+    requestAnimationFrame(() => {
+      box.current?.focus();
+      box.current?.setSelectionRange(taken.text.length, taken.text.length);
+    });
+  }, [draft]);
   const send = async () => {
     if (!text.trim() || running) return;
     if (await useStore.getState().run("projects.send", { id: projectId, text })) setText("");
@@ -200,6 +212,7 @@ function Composer() {
   return (
     <div className="m-3 flex items-end gap-2 rounded-3xl bg-raised py-2 pr-2 pl-4 shadow-float focus-within:ring-2 focus-within:ring-accent">
       <textarea
+        ref={box}
         value={text}
         onChange={(e) => setText(e.target.value)}
         onKeyDown={(e) => {

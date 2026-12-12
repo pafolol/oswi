@@ -15,6 +15,9 @@ import { Tree } from "./Tree";
 import { PhotoButton, PhotoStudio } from "./Photo";
 import { Moving } from "./Moving";
 import { PoseScene, Shifted, useCloseUp, useGlide } from "./AssemblyPlayer";
+import { FastenerMarks, Ghost, InsertionArrows, StepTag } from "./StageMarks";
+import { friendly } from "../lib/guide";
+import { labelsOf } from "../lib/guideInfo";
 import type { Frame, Playback, Pose } from "../lib/assembly";
 import { Sculpted } from "./Sculpted";
 import { GadgetModel, gadgetOf } from "./Gadgets";
@@ -134,9 +137,15 @@ interface PartProps {
   labelled: boolean;
   centre: Vec3;
   drilled?: Drilled[];
+  /** Colour of the step that adds this part; only given on the guide stage. */
+  tint?: string;
+  /** Washes the part out so the one being added stands out. */
+  dim?: boolean;
+  /** Name tag with a leader line, for the parts a step adds. */
+  tag?: { letter?: string; name: string };
 }
 
-const PartMesh = memo(function PartMesh({ part, component, selected, faulty, xray, explode, effect, onReady, labelled, centre, drilled }: PartProps) {
+const PartMesh = memo(function PartMesh({ part, component, selected, faulty, xray, explode, effect, onReady, labelled, centre, drilled, tint, dim, tag }: PartProps) {
   const group = useRef<THREE.Group>(null);
   const [hovered, setHovered] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -176,8 +185,8 @@ const PartMesh = memo(function PartMesh({ part, component, selected, faulty, xra
     }
   });
 
-  const glow = selected ? "#4b47e5" : faulty ? "#dc3b4b" : hovered ? "#8c89ff" : "#000000";
-  const intensity = (selected ? 0.55 : faulty ? 0.5 : hovered ? 0.35 : 0) * (part.solid ? 0.45 : 1);
+  const glow = selected ? (tint ?? "#4b47e5") : faulty ? "#dc3b4b" : hovered ? "#8c89ff" : dim ? "#eef0fb" : "#000000";
+  const intensity = (selected ? 0.55 : faulty ? 0.5 : hovered ? 0.35 : dim ? 0.3 : 0) * (part.solid ? 0.45 : 1);
   const transparent = xray && part.custom !== null;
 
   useEffect(() => {
@@ -248,6 +257,7 @@ const PartMesh = memo(function PartMesh({ part, component, selected, faulty, xra
             <meshBasicMaterial color="#f6c445" />
           </mesh>
         ))}
+      {tag && tint && <StepTag tag={tag} tint={tint} size={size} />}
       {effect && <Halo key={effect.at} effect={effect} radius={Math.min(0.45, Math.max(0.09, (Math.max(size[0], size[2]) / 2) * SCALE * 1.1))} />}
       {labelled && (hovered || selected) && (
         <Html position={[0, (size[1] + 14) * SCALE, 0]} center zIndexRange={[10, 0]}>
@@ -415,6 +425,8 @@ export interface BuildStep {
   frame?: Frame | null;
   pose?: Pose;
   playback?: Playback;
+  /** Colour of the step; the parts it adds glow in it and its arrows and tags are drawn in it. */
+  tint?: string;
   hardware?: { id: string; fasteners: Fastener[]; focus: [Vec3, Vec3] | null; marks: Mark[]; drilling: boolean };
 }
 
@@ -441,6 +453,7 @@ export default function Viewport({ step, hole = 1, onHole }: { step?: BuildStep;
   const faulty = useMemo(() => new Set(running ? [] : findings?.filter((f) => f.severity === "error").flatMap((f) => f.parts)), [findings, running]);
   const explode = exploded ? 1 : 0;
   const fabrication = useStore((s) => s.snapshot?.fabrication);
+  const labels = useMemo(() => labelsOf(fabrication ?? null), [fabrication]);
   const drilled = useMemo(() => {
     const out = new Map<string, Drilled[]>();
     const add = (fastener: Fastener, screw: boolean) => {
@@ -531,6 +544,9 @@ export default function Viewport({ step, hole = 1, onHole }: { step?: BuildStep;
               labelled={!step}
               centre={bounds.centre}
               drilled={drilled.get(part.id)}
+              tint={step?.tint}
+              dim={!!step && step.lit.length > 0 && !step.lit.includes(part.id)}
+              tag={step?.tint && step.lit.includes(part.id) ? { letter: labels[part.id], name: friendly(part.name) } : undefined}
             />
           );
           if (step) {
@@ -552,6 +568,9 @@ export default function Viewport({ step, hole = 1, onHole }: { step?: BuildStep;
         })()}
           {!step && explode === 0 && !xray && !playing && <Installed fasteners={bolts} scale={SCALE} />}
           {step?.pose && step.playback && <PoseScene pose={step.pose} playback={step.playback} />}
+          {step?.pose && step.playback && step.tint && <InsertionArrows pose={step.pose} playback={step.playback} parts={parts} color={step.tint} />}
+          {step?.hardware && !step.hardware.drilling && step.hardware.fasteners.length > 0 && <FastenerMarks fasteners={step.hardware.fasteners} numbers={step.hardware.marks.length === 0} />}
+          {step && <Ghost parts={parts} shown={step.parts} />}
           {step?.hardware && !step.hardware.drilling && !step.pose && <Hardware key={step.hardware.id} fasteners={step.hardware.fasteners} scale={SCALE} current={hole} />}
           {step?.hardware && step.hardware.marks.length > 0 && <Measures marks={step.hardware.marks} selected={hole} scale={SCALE} dots={step.hardware.drilling} onSelect={(n) => onHole?.(n)} />}
           {step ? (

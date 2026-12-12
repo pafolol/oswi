@@ -56,7 +56,7 @@ export function poseOf(step: FabStep): Pose | undefined {
 }
 
 /** Box of a part in mm, from its real size and rotation. */
-function boxOf(part: Part, catalog: Record<string, Component>): THREE.Box3 {
+export function boxOf(part: Part, catalog: Record<string, Component>): THREE.Box3 {
   const [w, h, d] = part.resolved?.size ?? part.custom?.size ?? (part.catalog_id ? catalog[part.catalog_id]?.dimensions_mm : undefined) ?? [20, 20, 20];
   const euler = new THREE.Euler(...(part.rotation.map((r) => (r * Math.PI) / 180) as Vec3));
   const box = new THREE.Box3();
