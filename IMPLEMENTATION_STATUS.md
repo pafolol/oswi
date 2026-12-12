@@ -48,7 +48,7 @@ macOS pauses rendering while the window is fully hidden, so the conversation and
 ## Not built
 
 - PlatformIO, flashing a physical board and the serial console
-- Emulation, simulation (Rapier, ngspice), virtual instruments, Failure Lab
+- Emulation, rigid-body physics (Rapier), circuit simulation (ngspice), virtual instruments, Failure Lab. Kinematics and mesh collision exist, see Simulation.
 - Blender worker and product renders
 - Product Studio, PDF manual, GLB and USDZ export, `.oswi` packages
 - User tool and workshop profile
@@ -99,6 +99,22 @@ macOS pauses rendering while the window is fully hidden, so the conversation and
 - Shop prices are per-unit ranges in `assets/catalog/prices.json`, looked up on 2026-12-10 and not live. Three sensors are estimates only. Store buttons without a price open that store's search.
 - The Money Advisor is a read-only agent. It cannot change the design or buy anything.
 - The Arduino Uno pin positions in the catalog do not match a real Uno's layout. Pin names are right.
+
+## Simulation (kinematics and collision)
+
+What is computed, from the product graph, with no hand-made animation:
+- Typed links (`links` in the graph, patches `SetLink` and `RemoveLink`, tools `set_link`, `remove_link`, `check_motion` for the Mechanical and Mechanism roles): fixed, revolute (pivot, axis, min/max degrees), prismatic (axis, min/max mm), gear (turns opposite to its driver by a ratio), belt (same direction), crank (arm, rod and slider with radius, rod length and offset). Links can be parented to each other. Graphs saved before links existed load with none. The drawn pose is value 0 of every link; a crank must be drawn pointing along its slide direction.
+- `oswi-fabrication/src/kinematics.rs` solves the poses exactly (rigid transforms, the crank-slider in closed form). Tested: a crank-slider of radius r has stroke 2r (60 mm for r 30), the slider is at sqrt(L^2 - r^2) at 90 degrees, the rod keeps its length and stays attached to the crank pin and the slider for an offset slider, a rod shorter than the crank jams at asin(L/r) (found by bisection), a hinge stops at its limit, gear and belt ratios, chained links.
+- Mesh collision (`collision.rs`, `tools/cad/collide.py`, same sandbox as the CAD worker): the CAD meshes are moved through the sampled poses, overlaps are measured with manifold3d, clearance is exact vertex-to-triangle and edge-to-edge distance on the facing triangles. Tested against real CAD output: a hinged door hits a wall between 25 and 30 degrees, a crank-slider locks against a stop between 50 and 60 degrees, a clear door reports 90 mm of clearance.
+- Simulation tab: sliders, a play button that steps through poses the backend returned, a collision list, and "calculado" / "no calculado" labels. The 3D view applies the poses through a small wrapper (`Posed`).
+
+Limits, stated in the tab:
+- Only geometry. No forces, torque, friction, stress, deformation, load or timing. Gears and belts have no tooth or tension model.
+- Collisions are sampled in steps (72 by default): a contact shorter than one step can be missed. Overlaps under 2 mm3 count as contact. Pairs that already overlap as drawn (a pin in its hole) are ignored unless the overlap grows. Parts without a CAD mesh (bought parts, components) are not checked and are listed.
+- Clearance is measured only between parts closer than 100 mm. When a part has more than 1200 triangles facing the other, the distance is a sampled estimate and the tab shows its error.
+- Collision needs the CAD files; the tab creates them if they are missing or out of date. Needs the CAD engine installed.
+- The old `set_motion` preview is still illustrative and unrelated to links.
+- Not exercised: a real agent run that defines links, the tab in the running desktop app (checked by type-check and Rust tests only).
 
 ## Written but not yet tested on hardware
 

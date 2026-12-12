@@ -5,6 +5,8 @@ mod export;
 mod fasteners;
 mod sculpt;
 mod simulate;
+pub mod kinematics;
+pub mod collision;
 mod layout;
 mod steps;
 mod workshop;

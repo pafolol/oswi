@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Empty } from "../components/ui";
 import { useStore } from "../lib/store";
 import { rpc } from "../lib/transport";
+import Movement from "./Movement";
 
 interface Simulation {
   weight: { total_kg: number; counted: number; heaviest: { name: string; kg: number }[]; unknown: string[]; sources: string[] };
@@ -164,13 +165,15 @@ export default function Simulate() {
   if (failed) return <Empty title="No se pudo simular">{failed}</Empty>;
   if (!result) return null;
   const weighs = result.weight.counted > 0;
-  if (!weighs && result.consumers.length === 0) return <Empty title="Todavía no hay nada que simular">Aparece cuando el diseño tenga piezas con material conocido o algo que gaste energía.</Empty>;
+  const moves = (graph.links?.length ?? 0) > 0;
+  if (!weighs && !moves && result.consumers.length === 0) return <Empty title="Todavía no hay nada que simular">Aparece cuando el diseño tenga piezas con material conocido o algo que gaste energía.</Empty>;
   return (
     <div className="board h-full overflow-y-auto p-6">
       <div className="mx-auto max-w-5xl">
         <h1 className="text-[28px] leading-tight font-semibold">Simulación</h1>
         <p className="mt-1 max-w-xl text-muted">Cuentas hechas sobre el dibujo antes de construir. Está simulado, no probado.</p>
         <div className="mt-5 grid items-start gap-4 lg:grid-cols-2">
+          {moves && <Movement />}
           {weighs && <WeightCard weight={result.weight} />}
           {result.stability && <TippingCard stability={result.stability} />}
           {result.consumers.length > 0 && <BatteryCard consumers={result.consumers} />}

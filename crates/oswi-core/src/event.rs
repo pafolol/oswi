@@ -40,6 +40,8 @@ pub enum EventPayload {
     ComponentRemoved { part_id: String },
     ModelSet { part_id: String, model: String },
     MotionSet { motion: Motion },
+    LinkSet { link: crate::link::Link },
+    LinkRemoved { link_id: String },
     ComponentMoved { part_id: String, position: [f32; 3], rotation: [f32; 3] },
     WireConnected { wire: Wire },
     WireDisconnected { wire_id: String },

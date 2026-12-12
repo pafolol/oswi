@@ -14,6 +14,7 @@ import { FinishMaterial } from "./Finish";
 import { Tree } from "./Tree";
 import { PhotoButton, PhotoStudio } from "./Photo";
 import { Moving } from "./Moving";
+import { Posed } from "./Posed";
 import { Sculpted } from "./Sculpted";
 import { GadgetModel, gadgetOf } from "./Gadgets";
 import { CadSolid, Solid, type Drilled } from "./Solid";
@@ -512,8 +513,8 @@ export default function Viewport({ step, hole = 1, onHole }: { step?: BuildStep;
         <group name="product">
         {(() => {
           const draw = (part: Part) => (
+            <Posed key={part.id} id={part.id}>
             <PartMesh
-              key={part.id}
               part={part}
               component={part.catalog_id ? catalog[part.catalog_id] : undefined}
               selected={step ? step.lit.includes(part.id) && !step.hardware?.drilling && !(fromBelow(step) && part.id === step.hardware?.fasteners[0].through) : selected === part.id}
@@ -526,6 +527,7 @@ export default function Viewport({ step, hole = 1, onHole }: { step?: BuildStep;
               centre={bounds.centre}
               drilled={drilled.get(part.id)}
             />
+            </Posed>
           );
           if (step) return parts.filter((p) => step.parts.includes(p.id)).map(draw);
           const moves = new Map<string, number>();

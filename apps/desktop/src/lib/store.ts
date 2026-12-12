@@ -55,6 +55,8 @@ const graphEvents = new Set([
   "ComponentMoved",
   "ModelSet",
   "MotionSet",
+  "LinkSet",
+  "LinkRemoved",
   "WireConnected",
   "WireDisconnected",
   "ParameterChanged",
@@ -104,6 +106,12 @@ function reduce(snapshot: Snapshot, event: OswiEvent): Snapshot {
       next.graph = { ...graph, motions: p.motion.parts.length ? [...others, p.motion] : others };
       break;
     }
+    case "LinkSet":
+      next.graph = { ...graph, links: [...(graph.links ?? []).filter((l) => l.id !== p.link.id), p.link] };
+      break;
+    case "LinkRemoved":
+      next.graph = { ...graph, links: (graph.links ?? []).filter((l) => l.id !== p.link_id) };
+      break;
     case "CategoriesSet":
       next.graph = { ...graph, declared_categories: p.categories };
       break;
