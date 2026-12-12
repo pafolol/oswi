@@ -6,8 +6,7 @@ Describe en una frase algo que quieras construir. Un equipo de diez agentes de I
 - **App de iPhone** (escanea el QR de un proyecto, míralo en AR, lupa mágica): `apps/ios`.
 - **Servicio para compartir y galería de la comunidad**: `apps/share`.
 - **Panel de Deska** (OSWI dentro de Deska, con acciones que otros agentes pueden llamar): `apps/deska-panel`.
-- **Video del pitch**: [apps/pitch/out/oswi-pitch.mp4](apps/pitch/out/oswi-pitch.mp4).
-
+- **Video del pitch**: https://www.youtube.com/watch?v=mup6AmyMaow 
 Cómo funciona: [ARCHITECTURE.md](ARCHITECTURE.md). Qué está construido: [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md).
 
 ## OSWI dentro de Deska
