@@ -703,6 +703,8 @@ button:not(:disabled) {
   .q-plastic .q-spin,
   .q-pos .pet-shadow {
     animation: none;
+  }
+}
 
 /* Guide print view: only the sheet prints, on as many A4 pages as it needs. */
 @media print {
