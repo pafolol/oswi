@@ -1,6 +1,8 @@
 mod postgres;
+mod runs;
 
 pub use postgres::ManagedPostgres;
+pub use runs::{NewRun, RunStat, RunStats};
 
 use anyhow::{Context, Result};
 use oswi_catalog::Catalog;

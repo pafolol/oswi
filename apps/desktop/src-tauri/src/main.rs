@@ -21,7 +21,7 @@ impl Backend {
                     Some(dir) => PathBuf::from(dir),
                     None => handle.path().app_data_dir().map_err(|e| e.to_string())?,
                 };
-                let app = App::boot(&data_dir).await.map_err(|e| format!("{e:#}"))?;
+                let app = App::boot_native(&data_dir).await.map_err(|e| format!("{e:#}"))?;
                 forward_updates(&app, handle.clone());
                 Ok::<_, String>(app)
             })

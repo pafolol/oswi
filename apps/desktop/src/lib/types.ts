@@ -13,7 +13,7 @@ export type RoleId =
 
 /// Kinds of product; a product can be several at once. Computed by the engine from the graph.
 export type Category = "furniture" | "printed" | "mechanism" | "electronics" | "textile" | "metalwork";
-export type ProviderKind = "claude_code" | "codex";
+export type ProviderKind = "claude_code" | "codex" | "anthropic" | "open_ai" | "open_router" | "open_ai_compatible";
 export type Mode = "autopilot" | "collaborative";
 export type ProjectStatus = "idle" | "planning" | "awaiting_approval" | "executing" | "failed";
 export type TaskStatus = "proposed" | "pending" | "running" | "completed" | "failed" | "cancelled" | "blocked";

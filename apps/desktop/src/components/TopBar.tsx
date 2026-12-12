@@ -1,4 +1,4 @@
-import { Activity, Library, BookOpen, Box, ChevronDown, CircuitBoard, Code2, FolderOpen, ListChecks, Scissors, Moon, PanelRight, Plus, Printer, Search, ShoppingBag, Square, Sun, Users, Wrench } from "lucide-react";
+import { Activity, Library, BookOpen, Box, ChevronDown, CircuitBoard, Code2, FolderOpen, ListChecks, Scissors, Moon, PanelRight, Plus, Printer, Search, Settings, ShoppingBag, Square, Sun, Users, Wrench } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { workspaceFor } from "../lib/project";
@@ -130,6 +130,9 @@ export function TopBar() {
         )}
         <Button onClick={() => toggle("workshopOpen")} aria-label="Mis herramientas" title="Mis herramientas">
           <Wrench size={16} />
+        </Button>
+        <Button onClick={() => toggle("settingsOpen")} aria-label="Ajustes" title="Ajustes: motor de IA local o en la nube">
+          <Settings size={16} />
         </Button>
         <Button onClick={() => toggle("paletteOpen")} aria-label="Buscar" title="Buscar  ⌘K">
           <Search size={16} />

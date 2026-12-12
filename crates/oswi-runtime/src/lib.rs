@@ -1,3 +1,5 @@
+pub mod ai;
+mod ai_rpc;
 mod engine;
 
 pub use engine::{Engine, MAX_CONCURRENT_AGENTS};
@@ -30,7 +32,9 @@ pub struct App {
 struct CreateProject {
     prompt: String,
     mode: Mode,
-    provider: ProviderKind,
+    /// Left out, it is the engine chosen in Ajustes.
+    #[serde(default)]
+    provider: Option<ProviderKind>,
     model: Option<String>,
 }
 
@@ -150,7 +154,21 @@ fn project_name(prompt: &str) -> String {
 }
 
 impl App {
+    /// The macOS app: API keys go to the Keychain.
+    pub async fn boot_native(data_dir: &Path) -> Result<Self> {
+        #[cfg(target_os = "macos")]
+        let secrets: Arc<dyn oswi_providers::SecretStore> = Arc::new(oswi_providers::Keychain::new(ai::KEYCHAIN_SERVICE));
+        #[cfg(not(target_os = "macos"))]
+        let secrets: Arc<dyn oswi_providers::SecretStore> = Arc::new(oswi_providers::NoSecrets);
+        Self::boot_with(data_dir, secrets).await
+    }
+
+    /// Without secure storage (the browser development server): API keys cannot be saved.
     pub async fn boot(data_dir: &Path) -> Result<Self> {
+        Self::boot_with(data_dir, Arc::new(oswi_providers::NoSecrets)).await
+    }
+
+    pub async fn boot_with(data_dir: &Path, secrets: Arc<dyn oswi_providers::SecretStore>) -> Result<Self> {
         std::fs::create_dir_all(data_dir)?;
         let (store, postgres) = match std::env::var("OSWI_DATABASE_URL") {
             Ok(url) => (Store::connect_url(&url).await?, None),
@@ -161,7 +179,8 @@ impl App {
             }
         };
         let catalog = Arc::new(Catalog::builtin()?);
-        let engine = Engine::new(store, catalog, data_dir.join("workspaces")).await?;
+        let ai = Arc::new(ai::Ai::load(data_dir.join("ai-settings.json"), secrets));
+        let engine = Engine::new(store, catalog, data_dir.join("workspaces"), ai).await?;
         Ok(Self { engine, postgres, data_dir: data_dir.to_owned(), monitor: Arc::default() })
     }
 
@@ -209,6 +228,7 @@ impl App {
                 "maxConcurrentAgents": MAX_CONCURRENT_AGENTS,
                 "roles": Role::ALL.map(|r| json!({ "id": r, "title": r.title() })),
             }),
+            m if m.starts_with("ai.") || m == "runs.stats" => self.ai_rpc(m, input).await?,
             "catalog.list" => json!(self.engine.catalog.all()),
             "catalog.materials" => json!(self.engine.catalog.materials()),
             "projects.list" => json!(store.projects().await?),
@@ -224,8 +244,15 @@ impl App {
                 {
                     bail!("ese nombre de modelo tiene caracteres no admitidos");
                 }
+                let (provider, model) = match new.provider {
+                    Some(provider) => (provider, model.map(str::to_owned)),
+                    None => {
+                        let default = self.engine.ai.default_choice();
+                        (default.provider, model.map(str::to_owned).or(default.model))
+                    }
+                };
                 let project = store
-                    .create_project(&project_name(prompt), prompt, new.mode, new.provider, model)
+                    .create_project(&project_name(prompt), prompt, new.mode, provider, model.as_deref())
                     .await?;
                 self.engine.send_message(project.id, prompt.to_owned()).await?;
                 json!(project)

@@ -82,7 +82,50 @@ struct Shared {
     grants: Arc<RwLock<HashMap<String, ToolContext>>>,
 }
 
+/// What a tool call returns: MCP content blocks (`text` and `image`).
+#[derive(Debug, Clone)]
+pub struct ToolReply {
+    pub content: Vec<Value>,
+    pub is_error: bool,
+}
+
 impl Shared {
+    /// Runs one tool call for a session. This is the single path both the MCP endpoint and in-process
+    /// (cloud) agents use, so role scoping and per-session limits are the same for both.
+    async fn call_tool(&self, context: &ToolContext, name: &str, input: Value) -> ToolReply {
+        if name == "look_at_product" && context.role.tools().contains(&name) {
+            let seen = async {
+                let graph = self.store.graph(context.project_id).await?;
+                let folder = context.exports.join(format!("{}-picture", context.project_id));
+                booklet::product_picture(&graph, &self.catalog, &folder).await
+            }
+            .await;
+            let content = match &seen {
+                Ok(png) => vec![
+                    json!({ "type": "text", "text": "The product from six sides: a corner, the front, behind, the side, above and the opposite corner, with its shadow on the ground. Labels are part ids." }),
+                    json!({ "type": "image", "data": BASE64.encode(png), "mimeType": "image/png" }),
+                ],
+                Err(error) => vec![json!({ "type": "text", "text": error.to_string() })],
+            };
+            return ToolReply { content, is_error: seen.is_err() };
+        }
+        let outcome = if name != "compile_firmware" {
+            tools::call(&self.store, &self.catalog, context, name, input).await
+        } else if !context.role.tools().contains(&name) {
+            Err(anyhow::anyhow!("el rol {} no puede usar `{name}`", context.role.title()))
+        } else if !self.allow_compile(context.session_id) {
+            Err(anyhow::anyhow!("se alcanzó el límite de compilaciones de esta tarea. Termina e informa los errores que queden."))
+        } else {
+            let origin = Origin { session_id: Some(context.session_id), task_key: context.task_key.as_deref() };
+            compile_project(&self.store, &self.catalog, &self.builds, context.project_id, origin).await.map(|r| json!(r))
+        };
+        let (text, is_error) = match outcome {
+            Ok(value) => (value.to_string(), false),
+            Err(error) => (error.to_string(), true),
+        };
+        ToolReply { content: vec![json!({ "type": "text", "text": text })], is_error }
+    }
+
     fn allow_compile(&self, session: Uuid) -> bool {
         let Ok(mut compiles) = self.compiles.lock() else { return false };
         let used = compiles.entry(session).or_default();
@@ -94,6 +137,7 @@ impl Shared {
 #[derive(Clone)]
 pub struct McpServer {
     url: String,
+    shared: Shared,
     grants: Arc<RwLock<HashMap<String, ToolContext>>>,
 }
 
@@ -117,7 +161,7 @@ impl McpServer {
         let router = Router::new()
             .route("/mcp", post(handle))
             .layer(DefaultBodyLimit::max(1_000_000))
-            .with_state(shared);
+            .with_state(shared.clone());
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await?;
         let url = format!("http://{}/mcp", listener.local_addr()?);
         tokio::spawn(async move {
@@ -125,11 +169,17 @@ impl McpServer {
                 tracing::error!(%error, "MCP server stopped");
             }
         });
-        Ok(Self { url, grants })
+        Ok(Self { url, shared, grants })
     }
 
     pub fn url(&self) -> &str {
         &self.url
+    }
+
+    /// Runs a tool in-process for a cloud agent. `context` is built by the engine for exactly one session
+    /// and role, and the same role check as the HTTP endpoint applies. No token is needed or minted.
+    pub async fn call_tool(&self, context: &ToolContext, name: &str, input: Value) -> ToolReply {
+        self.shared.call_tool(context, name, input).await
     }
 
     pub fn grant(&self, context: ToolContext) -> Grant {
@@ -165,37 +215,8 @@ async fn handle(State(shared): State<Shared>, headers: HeaderMap, body: String) 
         Some("tools/call") => {
             let name = params["name"].as_str().unwrap_or_default();
             let input = params.get("arguments").cloned().unwrap_or_else(|| json!({}));
-            if name == "look_at_product" && context.role.tools().contains(&name) {
-                let seen = async {
-                    let graph = shared.store.graph(context.project_id).await?;
-                    let folder = context.exports.join(format!("{}-picture", context.project_id));
-                    booklet::product_picture(&graph, &shared.catalog, &folder).await
-                }
-                .await;
-                let content = match &seen {
-                    Ok(png) => json!([
-                        { "type": "text", "text": "The product from six sides: a corner, the front, behind, the side, above and the opposite corner, with its shadow on the ground. Labels are part ids." },
-                        { "type": "image", "data": BASE64.encode(png), "mimeType": "image/png" }
-                    ]),
-                    Err(error) => json!([{ "type": "text", "text": error.to_string() }]),
-                };
-                return reply(id, Ok(json!({ "content": content, "isError": seen.is_err() })));
-            }
-            let outcome = if name != "compile_firmware" {
-                tools::call(&shared.store, &shared.catalog, &context, name, input).await
-            } else if !context.role.tools().contains(&name) {
-                Err(anyhow::anyhow!("el rol {} no puede usar `{name}`", context.role.title()))
-            } else if !shared.allow_compile(context.session_id) {
-                Err(anyhow::anyhow!("se alcanzó el límite de compilaciones de esta tarea. Termina e informa los errores que queden."))
-            } else {
-                let origin = Origin { session_id: Some(context.session_id), task_key: context.task_key.as_deref() };
-                compile_project(&shared.store, &shared.catalog, &shared.builds, context.project_id, origin).await.map(|r| json!(r))
-            };
-            let (text, is_error) = match outcome {
-                Ok(value) => (value.to_string(), false),
-                Err(error) => (error.to_string(), true),
-            };
-            Ok(json!({ "content": [{ "type": "text", "text": text }], "isError": is_error }))
+            let reply = shared.call_tool(&context, name, input).await;
+            Ok(json!({ "content": reply.content, "isError": reply.is_error }))
         }
         _ => Err(json!({ "code": -32601, "message": "method not found" })),
     };
