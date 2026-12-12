@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OSWI</title>
+  <link rel="stylesheet" href="app.css">
+  <!-- Mock Deska for development outside Deska. Installs only when the URL has ?mock. -->
+  <script>
+    if (/[?&]mock(&|=|$)/.test(location.search)) {
+      const store = new Map(), handlers = {}, waiting = new Map()
+      const fire = (name, payload) => (handlers[name] || []).slice().forEach(fn => fn(payload))
+      const clone = v => (v === undefined ? null : JSON.parse(JSON.stringify(v)))
+      let calls = 0
+      window.deska = {
+        theme: { mode: 'light', tokens: {} },
+        ready: async () => ({
+          panel: { id: 'mock', name: 'OSWI', version: '0.0.0', dev: true },
+          place: 'panel', theme: window.deska.theme, visibility: 'visible',
+          permissions: ['agent'], locale: 'es', agent: { tasks: [] },
+        }),
+        on(name, fn) {
+          (handlers[name] ||= []).push(fn)
+          return () => { handlers[name] = handlers[name].filter(f => f !== fn) }
+        },
+        storage: {
+          get: async key => (store.has(key) ? clone(store.get(key)) : null),
+          set: async (key, value) => { store.set(key, clone(value)); return true },
+        },
+        agent: {
+          respond: async (callId, result) => {
+            console.log('[mock] respond', callId, result)
+            const done = waiting.get(callId)
+            if (done) { waiting.delete(callId); done(result) }
+          },
+        },
+        files: { save: async (blob, name) => { console.log('[mock] save', name, blob.size, 'bytes'); return true } },
+        setTitle() {},
+      }
+      // Console helpers: __oswiAgent('add_part', {...}) resolves with the answer the panel gave.
+      window.__oswiAgent = (action, input) => new Promise(resolve => {
+        const callId = 'mock-' + ++calls
+        waiting.set(callId, resolve)
+        fire('agent.action', { callId, action, input })
+      })
+      window.__oswiEmit = fire // simulate events, e.g. 'storage' when another copy of the panel wrote
+      window.__oswiTheme = mode => {
+        window.deska.theme = { mode, tokens: {} }
+        fire('theme', window.deska.theme)
+      }
+      if (/[?&]dark(&|=|$)/.test(location.search)) window.deska.theme.mode = 'dark'
+    }
+  </script>
+  <script src="/__deska/sdk.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <div id="app"><p class="boot">Cargando…</p></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

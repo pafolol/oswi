@@ -1,0 +1,628 @@
+{
+  "schema": 1,
+  "id": "oswi",
+  "name": "OSWI",
+  "version": "0.1.0",
+  "description": "Design hardware with a team of AI agents: real parts catalog, wiring, firmware, checks and build guide.",
+  "author": "OSWI team",
+  "icon": "icon.svg",
+  "color": "#7a5af8",
+  "category": "dev",
+  "permissions": [
+    "agent"
+  ],
+  "sdk": 8,
+  "agent": {
+    "summary": "Design hardware: search OSWI's real parts catalog, add parts, wire pins, write firmware, add assembly steps and run electrical design checks.",
+    "actions": [
+      {
+        "name": "search_catalog",
+        "kind": "read",
+        "description": "Search OSWI's real parts catalog (105 parts: boards, sensors, displays, motors, power, mechanical). Query matches name, category and keywords in English or Spanish; leave it empty to list a category. Returns up to 12 parts with pin names; a missing price_low/price_high means the price is unknown.",
+        "input": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "category": {
+              "type": "string",
+              "maxLength": 40
+            }
+          },
+          "required": [
+            "query"
+          ]
+        },
+        "output": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "category": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  "price_low": {
+                    "type": "number"
+                  },
+                  "price_high": {
+                    "type": "number"
+                  },
+                  "pins": {
+                    "type": "string",
+                    "maxLength": 800
+                  }
+                }
+              },
+              "maxItems": 12
+            }
+          },
+          "required": [
+            "items"
+          ]
+        }
+      },
+      {
+        "name": "get_component",
+        "kind": "read",
+        "description": "Get one catalog part by id: description, supply current and every pin with its kind, nominal voltage, maximum voltage and whether it must be wired. A missing voltage, max_voltage or supply_current_ma means unknown, not 0. Use it before connecting pins to get exact pin names.",
+        "input": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "maxLength": 40
+            }
+          },
+          "required": [
+            "id"
+          ]
+        },
+        "output": {
+          "type": "object",
+          "properties": {
+            "found": {
+              "type": "boolean"
+            },
+            "id": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "name": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "category": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "description": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "supply_current_ma": {
+              "type": "number"
+            },
+            "pins": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "kind": {
+                    "type": "string",
+                    "maxLength": 20
+                  },
+                  "voltage": {
+                    "type": "number"
+                  },
+                  "max_voltage": {
+                    "type": "number"
+                  },
+                  "required": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "maxItems": 100
+            }
+          },
+          "required": [
+            "found",
+            "id",
+            "name",
+            "category",
+            "description",
+            "pins"
+          ]
+        }
+      },
+      {
+        "name": "get_design",
+        "kind": "read",
+        "description": "Read the whole current design: name, prompt, budget, cost range of the priced parts, requirements, parts, wires, firmware files and steps. unpriced lists part ids with no price (unknown, not free). Call this first to see what the team has built so far.",
+        "input": {
+          "type": "object",
+          "properties": {}
+        },
+        "output": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "prompt": {
+              "type": "string",
+              "maxLength": 500
+            },
+            "budget_usd": {
+              "type": "number"
+            },
+            "cost_low": {
+              "type": "number"
+            },
+            "cost_high": {
+              "type": "number"
+            },
+            "unpriced": {
+              "type": "string",
+              "maxLength": 2000
+            },
+            "requirements": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "maxItems": 12
+            },
+            "parts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "maxLength": 24
+                  },
+                  "name": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "catalog_id": {
+                    "type": "string",
+                    "maxLength": 40
+                  }
+                }
+              },
+              "maxItems": 60
+            },
+            "wires": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "maxLength": 12
+                  },
+                  "from": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "to": {
+                    "type": "string",
+                    "maxLength": 100
+                  }
+                }
+              },
+              "maxItems": 100
+            },
+            "firmware": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "chars": {
+                    "type": "number"
+                  }
+                }
+              },
+              "maxItems": 20
+            },
+            "guide": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "maxLength": 80
+                  }
+                }
+              },
+              "maxItems": 40
+            }
+          },
+          "required": [
+            "name",
+            "prompt",
+            "budget_usd",
+            "cost_low",
+            "cost_high",
+            "unpriced",
+            "requirements",
+            "parts",
+            "wires",
+            "firmware",
+            "guide"
+          ]
+        }
+      },
+      {
+        "name": "check_design",
+        "kind": "read",
+        "description": "Run the OSWI electrical design checks (power, ground, voltage limits, shorted outputs, missing pins, firmware, budget, guide). Returns ok=false when there are errors, with plain-language findings and a suggested fix for each.",
+        "input": {
+          "type": "object",
+          "properties": {}
+        },
+        "output": {
+          "type": "object",
+          "properties": {
+            "ok": {
+              "type": "boolean"
+            },
+            "findings": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "severity": {
+                    "type": "string",
+                    "maxLength": 10,
+                    "enum": [
+                      "error",
+                      "warning",
+                      "info"
+                    ]
+                  },
+                  "message": {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  "suggestion": {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  "parts": {
+                    "type": "string",
+                    "maxLength": 400
+                  }
+                }
+              },
+              "maxItems": 50
+            }
+          },
+          "required": [
+            "ok",
+            "findings"
+          ]
+        }
+      },
+      {
+        "name": "get_firmware",
+        "kind": "read",
+        "description": "Read one firmware file of the design by its path (as listed by get_design). Content is truncated to 4000 characters.",
+        "input": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "maxLength": 120
+            }
+          },
+          "required": [
+            "path"
+          ]
+        },
+        "output": {
+          "type": "object",
+          "properties": {
+            "found": {
+              "type": "boolean"
+            },
+            "content": {
+              "type": "string",
+              "maxLength": 4000
+            }
+          },
+          "required": [
+            "found",
+            "content"
+          ]
+        }
+      },
+      {
+        "name": "new_design",
+        "kind": "write",
+        "description": "Start a new design, replacing everything (parts, wires, firmware, steps). Give it a short name, optionally the user prompt, a USD budget cap and up to 12 requirements. Use it once at the start of a project.",
+        "input": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "prompt": {
+              "type": "string",
+              "maxLength": 500
+            },
+            "budget_usd": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100000
+            },
+            "requirements": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "maxItems": 12
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      },
+      {
+        "name": "add_part",
+        "kind": "write",
+        "description": "Add a real catalog part to the design. You choose the part id (lowercase letters, digits, underscore, max 24, starts with a letter) and reuse it to wire and remove the part. Fails if the catalog id is unknown or the id exists.",
+        "input": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "maxLength": 24
+            },
+            "name": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "catalog_id": {
+              "type": "string",
+              "maxLength": 40
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "catalog_id"
+          ]
+        }
+      },
+      {
+        "name": "add_custom_part",
+        "kind": "write",
+        "description": "Add a custom mechanical part such as an enclosure, bracket or spacer, as a box or cylinder with size in millimetres. You choose the part id (lowercase letters, digits, underscore, max 24). Color is optional, as #rrggbb.",
+        "input": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "maxLength": 24
+            },
+            "name": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "shape": {
+              "type": "string",
+              "maxLength": 10,
+              "enum": [
+                "box",
+                "cylinder"
+              ]
+            },
+            "size_mm": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 2000
+              },
+              "maxItems": 3
+            },
+            "color": {
+              "type": "string",
+              "maxLength": 7
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "shape",
+            "size_mm"
+          ]
+        }
+      },
+      {
+        "name": "remove_part",
+        "kind": "write",
+        "description": "Remove a part by the id you gave it. Its wires and its mentions in assembly steps are removed too.",
+        "input": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "maxLength": 24
+            }
+          },
+          "required": [
+            "id"
+          ]
+        }
+      },
+      {
+        "name": "connect",
+        "kind": "write",
+        "description": "Wire one pin of a part to one pin of another part, using the part ids you chose and the exact catalog pin names (see get_component; case is ignored). Fails if a pin does not exist or the wire already exists. Color is optional, as #rrggbb.",
+        "input": {
+          "type": "object",
+          "properties": {
+            "from_part": {
+              "type": "string",
+              "maxLength": 24
+            },
+            "from_pin": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "to_part": {
+              "type": "string",
+              "maxLength": 24
+            },
+            "to_pin": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "color": {
+              "type": "string",
+              "maxLength": 7
+            }
+          },
+          "required": [
+            "from_part",
+            "from_pin",
+            "to_part",
+            "to_pin"
+          ]
+        }
+      },
+      {
+        "name": "disconnect",
+        "kind": "write",
+        "description": "Remove the wire between two pins. Give the same four fields used to connect them; the order of the two ends does not matter.",
+        "input": {
+          "type": "object",
+          "properties": {
+            "from_part": {
+              "type": "string",
+              "maxLength": 24
+            },
+            "from_pin": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "to_part": {
+              "type": "string",
+              "maxLength": 24
+            },
+            "to_pin": {
+              "type": "string",
+              "maxLength": 40
+            }
+          },
+          "required": [
+            "from_part",
+            "from_pin",
+            "to_part",
+            "to_pin"
+          ]
+        }
+      },
+      {
+        "name": "write_firmware",
+        "kind": "write",
+        "description": "Create or replace a firmware file with up to 4000 characters. Set append to true to add to the end of an existing file, so a long sketch can be sent in chunks. The path is relative, such as sketch/sketch.ino. Max 20 files.",
+        "input": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "content": {
+              "type": "string",
+              "maxLength": 4000
+            },
+            "append": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "path",
+            "content"
+          ]
+        }
+      },
+      {
+        "name": "add_step",
+        "kind": "write",
+        "description": "Add one assembly step to the build guide, in order. Give a short title, optional details and the ids of the parts the step puts in place. Max 40 steps.",
+        "input": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "details": {
+              "type": "string",
+              "maxLength": 600
+            },
+            "parts": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 24
+              },
+              "maxItems": 12
+            }
+          },
+          "required": [
+            "title"
+          ]
+        }
+      }
+    ]
+  },
+  "contributes": {
+    "panel": {
+      "entry": "index.html",
+      "scope": "workspace",
+      "size": {
+        "width": 980,
+        "height": 680
+      }
+    }
+  }
+}
