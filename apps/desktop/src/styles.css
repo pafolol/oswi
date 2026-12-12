@@ -335,3 +335,28 @@ button:not(:disabled) {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Guide print view: only the sheet prints, on as many A4 pages as it needs. */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  html,
+  body {
+    height: auto;
+    overflow: visible;
+    background: #fff;
+    user-select: text;
+  }
+  body.printing-guide > #root {
+    display: none;
+  }
+  body.printing-guide .guide-print {
+    position: static;
+    overflow: visible;
+    background: #fff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

@@ -15,6 +15,11 @@ import { Tree } from "./Tree";
 import { PhotoButton, PhotoStudio } from "./Photo";
 import { Moving } from "./Moving";
 import { Posed } from "./Posed";
+import { PoseScene, Shifted, useCloseUp, useGlide } from "./AssemblyPlayer";
+import { FastenerMarks, Ghost, InsertionArrows, StepTag } from "./StageMarks";
+import { friendly } from "../lib/guide";
+import { labelsOf } from "../lib/guideInfo";
+import type { Frame, Playback, Pose } from "../lib/assembly";
 import { Sculpted } from "./Sculpted";
 import { GadgetModel, gadgetOf } from "./Gadgets";
 import { CadSolid, Solid, type Drilled } from "./Solid";
@@ -133,9 +138,15 @@ interface PartProps {
   labelled: boolean;
   centre: Vec3;
   drilled?: Drilled[];
+  /** Colour of the step that adds this part; only given on the guide stage. */
+  tint?: string;
+  /** Washes the part out so the one being added stands out. */
+  dim?: boolean;
+  /** Name tag with a leader line, for the parts a step adds. */
+  tag?: { letter?: string; name: string };
 }
 
-const PartMesh = memo(function PartMesh({ part, component, selected, faulty, xray, explode, effect, onReady, labelled, centre, drilled }: PartProps) {
+const PartMesh = memo(function PartMesh({ part, component, selected, faulty, xray, explode, effect, onReady, labelled, centre, drilled, tint, dim, tag }: PartProps) {
   const group = useRef<THREE.Group>(null);
   const [hovered, setHovered] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -175,8 +186,8 @@ const PartMesh = memo(function PartMesh({ part, component, selected, faulty, xra
     }
   });
 
-  const glow = selected ? "#4b47e5" : faulty ? "#dc3b4b" : hovered ? "#8c89ff" : "#000000";
-  const intensity = (selected ? 0.55 : faulty ? 0.5 : hovered ? 0.35 : 0) * (part.solid ? 0.45 : 1);
+  const glow = selected ? (tint ?? "#4b47e5") : faulty ? "#dc3b4b" : hovered ? "#8c89ff" : dim ? "#eef0fb" : "#000000";
+  const intensity = (selected ? 0.55 : faulty ? 0.5 : hovered ? 0.35 : dim ? 0.3 : 0) * (part.solid ? 0.45 : 1);
   const transparent = xray && part.custom !== null;
 
   useEffect(() => {
@@ -247,6 +258,7 @@ const PartMesh = memo(function PartMesh({ part, component, selected, faulty, xra
             <meshBasicMaterial color="#f6c445" />
           </mesh>
         ))}
+      {tag && tint && <StepTag tag={tag} tint={tint} size={size} />}
       {effect && <Halo key={effect.at} effect={effect} radius={Math.min(0.45, Math.max(0.09, (Math.max(size[0], size[2]) / 2) * SCALE * 1.1))} />}
       {labelled && (hovered || selected) && (
         <Html position={[0, (size[1] + 14) * SCALE, 0]} center zIndexRange={[10, 0]}>
@@ -373,16 +385,17 @@ function closeUp(parts: Part[], step: BuildStep, hole: number) {
 }
 
 function Camera({ parts, request, held, step, hole }: { parts: Part[]; request: number; held: React.RefObject<boolean>; step?: BuildStep; hole: number }) {
-  const camera = useThree((s) => s.camera);
+  const glide = useGlide();
+  const closeNow = useCloseUp(step?.pose, step?.playback);
   const controls = useThree((s) => s.controls) as unknown as { target: THREE.Vector3; update: () => void } | null;
   const invalidate = useThree((s) => s.invalidate);
   const aspect = useThree((s) => s.size.width / Math.max(1, s.size.height));
-  const stepId = step?.hardware?.id;
+  const stepId = step?.frame?.id ?? step?.hardware?.id;
   useEffect(() => {
     held.current = false;
   }, [stepId, hole]);
   useEffect(() => {
-    if (!controls || (held.current && !step?.hardware)) return;
+    if (!controls || (held.current && !step?.hardware && !step?.frame)) return;
     const box = new THREE.Box3();
     const catalog = useStore.getState().catalog;
     for (const p of parts) {
@@ -392,15 +405,15 @@ function Camera({ parts, request, held, step, hole }: { parts: Part[]; request: 
       box.expandByPoint(new THREE.Vector3(x - reach, y, z - reach).multiplyScalar(SCALE));
       box.expandByPoint(new THREE.Vector3(x + reach, y + h, z + reach).multiplyScalar(SCALE));
     }
-    const near = step ? closeUp(parts, step, hole) : null;
-    const sphere = near?.sphere ?? (box.isEmpty() ? new THREE.Sphere(new THREE.Vector3(), 1.2) : box.getBoundingSphere(new THREE.Sphere()));
+    const near = step && closeNow ? closeUp(parts, step, hole) : null;
+    const framed = near ? undefined : step?.frame;
+    const sphere = near?.sphere ?? (framed ? new THREE.Sphere(new THREE.Vector3(...framed.center), framed.radius) : box.isEmpty() ? new THREE.Sphere(new THREE.Vector3(), 1.2) : box.getBoundingSphere(new THREE.Sphere()));
     const halfFov = THREE.MathUtils.degToRad(16);
-    const distance = Math.max(near ? 1 : 2, (sphere.radius / Math.sin(halfFov) / Math.min(1, aspect)) * 0.95);
-    controls.target.copy(sphere.center);
-    camera.position.copy(sphere.center).add((near?.direction ?? VIEW).clone().multiplyScalar(distance));
-    controls.update();
+    const distance = Math.max(near ? 1 : framed ? 0.8 : 2, (sphere.radius / Math.sin(halfFov) / Math.min(1, aspect)) * 0.95);
+    const direction = near?.direction ?? (framed ? new THREE.Vector3(...framed.direction) : VIEW);
+    glide(sphere.center, sphere.center.clone().add(direction.clone().multiplyScalar(distance)));
     invalidate();
-  }, [parts.length, request, controls, aspect > 1, stepId, hole, parts.map((p) => p.custom?.size.join()).join()]);
+  }, [parts.length, request, controls, aspect > 1, stepId, hole, closeNow, parts.map((p) => p.custom?.size.join()).join()]);
   return null;
 }
 
@@ -410,6 +423,11 @@ export interface BuildStep {
   wires: string[];
   wire: string | null;
   installed?: Fastener[];
+  frame?: Frame | null;
+  pose?: Pose;
+  playback?: Playback;
+  /** Colour of the step; the parts it adds glow in it and its arrows and tags are drawn in it. */
+  tint?: string;
   hardware?: { id: string; fasteners: Fastener[]; focus: [Vec3, Vec3] | null; marks: Mark[]; drilling: boolean };
 }
 
@@ -436,6 +454,7 @@ export default function Viewport({ step, hole = 1, onHole }: { step?: BuildStep;
   const faulty = useMemo(() => new Set(running ? [] : findings?.filter((f) => f.severity === "error").flatMap((f) => f.parts)), [findings, running]);
   const explode = exploded ? 1 : 0;
   const fabrication = useStore((s) => s.snapshot?.fabrication);
+  const labels = useMemo(() => labelsOf(fabrication ?? null), [fabrication]);
   const drilled = useMemo(() => {
     const out = new Map<string, Drilled[]>();
     const add = (fastener: Fastener, screw: boolean) => {
@@ -526,10 +545,16 @@ export default function Viewport({ step, hole = 1, onHole }: { step?: BuildStep;
               labelled={!step}
               centre={bounds.centre}
               drilled={drilled.get(part.id)}
+              tint={step?.tint}
+              dim={!!step && step.lit.length > 0 && !step.lit.includes(part.id)}
+              tag={step?.tint && step.lit.includes(part.id) ? { letter: labels[part.id], name: friendly(part.name) } : undefined}
             />
             </Posed>
           );
-          if (step) return parts.filter((p) => step.parts.includes(p.id)).map(draw);
+          if (step) {
+            const { pose, playback } = step;
+            return parts.filter((p) => step.parts.includes(p.id)).map((p) => (pose && playback && pose.parts[p.id] ? <Shifted key={p.id} pose={pose} playback={playback} id={p.id}>{draw(p)}</Shifted> : draw(p)));
+          }
           const moves = new Map<string, number>();
           motions.forEach((m, i) => m.parts.forEach((id) => moves.has(id) || moves.set(id, i)));
           return (
@@ -544,7 +569,11 @@ export default function Viewport({ step, hole = 1, onHole }: { step?: BuildStep;
           );
         })()}
           {!step && explode === 0 && !xray && !playing && <Installed fasteners={bolts} scale={SCALE} />}
-          {step?.hardware && !step.hardware.drilling && <Hardware key={step.hardware.id} fasteners={step.hardware.fasteners} scale={SCALE} current={hole} />}
+          {step?.pose && step.playback && <PoseScene pose={step.pose} playback={step.playback} />}
+          {step?.pose && step.playback && step.tint && <InsertionArrows pose={step.pose} playback={step.playback} parts={parts} color={step.tint} />}
+          {step?.hardware && !step.hardware.drilling && step.hardware.fasteners.length > 0 && <FastenerMarks fasteners={step.hardware.fasteners} numbers={step.hardware.marks.length === 0} />}
+          {step && <Ghost parts={parts} shown={step.parts} />}
+          {step?.hardware && !step.hardware.drilling && !step.pose && <Hardware key={step.hardware.id} fasteners={step.hardware.fasteners} scale={SCALE} current={hole} />}
           {step?.hardware && step.hardware.marks.length > 0 && <Measures marks={step.hardware.marks} selected={hole} scale={SCALE} dots={step.hardware.drilling} onSelect={(n) => onHole?.(n)} />}
           {step ? (
             <Wires wires={wires.filter((w) => step.wires.includes(w.id))} parts={parts} explode={0} active={step.wire} />
