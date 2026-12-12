@@ -260,7 +260,17 @@ impl ProductGraph {
         if !self.wires.is_empty() || !self.firmware.is_empty() {
             found.insert(Category::Electronics);
         }
-        if self.motions.iter().any(|m| m.kind != MotionKind::Swing) {
+        // A flap that hinges or slides on a bag is cloth moving, not a mechanism: only motions that involve
+        // something other than textile (or something unknown, or no part at all) count.
+        let is_cloth = |id: &String| {
+            self.parts
+                .iter()
+                .find(|p| &p.id == id)
+                .and_then(|p| p.solid.as_ref())
+                .and_then(|s| catalog.material(&s.material))
+                .is_some_and(|m| m.family == Family::Textile)
+        };
+        if self.motions.iter().any(|m| m.kind != MotionKind::Swing && !(!m.parts.is_empty() && m.parts.iter().all(is_cloth))) {
             found.insert(Category::Mechanism);
         }
         for part in &self.parts {
@@ -1006,6 +1016,26 @@ mod tests {
         let catalog = Catalog::builtin().unwrap();
         let bag = made_of(&catalog, &["canvas-cotton", "webbing-25"]);
         assert_eq!(bag.categories(&catalog), vec![Category::Textile]);
+    }
+
+    #[test]
+    fn a_hinging_pocket_flap_does_not_make_a_bag_a_mechanism() {
+        let catalog = Catalog::builtin().unwrap();
+        let mut bag = made_of(&catalog, &["canvas-cotton", "webbing-25"]);
+        let motion = |parts: Vec<String>| -> Motion {
+            serde_json::from_value(serde_json::json!({
+                "name": "solapa", "kind": "hinge", "parts": parts, "pivot": [0, 0, 0], "axis": "x", "amount": 90, "seconds": 2
+            }))
+            .unwrap()
+        };
+        let flap = bag.parts[0].id.clone();
+        bag.apply(&catalog, Patch::SetMotion { motion: motion(vec![flap]) }).unwrap();
+        assert_eq!(bag.categories(&catalog), vec![Category::Textile]);
+        // A motion that also moves a non-textile part still counts.
+        let mut mixed = made_of(&catalog, &["canvas-cotton", "plywood-birch-18"]);
+        let both: Vec<String> = mixed.parts.iter().map(|p| p.id.clone()).collect();
+        mixed.apply(&catalog, Patch::SetMotion { motion: motion(both) }).unwrap();
+        assert!(mixed.categories(&catalog).contains(&Category::Mechanism));
     }
 
     #[test]
