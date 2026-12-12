@@ -26,14 +26,43 @@ fn category<'a>(graph: &ProductGraph, catalog: &'a Catalog, id: &str) -> Option<
     Some(catalog.get(part.catalog_id.as_deref()?)?.category.as_str())
 }
 
+/// The made part (a case, a plate, an arm) a component sits on or in: the nearest one within 10 mm of its base centre.
+/// Used to keep the steps of one subassembly together instead of hopping between them by height.
+fn mounted_on(graph: &ProductGraph, part: &Part) -> Option<usize> {
+    let distance = |holder: &Part| {
+        let r = holder.resolved.as_ref()?;
+        let [x, y, z] = part.position;
+        let outside = |v: f32, low: f32, high: f32| (low - v).max(v - high).max(0.0);
+        let (dx, dy, dz) = (
+            outside(x, r.position[0] - r.size[0] / 2.0, r.position[0] + r.size[0] / 2.0),
+            outside(y, r.position[1], r.position[1] + r.size[1]),
+            outside(z, r.position[2] - r.size[2] / 2.0, r.position[2] + r.size[2] / 2.0),
+        );
+        Some((dx * dx + dy * dy + dz * dz).sqrt())
+    };
+    graph
+        .parts
+        .iter()
+        .enumerate()
+        .filter(|(_, h)| h.solid.is_some() && h.id != part.id)
+        .filter_map(|(i, h)| Some((i, distance(h)?)))
+        .filter(|(_, d)| *d <= 10.0)
+        .min_by(|a, b| a.1.total_cmp(&b.1))
+        .map(|(i, _)| i)
+}
+
 fn electronic(graph: &ProductGraph, catalog: &Catalog) -> Vec<GuideStep> {
     let parts: Vec<&Part> = graph.parts.iter().filter(|p| p.solid.is_none() && p.bought.is_none()).collect();
     let powered = |w: &Wire| [&w.from.part, &w.to.part].iter().any(|id| category(graph, catalog, id) == Some("power_source"));
     let made: Vec<String> = parts.iter().filter(|p| p.custom.is_some()).map(|p| p.id.clone()).collect();
     let mut placed = parts.clone();
-    placed.sort_by(|a, b| a.custom.is_none().cmp(&b.custom.is_none()).then(a.position[1].total_cmp(&b.position[1])));
+    let holder = |id: &str| graph.part(id).and_then(|p| mounted_on(graph, p)).unwrap_or(usize::MAX);
+    // Parts on the same case or plate come one after another; inside a group, bottom to top.
+    placed.sort_by(|a, b| {
+        a.custom.is_none().cmp(&b.custom.is_none()).then(holder(&a.id).cmp(&holder(&b.id))).then(a.position[1].total_cmp(&b.position[1]))
+    });
     let mut wires: Vec<&Wire> = graph.wires.iter().collect();
-    wires.sort_by_key(|w| powered(w));
+    wires.sort_by_key(|w| (powered(w), holder(&w.from.part)));
 
     let mut steps = vec![GuideStep::Gather { id: "gather".into() }];
     if !made.is_empty() {
@@ -401,6 +430,31 @@ pub fn booklet_job(title: &str, graph: &ProductGraph, catalog: &Catalog, worksho
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn parts_of_one_case_are_placed_one_after_another_and_every_step_stays() {
+        use oswi_core::graph::Patch;
+        let catalog = Catalog::builtin().unwrap();
+        let mut graph = ProductGraph::default();
+        let case = |x: &str| -> oswi_core::fabrication::Solid {
+            serde_json::from_value(json!({ "shape": "box", "material": "plywood-birch-18", "size": ["200", "100", "200"], "position": [x, "0", "0"] })).unwrap()
+        };
+        for x in ["0", "1000"] {
+            graph.apply(&catalog, Patch::AddSolid { name: "Caja".into(), solid: case(x) }).unwrap();
+        }
+        // Two components on each case, interleaved by height: low on A, low on B, high on A, high on B.
+        for (x, y) in [(0.0, 10.0), (1000.0, 20.0), (0.0, 30.0), (1000.0, 40.0)] {
+            graph.apply(&catalog, Patch::AddComponent { catalog_id: "led-5mm".into(), name: None, position: None }).unwrap();
+            let id = graph.parts.last().unwrap().id.clone();
+            graph.apply(&catalog, Patch::MovePart { part_id: id, position: [x, y, 0.0], rotation: None }).unwrap();
+        }
+        let leds: Vec<String> = graph.parts.iter().filter(|p| p.solid.is_none()).map(|p| p.id.clone()).collect();
+        let order = guide_order(&graph, &catalog, &[]);
+        let placed: Vec<&str> = order.iter().filter_map(|s| if let GuideStep::Place { part, .. } = s { Some(part.as_str()) } else { None }).collect();
+        // Nothing is lost, and the two parts on the first case come before both on the second.
+        assert_eq!(placed.len(), 4);
+        assert_eq!(placed, [leds[0].as_str(), leds[2].as_str(), leds[1].as_str(), leds[3].as_str()]);
+    }
 
     #[test]
     fn the_booklet_text_the_backend_writes_is_in_spanish() {
