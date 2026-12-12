@@ -304,6 +304,7 @@ export interface OswiEvent {
 export type Update =
   | { kind: "event"; event: OswiEvent }
   | { kind: "delta"; project_id: string; session_id: string; role: RoleId; text: string }
+  | { kind: "serial"; port: string; lines: [number, string][] }
   | { kind: "resync" };
 
 export interface Snapshot {

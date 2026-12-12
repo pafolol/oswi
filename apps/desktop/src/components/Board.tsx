@@ -1,64 +1,71 @@
-import { AlertTriangle, Check, LoaderCircle, RefreshCw, Upload, Usb } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { AlertTriangle, Check, Download, LoaderCircle, RefreshCw, Upload, Usb } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
 import { useStore } from "../lib/store";
 import { rpc } from "../lib/transport";
+import { SerialMonitor } from "./SerialMonitor";
 import { Button } from "./ui";
+
+interface PortCheck {
+  level: "match" | "warn" | "block";
+  message: string;
+}
+
+interface CoreStatus {
+  core: string;
+  installed: boolean;
+  commands: string[];
+  sources: string[];
+}
 
 interface Device {
   fqbn: string;
   hash: string;
-  ports: { address: string; name: string }[];
+  ports: { address: string; name: string; check: PortCheck }[];
+  core: CoreStatus | null;
+  bauds: number[];
+  baud: number;
 }
 
 const boards: Record<string, string> = { "arduino:avr:uno": "Arduino Uno", "esp32:esp32:esp32": "ESP32" };
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
-function Messages({ projectId, port, onClose }: { projectId: string; port: string; onClose: () => void }) {
-  const [lines, setLines] = useState<[number, string][]>([]);
-  const [open, setOpen] = useState(true);
+function CoreInstall({ core, projectId, onDone }: { core: CoreStatus; projectId: string; onDone: () => void }) {
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const box = useRef<HTMLPreElement>(null);
-
-  useEffect(() => {
-    let stopped = false;
-    let last = 0;
-    let timer: ReturnType<typeof setTimeout>;
-    const read = async () => {
-      const found = await rpc<{ open: boolean; lines: [number, string][] }>("serial.read", { after: last });
-      if (stopped) return;
-      if (found.lines.length) {
-        last = found.lines[found.lines.length - 1][0];
-        setLines((old) => [...old, ...found.lines].slice(-200));
-      }
-      setOpen(found.open);
-      if (found.open) timer = setTimeout(() => void read(), 600);
-    };
-    const started = rpc("serial.start", { id: projectId, port });
-    started.then(read).catch((e) => !stopped && setError(message(e)));
-    return () => {
-      stopped = true;
-      clearTimeout(timer);
-      void started.catch(() => {}).then(() => rpc("serial.stop"));
-    };
-  }, [projectId, port]);
-
-  useEffect(() => {
-    box.current?.scrollTo(0, box.current.scrollHeight);
-  }, [lines]);
-
+  const install = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      await rpc("device.install_core", { id: projectId });
+      onDone();
+    } catch (e) {
+      setError(message(e));
+    }
+    setBusy(false);
+  };
   return (
-    <div>
-      <div className="flex items-center justify-between">
-        <p className="font-semibold">Lo que dice tu placa</p>
-        <Button onClick={onClose}>Dejar de escuchar</Button>
+    <div role="group" aria-label="Instalar el soporte de la placa" className="rounded-2xl p-3 ring-2 ring-warn">
+      <p className="flex gap-2">
+        <Download size={17} className="mt-0.5 shrink-0 text-warn" />
+        <span>
+          Falta el soporte para esta placa (<b>{core.core}</b>). Para compilar y cargar hay que descargarlo. No se instala nada hasta que lo apruebes.
+        </span>
+      </p>
+      <p className="mt-2 text-muted">Se ejecutará exactamente esto:</p>
+      <pre className="selectable overflow-auto rounded-xl bg-active p-2 font-mono text-[11.5px] whitespace-pre-wrap">{core.commands.join("\n")}</pre>
+      <p className="mt-2 text-muted">Se descarga de estos índices de paquetes (cada uno indica de dónde baja los archivos):</p>
+      <ul className="selectable list-disc pl-5 font-mono text-[11.5px]">
+        {core.sources.map((u) => (
+          <li key={u}>{u}</li>
+        ))}
+      </ul>
+      <p className="mt-2 text-muted">Corre aparte, con acceso a internet pero sin poder escribir fuera de la carpeta de datos de Arduino.</p>
+      {error && <p className="selectable mt-1 text-danger">{error}</p>}
+      <div className="mt-2 flex justify-end">
+        <Button variant="primary" disabled={busy} onClick={() => void install()}>
+          {busy ? <LoaderCircle size={14} className="animate-spin" /> : <Download size={14} />} {busy ? "Instalando…" : "Aprobar e instalar"}
+        </Button>
       </div>
-      {error ? (
-        <p className="selectable text-danger">{error}</p>
-      ) : (
-        <pre ref={box} className="selectable mt-1 h-36 overflow-auto rounded-xl bg-active p-3 font-mono text-[11.5px] whitespace-pre-wrap">
-          {lines.length ? lines.map(([n, text]) => <div key={n}>{text}</div>) : open ? "Escuchando. Si no aparece nada, presiona el botón de reinicio de la placa." : "Se cerró la conexión."}
-        </pre>
-      )}
     </div>
   );
 }
@@ -94,6 +101,8 @@ export function Board() {
 
   const port = device?.ports.find((p) => p.address === chosen)?.address ?? (device?.ports.length === 1 ? device.ports[0].address : "");
   const board = device ? (boards[device.fqbn] ?? "tu placa") : "tu placa";
+  const check = device?.ports.find((p) => p.address === port)?.check;
+  const needsCore = device?.core !== null && device?.core !== undefined && !device.core.installed;
   useEffect(() => {
     if (!port) setListening(false);
   }, [port]);
@@ -104,7 +113,9 @@ export function Board() {
     setState("uploading");
     setError("");
     try {
-      await rpc("device.upload", { id: projectId, ...confirmed });
+      // The server only flashes with a single-use token issued now, for this port and this exact program.
+      const { token } = await rpc<{ token: string }>("device.confirm", { id: projectId, ...confirmed });
+      await rpc("device.upload", { id: projectId, ...confirmed, token });
       setState("done");
     } catch (e) {
       setError(message(e));
@@ -153,7 +164,7 @@ export function Board() {
             <Button
               variant="primary"
               className="!h-9 !px-4"
-              disabled={!port || running || state === "uploading"}
+              disabled={!port || running || state === "uploading" || check?.level === "block" || needsCore}
               onClick={() => {
                 setConfirmed({ port, hash: device!.hash });
                 setState("confirm");
@@ -169,6 +180,15 @@ export function Board() {
         <p className="flex gap-2 text-muted">
           <AlertTriangle size={16} className="mt-0.5 shrink-0 text-warn" />
           Saca las baterías antes de conectar el cable USB, para que dos fuentes de energía nunca alimenten la placa al mismo tiempo.
+        </p>
+      )}
+
+      {needsCore && device?.core && <CoreInstall core={device.core} projectId={projectId} onDone={() => void look()} />}
+
+      {check && check.level !== "match" && (
+        <p className="flex gap-2" role={check.level === "block" ? "alert" : undefined}>
+          <AlertTriangle size={16} className={`mt-0.5 shrink-0 ${check.level === "block" ? "text-danger" : "text-warn"}`} />
+          <span className={check.level === "block" ? "text-danger" : "text-muted"}>{check.message}</span>
         </p>
       )}
 
@@ -189,7 +209,7 @@ export function Board() {
         </div>
       )}
       {error && <p className="selectable text-danger">{error}</p>}
-      {listening && port && <Messages projectId={projectId} port={port} onClose={() => setListening(false)} />}
+      {listening && port && device && <SerialMonitor projectId={projectId} port={port} bauds={device.bauds} defaultBaud={device.baud} onClose={() => setListening(false)} />}
     </section>
   );
 }

@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { emitSerial } from "./serial";
 import { rpc, subscribe } from "./transport";
 import type { Component, Material, OswiEvent, Project, RoleId, Snapshot, SystemStatus, Update } from "./types";
 import { wiresOf } from "./story";
@@ -203,6 +204,10 @@ export const useStore = create<State>((set, get) => {
     if (update.kind === "resync") {
       void get().refresh();
       void get().refreshProjects();
+      return;
+    }
+    if (update.kind === "serial") {
+      emitSerial(update.port, update.lines);
       return;
     }
     if (update.kind === "delta") {
