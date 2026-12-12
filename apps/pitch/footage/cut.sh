@@ -38,5 +38,22 @@ cut shop      06-final   75   5    1     "$(win 2430 16 112)"
 cut pieces    06-final   83   5    1     "$(win 1400 24 112)"
 cut guide     06-final   106  5    1     "$(win 1000 24 112)"
 
+# The rest of the product: the home screen, a furniture run, the rover project, tools and catalog.
+cut home       07-banco-inicio 0.4  2.6  1    "$(win 1650 775 200)" "$HOLD"
+cut stool      08-banco-run    33   38   2.6  "$(win 2300 24 150)"
+cut cutlist    10-banco-final  6    4    1    "$(win 1900 24 112)" "$HOLD"
+cut tools      10-banco-final  17   10   1    "$(win 1500 860 60)"
+cut catalog    10-banco-final  44   10   1    "$(win 2496 24 112)"
+cut stoolguide 10-banco-final  77   10   1    "$(win 1900 24 112)"
+cut rover3d    11-rover        17   5.5  1    "$(win 1560 400 440)" "$HOLD"
+cut roverteam  11-rover        33   5    1    "$(win 2496 24 112)" "$HOLD"
+cut battery    11-rover        47.8 3.5  1    "$(win 2300 24 112)" "$HOLD"
+
+# The iPhone app, recorded on a real phone: scan the QR, the project in AR, the magic loupe.
+PHONE="scale=768:1664:flags=lanczos"
+cut iosscan    12-iphone       5    3.2  1    "$PHONE" "$HOLD"
+cut iosar      12-iphone       14   12   2.6  "$PHONE" "$HOLD"
+cut ioslupa    12-iphone       49.3 7.5  1.7  "$PHONE" "$HOLD"
+
 # The finished enclosure, as a still for the opening and the sign-off.
 ffmpeg -v error -y -ss 101.3 -i raw-02-run.mp4 -frames:v 1 -vf "crop=2100:1400:184:264,scale=1260:840" ../public/img/station.jpg

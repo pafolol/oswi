@@ -9,7 +9,7 @@ const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const lilac = "#b9a8ff";
 
 // Clips come from footage/cut.sh. Each one is cut longer than the shot that shows it.
-type ClipName = "budgetq" | "circuit" | "team" | "code" | "case" | "chat" | "fixteam" | "alert" | "fixed" | "shop" | "pieces" | "guide";
+type ClipName = "budgetq" | "circuit" | "team" | "code" | "case" | "chat" | "fixteam" | "alert" | "fixed" | "shop" | "pieces" | "guide" | "home" | "stool" | "cutlist" | "tools" | "catalog" | "stoolguide" | "rover3d" | "roverteam" | "battery" | "iosscan" | "iosar" | "ioslupa";
 
 function Clip({ name, position = "50% 50%" }: { name: ClipName; position?: string }) {
   return <OffthreadVideo muted src={staticFile(`clips/${name}.mp4`)} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: position, display: "block" }} />;
@@ -104,16 +104,29 @@ function Hook() {
   );
 }
 
-// 2. The team: only the four agents that worked on this run -----------------------------
+// 2. The team: all ten agents, each with its job ------------------------------------------
 
-const crew: Role[] = ["electronics", "firmware", "mechanical"];
+const specialists: [Role, string][] = [
+  ["electronics", "Cables y circuito"],
+  ["mechanical", "Carcasa y chasis"],
+  ["firmware", "El programa"],
+  ["quality", "Revisa todo"],
+  ["economist", "Precios y tiendas"],
+];
+const makers: [Role, string][] = [
+  ["woodworking", "Madera"],
+  ["metalworking", "Metal"],
+  ["textile", "Tela"],
+  ["plastic", "Impresión 3D"],
+];
 
-function Member({ role, at, index }: { role: Role; at: number; index: number }) {
+function Member({ role, job, at, index }: { role: Role; job: string; at: number; index: number }) {
   const pop = usePop(at, 9);
   return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, transform: `scale(${pop})`, transformOrigin: "50% 100%" }}>
-      <Pet role={role} size={230} mood="happy" seed={index + 1} />
-      <div style={{ fontFamily: display, fontWeight: 800, fontSize: 36, color: "#fff", background: roles[role].hex, padding: "6px 24px", borderRadius: 999 }}>{roles[role].name}</div>
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4, width: 270, transform: `scale(${pop})`, transformOrigin: "50% 100%" }}>
+      <Pet role={role} size={170} mood="happy" seed={index + 1} />
+      <div style={{ fontFamily: display, fontWeight: 800, fontSize: 28, color: "#fff", background: roles[role].hex, padding: "4px 20px", borderRadius: 999 }}>{roles[role].name}</div>
+      <div style={{ fontFamily: display, fontWeight: 700, fontSize: 26, color: "#d9dcf5" }}>{job}</div>
     </div>
   );
 }
@@ -121,17 +134,19 @@ function Member({ role, at, index }: { role: Role; at: number; index: number }) 
 function Team() {
   return (
     <AbsoluteFill>
-      <At x={170} y={50}>
-        <Talker role="chief" size={320} font={72} width={900} at={4} text="Yo coordino el diseño." />
+      <At x={170} y={30}>
+        <Talker role="chief" size={250} font={64} width={900} at={4} text="Yo coordino. Y somos diez." />
       </At>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 500, display: "flex", justifyContent: "center", gap: 110 }}>
-        {crew.map((role, i) => (
-          <Member key={role} role={role} index={i} at={s(1) + i * 12} />
-        ))}
-      </div>
-      <div style={{ position: "absolute", left: 0, right: 0, bottom: 60 }}>
-        <Caption at={s(2.4)} size={88}>
-          Cuatro agentes. <span style={{ color: lilac }}>Cada uno con su chamba.</span>
+      {[specialists, makers].map((row, r) => (
+        <div key={r} style={{ position: "absolute", left: 0, right: 0, top: 310 + r * 290, display: "flex", justifyContent: "center", gap: 40 }}>
+          {row.map(([role, job], i) => (
+            <Member key={role} role={role} job={job} index={r * 5 + i} at={s(1.2) + (r * 5 + i) * 7} />
+          ))}
+        </div>
+      ))}
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 40 }}>
+        <Caption at={s(4)} size={84}>
+          Diez agentes. <span style={{ color: lilac }}>Cada uno con su chamba.</span>
         </Caption>
       </div>
     </AbsoluteFill>
@@ -234,43 +249,107 @@ function Review() {
   );
 }
 
-// 6. What you walk away with ----------------------------------------------------------------
+// 6–7. One window at a time, each explained by the agent that owns it --------------------------
 
-function Build() {
-  const shots = [
-    { from: 0, to: s(4), clip: "shop", label: "Tienda", color: roles.economist.hex, role: "chief", text: "Tu tope era 30 USD. La lista sale en 35–55 USD." },
-    { from: s(4), to: s(7), clip: "pieces", label: "Piezas para imprimir", color: roles.plastic.hex, role: "mechanical", text: "Imprime base, tapa y soporte de pantalla." },
-    { from: s(7), to: s(10.5), clip: "guide", label: "Guía de armado", color: roles.mechanical.hex, role: "mechanical", text: "Y te enseño a armarla, paso a paso." },
-  ] as const;
+type Shot = { length: number; clip: ClipName; label: string; role: Role; text: string };
+
+function Shots({ shots, children }: { shots: Shot[]; children: ReactNode }) {
+  let from = 0;
   return (
     <AbsoluteFill>
-      <div style={{ position: "absolute", left: 60, top: 70, width: 620 }}>
-        <Caption size={92} style={{ textAlign: "left" }}>
-          Y te deja todo <span style={{ color: lilac }}>para armarla.</span>
-        </Caption>
-      </div>
-      {shots.map((shot, i) => (
-        <Sequence key={shot.clip} from={shot.from} durationInFrames={shot.to - shot.from}>
-          <Scene length={shot.to - shot.from}>
-            <Panel at={0} label={shot.label} labelRight color={shot.color} style={{ left: 720, top: 60, width: 1160, height: 773 }}>
-              <Clip name={shot.clip} position="0% 0%" />
-            </Panel>
-            <Strip>
-              <Talker role={shot.role} size={190} font={48} lift={0.2} width={1500} at={6} text={shot.text} seed={i} />
-            </Strip>
-          </Scene>
-        </Sequence>
-      ))}
+      <div style={{ position: "absolute", left: 60, top: 70, width: 620 }}>{children}</div>
+      {shots.map((shot, i) => {
+        const start = from;
+        const length = s(shot.length);
+        from += length;
+        return (
+          <Sequence key={shot.clip} from={start} durationInFrames={length}>
+            <Scene length={length}>
+              <Panel at={0} label={shot.label} labelRight color={roles[shot.role].hex} style={{ left: 720, top: 60, width: 1160, height: 773 }}>
+                <Clip name={shot.clip} />
+              </Panel>
+              <Strip>
+                <Talker role={shot.role} size={190} font={48} lift={0.2} width={1500} at={6} text={shot.text} seed={i} />
+              </Strip>
+            </Scene>
+          </Sequence>
+        );
+      })}
     </AbsoluteFill>
   );
 }
 
-// 7. On the phone -----------------------------------------------------------------------------
+const total = (shots: Shot[]) => s(shots.reduce((sum, shot) => sum + shot.length, 0));
+
+const beyond: Shot[] = [
+  { length: 3.8, clip: "home", label: "Otra idea", role: "chief", text: "Otra frase. Con Claude Code o Codex, en piloto automático." },
+  { length: 3.4, clip: "stool", label: "Mueble", role: "woodworking", text: "También hago muebles. Este banquito es de pino." },
+  { length: 3, clip: "cutlist", label: "Lista de cortes", role: "woodworking", text: "Y te doy la lista de cortes para la maderería." },
+  { length: 3, clip: "rover3d", label: "Robot", role: "mechanical", text: "O un rover que esquiva obstáculos." },
+  { length: 3.3, clip: "roverteam", label: "Equipo", role: "quality", text: "Yo revisé su diseño, código y presupuesto." },
+];
+
+const build: Shot[] = [
+  { length: 3.6, clip: "shop", label: "Tienda", role: "economist", text: "Tu tope era 30 USD. La lista sale en 35–55 USD." },
+  { length: 3, clip: "stoolguide", label: "Guía de armado", role: "woodworking", text: "Te enseño a armarlo, paso a paso." },
+  { length: 3, clip: "tools", label: "Mis herramientas", role: "metalworking", text: "Dinos qué herramientas tienes y diseñamos con esas." },
+  { length: 3, clip: "catalog", label: "Catálogo", role: "chief", text: "Un catálogo de 165 piezas: modelos 3D y electrónica." },
+  { length: 3, clip: "battery", label: "Simulación", role: "electronics", text: "Calculo cuánto dura la batería." },
+  { length: 3, clip: "pieces", label: "Piezas para imprimir", role: "plastic", text: "Imprime base, tapa y soporte de pantalla." },
+];
+
+// 8. Everything else, as a wall of chips -------------------------------------------------------
+
+const extras: [string, Role][] = [
+  ["Cambios con una frase", "chief"],
+  ["Reglas eléctricas automáticas", "electronics"],
+  ["Compila el firmware", "firmware"],
+  ["Medidas que cambias con un slider", "mechanical"],
+  ["Archivos STL, 3MF y DXF", "plastic"],
+  ["Cuadernillo en PDF", "quality"],
+  ["Precios por tienda", "economist"],
+  ["Comparte con un QR", "textile"],
+];
+
+function Chip({ text, role, at }: { text: string; role: Role; at: number }) {
+  const pop = usePop(at, 10);
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 14, background: "#fff", borderRadius: 999, padding: "10px 34px 10px 14px", boxShadow: `0 14px 40px rgba(0,0,0,0.4), 0 0 0 3px ${roles[role].hex}`, transform: `scale(${pop})` }}>
+      <Pet role={role} size={76} mood="happy" seed={at} />
+      <div style={{ fontFamily: display, fontWeight: 800, fontSize: 46, color: "#181a2e" }}>{text}</div>
+    </div>
+  );
+}
+
+function Extras() {
+  return (
+    <AbsoluteFill>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 70 }}>
+        <Caption size={100}>
+          Y además<span style={{ color: lilac }}>…</span>
+        </Caption>
+      </div>
+      <div style={{ position: "absolute", left: 90, right: 90, top: 270, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "34px 30px" }}>
+        {extras.map(([text, role], i) => (
+          <Chip key={text} text={text} role={role} at={10 + i * 9} />
+        ))}
+      </div>
+    </AbsoluteFill>
+  );
+}
+
+// 9. On the phone -----------------------------------------------------------------------------
+
+const phone: { length: number; clip: ClipName; text: string }[] = [
+  { length: 3, clip: "iosscan", text: "Escanea el QR del proyecto." },
+  { length: 5, clip: "iosar", text: "Míralo en AR, en tu casa: con medidas y por dentro." },
+  { length: 5, clip: "ioslupa", text: "Lupa mágica: una foto a tu placa y te explica cada componente." },
+];
+const phoneLength = s(phone.reduce((sum, shot) => sum + shot.length, 0));
 
 function Phone() {
-  const frame = useCurrentFrame();
   const pop = usePop(2, 14);
-  const push = interpolate(frame, [0, s(3)], [1, 1.07], clamp);
+  let from = 0;
   return (
     <AbsoluteFill>
       <div
@@ -285,23 +364,47 @@ function Phone() {
           padding: 14,
           boxShadow: "0 50px 140px rgba(0,0,0,0.7), 0 0 0 3px rgba(255,255,255,0.18)",
           opacity: pop,
-          transform: `rotate(-4deg) scale(${push})`,
+          transform: "rotate(-4deg)",
         }}
       >
-        <Img src={staticFile("img/ios.jpg")} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 0%", borderRadius: 50, display: "block" }} />
+        <div style={{ width: "100%", height: "100%", borderRadius: 50, overflow: "hidden", position: "relative" }}>
+          {phone.map((shot) => {
+            const start = from;
+            from += s(shot.length);
+            return (
+              <Sequence key={shot.clip} from={start} durationInFrames={s(shot.length)} layout="none">
+                <div style={{ position: "absolute", inset: 0 }}>
+                  <Clip name={shot.clip} />
+                </div>
+              </Sequence>
+            );
+          })}
+        </div>
       </div>
-      <div style={{ position: "absolute", left: 820, right: 80, top: 330 }}>
+      <div style={{ position: "absolute", left: 820, right: 80, top: 250 }}>
         <Caption at={8} size={112} style={{ textAlign: "left" }}>
-          OSWI también está <span style={{ color: lilac }}>en iPhone.</span>
+          Y también <span style={{ color: lilac }}>en iPhone.</span>
         </Caption>
+        {phone.map((shot, i) => {
+          const start = phone.slice(0, i).reduce((sum, p) => sum + s(p.length), 0);
+          return (
+            <Sequence key={shot.clip} from={start} durationInFrames={s(shot.length)} layout="none">
+              <div style={{ position: "absolute", left: 0, right: 0, top: 300 }}>
+                <Caption at={i === 0 ? s(0.8) : 2} size={68} style={{ textAlign: "left" }}>
+                  {shot.text}
+                </Caption>
+              </div>
+            </Sequence>
+          );
+        })}
       </div>
     </AbsoluteFill>
   );
 }
 
-// 8. Sign-off: the station and the four that made it ---------------------------------------------
+// 10. Sign-off: the station and the ten behind it ------------------------------------------------
 
-const four: Role[] = ["electronics", "chief", "firmware", "mechanical"];
+const everyone: Role[] = ["woodworking", "metalworking", "electronics", "mechanical", "chief", "firmware", "quality", "economist", "textile", "plastic"];
 
 function Outro() {
   const frame = useCurrentFrame();
@@ -309,25 +412,25 @@ function Outro() {
   const title = usePop(4, 10);
   return (
     <AbsoluteFill>
-      <Panel at={0} ring={roles.mechanical.hex} style={{ left: 80, top: 230, width: 840, height: 560 }}>
+      <Panel at={0} ring={roles.mechanical.hex} style={{ left: 60, top: 290, width: 700, height: 467 }}>
         <Station />
       </Panel>
-      <div style={{ position: "absolute", left: 960, right: 40, top: 120, display: "flex", flexDirection: "column", alignItems: "center" }}>
-        <div style={{ display: "flex", alignItems: "flex-end", gap: 14, height: 190 }}>
-          {four.map((role, i) => {
-            const hop = Math.max(0, Math.sin((frame / fps) * 5 - i * 0.7)) * 22;
+      <div style={{ position: "absolute", left: 800, right: 30, top: 150, display: "flex", flexDirection: "column", alignItems: "center" }}>
+        <div style={{ display: "flex", alignItems: "flex-end", gap: 4, height: 150 }}>
+          {everyone.map((role, i) => {
+            const hop = Math.max(0, Math.sin((frame / fps) * 5 - i * 0.5)) * 18;
             return (
               <div key={role} style={{ transform: `translateY(${-hop}px)` }}>
-                <Pet role={role} size={role === "chief" ? 190 : 150} mood="happy" seed={i} />
+                <Pet role={role} size={role === "chief" ? 130 : 96} mood="happy" seed={i} />
               </div>
             );
           })}
         </div>
         <div style={{ fontFamily: display, fontWeight: 900, fontSize: 230, letterSpacing: -6, color: "#fff", lineHeight: 1, marginTop: 10, transform: `scale(${title})` }}>OSWI</div>
         <Caption at={8} size={58} style={{ marginTop: 22 }}>
-          Una frase. Cuatro agentes.
+          Una frase. Diez agentes.
           <br />
-          <span style={{ color: lilac }}>Una estación de escritorio.</span>
+          <span style={{ color: lilac }}>Algo que sí puedes armar.</span>
         </Caption>
         <Caption size={48} style={{ marginTop: 30, color: lilac, fontWeight: 700 }}>
           oswi.pafodev.com
@@ -341,13 +444,36 @@ function Outro() {
 
 const scenes: { length: number; render: () => ReactNode }[] = [
   { length: s(6), render: () => <Hook /> },
-  { length: s(5), render: () => <Team /> },
+  { length: s(9), render: () => <Team /> },
   { length: s(5), render: () => <Questions /> },
   { length: s(16), render: () => <Mosaic /> },
   { length: s(9.5), render: () => <Review /> },
-  { length: s(10.5), render: () => <Build /> },
-  { length: s(3), render: () => <Phone /> },
-  { length: s(4.5), render: () => <Outro /> },
+  {
+    length: total(beyond),
+    render: () => (
+      <Shots shots={beyond}>
+        <Caption size={92} style={{ textAlign: "left" }}>
+          No solo <span style={{ color: lilac }}>electrónica.</span>
+        </Caption>
+        <Caption at={s(3.8)} size={46} style={{ textAlign: "left", marginTop: 26, fontWeight: 700 }}>
+          Madera, metal, tela e impresión 3D.
+        </Caption>
+      </Shots>
+    ),
+  },
+  {
+    length: total(build),
+    render: () => (
+      <Shots shots={build}>
+        <Caption size={92} style={{ textAlign: "left" }}>
+          Y te deja todo <span style={{ color: lilac }}>para armarlo.</span>
+        </Caption>
+      </Shots>
+    ),
+  },
+  { length: s(5), render: () => <Extras /> },
+  { length: phoneLength, render: () => <Phone /> },
+  { length: s(5), render: () => <Outro /> },
 ];
 
 export const DURATION = scenes.reduce((sum, scene) => sum + scene.length, 0);
