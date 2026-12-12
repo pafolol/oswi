@@ -3,7 +3,8 @@
   "name": "Teensy 4.0",
   "manufacturer": "PJRC",
   "category": "microcontroller",
-  "description": "Placa ARM Cortex-M7 (i.MX RT1062) de 600 MHz, lógica de 3.3 V (no tolera 5 V). Se alimenta por VIN o por micro-USB.",
+  "description": "Placa ARM Cortex-M7 (i.MX RT1062) de 600 MHz, l\u00f3gica de 3.3 V (no tolera 5 V). Se alimenta por VIN o por micro-USB.",
+  "keywords": "Teensy 4.0. 600 MHz ARM Cortex-M7 (i.MX RT1062) board, 3.3 V logic (not 5 V tolerant), powered through VIN or micro-USB.",
   "dimensions_mm": [
     35.56,
     12.6,
@@ -350,6 +351,216 @@
         -5.08
       ],
       "max_voltage": 3.6
+    },
+    {
+      "name": "D24",
+      "kind": "digital_io",
+      "position": [
+        12.25,
+        0.0,
+        -5.08
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "D25",
+      "kind": "digital_io",
+      "position": [
+        8.08,
+        0.0,
+        -5.08
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "D26",
+      "kind": "digital_io",
+      "position": [
+        12.25,
+        0.0,
+        -2.54
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "D27",
+      "kind": "digital_io",
+      "position": [
+        8.08,
+        0.0,
+        -2.54
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "D28",
+      "kind": "digital_io",
+      "position": [
+        12.25,
+        0.0,
+        0.0
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "D29",
+      "kind": "digital_io",
+      "position": [
+        8.08,
+        0.0,
+        0.0
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "D30",
+      "kind": "digital_io",
+      "position": [
+        12.25,
+        0.0,
+        2.54
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "D31",
+      "kind": "digital_io",
+      "position": [
+        8.08,
+        0.0,
+        2.54
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "D32",
+      "kind": "digital_io",
+      "position": [
+        12.25,
+        0.0,
+        5.08
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "D33",
+      "kind": "digital_io",
+      "position": [
+        8.08,
+        0.0,
+        5.08
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "D34",
+      "kind": "digital_io",
+      "position": [
+        -8.61,
+        0.0,
+        -3.5
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "D35",
+      "kind": "digital_io",
+      "position": [
+        -8.61,
+        0.0,
+        -2.5
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "SD_GND",
+      "kind": "ground",
+      "position": [
+        -8.61,
+        0.0,
+        -1.5
+      ]
+    },
+    {
+      "name": "D36",
+      "kind": "digital_io",
+      "position": [
+        -8.61,
+        0.0,
+        -0.5
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "SD_3V3",
+      "kind": "power_out",
+      "position": [
+        -8.61,
+        0.0,
+        0.5
+      ],
+      "voltage": 3.3
+    },
+    {
+      "name": "D37",
+      "kind": "digital_io",
+      "position": [
+        -8.61,
+        0.0,
+        1.5
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "D38",
+      "kind": "digital_io",
+      "position": [
+        -8.61,
+        0.0,
+        2.5
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "D39",
+      "kind": "digital_io",
+      "position": [
+        -8.61,
+        0.0,
+        3.5
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "USB_DM",
+      "kind": "digital_io",
+      "position": [
+        -15.87,
+        0.0,
+        -1.27
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "USB_DP",
+      "kind": "digital_io",
+      "position": [
+        -15.87,
+        0.0,
+        1.27
+      ],
+      "max_voltage": 3.6
+    },
+    {
+      "name": "VUSB",
+      "kind": "power_out",
+      "position": [
+        -13.97,
+        1.6,
+        -5.08
+      ],
+      "voltage": 5.0,
+      "max_voltage": 5.5
     }
   ],
   "geometry": [
@@ -411,7 +622,7 @@
       "color": "#111213"
     }
   ],
-  "verification": "unverified",
+  "verification": "datasheet_checked",
   "protocols": [
     "i2c",
     "spi",
@@ -420,7 +631,18 @@
   ],
   "supply_current_ma": 100,
   "references": [
-    "https://www.pjrc.com/store/teensy40.html"
+    "https://www.pjrc.com/store/teensy40.html",
+    "https://www.pjrc.com/teensy/dimensions_teensy40.png",
+    "https://www.pjrc.com/store/teensy40_card10a_rev2.png (front pin card)",
+    "https://www.pjrc.com/store/teensy40_card10b_rev2.png (back-side pin card)"
   ],
-  "usb_powered": true
+  "usb_powered": true,
+  "unverified_fields": [
+    "dimensions_mm[1] height 12.6 mm (includes the modelled headers; PJRC drawing gives 1.57 mm board, 3.07 mm USB connector)",
+    "back-pad sizes and the +-1.27 mm USB pad rows (read off drawing pixels, about +-0.15 mm)",
+    "back-pad positions in x use the drawing dimensions 24.59, 4.17, 7.9 and 0.64 mm from the first hole",
+    "VUSB direction and kind (power_out assumed)",
+    "supply_current_ma",
+    "pin functions beyond I2C D18/D19 and UART D0/D1"
+  ]
 }

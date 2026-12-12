@@ -92,7 +92,7 @@ export function Components() {
               <span className="w-72 shrink-0 truncate font-medium">{c.name}</span>
               <span className="w-32 shrink-0 text-muted">{categories[c.category] ?? c.category.replace(/_/g, " ")}</span>
               <span className="flex-1 text-muted tabular-nums">{c.dimensions_mm.join(" × ")} mm</span>
-              <span className={c.verification === "unverified" ? "text-warn" : "text-ok"}>{verifications[c.verification]}</span>
+              <span className={c.verification === "unverified" ? "text-warn" : "text-ok"} title={c.unverified_fields?.length ? `Sin confirmar: ${c.unverified_fields.join("; ")}` : undefined}>{verifications[c.verification]}</span>
             </summary>
             <div className="selectable mt-2 max-w-3xl space-y-1.5 text-muted">
               <p>{c.description}</p>

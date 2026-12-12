@@ -74,6 +74,7 @@ export interface Component {
   supply_current_ma: number | null;
   verification: "unverified" | "datasheet_checked" | "physically_measured";
   references: string[];
+  unverified_fields?: string[];
   geometry: Primitive[];
 }
 
