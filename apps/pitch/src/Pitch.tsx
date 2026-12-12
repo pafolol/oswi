@@ -9,7 +9,7 @@ const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const lilac = "#b9a8ff";
 
 // Clips come from footage/cut.sh. Each one is cut longer than the shot that shows it.
-type ClipName = "budgetq" | "circuit" | "team" | "code" | "case" | "chat" | "fixteam" | "alert" | "fixed" | "shop" | "pieces" | "guide" | "home" | "stool" | "cutlist" | "tools" | "catalog" | "stoolguide" | "rover3d" | "roverteam" | "battery" | "iosscan" | "iosar" | "ioslupa";
+type ClipName = "budgetq" | "circuit" | "team" | "code" | "case" | "chat" | "fixteam" | "alert" | "fixed" | "shop" | "pieces" | "guide" | "home" | "stool" | "cutlist" | "tools" | "catalog" | "stoolguide" | "rover3d" | "roverteam" | "battery" | "publish" | "gallery" | "fork" | "iosscan" | "iosar" | "ioslupa";
 
 function Clip({ name, position = "50% 50%" }: { name: ClipName; position?: string }) {
   return <OffthreadVideo muted src={staticFile(`clips/${name}.mp4`)} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: position, display: "block" }} />;
@@ -298,17 +298,25 @@ const build: Shot[] = [
   { length: 3, clip: "pieces", label: "Piezas para imprimir", role: "plastic", text: "Imprime base, tapa y soporte de pantalla." },
 ];
 
+const community: Shot[] = [
+  { length: 3.6, clip: "publish", label: "Publicar", role: "chief", text: "Publica tu diseño. Tú confirmas qué se sube." },
+  { length: 3, clip: "gallery", label: "Comunidad", role: "quality", text: "Explora la galería: electrónica, muebles, robots." },
+  { length: 3.4, clip: "fork", label: "Fork", role: "mechanical", text: "Haz fork y tus agentes lo modifican." },
+];
+
 // 8. Everything else, as a wall of chips -------------------------------------------------------
 
 const extras: [string, Role][] = [
   ["Cambios con una frase", "chief"],
   ["Reglas eléctricas automáticas", "electronics"],
-  ["Compila el firmware", "firmware"],
+  ["Compila y carga el firmware", "firmware"],
+  ["Simulación de choques y vuelco", "quality"],
   ["Medidas que cambias con un slider", "mechanical"],
   ["Archivos STL, 3MF y DXF", "plastic"],
-  ["Cuadernillo en PDF", "quality"],
-  ["Precios por tienda", "economist"],
-  ["Comparte con un QR", "textile"],
+  ["Cuadernillo en PDF", "woodworking"],
+  ["Patrón de tela 1:1", "textile"],
+  ["IA local o en la nube", "economist"],
+  ["Comparte con un link y QR", "metalworking"],
 ];
 
 function Chip({ text, role, at }: { text: string; role: Role; at: number }) {
@@ -324,12 +332,12 @@ function Chip({ text, role, at }: { text: string; role: Role; at: number }) {
 function Extras() {
   return (
     <AbsoluteFill>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 70 }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 50 }}>
         <Caption size={100}>
           Y además<span style={{ color: lilac }}>…</span>
         </Caption>
       </div>
-      <div style={{ position: "absolute", left: 90, right: 90, top: 270, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "34px 30px" }}>
+      <div style={{ position: "absolute", left: 90, right: 90, top: 230, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "34px 30px" }}>
         {extras.map(([text, role], i) => (
           <Chip key={text} text={text} role={role} at={10 + i * 9} />
         ))}
@@ -471,7 +479,20 @@ const scenes: { length: number; render: () => ReactNode }[] = [
       </Shots>
     ),
   },
-  { length: s(5), render: () => <Extras /> },
+  {
+    length: total(community),
+    render: () => (
+      <Shots shots={community}>
+        <Caption size={92} style={{ textAlign: "left" }}>
+          Y una <span style={{ color: lilac }}>comunidad.</span>
+        </Caption>
+        <Caption at={s(1)} size={46} style={{ textAlign: "left", marginTop: 26, fontWeight: 700 }}>
+          Publica, explora y haz fork.
+        </Caption>
+      </Shots>
+    ),
+  },
+  { length: s(6), render: () => <Extras /> },
   { length: phoneLength, render: () => <Phone /> },
   { length: s(5), render: () => <Outro /> },
 ];

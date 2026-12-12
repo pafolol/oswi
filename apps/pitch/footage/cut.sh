@@ -55,5 +55,10 @@ cut iosscan    12-iphone       5    3.2  1    "$PHONE" "$HOLD"
 cut iosar      12-iphone       14   12   2.6  "$PHONE" "$HOLD"
 cut ioslupa    12-iphone       49.3 7.5  1.7  "$PHONE" "$HOLD"
 
+# Community, recorded against a local copy of apps/share: publish, browse the gallery, open a listing.
+cut publish    13-publicar     33.5 7.5  1    "$(win 2300 450 130)" "$HOLD"
+cut gallery    14-comunidad    1.5  4.5  1    "$(win 1800 0 60)" "$HOLD"
+cut fork       14-comunidad    6.2  6    1    "crop=2700:1800:500:0,scale=1248:832" "$HOLD"
+
 # The finished enclosure, as a still for the opening and the sign-off.
 ffmpeg -v error -y -ss 101.3 -i raw-02-run.mp4 -frames:v 1 -vf "crop=2100:1400:184:264,scale=1260:840" ../public/img/station.jpg
