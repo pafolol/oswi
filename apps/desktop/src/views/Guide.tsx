@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowLeft, ArrowRight, BookOpen, Check, Flag, Printer, TriangleAlert } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowRight, BookOpen, Check, CircleCheck, Flag, Printer, ShoppingBag, TriangleAlert, Wrench } from "lucide-react";
 import { motion } from "motion/react";
 import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import { Prose } from "../components/Activity";
@@ -47,6 +47,7 @@ function Tools() {
         </>
       )}
       <Button className="!px-0 !text-accent" onClick={() => useStore.getState().toggle("workshopOpen")}>
+        <Wrench size={14} aria-hidden="true" />
         {missing.length > 0 ? "Cambiar mis herramientas" : "Cuéntanos qué herramientas tienes"}
       </Button>
     </div>
@@ -90,12 +91,13 @@ function Fabricate({ step, hole, onHole }: { step: FabStep; hole: number; onHole
         <Callout key={i} tone="tip">{tip}</Callout>
       ))}
       <p className="rounded-2xl bg-active p-3">
-        <span className="block text-[12px] text-muted">Terminas cuando</span>
+        <span className="mb-0.5 flex items-center gap-1.5 text-[12px] text-muted"><CircleCheck size={14} aria-hidden="true" />Terminas cuando</span>
         {step.done_when}
       </p>
       {step.phase === "gather" && <Tools />}
       {step.phase === "gather" && (
         <Button variant="secondary" onClick={() => useStore.getState().setView("shop")}>
+          <ShoppingBag size={14} aria-hidden="true" />
           Dónde comprarlas
         </Button>
       )}
@@ -143,7 +145,8 @@ function Instructions({ step, hole, onHole }: { step: Step; hole: number; onHole
             ))}
           </ul>
           <Button variant="secondary" onClick={() => useStore.getState().setView("shop")}>
-            Dónde comprarlas
+            <ShoppingBag size={14} aria-hidden="true" />
+          Dónde comprarlas
           </Button>
         </>
       );
@@ -235,7 +238,7 @@ function Instructions({ step, hole, onHole }: { step: Step; hole: number; onHole
             </li>
           </ol>
           {step.power && <p className="text-muted">Este cable lleva energía, por eso va casi al final. Deja las baterías fuera por ahora.</p>}
-          {unverified && <p className="text-[12.5px] text-muted">No hemos verificado la posición de estos pines con los documentos del fabricante. Confía en la etiqueta impresa en tu pieza.</p>}
+          {unverified && <p className="text-[12px] text-muted">No hemos verificado la posición de estos pines con los documentos del fabricante. Confía en la etiqueta impresa en tu pieza.</p>}
         </>
       );
     }
@@ -395,7 +398,7 @@ export default function Guide() {
           {index + 1}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="flex flex-wrap items-center gap-1.5 text-[12.5px] text-muted">
+          <p className="flex flex-wrap items-center gap-1.5 text-[12px] text-muted">
             <span>
               Paso {index + 1} de {all.length}
             </span>
@@ -427,7 +430,7 @@ export default function Guide() {
       <div className="relative h-[46vh] min-h-[250px] shrink-0 min-w-0 @[860px]:h-auto @[860px]:min-h-0 @[860px]:shrink">
         <Viewport step={built} hole={hole} onHole={pickHole} />
         {pose && <PlayerBar playback={playback} onStep={(d) => go(index + d)} first={index === 0} last={last} />}
-        <p className="pointer-events-none absolute top-2 left-3 rounded-full bg-glass px-2.5 py-1 text-[11.5px] text-muted backdrop-blur-xl @max-[859px]:hidden">← → cambian de paso{animated ? ", Espacio reproduce" : ""}</p>
+        <p className="pointer-events-none absolute top-2 left-3 rounded-full bg-glass px-2.5 py-1 text-[12px] text-muted backdrop-blur-xl @max-[859px]:hidden">← → cambian de paso{animated ? ", Espacio reproduce" : ""}</p>
       </div>
       <Filmstrip all={all} segments={segments} index={index} done={done} onGo={go} />
       <aside className="flex shrink-0 flex-col border-t border-line bg-raised @[860px]:col-start-2 @[860px]:row-span-4 @[860px]:min-h-0 @[860px]:shrink @[860px]:row-start-1 @[860px]:border-t-0 @[860px]:border-l">

@@ -1,7 +1,8 @@
-import { RefreshCw } from "lucide-react";
+import { LayoutGrid, RefreshCw, Wrench } from "lucide-react";
 import { useState } from "react";
 import { DownloadButton } from "../components/DownloadButton";
-import { Button, Empty } from "../components/ui";
+import { EmptyState } from "../components/kit";
+import { Button } from "../components/ui";
 import { useStore } from "../lib/store";
 import type { Plate as PlateData, PlatePlan } from "../lib/types";
 
@@ -66,11 +67,11 @@ export default function Plate() {
   };
   const generateButton = (
     <Button variant="primary" disabled={busy || running} onClick={() => void generate()}>
-      <RefreshCw size={15} className={busy ? "animate-spin" : ""} /> {busy ? "Generando…" : files ? "Generar de nuevo" : "Generar archivos"}
+      <RefreshCw size={14} aria-hidden="true" className={busy ? "animate-spin" : ""} /> {busy ? "Generando…" : files ? "Generar de nuevo" : "Generar archivos"}
     </Button>
   );
 
-  if (!plan) return <Empty title="Aún no hay piezas para imprimir">Aparecen a medida que tu equipo diseña las piezas.</Empty>;
+  if (!plan) return <div className="h-full [&>div]:h-full"><EmptyState icon={LayoutGrid} title="Aún no hay piezas para imprimir">Aparecen a medida que tu equipo diseña las piezas.</EmptyState></div>;
   if (plan.status === "no_bed") {
     return (
       <div className="grid h-full place-items-center p-8 text-center">
@@ -79,7 +80,7 @@ export default function Plate() {
           <p className="mt-1 text-muted">Para acomodar las piezas necesito saber qué tan grande es la cama de tu impresora. Se anota en tu taller.</p>
           <div className="mt-3">
             <Button variant="primary" onClick={() => useStore.getState().toggle("workshopOpen")}>
-              Abrir mi taller
+              <Wrench size={14} aria-hidden="true" /> Abrir mi taller
             </Button>
           </div>
         </div>
@@ -177,14 +178,14 @@ export default function Plate() {
             ))}
           </div>
           {group.density_source && (
-            <p className="selectable mt-2 max-w-3xl text-[12.5px] text-muted">
+            <p className="selectable mt-2 max-w-3xl text-[12px] text-muted">
               La masa sale del volumen real de cada pieza y de la densidad del catálogo{group.density_kg_m3 != null ? ` (${group.density_kg_m3} kg/m³)` : ""}. Fuente: {group.density_source}
             </p>
           )}
         </section>
       ))}
 
-      <p className="mt-7 max-w-3xl text-[12.5px] text-muted">
+      <p className="mt-7 max-w-3xl text-[12px] text-muted">
         Las piezas quedan a {plan.gap_mm} mm unas de otras; es una separación de acomodo, y tu laminador puede pedir más margen para falda o balsa. La masa supone una pieza maciza al 100%: el relleno real la baja, y no incluye soportes ni purga. El frente de la cama queda abajo en el dibujo.
       </p>
     </div>

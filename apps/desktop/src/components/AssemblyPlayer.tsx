@@ -148,7 +148,7 @@ export function PlayerBar({ playback, onStep, first, last }: { playback: Playbac
         className="mx-1 w-40 accent-[var(--accent)]"
       />
       <button
-        className="h-8 min-w-10 rounded-full px-2 text-[12.5px] font-semibold tabular-nums hover:bg-active"
+        className="h-8 min-w-10 rounded-full px-2 text-[12px] font-semibold tabular-nums hover:bg-active"
         onClick={() => playback.setSpeed(speeds[(speeds.indexOf(playback.speed as (typeof speeds)[number]) + 1) % speeds.length])}
         aria-label={`Velocidad ${playback.speed}x`}
         title="Velocidad"

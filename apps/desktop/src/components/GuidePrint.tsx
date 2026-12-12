@@ -58,12 +58,12 @@ export function PrintSheet({ all, onClose }: { all: Step[]; onClose: () => void 
   return createPortal(
     <div className="guide-print fixed inset-0 z-50 overflow-y-auto bg-chrome" role="dialog" aria-label="Vista de impresión de la guía">
       <div className="sticky top-0 z-10 flex items-center gap-3 bg-glass px-5 py-3 backdrop-blur-xl print:hidden">
-        <p className="min-w-0 flex-1 font-semibold">Vista de impresión · {all.length} pasos</p>
+        <p className="min-w-0 flex-1 font-semibold">Vista de impresión, {all.length} pasos</p>
         <Button variant="primary" onClick={() => window.print()}>
-          <Printer size={15} /> Imprimir
+          <Printer size={14} aria-hidden="true" /> Imprimir
         </Button>
         <Button variant="secondary" onClick={onClose}>
-          <X size={15} /> Cerrar
+          <X size={14} aria-hidden="true" /> Cerrar
         </Button>
       </div>
       <div className="mx-auto max-w-[210mm] bg-white p-[10mm] text-[#1d2033] shadow-float print:max-w-none print:p-0 print:shadow-none">

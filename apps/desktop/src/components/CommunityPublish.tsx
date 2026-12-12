@@ -1,4 +1,4 @@
-import { AlertTriangle, Check, Copy, Loader2, Trash2, Upload, X } from "lucide-react";
+import { AlertTriangle, Check, Copy, Globe, Loader2, Trash2, Upload, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { categories, inventory, publicGraph, licences, publish, publishedInfo, unpublish, useCommunity, type PublishedInfo } from "../lib/community";
 import { studio } from "../lib/photo";
@@ -128,11 +128,11 @@ export function CommunityPublish() {
       className="m-auto max-h-[90vh] w-[min(94vw,560px)] overflow-y-auto rounded-3xl bg-raised p-5 text-ink shadow-float backdrop:bg-black/40"
     >
       <div className="flex items-center justify-between gap-3">
-        <h2 id="publish-title" className="font-display text-[17px] font-semibold">
-          Publicar en la comunidad
+        <h2 id="publish-title" className="flex items-center gap-2 font-display text-[17px] font-semibold">
+          <Globe size={18} aria-hidden="true" />Publicar en la comunidad
         </h2>
-        <Button onClick={close} aria-label="Cerrar">
-          <X size={15} />
+        <Button onClick={close} aria-label="Cerrar" title="Cerrar">
+          <X size={16} />
         </Button>
       </div>
 
@@ -147,7 +147,7 @@ export function CommunityPublish() {
               {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? "Copiado" : "Copiar"}
             </Button>
           </div>
-          <p className="mt-3 text-[12.5px] text-muted">
+          <p className="mt-3 text-[12px] text-muted">
             La clave para retirarla se guardó solo en esta app, en la carpeta de datos (la llave de macOS se usará más adelante). Si borras esos datos ya no podrás retirarla desde aquí. Para publicarla de nuevo con cambios, primero retírala.
           </p>
           <Button variant="secondary" className="mt-3 !text-danger" disabled={busy !== null} onClick={() => void remove()}>
@@ -203,32 +203,32 @@ export function CommunityPublish() {
               {thumb.status === "error" && <span className="px-3 text-center text-[12px] text-danger">{thumb.message}</span>}
             </div>
             <div className="space-y-2">
-              <label htmlFor={ids.title} className="block text-[12.5px] font-medium text-muted">
+              <label htmlFor={ids.title} className="block text-[12px] font-medium text-muted">
                 Título
               </label>
               <input id={ids.title} className={field} maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} />
-              <label htmlFor={ids.author} className="block text-[12.5px] font-medium text-muted">
+              <label htmlFor={ids.author} className="block text-[12px] font-medium text-muted">
                 Nombre que se mostrará como autor
               </label>
               <input id={ids.author} className={field} maxLength={40} value={author} onChange={(e) => setAuthor(e.target.value)} placeholder="Tu nombre o apodo" />
             </div>
           </div>
 
-          <label htmlFor={ids.desc} className="mt-3 block text-[12.5px] font-medium text-muted">
+          <label htmlFor={ids.desc} className="mt-3 block text-[12px] font-medium text-muted">
             Descripción corta
           </label>
           <textarea id={ids.desc} rows={3} maxLength={500} value={description} onChange={(e) => setDescription(e.target.value)} className="w-full resize-none rounded-xl bg-active p-3 text-[13.5px]" />
 
-          <p className="mt-3 text-[12.5px] font-medium text-muted">Categorías (hasta 3)</p>
+          <p className="mt-3 text-[12px] font-medium text-muted">Categorías (hasta 3)</p>
           <div className="mt-1 flex flex-wrap gap-1.5">
             {categories.map((c) => (
-              <button key={c.id} type="button" aria-pressed={cats.includes(c.id)} onClick={() => toggle(c.id)} className={`h-7 rounded-full px-3 text-[12.5px] font-medium transition ${cats.includes(c.id) ? "bg-accent text-accent-ink" : "bg-active text-muted hover:text-ink"}`}>
+              <button key={c.id} type="button" aria-pressed={cats.includes(c.id)} onClick={() => toggle(c.id)} className={`h-7 rounded-full px-3 text-[12px] font-medium transition ${cats.includes(c.id) ? "bg-accent text-accent-ink" : "bg-active text-muted hover:text-ink"}`}>
                 {c.label}
               </button>
             ))}
           </div>
 
-          <label htmlFor={ids.licence} className="mt-3 block text-[12.5px] font-medium text-muted">
+          <label htmlFor={ids.licence} className="mt-3 block text-[12px] font-medium text-muted">
             Licencia
           </label>
           <select id={ids.licence} className={field} value={licence} onChange={(e) => setLicence(e.target.value)}>
@@ -238,7 +238,7 @@ export function CommunityPublish() {
               </option>
             ))}
           </select>
-          <p className="mt-1 text-[12.5px] text-muted">{licences.find((l) => l.id === licence)?.note} Cualquiera podrá hacer un fork para modificarlo.</p>
+          <p className="mt-1 text-[12px] text-muted">{licences.find((l) => l.id === licence)?.note} Cualquiera podrá hacer un fork para modificarlo.</p>
 
           <label className="mt-3 flex items-start gap-2 text-[13px]">
             <input type="checkbox" checked={withPrompt} onChange={(e) => setWithPrompt(e.target.checked)} className="mt-0.5" />
@@ -260,7 +260,7 @@ export function CommunityPublish() {
           )}
           <div className="mt-4 flex justify-end gap-2">
             <Button variant="secondary" onClick={close}>
-              Cancelar
+              <X size={14} aria-hidden="true" /> Cancelar
             </Button>
             <Button variant="primary" disabled={!ready} onClick={() => void send()}>
               {busy === "publishing" ? <Loader2 size={14} className="animate-spin motion-reduce:animate-none" /> : <Upload size={14} />} Publicar ahora

@@ -76,15 +76,15 @@ export function PhotoButton({ outdoors }: { outdoors: boolean }) {
                   {state.step === "done" && (
                     <>
                       <Button variant="secondary" className="gap-1.5" onClick={() => void useStore.getState().run("photo.reveal", { id })}>
-                        <FolderOpen size={15} />
+                        <FolderOpen size={14} aria-hidden="true" />
                         Mostrar archivo
                       </Button>
                       <Button variant="primary" onClick={() => void take()}>
-                        Otra desde este ángulo
+                        <Camera size={14} aria-hidden="true" /> Otra desde este ángulo
                       </Button>
                     </>
                   )}
-                  <Button onClick={() => setState({ step: "closed" })} aria-label="Cerrar foto">
+                  <Button onClick={() => setState({ step: "closed" })} aria-label="Cerrar foto" title="Cerrar">
                     <X size={16} />
                   </Button>
                 </div>

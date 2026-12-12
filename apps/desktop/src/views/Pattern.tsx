@@ -1,7 +1,8 @@
-import { RefreshCw } from "lucide-react";
+import { RefreshCw, Shirt } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { DownloadButton } from "../components/DownloadButton";
-import { Button, Empty } from "../components/ui";
+import { EmptyState } from "../components/kit";
+import { Button } from "../components/ui";
 import { readText } from "../lib/fileData";
 import { useStore } from "../lib/store";
 import type { PatternSheet } from "../lib/types";
@@ -145,11 +146,11 @@ export default function Pattern() {
   };
   const button = (
     <Button variant="primary" disabled={busy || running} onClick={() => void generate()}>
-      <RefreshCw size={15} className={busy ? "animate-spin" : ""} /> {busy ? "Generando…" : files ? "Generar de nuevo" : "Generar archivos"}
+      <RefreshCw size={14} aria-hidden="true" className={busy ? "animate-spin" : ""} /> {busy ? "Generando…" : files ? "Generar de nuevo" : "Generar archivos"}
     </Button>
   );
 
-  if (!made) return <Empty title="Aún no hay piezas de tela">Aparecen a medida que tu equipo diseña las piezas.</Empty>;
+  if (!made) return <div className="h-full [&>div]:h-full"><EmptyState icon={Shirt} title="Aún no hay piezas de tela">Aparecen a medida que tu equipo diseña las piezas.</EmptyState></div>;
   if (!files || !report) {
     return (
       <div className="grid h-full place-items-center p-8 text-center">

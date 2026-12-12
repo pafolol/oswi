@@ -52,7 +52,7 @@ function ProjectMenu() {
     <div className="relative min-w-0" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
       <Button onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="true" title="Cambiar de producto" className="max-w-full !text-ink">
         <span className="truncate font-display text-[15px] font-semibold">{name ?? "OSWI"}</span>
-        <ChevronDown size={14} className="shrink-0 text-muted" />
+        <ChevronDown size={14} className="shrink-0 text-muted" aria-hidden="true" />
       </Button>
       <AnimatePresence>
         {open && (
@@ -65,7 +65,7 @@ function ProjectMenu() {
               className="absolute top-10 left-0 z-40 max-h-96 w-72 origin-top-left overflow-y-auto rounded-2xl bg-raised p-1.5 shadow-float"
             >
               <button type="button" onClick={() => pick(null)} className={`${row} font-medium text-accent`}>
-                <Plus size={15} /> Nuevo producto
+                <Plus size={16} aria-hidden="true" /> Nuevo producto
               </button>
               {projects.map((p) => (
                 <button key={p.id} type="button" onClick={() => pick(p.id)} className={`${row} ${p.id === activeId ? "bg-active" : ""}`}>
@@ -115,7 +115,7 @@ export function TopBar() {
       <div data-tauri-drag-region className="flex items-center justify-end gap-1">
         {running && activeId && (
           <Button variant="secondary" onClick={() => void run("projects.cancel", { id: activeId })}>
-            <Square size={10} fill="currentColor" /> Detener
+            <Square size={12} fill="currentColor" aria-hidden="true" /> Detener
           </Button>
         )}
         {activeId && (
@@ -132,25 +132,25 @@ export function TopBar() {
         )}
         {activeId && (
           <Button onClick={() => setView("components")} aria-label="Catálogo" title="Catálogo de modelos y piezas">
-            <Library size={16} />
+            <Library size={16} aria-hidden="true" />
           </Button>
         )}
         <CommunityButtons />
         <Button onClick={() => toggle("workshopOpen")} aria-label="Mis herramientas" title="Mis herramientas">
-          <Wrench size={16} />
+          <Wrench size={16} aria-hidden="true" />
         </Button>
         <Button onClick={() => toggle("settingsOpen")} aria-label="Ajustes" title="Ajustes: motor de IA local o en la nube">
-          <Settings size={16} />
+          <Settings size={16} aria-hidden="true" />
         </Button>
         <Button onClick={() => toggle("paletteOpen")} aria-label="Buscar" title="Buscar  ⌘K">
-          <Search size={16} />
+          <Search size={16} aria-hidden="true" />
         </Button>
         <Button onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label="Cambiar apariencia" title="Cambiar entre tema claro y oscuro">
-          {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+          {theme === "dark" ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} />}
         </Button>
         {activeId && (
           <Button onClick={() => toggle("activityOpen")} aria-label="Mostrar u ocultar el panel de actividad" title="Actividad  ⌘J">
-            <PanelRight size={16} />
+            <PanelRight size={16} aria-hidden="true" />
           </Button>
         )}
       </div>

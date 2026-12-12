@@ -1,11 +1,12 @@
 import { Controls, Handle, Position, ReactFlow, ReactFlowProvider, useReactFlow, useViewportStore, type Edge, type EdgeProps, type Node, type NodeProps } from "@xyflow/react";
+import { Box, Camera, CircuitBoard, Network, type LucideIcon } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import CircuitStage from "../components/CircuitStage";
 import { Findings } from "../components/Findings";
 import { PartArt } from "../components/PartArt";
 import { Presence } from "../components/Presence";
-import { Empty } from "../components/ui";
+import { EmptyState } from "../components/kit";
 import { flowLabels } from "../lib/flow";
 import { analyze, pinKey, WIRE_TYPES, type NetTag, type WireType } from "../lib/nets";
 import { roles } from "../lib/roles";
@@ -119,7 +120,7 @@ function Block({ data }: NodeProps<Node<BlockData>>) {
       <p className="truncate px-3 text-center font-display font-semibold" style={{ height: 34, lineHeight: "30px" }} title={data.name}>
         {data.name}
       </p>
-      <div className="pb-2.5 text-[11.5px]">
+      <div className="pb-2.5 text-[12px]">
         {Array.from({ length: rows }, (_, i) => (
           <div key={i} className="flex" style={{ height: ROW }}>
             {([0, 1] as const).map((side) => {
@@ -477,7 +478,7 @@ function Board({ look }: { look: "photo" | "schema" }) {
     return () => clearTimeout(timer);
   }, [nodes.length, graph.wires.length, width, flow]);
 
-  if (!nodes.length) return <Empty title="Aún no hay circuito">Las placas, los sensores y los cables aparecen aquí a medida que se conectan.</Empty>;
+  if (!nodes.length) return <div className="h-full [&>div]:h-full"><EmptyState icon={CircuitBoard} title="Aún no hay circuito">Las placas, los sensores y los cables aparecen aquí a medida que se conectan.</EmptyState></div>;
 
   return (
     <>
@@ -512,7 +513,7 @@ function Board({ look }: { look: "photo" | "schema" }) {
             type="button"
             aria-pressed={on[t.id]}
             onClick={() => toggle(t.id)}
-            className="flex h-8 cursor-pointer items-center gap-2 rounded-xl border border-line px-3 text-[12.5px] font-semibold text-ink transition-colors not-aria-pressed:hover:bg-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-raised"
+            className="flex h-8 cursor-pointer items-center gap-2 rounded-xl border border-line px-3 text-[12px] font-semibold text-ink transition-colors not-aria-pressed:hover:bg-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-raised"
           >
             <span className="block h-1.5 w-5 rounded-full ring-1 ring-raised/40" style={{ background: t.swatch }} />
             {t.label}
@@ -541,10 +542,10 @@ function Sweep() {
 }
 
 type Look = "3d" | "photo" | "schema";
-const LOOKS: [Look, string][] = [
-  ["3d", "En 3D"],
-  ["photo", "Foto de arriba"],
-  ["schema", "Esquema"],
+const LOOKS: [Look, string, LucideIcon][] = [
+  ["3d", "En 3D", Box],
+  ["photo", "Foto de arriba", Camera],
+  ["schema", "Esquema", Network],
 ];
 
 export default function Circuit() {
@@ -556,7 +557,7 @@ export default function Circuit() {
   return (
     <div className="board relative h-full overflow-hidden">
       {none ? (
-        <Empty title="Aún no hay circuito">Las placas, los sensores y los cables aparecen aquí a medida que se conectan.</Empty>
+        <div className="h-full [&>div]:h-full"><EmptyState icon={CircuitBoard} title="Aún no hay circuito">Las placas, los sensores y los cables aparecen aquí a medida que se conectan.</EmptyState></div>
       ) : look === "3d" ? (
         <CircuitStage />
       ) : (
@@ -565,15 +566,16 @@ export default function Circuit() {
         </ReactFlowProvider>
       )}
       {!none && (
-        <div role="group" aria-label="Cómo se ve el circuito" className="absolute top-14 left-3 z-10 flex gap-1 rounded-2xl bg-glass p-1.5 shadow-float backdrop-blur-xl">
-          {LOOKS.map(([id, label]) => (
+        <div role="group" aria-label="Cómo se ve el circuito" className="absolute top-14 left-3 z-10 flex gap-1 rounded-2xl max-[1200px]:top-[7.25rem] bg-glass p-1.5 shadow-float backdrop-blur-xl">
+          {LOOKS.map(([id, label, Icon]) => (
             <button
               key={id}
               type="button"
               aria-pressed={look === id}
               onClick={() => setLook(id)}
-              className="h-8 cursor-pointer rounded-xl border border-line px-3 text-[12.5px] font-semibold text-ink transition-colors not-aria-pressed:hover:bg-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-raised"
+              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-line px-3 text-[12px] font-semibold text-ink transition-colors not-aria-pressed:hover:bg-active focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-raised"
             >
+              <Icon size={14} aria-hidden="true" />
               {label}
             </button>
           ))}
