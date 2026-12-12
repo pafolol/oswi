@@ -68,8 +68,8 @@ function Form({ initial }: { initial: Workshop }) {
         {tools.map(([id, label, hint]) => (
           <Toggle key={id} id={id} buy on={draft.tools.includes(id)} label={label} hint={hint} onClick={() => flip(id)} />
         ))}
-        <Toggle on={draft.store_cuts} label="La tienda corta por mí" hint="Muchas ferreterías lo hacen" onClick={() => setDraft({ ...draft, store_cuts: !draft.store_cuts })} />
-        <Toggle on={bed !== null} label="Impresora 3D" hint="Tuya, o una que puedas usar" onClick={() => setDraft({ ...draft, printer_bed_mm: bed ? null : [0, 0, 0] })} />
+        <Toggle id="store_cuts" on={draft.store_cuts} label="La tienda corta por mí" hint="Muchas ferreterías lo hacen" onClick={() => setDraft({ ...draft, store_cuts: !draft.store_cuts })} />
+        <Toggle id="printer" buy on={bed !== null} label="Impresora 3D" hint="Tuya, o una que puedas usar" onClick={() => setDraft({ ...draft, printer_bed_mm: bed ? null : [0, 0, 0] })} />
       </div>
       {bed && (
         <fieldset className="mt-3 flex flex-wrap items-center gap-2">

@@ -1,4 +1,5 @@
-"""Takes the studio photo of each workshop tool (the ids in crates/oswi-fabrication/src/workshop.rs).
+"""Takes the studio photo of each workshop tool (the ids in crates/oswi-fabrication/src/workshop.rs),
+plus the 3D printer and the store-cuts rows of the "Mis herramientas" dialog.
 
 Every tool is a short list of shapes in the data format of tools/blender/model.py (millimetres, Y up,
 built with that file's own builder). Two extras: {"shape": "plate", "points": [[x, y], ...], "thickness": mm}
@@ -8,7 +9,7 @@ camera angle and Cycles settings as tools/catalog/preview.py, at 400x300 like th
 
 /Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python tools/catalog/tools.py -- [id ...]
 
-Writes apps/desktop/src/assets/tools/<id>.webp; with no id it renders all twelve.
+Writes apps/desktop/src/assets/tools/<id>.webp; with no id it renders all of them.
 """
 
 import json
@@ -334,6 +335,60 @@ def sewing():
     ]
 
 
+def printer():
+    """Consumer FDM 3D printer (Ender style): base with the heated bed, two uprights, a gantry with the nozzle head, a vase being printed and a filament spool on top."""
+    frame, alu, orange = "#2b2d31", "#b9bfc6", "#e8751a"
+    hx, hz = 30, -28  # where the nozzle is
+    spool_x, spool_z = -60, -100
+    filament = tube([[spool_x + 30, 346, spool_z + 30], [0, 300, -85], [25, 262, -62], [hx, 224, -47]], 2.2, "#e9eaec", "plastic")
+    return [
+        box((330, 40, 300), (0, 20, 0), frame, "plastic", bevel=4),
+        box((70, 24, 2), (95, 22, 151), "#1b2227", "plastic"),  # screen on the front of the base
+        cyl(22, 6, (40, 22, 153), orange, "plastic", ALONG_Z),  # control knob
+        box((250, 14, 250), (0, 47, 8), alu, "brushed"),  # moving bed carriage
+        box((235, 4, 235), (0, 56, 8), "#2f3237", "brushed"),  # print sheet
+        box((36, 220, 36), (-150, 150, -100), alu, "brushed"),  # uprights
+        box((36, 220, 36), (150, 150, -100), alu, "brushed"),
+        box((336, 36, 36), (0, 242, -100), alu, "brushed"),  # top beam
+        box((300, 22, 26), (0, 190, -69), alu, "brushed"),  # gantry (X axis)
+        box((44, 50, 30), (-150, 190, -69), frame, "plastic"),
+        box((44, 50, 30), (150, 190, -69), frame, "plastic"),
+        box((56, 64, 24), (hx, 190, -47), frame, "plastic", bevel=3),  # head carriage
+        box((52, 36, 44), (hx, 150, hz), orange, "plastic", bevel=3),  # fan shroud
+        box((16, 12, 16), (hx, 124, hz), "#c3c8ce", "metal"),  # heater block
+        cone(10, 12, 1.5, (hx, 112, hz), "#c99a2e", "metal"),  # nozzle
+        cyl(54, 44, (hx, 80, hz), orange, "plastic", cut=[cyl(46, 44, (hx, 84, hz), orange)]),  # the vase being printed
+        # filament spool on the top beam: two flanges, the wound filament, a hole for the holder
+        *[cyl(104, 3, (spool_x, 310, spool_z + dz), "#dfe2e6", "plastic", ALONG_Z, cut=[cyl(28, 12, (spool_x, 310, spool_z + dz), orange, turn=ALONG_Z)]) for dz in (-26.5, 26.5)],
+        cyl(88, 50, (spool_x, 310, spool_z), orange, "plastic", ALONG_Z, cut=[cyl(28, 70, (spool_x, 310, spool_z), orange, turn=ALONG_Z)]),
+        filament,
+    ]
+
+
+def store_cuts():
+    """Three plywood boards with a clean sawn end, a tape measure marking a pencil cut line, and a pencil."""
+    wood, edge, thick, top = "#d9b57e", "#9c7440", 18, 54
+    parts = []
+    for k in range(3):
+        y = thick * k + thick / 2
+        parts.append(box((400, thick, 200), (0, y, 0), wood, "wood", bevel=0.8))
+        for ply in (1, 2, 3):  # the glued layers show as dark lines on the front and on the sawn end
+            parts.append(box((401, 0.9, 0.9), (0, thick * k + ply * thick / 4, 100.3), edge, "wood"))
+            parts.append(box((0.9, 0.9, 201), (200.3, thick * k + ply * thick / 4, 0), edge, "wood"))
+    ticks = [box((0.9, 0.2, 10 if i % 5 == 0 else 6), (-58 + 10 * i, top + 0.9, 40 + (-7 if i % 5 == 0 else -9)), "#2a2d31") for i in range(1, 22)]
+    return [
+        *parts,
+        box((1.4, 0.4, 200), (152, top + 0.2, 0), "#3a3c40", "plastic"),  # pencil cut line
+        box((64, 44, 64), (-90, top + 22, 40), "#f2c200", "paint", bevel=8),  # tape measure case
+        cyl(26, 4, (-90, top + 22, 72.5), "#1b1c1e", "plastic", ALONG_Z),
+        box((210, 0.8, 24), (47, top + 0.4, 40), "#e9e6dd", "metal"),  # blade, hooked on the cut line
+        box((3, 7, 24), (153.5, top + 3.5, 40), "#c3c8ce", "metal"),
+        *ticks,
+        hexagon(8, 120, (10, top + 4, -55), "#f2c200", "paint", ALONG_X),  # pencil
+        cone(8, 16, 1.4, (78, top + 4, -55), "#d9b57e", "wood", ALONG_X),
+    ]
+
+
 # id -> (pieces, yaw about the vertical axis, tilt about Z so both ends touch the floor, roll about the long axis), degrees
 TOOLS = {
     "drill": (drill, 0, 0, 0),
@@ -348,6 +403,8 @@ TOOLS = {
     "spanner": (spanner, 0, 0, 0),
     "fabric_scissors": (fabric_scissors, 0, 0, 0),
     "sewing": (sewing, 0, 0, 0),
+    "printer": (printer, 0, 0, 0),
+    "store_cuts": (store_cuts, 0, 0, 0),
 }
 
 # ---- the studio (same as tools/catalog/preview.py) ---------------------------------------------------------

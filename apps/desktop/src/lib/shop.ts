@@ -36,5 +36,5 @@ export const priceRange = (low: number, high: number) => (dollars(low) === dolla
 /** Opens a store search for a workshop tool (an id from `missingTools`) in the user's browser. */
 export const openToolLink = (tool: string, store: string): Promise<boolean> => useStore.getState().run("shop.open", { tool, store });
 
-/** The 3D printer is the only workshop "tool" that has no store search. */
-export const hasToolLink = (id: string): boolean => id !== "printer";
+/** Tools and the 3D printer have a store search; "store_cuts" is a service, not something to buy. */
+export const hasToolLink = (id: string): boolean => id !== "store_cuts";

@@ -380,6 +380,8 @@ fn the_workshop_flags_what_the_user_cannot_do() {
 fn only_known_tools_have_a_store_search() {
     assert_eq!(tool_search("drill"), Some("cordless drill driver"));
     assert!(TOOLS.iter().all(|(id, _, _)| tool_search(id).is_some()));
+    assert_eq!(tool_search("printer"), Some("3d printer"));
+    assert_eq!(tool_search("store_cuts"), None);
     assert_eq!(tool_search("../etc"), None);
 }
 

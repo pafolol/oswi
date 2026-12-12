@@ -702,7 +702,8 @@ mod tests {
 
     #[test]
     fn every_workshop_tool_links_to_an_amazon_search() {
-        for (id, _, _) in oswi_fabrication::TOOLS {
+        let ids = oswi_fabrication::TOOLS.iter().map(|(id, _, _)| *id).chain(["printer"]);
+        for id in ids {
             let url = oswi_fabrication::tool_search(id).and_then(|query| oswi_mcp::search_url(query, "Amazon"));
             assert!(url.is_some_and(|u| u.starts_with("https://www.amazon.com/s?k=")), "{id}");
         }

@@ -21,8 +21,12 @@ pub const TOOLS: [(&str, &str, &str); 12] = [
     ("sewing", "Máquina de coser o aguja", "sewing machine"),
 ];
 
-/// The English store search for a tool id; `None` for anything not in `TOOLS`.
+/// The English store search for a tool id; `None` for anything not in `TOOLS`, except the printer
+/// (not a `TOOLS` entry, since it is saved as `printer_bed_mm`).
 pub fn tool_search(id: &str) -> Option<&'static str> {
+    if id == "printer" {
+        return Some("3d printer");
+    }
     TOOLS.iter().find(|(tool, _, _)| *tool == id).map(|(_, _, search)| *search)
 }
 
