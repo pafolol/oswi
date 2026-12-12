@@ -23,6 +23,7 @@ pub(crate) fn solid(size: [&str; 3], position: [&str; 3]) -> Solid {
     Solid {
         shape: SolidShape::Box,
         material: "plywood-birch-18".into(),
+        color: None,
         size: size.map(Expr::from),
         position: position.map(Expr::from),
         rotation: [0.0; 3],

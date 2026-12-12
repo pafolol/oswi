@@ -730,6 +730,12 @@ impl ProductGraph {
         let resolved = fabrication::resolve(&solid, parameters).map_err(PatchError::Invalid)?;
         part.position = resolved.position;
         part.rotation = check_vector(solid.rotation)?;
+        if let Some(color) = &solid.color {
+            let hex = color.strip_prefix('#').unwrap_or("");
+            if hex.len() != 6 || !hex.chars().all(|c| c.is_ascii_hexdigit()) {
+                return Err(PatchError::Invalid(format!("el color `{color}` debe tener la forma #rrggbb")));
+            }
+        }
         part.custom = Some(Geometry {
             shape: match solid.shape {
                 SolidShape::Cylinder => Shape::Cylinder,
@@ -737,7 +743,8 @@ impl ProductGraph {
                 _ => Shape::Box,
             },
             size: resolved.size,
-            color: material.color.clone(),
+            // The colour the user chose wins; the material's catalog colour is only the default.
+            color: solid.color.clone().unwrap_or_else(|| material.color.clone()),
         });
         part.catalog_id = None;
         part.solid = Some(solid);
@@ -1016,6 +1023,19 @@ mod tests {
         let catalog = Catalog::builtin().unwrap();
         let bag = made_of(&catalog, &["canvas-cotton", "webbing-25"]);
         assert_eq!(bag.categories(&catalog), vec![Category::Textile]);
+    }
+
+    #[test]
+    fn the_chosen_colour_of_a_piece_wins_over_the_material_colour() {
+        let catalog = Catalog::builtin().unwrap();
+        let mut graph = made_of(&catalog, &["filament-petg"]);
+        assert_eq!(graph.parts[0].custom.as_ref().unwrap().color, catalog.material("filament-petg").unwrap().color);
+        let mut black = solid("filament-petg");
+        black.color = Some("#1d1f22".into());
+        graph.apply(&catalog, Patch::AddSolid { name: "gancho negro".into(), solid: black.clone() }).unwrap();
+        assert_eq!(graph.parts[1].custom.as_ref().unwrap().color, "#1d1f22");
+        black.color = Some("negro".into());
+        assert!(graph.apply(&catalog, Patch::AddSolid { name: "x".into(), solid: black }).is_err());
     }
 
     #[test]

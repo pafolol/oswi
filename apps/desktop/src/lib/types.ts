@@ -86,7 +86,7 @@ export interface Part {
   model?: string;
   position: Vec3;
   rotation: Vec3;
-  solid?: { shape: "box" | "cylinder" | "extrusion" | "shell"; material: string };
+  solid?: { shape: "box" | "cylinder" | "extrusion" | "shell" | "revolve" | "sling" | "sweep" | "loft"; material: string; color?: string };
   resolved?: {
     size: Vec3;
     position: Vec3;
