@@ -82,7 +82,7 @@ function Sheet({ number, url, side }: { number: number; url: string | undefined;
         <img src={url} alt={`Página ${number}`} draggable={false} className="size-full" />
       ) : (
         <div className="grid size-full place-items-center">
-          <LoaderCircle size={22} className="animate-spin text-[#9aa0b4]" />
+          <LoaderCircle size={22} aria-label="Cargando página" className="animate-spin text-[#9aa0b4] motion-reduce:animate-none" />
         </div>
       )}
       <div className="pointer-events-none absolute inset-0" style={{ background: shade }} />
@@ -148,7 +148,7 @@ export default function Booklet() {
     if (problem)
       return (
         <Empty title="No se pudo hacer el cuadernillo">
-          {problem}
+          {problem} Puedes intentarlo otra vez; si sigue fallando, pídele a tu equipo que revise el diseño.
           <Button variant="secondary" className="mx-auto mt-3" onClick={retry}>
             Intentar de nuevo
           </Button>
@@ -169,10 +169,10 @@ export default function Booklet() {
 
   return (
     <div className="board flex h-full flex-col">
-      <div className="flex items-center justify-between gap-3 px-5 pt-4">
-        <p className="text-muted">{running ? "Tu equipo todavía está cambiando el diseño." : "Pasa las páginas con las flechas o con el teclado."}</p>
-        <Button variant="primary" disabled={exporting || running} onClick={() => void exportPdf()}>
-          {exporting ? <LoaderCircle size={15} className="animate-spin" /> : <FileDown size={15} />}
+      <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-4">
+        <p className="text-muted">{running ? "Tu equipo todavía está cambiando el diseño." : "Pasa las páginas con las flechas de la pantalla o del teclado."}</p>
+        <Button variant="primary" disabled={exporting || running} aria-busy={exporting} onClick={() => void exportPdf()}>
+          {exporting ? <LoaderCircle size={15} className="animate-spin motion-reduce:animate-none" /> : <FileDown size={15} />}
           Exportar PDF
         </Button>
       </div>
@@ -225,7 +225,7 @@ export default function Booklet() {
           }}
           className="flex-1 accent-[var(--accent)]"
         />
-        <p className="min-w-36 text-center whitespace-nowrap tabular-nums text-muted">
+        <p className="min-w-28 text-center whitespace-nowrap tabular-nums text-muted">
           {first === end ? `Página ${first}` : `Páginas ${first}–${end}`} de {total}
         </p>
         <Button variant="secondary" className="!h-10 w-10 !px-0" aria-label="Avanzar una página" disabled={spread === last} onClick={() => go(spread + 1)}>

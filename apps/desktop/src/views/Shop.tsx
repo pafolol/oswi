@@ -1,9 +1,10 @@
-import { ArrowUp, ExternalLink, Square } from "lucide-react";
+import { ArrowUp, ExternalLink, ShoppingBag, Square } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Prose } from "../components/Activity";
 import { PartPicture } from "../components/PartPicture";
 import { Pet } from "../components/Pet";
-import { Button, Empty } from "../components/ui";
+import { EmptyState, Card, SectionHeader, Skeleton } from "../components/kit";
+import { Button } from "../components/ui";
 import { priceRange, useShoppingList } from "../lib/shop";
 import { useStore } from "../lib/store";
 import type { ShopLine } from "../lib/types";
@@ -13,25 +14,25 @@ function Item({ line }: { line: ShopLine }) {
   const open = (store: string) =>
     void useStore.getState().run("shop.open", line.catalog_id ? { component: line.catalog_id, store } : { id: projectId, part: line.part_ids[0], store });
   return (
-    <li className="flex flex-col rounded-3xl bg-raised p-3 shadow-float">
+    <Card as="li" className="flex flex-col p-3">
       <div className="relative">
         <PartPicture catalogId={line.catalog_id} className="w-full" />
-        {line.quantity > 1 && <span className="absolute top-2 right-2 rounded-full bg-accent px-2.5 py-0.5 font-semibold text-accent-ink">× {line.quantity}</span>}
+        {line.quantity > 1 && <span className="absolute top-2 right-2 rounded-full bg-accent px-2.5 py-0.5 font-semibold text-accent-ink" aria-label={`${line.quantity} unidades`}>× {line.quantity}</span>}
       </div>
       <h3 className="mt-3 text-[15px] leading-snug font-semibold">{line.name}</h3>
-      {line.optional && <p className="text-[11.5px] font-semibold text-muted">Opcional, no está en el total</p>}
+      {line.optional && <p className="text-[12px] font-semibold text-muted">Opcional, no está en el total</p>}
       {line.price_low !== null && line.price_high !== null ? (
         <p className="mt-1">
           <span className="font-display text-[19px] font-semibold">{priceRange(line.price_low, line.price_high)}</span>
-          <span className="text-muted">{line.quantity > 1 ? " c/u" : ""}</span>
-          {!line.price_seen_in_a_store && <span className="block text-[11.5px] text-muted">Nuestro estimado</span>}
+          <span className="text-muted">{line.quantity > 1 ? " cada una" : ""}</span>
+          {!line.price_seen_in_a_store && <span className="block text-[12px] text-muted">Precio estimado por nosotros</span>}
         </p>
       ) : (
         <p className="mt-1 text-muted">
-          {line.catalog_id || line.search ? "Sin precio todavía" : `Hazla o búscala${line.size_mm ? `, de unos ${line.size_mm.map((v) => Math.round(v)).join(" × ")} mm` : ""}`}
+          {line.catalog_id || line.search ? "Todavía sin precio" : `Hazla o búscala${line.size_mm ? `, de unos ${line.size_mm.map((v) => Math.round(v)).join(" × ")} mm` : ""}`}
         </p>
       )}
-      {line.description && <p className="mt-1 line-clamp-2 text-[12.5px] text-muted">{line.description}</p>}
+      {line.description && <p className="mt-1 line-clamp-2 text-[12px] text-muted">{line.description}</p>}
       {line.stores.length > 0 && (
         <div className="mt-auto flex flex-wrap gap-1.5 pt-3">
           {line.stores.map((s) => (
@@ -43,7 +44,7 @@ function Item({ line }: { line: ShopLine }) {
           ))}
         </div>
       )}
-    </li>
+    </Card>
   );
 }
 
@@ -63,7 +64,7 @@ function Advisor() {
     if (p.type === "ShopMessage") return [{ seq: e.seq, from: "you", text: p.text }];
     if (p.type === "AgentMessage" && p.role === "economist") return [{ seq: e.seq, from: "advisor", text: p.text }];
     if (p.type === "AgentFinished" && p.role === "economist" && !p.ok && p.error !== "cancelled")
-      return [{ seq: e.seq, from: "advisor", text: `No pude responder eso: ${p.error ?? "algo salió mal"}` }];
+      return [{ seq: e.seq, from: "advisor", text: `No pude responder esa pregunta${p.error ? ` (${p.error})` : ""}. Inténtalo de nuevo en un momento.` }];
     return [];
   });
 
@@ -77,7 +78,7 @@ function Advisor() {
   };
 
   return (
-    <aside className="flex w-[360px] shrink-0 flex-col border-l border-line bg-raised">
+    <aside aria-label="Asesor de compras" className="flex w-[360px] max-w-[42%] min-w-[280px] shrink-0 flex-col border-l border-line bg-raised">
       <div className="flex items-center gap-3 px-4 pt-3">
         <Pet role="economist" mood={busy ? "working" : messages.length ? "happy" : "idle"} size={76} />
         <div>
@@ -129,11 +130,11 @@ function Advisor() {
           className="selectable field-sizing-content max-h-32 flex-1 resize-none bg-transparent py-1 outline-none placeholder:text-faint"
         />
         {busy ? (
-          <Button variant="secondary" className="w-8 !px-0" onClick={() => void useStore.getState().run("shop.stop", { id: projectId }).then(() => useStore.getState().refresh())} aria-label="Detener">
+          <Button variant="secondary" className="w-8 !px-0" onClick={() => void useStore.getState().run("shop.stop", { id: projectId }).then(() => useStore.getState().refresh())} aria-label="Detener la respuesta" title="Detener la respuesta">
             <Square size={10} fill="currentColor" />
           </Button>
         ) : (
-          <Button variant="primary" className="w-8 !px-0" disabled={!text.trim()} onClick={() => void ask(text)} aria-label="Enviar">
+          <Button variant="primary" className="w-8 !px-0" disabled={!text.trim()} onClick={() => void ask(text)} aria-label="Enviar pregunta" title="Enviar">
             <ArrowUp size={16} />
           </Button>
         )}
@@ -150,9 +151,9 @@ export default function Shop() {
     <div className="flex h-full">
       <div className="board min-w-0 flex-1 overflow-y-auto p-5">
         {!list ? (
-          <Empty title="Armando tu lista" />
+          <div aria-busy="true" aria-label="Armando tu lista" className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-64 !rounded-3xl" />)}</div>
         ) : list.lines.length === 0 ? (
-          <Empty title="Aún no hay nada que comprar">Las piezas aparecen aquí a medida que tu equipo las agrega.</Empty>
+          <EmptyState icon={ShoppingBag} title="Aún no hay nada que comprar">Las piezas aparecen aquí a medida que tu equipo las agrega.</EmptyState>
         ) : (
           <>
             {list.total_high > 0 && (
@@ -169,7 +170,7 @@ export default function Shop() {
                 )}
                 {list.optional_high > 0 && <p className="mt-0.5">Si además quieres barnizarlo: {priceRange(list.optional_low, list.optional_high)} más.</p>}
                 <p className="max-w-xl text-muted">
-                  Por lo necesario para armarlo, sin envío, impuestos ni herramientas.
+                  Es solo lo necesario para armarlo, sin envío, impuestos ni herramientas.
                   {list.prices_checked_on && ` Los precios se consultaron el ${list.prices_checked_on} y cambian seguido, así que confirma en la tienda.`}
                   {list.parts_without_price > 0 && ` ${list.parts_without_price === 1 ? "1 no tiene precio todavía." : `${list.parts_without_price} no tienen precio todavía.`}`}
                 </p>
@@ -182,7 +183,7 @@ export default function Shop() {
             </ul>
             {make.length > 0 && (
               <>
-                <h2 className="mt-6 mb-3 text-[17px] font-semibold">Piezas para hacer o buscar</h2>
+                <div className="mt-6"><SectionHeader title="Piezas para hacer o buscar" /></div>
                 <ul className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-4">
                   {make.map((line) => (
                     <Item key={line.catalog_id ?? line.part_ids[0]} line={line} />

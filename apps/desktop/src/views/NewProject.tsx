@@ -1,5 +1,6 @@
 import { ArrowRight, ArrowUp, Link2, Loader2 } from "lucide-react";
 import { useId, useState } from "react";
+import { InlineBanner, plainError } from "../components/kit";
 import { Button, RoleMark, Segmented } from "../components/ui";
 import { fetchDesign } from "../lib/share";
 import { rpc } from "../lib/transport";
@@ -20,12 +21,12 @@ async function importProject(design: SharedDesign, { mode, provider, model }: Pr
 
 const models: Record<ProviderKind, { id: string; label: string }[]> = {
   claude_code: [
-    { id: "", label: "Modelo predeterminado" },
+    { id: "", label: "Modelo recomendado" },
     { id: "sonnet", label: "Sonnet" },
     { id: "opus", label: "Opus" },
     { id: "haiku", label: "Haiku" },
   ],
-  codex: [{ id: "", label: "Modelo predeterminado" }],
+  codex: [{ id: "", label: "Modelo recomendado" }],
 };
 
 function OpenExamples(options: ProjectOptions) {
@@ -40,7 +41,7 @@ function OpenExamples(options: ProjectOptions) {
     try {
       await importProject(design, options);
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(plainError(e, "No se pudo abrir el ejemplo"));
     } finally {
       setOpening(null);
     }
@@ -48,20 +49,20 @@ function OpenExamples(options: ProjectOptions) {
 
   return (
     <section aria-labelledby={heading} className="mt-8 text-left">
-      <h2 id={heading} className="mb-3 text-[17px] font-semibold">Ejemplos</h2>
+      <h2 id={heading} className="mb-3 text-[17px] font-semibold">Empieza desde un ejemplo</h2>
       <ul className="grid gap-3 sm:grid-cols-2">
         {examples.map(([path, design]) => (
           <li key={path}>
             <Button
               variant="secondary"
-              className="!h-full min-h-20 w-full !justify-between !gap-3 !rounded-2xl !bg-raised !px-4 !py-3 text-left !whitespace-normal shadow-float"
+              className="!h-full min-h-20 w-full !justify-between !gap-3 !rounded-3xl !bg-raised !px-4 !py-3 text-left !whitespace-normal shadow-float"
               disabled={opening !== null}
               aria-busy={opening === path}
               onClick={() => void open(path, design)}
             >
               <span className="min-w-0">
                 <span className="block font-semibold">{design.name}</span>
-                <span className="mt-0.5 block text-[13px] font-normal text-muted">{design.prompt}</span>
+                <span className="mt-0.5 block text-[12px] font-normal text-muted">{design.prompt}</span>
               </span>
               {opening === path
                 ? <Loader2 size={16} aria-hidden="true" className="shrink-0 text-muted animate-spin motion-reduce:animate-none" />
@@ -70,7 +71,7 @@ function OpenExamples(options: ProjectOptions) {
           </li>
         ))}
       </ul>
-      {error && <p role="alert" className="selectable mt-2 text-[13px] text-danger">{error}</p>}
+      {error && <div className="mt-3"><InlineBanner tone="danger" title="No se pudo abrir">{error}</InlineBanner></div>}
     </section>
   );
 }
@@ -89,7 +90,7 @@ function OpenSharedLink(options: ProjectOptions) {
     setError(null);
   };
 
-  const fail = (e: unknown) => setError(e instanceof Error ? e.message : String(e));
+  const fail = (e: unknown) => setError(plainError(e, "No se pudo abrir ese link. Revisa que esté completo"));
 
   const open = async () => {
     if (!link.trim() || busy) return;
@@ -142,7 +143,7 @@ function OpenSharedLink(options: ProjectOptions) {
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
           placeholder="https://oswi.pafodev.com/p/…"
-          className="selectable h-9 min-w-0 flex-1 rounded-full bg-raised px-4 text-[13px] shadow-float placeholder:text-faint"
+          className="selectable h-9 min-w-0 flex-1 rounded-full bg-raised px-4 text-[13px] shadow-float placeholder:text-faint focus-visible:outline-2 focus-visible:outline-accent"
         />
         {!design && (
           <Button type="submit" variant="secondary" className="!h-9 !bg-raised shadow-float" disabled={!link.trim() || busy !== null}>
@@ -152,17 +153,17 @@ function OpenSharedLink(options: ProjectOptions) {
         )}
       </div>
       {error && (
-        <p id={errorId} role="alert" className="selectable mt-2 text-[13px] text-danger">
-          {error}
-        </p>
+        <div id={errorId} className="mt-2">
+          <InlineBanner tone="danger">{error}</InlineBanner>
+        </div>
       )}
       {design && (
-        <div className="mt-3 flex items-center gap-3 rounded-2xl bg-raised p-3 shadow-float">
+        <div className="mt-3 flex items-center gap-3 rounded-3xl bg-raised p-3 shadow-float">
           <div className="min-w-0 flex-1">
             <p className="truncate font-semibold" title={design.name}>
               {design.name}
             </p>
-            <p className="text-[13px] text-muted">{parts === 1 ? "1 pieza" : `${parts} piezas`}</p>
+            <p className="text-[12px] text-muted">{parts === 1 ? "1 pieza" : `${parts} piezas`}</p>
           </div>
           <Button type="submit" variant="primary" disabled={busy !== null}>
             {busy === "importing" && <Loader2 size={14} className="animate-spin motion-reduce:animate-none" />}
@@ -192,7 +193,7 @@ export function NewProject() {
       await useStore.getState().refreshProjects();
       await useStore.getState().open(project.id);
     } catch (error) {
-      useStore.setState({ error: error instanceof Error ? error.message : String(error) });
+      useStore.setState({ error: plainError(error, "No se pudo crear el producto") });
     } finally {
       setBusy(false);
     }
@@ -208,7 +209,7 @@ export function NewProject() {
             ))}
           </div>
           <h1 className="mt-5 text-[40px] leading-[1.1] font-bold tracking-[-0.02em]">¿Qué quieres hacer?</h1>
-          <p className="mx-auto mt-3 max-w-md text-[15px] text-muted">Un mueble, un gadget, una pieza impresa. Cuéntanos la idea y mira cómo tu equipo la diseña y luego te enseña a armarla.</p>
+          <p className="mx-auto mt-3 max-w-md text-[15px] text-muted">Un mueble, un gadget, una pieza impresa. Cuéntanos la idea: tu equipo la diseña y luego te enseña a armarla.</p>
 
           <div className="mt-8 rounded-3xl bg-raised text-left shadow-float focus-within:ring-2 focus-within:ring-accent">
             <textarea
@@ -227,7 +228,7 @@ export function NewProject() {
             />
             <div className="flex flex-wrap items-center gap-2 px-3 pt-1 pb-3">
               <select
-                aria-label="Proveedor del agente"
+                aria-label="Programa de IA que diseña"
                 value={provider}
                 onChange={(e) => {
                   const next = e.target.value as ProviderKind;
@@ -239,7 +240,7 @@ export function NewProject() {
                 <option value="claude_code">Claude Code</option>
                 <option value="codex">Codex</option>
               </select>
-              <select aria-label="Modelo" value={model} onChange={(e) => setModel(e.target.value)} className="h-8 rounded-full bg-active px-3">
+              <select aria-label="Versión del modelo de IA" value={model} onChange={(e) => setModel(e.target.value)} className="h-8 rounded-full bg-active px-3">
                 {models[provider].map((m) => (
                   <option key={m.id} value={m.id}>
                     {m.label}
@@ -259,8 +260,8 @@ export function NewProject() {
               </Button>
             </div>
           </div>
-          {status && !status.authenticated && <p className="mt-2 text-danger">{status.help}</p>}
-          <p className="mt-3 text-[12.5px] text-muted">
+          {status && !status.authenticated && <div className="mt-3 text-left"><InlineBanner tone="warn" title="Falta iniciar sesión">{status.help}</InlineBanner></div>}
+          <p className="mt-3 text-[12px] text-muted">
             {mode === "autopilot"
               ? "Tu equipo ejecuta todo el plan sin parar, salvo para preguntarte algo que no dijiste, como el material. Solo puede cambiar este proyecto."
               : "Tú apruebas el plan antes de que alguien empiece."}

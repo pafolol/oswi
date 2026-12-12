@@ -1,4 +1,5 @@
 import { Search } from "lucide-react";
+import { EmptyState } from "../components/kit";
 import { useState } from "react";
 import { Segmented } from "../components/ui";
 import { useStore } from "../lib/store";
@@ -27,7 +28,7 @@ function Models({ query }: { query: string }) {
           </li>
         ))}
       </ul>
-      {found.length === 0 && <p className="mt-8 text-center text-muted">No hay un modelo listo con ese nombre. Cuando haga falta, tu equipo lo modela al momento.</p>}
+      {found.length === 0 && <EmptyState title="No hay un modelo con ese nombre">Cuando haga falta, tu equipo lo modela al momento. Prueba con otra palabra.</EmptyState>}
     </div>
   );
 }
@@ -44,12 +45,12 @@ const categories: Record<string, string> = {
   gas_sensor: "sensor de gas",
   gnss_receiver: "receptor GPS",
   light_sensor: "sensor de luz",
-  load_cell_interface: "celda de carga",
+  load_cell_interface: "báscula (celda de carga)",
   mechanical: "mecánica",
-  microcontroller: "microcontrolador",
+  microcontroller: "placa con cerebro (microcontrolador)",
   moisture_sensor: "sensor de humedad",
   motion_sensor: "sensor de movimiento",
-  motor_driver: "driver de motor",
+  motor_driver: "controlador de motor",
   power_source: "fuente de energía",
   prototyping: "prototipado",
   reflectance_sensor: "sensor de reflexión",
@@ -70,9 +71,9 @@ export function Components() {
   const list = Object.values(catalog).filter((c) => `${c.name} ${c.category} ${c.description}`.toLowerCase().includes(query.toLowerCase()));
   return (
     <div className="flex h-full flex-col">
-      <label className="flex items-center gap-2 border-b border-line px-4 py-2.5">
+      <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2.5">
         <Search size={14} className="text-muted" />
-        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar en el catálogo" data-bare className="selectable flex-1 bg-transparent outline-none placeholder:text-faint" />
+        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar en el catálogo" aria-label="Buscar en el catálogo" data-bare className="selectable min-w-40 flex-1 bg-transparent outline-none placeholder:text-faint" />
         <span onClick={(e) => e.preventDefault()}>
           <Segmented<"models" | "parts">
             value={shown}
@@ -83,23 +84,24 @@ export function Components() {
             ]}
           />
         </span>
-      </label>
+      </div>
       {shown === "models" && <Models query={query.toLowerCase()} />}
       <div className={shown === "parts" ? "min-h-0 flex-1 overflow-y-auto" : "hidden"}>
+        {shown === "parts" && list.length === 0 && <EmptyState title="No hay piezas con ese nombre">Prueba con otra palabra.</EmptyState>}
         {list.map((c) => (
-          <details key={c.id} className="border-b border-line px-4 py-2.5">
-            <summary className="flex cursor-pointer list-none items-center gap-3">
-              <span className="w-72 shrink-0 truncate font-medium">{c.name}</span>
+          <details key={c.id} className="border-b border-line px-4 py-2.5 hover:bg-hover">
+            <summary className="flex cursor-pointer list-none items-center gap-3 rounded-lg">
+              <span className="w-56 shrink-0 truncate font-medium lg:w-72" title={c.name}>{c.name}</span>
               <span className="w-32 shrink-0 text-muted">{categories[c.category] ?? c.category.replace(/_/g, " ")}</span>
               <span className="flex-1 text-muted tabular-nums">{c.dimensions_mm.join(" × ")} mm</span>
               <span className={c.verification === "unverified" ? "text-warn" : "text-ok"}>{verifications[c.verification]}</span>
             </summary>
             <div className="selectable mt-2 max-w-3xl space-y-1.5 text-muted">
               <p>{c.description}</p>
-              {c.pins.length > 0 && <p>Pines: {c.pins.map((p) => p.name).join(", ")}</p>}
+              {c.pins.length > 0 && <p>Conexiones (pines): {c.pins.map((p) => p.name).join(", ")}</p>}
               {c.references.map((r) => (
                 <p key={r} className="break-all">
-                  Referencia para verificar: {r}
+                  Dónde comprobar los datos: {r}
                 </p>
               ))}
             </div>

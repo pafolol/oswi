@@ -1,3 +1,5 @@
+import { History } from "lucide-react";
+import { EmptyState } from "../components/kit";
 import { categoryLabel } from "../lib/project";
 import { roles, taskStatusLabel } from "../lib/roles";
 import { useStore } from "../lib/store";
@@ -20,9 +22,9 @@ function summary(p: Payload): string {
     case "UserMessage":
       return `Tú: ${p.text}`;
     case "TaskCreated":
-      return `Tarea ${p.task.key} creada: ${p.task.title}`;
+      return `Paso nuevo (${p.task.key}): ${p.task.title}`;
     case "TaskStatusChanged":
-      return `Tarea ${p.key}: ${taskStatusLabel[p.status].toLowerCase()}`;
+      return `Paso ${p.key}: ${taskStatusLabel[p.status].toLowerCase()}`;
     case "AgentStarted":
       return `${roles[p.role].short} empezó a trabajar`;
     case "AgentFinished":
@@ -62,7 +64,7 @@ function summary(p: Payload): string {
     case "ShopMessage":
       return `Preguntaste sobre compras: ${p.text}`;
     case "FirmwareCompiled":
-      return p.report.ok ? "El programa compiló" : "El programa no compiló";
+      return p.report.ok ? "El programa se preparó bien" : "El programa tiene errores y no se pudo preparar";
     case "RequirementAdded":
       return `Requisito ${p.requirement.id}: ${p.requirement.text}`;
     case "AssumptionAdded":
@@ -95,11 +97,12 @@ export function HistoryView() {
   return (
     <div className="flex h-full flex-col">
       <p className="border-b border-line px-4 py-2.5 text-muted">Revisión {revision} del diseño. Lo más reciente primero.</p>
+      {changes.length === 0 && <EmptyState icon={History} title="Todavía no hay cambios">Cada cosa que haga tu equipo quedará anotada aquí.</EmptyState>}
       <ol className="selectable min-h-0 flex-1 overflow-y-auto">
         {changes.map((e) => (
-          <li key={e.seq} className="flex gap-4 border-b border-line px-4 py-1.5">
-            <time className="w-16 shrink-0 text-faint tabular-nums">{new Date(e.at).toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</time>
-            <span className="w-10 shrink-0 text-faint tabular-nums">r{e.revision}</span>
+          <li key={e.seq} className="flex gap-4 border-b border-line px-4 py-1.5 hover:bg-hover">
+            <time className="w-16 shrink-0 text-muted tabular-nums">{new Date(e.at).toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</time>
+            <span className="w-10 shrink-0 text-muted tabular-nums" title={`Revisión ${e.revision}`}>r{e.revision}</span>
             <span className="min-w-0 break-words">{summary(e.payload)}</span>
           </li>
         ))}
