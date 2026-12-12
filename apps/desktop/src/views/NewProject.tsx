@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUp, Link2, Loader2 } from "lucide-react";
+import { Bot, ClipboardCheck, Cpu, LayoutTemplate, Link2, Loader2, Rocket, Sparkles } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { InlineBanner, plainError } from "../components/kit";
 import { Button, RoleMark, Segmented } from "../components/ui";
@@ -50,24 +50,26 @@ function OpenExamples(options: ProjectOptions) {
 
   return (
     <section aria-labelledby={heading} className="mt-8 text-left">
-      <h2 id={heading} className="mb-3 text-[17px] font-semibold">Empieza desde un ejemplo</h2>
+      <h2 id={heading} className="mb-3 flex items-center gap-2 text-[17px] font-semibold">
+        <LayoutTemplate size={18} className="text-muted" aria-hidden="true" /> Empieza desde un ejemplo
+      </h2>
       <ul className="grid gap-3 sm:grid-cols-2">
         {examples.map(([path, design]) => (
           <li key={path}>
             <Button
               variant="secondary"
-              className="!h-full min-h-20 w-full !justify-between !gap-3 !rounded-3xl !bg-raised !px-4 !py-3 text-left !whitespace-normal shadow-float"
+              className="!h-full min-h-20 w-full !justify-start !gap-3 !rounded-3xl !bg-raised !px-4 !py-3 text-left !whitespace-normal shadow-float"
               disabled={opening !== null}
               aria-busy={opening === path}
               onClick={() => void open(path, design)}
             >
-              <span className="min-w-0">
-                <span className="block font-semibold">{design.name}</span>
-                <span className="mt-0.5 block text-[12px] font-normal text-muted">{design.prompt}</span>
+              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-active text-muted">
+                {opening === path ? <Loader2 size={18} aria-hidden="true" className="animate-spin motion-reduce:animate-none" /> : <Cpu size={18} aria-hidden="true" />}
               </span>
-              {opening === path
-                ? <Loader2 size={16} aria-hidden="true" className="shrink-0 text-muted animate-spin motion-reduce:animate-none" />
-                : <ArrowRight size={16} aria-hidden="true" className="shrink-0 text-muted" />}
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold">{design.name}</span>
+                <span className="mt-0.5 line-clamp-2 block text-[12px] font-normal text-muted">{design.prompt}</span>
+              </span>
             </Button>
           </li>
         ))}
@@ -130,7 +132,7 @@ function OpenSharedLink(options: ProjectOptions) {
       className="mx-auto mt-10 max-w-md border-t border-line pt-6 text-left"
     >
       <label htmlFor={fieldId} className="flex items-center gap-1.5 font-medium">
-        <Link2 size={14} className="text-muted" /> Abrir link compartido
+        <Link2 size={16} className="text-muted" aria-hidden="true" /> Abrir link compartido
       </label>
       <div className="mt-2 flex items-center gap-2">
         <input
@@ -148,7 +150,7 @@ function OpenSharedLink(options: ProjectOptions) {
         />
         {!design && (
           <Button type="submit" variant="secondary" className="!h-9 !bg-raised shadow-float" disabled={!link.trim() || busy !== null}>
-            {busy === "opening" && <Loader2 size={14} className="animate-spin motion-reduce:animate-none" />}
+            {busy === "opening" && <Loader2 size={16} className="animate-spin motion-reduce:animate-none" />}
             Abrir
           </Button>
         )}
@@ -167,7 +169,7 @@ function OpenSharedLink(options: ProjectOptions) {
             <p className="text-[12px] text-muted">{parts === 1 ? "1 pieza" : `${parts} piezas`}</p>
           </div>
           <Button type="submit" variant="primary" disabled={busy !== null}>
-            {busy === "importing" && <Loader2 size={14} className="animate-spin motion-reduce:animate-none" />}
+            {busy === "importing" && <Loader2 size={16} className="animate-spin motion-reduce:animate-none" />}
             Importar
           </Button>
         </div>
@@ -222,7 +224,7 @@ export function NewProject() {
             ))}
           </div>
           <h1 className="mt-5 text-[40px] leading-[1.1] font-bold tracking-[-0.02em]">¿Qué quieres hacer?</h1>
-          <p className="mx-auto mt-3 max-w-md text-[15px] text-muted">Un mueble, un gadget, una pieza impresa. Cuéntanos la idea: tu equipo la diseña y luego te enseña a armarla.</p>
+          <p className="mx-auto mt-3 max-w-md text-[15px] text-muted">Un mueble, un gadget, una pieza impresa. Cuéntanos la idea: tu equipo la diseña y te enseña a armarla.</p>
 
           <div className="mt-8 rounded-3xl bg-raised text-left shadow-float focus-within:ring-2 focus-within:ring-accent">
             <textarea
@@ -240,6 +242,8 @@ export function NewProject() {
               className="selectable block w-full resize-none bg-transparent px-5 pt-4 text-[16px] leading-relaxed outline-none placeholder:text-faint"
             />
             <div className="flex flex-wrap items-center gap-2 px-3 pt-1 pb-3">
+              <label className="relative">
+              <Bot size={16} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" aria-hidden="true" />
               <select
                 aria-label="Programa de IA que diseña"
                 value={provider}
@@ -248,7 +252,7 @@ export function NewProject() {
                   setProvider(next);
                   setModel(next === "claude_code" ? "sonnet" : (ai?.settings.cloudModels[next] ?? ""));
                 }}
-                className="h-8 rounded-full bg-active px-3"
+                className="h-8 rounded-full bg-active pr-3 pl-9"
               >
                 <optgroup label="Local">
                   <option value="claude_code">Claude Code</option>
@@ -264,6 +268,7 @@ export function NewProject() {
                   </optgroup>
                 )}
               </select>
+              </label>
               {cloud ? (
                 <>
                   <input
@@ -294,20 +299,20 @@ export function NewProject() {
                 value={mode}
                 onChange={setMode}
                 options={[
-                  { id: "collaborative", label: "Revisar el plan" },
-                  { id: "autopilot", label: "Piloto automático" },
+                  { id: "collaborative", label: <span className="inline-flex items-center gap-1.5"><ClipboardCheck size={14} aria-hidden="true" />Revisar el plan</span> },
+                  { id: "autopilot", label: <span className="inline-flex items-center gap-1.5"><Rocket size={14} aria-hidden="true" />Piloto automático</span> },
                 ]}
               />
               <Button variant="primary" className="ml-auto" disabled={!ready} onClick={() => void create()}>
-                Empezar a diseñar <ArrowUp size={14} />
+                <Sparkles size={16} aria-hidden="true" /> Empezar a diseñar
               </Button>
             </div>
           </div>
           {status && !status.authenticated && <div className="mt-3 text-left"><InlineBanner tone="warn" title="Falta iniciar sesión">{status.help}</InlineBanner></div>}
           <p className="mt-3 text-[12px] text-muted">
             {mode === "autopilot"
-              ? "Tu equipo ejecuta todo el plan sin parar, salvo para preguntarte algo que no dijiste, como el material. Solo puede cambiar este proyecto."
-              : "Tú apruebas el plan antes de que alguien empiece."}
+              ? "Tu equipo hace todo el plan y solo para si necesita preguntarte algo, como el material. Solo cambia este proyecto."
+              : "Tú apruebas el plan antes de que empiece el trabajo."}
           </p>
 
           <OpenExamples mode={mode} provider={provider} model={model} />

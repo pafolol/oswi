@@ -11,12 +11,15 @@ export function Card({ as: Tag = "div", className = "", ...props }: HTMLAttribut
   return <Tag className={`rounded-3xl bg-raised shadow-float ${className}`} {...props} />;
 }
 
-export function SectionHeader({ title, hint, action, level = 2 }: { title: string; hint?: ReactNode; action?: ReactNode; level?: 1 | 2 }) {
+export function SectionHeader({ title, hint, action, level = 2, icon: Icon }: { title: string; hint?: ReactNode; action?: ReactNode; level?: 1 | 2; icon?: LucideIcon }) {
   const Tag = level === 1 ? "h1" : "h2";
   return (
     <div className="mb-3 flex items-end justify-between gap-3">
       <div className="min-w-0">
-        <Tag className={`${level === 1 ? "text-[28px] leading-tight" : "text-[17px]"} font-semibold`}>{title}</Tag>
+        <Tag className={`${level === 1 ? "text-[28px] leading-tight" : "text-[17px]"} flex items-center gap-2 font-semibold`}>
+          {Icon && <Icon size={level === 1 ? 22 : 18} className="shrink-0 text-muted" aria-hidden="true" />}
+          {title}
+        </Tag>
         {hint && <p className="mt-0.5 max-w-xl text-muted">{hint}</p>}
       </div>
       {action}
@@ -24,10 +27,13 @@ export function SectionHeader({ title, hint, action, level = 2 }: { title: strin
   );
 }
 
-export function StatTile({ label, value, tone = "ink" }: { label: string; value: ReactNode; tone?: "ink" | "ok" | "warn" | "danger" }) {
+export function StatTile({ label, value, tone = "ink", icon: Icon }: { label: string; value: ReactNode; tone?: "ink" | "ok" | "warn" | "danger"; icon?: LucideIcon }) {
   return (
     <Card className="px-4 py-3">
-      <p className="text-[12px] text-muted">{label}</p>
+      <p className="flex items-center gap-1.5 text-[12px] text-muted">
+        {Icon && <Icon size={14} aria-hidden="true" />}
+        {label}
+      </p>
       <p className="font-display text-[22px] leading-tight font-semibold tabular-nums" style={{ color: `var(--${tone})` }}>
         {value}
       </p>
@@ -40,7 +46,7 @@ export function EmptyState({ icon: Icon, title, children, action }: { icon?: Luc
   return (
     <div className="grid place-items-center p-8 text-center">
       <div className="flex max-w-80 flex-col items-center gap-1">
-        {Icon && <Icon size={26} className="mb-1 text-faint" aria-hidden="true" />}
+        {Icon && <Icon size={28} className="mb-1 text-faint" aria-hidden="true" />}
         <p className="font-display text-[17px] font-semibold">{title}</p>
         {children && <p className="text-muted">{children}</p>}
         {action && <div className="mt-2">{action}</div>}

@@ -1,9 +1,10 @@
 import { Background, BackgroundVariant, BaseEdge, getBezierPath, Handle, Position, ReactFlow, type Edge, type EdgeProps, type Node, type NodeProps } from "@xyflow/react";
-import { Check, Users, X } from "lucide-react";
+import { Check, Lightbulb, ListOrdered, Target, Users, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useMemo, useState } from "react";
 import { Pet, type Mood } from "../components/Pet";
 import { useTurns } from "../components/Presence";
+import { taskStatusIcon } from "../components/icons";
 import { EmptyState } from "../components/kit";
 import { Button } from "../components/ui";
 import { flowLabels } from "../lib/flow";
@@ -41,7 +42,7 @@ function Step({ data }: NodeProps<Node<StepData>>) {
       </span>
       {data.status === "completed" && (
         <span className="grid size-5 shrink-0 place-items-center rounded-full bg-ok text-white" aria-label="Lista">
-          <Check size={13} strokeWidth={3} />
+          <Check size={14} strokeWidth={3} aria-hidden="true" />
         </span>
       )}
       <Handle type="source" position={Position.Right} className="!border-0 !bg-transparent" />
@@ -117,10 +118,16 @@ function Details({ id, onClose }: { id: string; onClose: () => void }) {
         <Pet role={role} size={46} />
         <div className="min-w-0 flex-1">
           <h2 className="text-[15px] font-semibold">{roles[role].short}</h2>
-          <p className="text-muted">{task ? taskStatusLabel[task.status] : "Planeó el trabajo"}</p>
+          <p className="flex items-center gap-1.5 text-muted">
+            {(() => {
+              const Icon = taskStatusIcon[task?.status ?? "completed"];
+              return <Icon size={14} aria-hidden="true" />;
+            })()}
+            {task ? taskStatusLabel[task.status] : "Planeó el trabajo"}
+          </p>
         </div>
         <Button onClick={onClose} aria-label="Cerrar detalles" title="Cerrar">
-          <X size={15} />
+          <X size={16} aria-hidden="true" />
         </Button>
       </div>
       <div className="selectable min-h-0 flex-1 space-y-4 overflow-y-auto p-4 pt-2">
@@ -133,7 +140,7 @@ function Details({ id, onClose }: { id: string; onClose: () => void }) {
           <>
             {graph.requirements.length > 0 && (
               <section>
-                <h3 className="font-semibold">Lo que tiene que hacer</h3>
+                <h3 className="flex items-center gap-1.5 font-semibold"><Target size={16} className="text-muted" aria-hidden="true" /> Lo que tiene que hacer</h3>
                 <ul className="mt-1 list-disc space-y-1 pl-5">
                   {graph.requirements.map((r) => (
                     <li key={r.id}>{r.text}</li>
@@ -143,7 +150,7 @@ function Details({ id, onClose }: { id: string; onClose: () => void }) {
             )}
             {graph.assumptions.length > 0 && (
               <section>
-                <h3 className="font-semibold">Suposiciones del equipo</h3>
+                <h3 className="flex items-center gap-1.5 font-semibold"><Lightbulb size={16} className="text-muted" aria-hidden="true" /> Suposiciones del equipo</h3>
                 <ul className="mt-1 list-disc space-y-1 pl-5 text-muted">
                   {graph.assumptions.map((a, i) => (
                     <li key={i}>{a}</li>
@@ -155,7 +162,7 @@ function Details({ id, onClose }: { id: string; onClose: () => void }) {
         )}
         {steps.length > 0 && (
           <section>
-            <h3 className="font-semibold">Pasos que dio</h3>
+            <h3 className="flex items-center gap-1.5 font-semibold"><ListOrdered size={16} className="text-muted" aria-hidden="true" /> Pasos que dio</h3>
             <ol className="mt-1 space-y-1 text-muted">
               {steps.map((s) => (
                 <li key={s.seq}>{s.text}</li>

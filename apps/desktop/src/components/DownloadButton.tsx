@@ -19,7 +19,7 @@ export function DownloadButton({ project, path, children, title }: { project: st
         );
       }}
     >
-      <Download size={14} /> {state === "failed" ? "No se pudo descargar" : children}
+      <Download size={16} aria-hidden="true" /> {state === "failed" ? "No se pudo descargar" : children}
     </Button>
   );
 }

@@ -11,7 +11,7 @@ export function PresentationButton({ disabled }: { disabled?: boolean }) {
   return (
     <>
       <Button variant="secondary" disabled={disabled} onClick={() => setOpen(true)}>
-        <Icon size={15} /> Presentación
+        <Icon size={16} aria-hidden="true" /> Presentación
       </Button>
       {open && (
         <Suspense fallback={null}>
