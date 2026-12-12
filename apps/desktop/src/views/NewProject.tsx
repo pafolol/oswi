@@ -1,7 +1,8 @@
 import { ArrowRight, ArrowUp, Link2, Loader2 } from "lucide-react";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { InlineBanner, plainError } from "../components/kit";
 import { Button, RoleMark, Segmented } from "../components/ui";
+import { useAiStatus, providerLabel } from "../lib/ai";
 import { fetchDesign } from "../lib/share";
 import { rpc } from "../lib/transport";
 import { useStore } from "../lib/store";
@@ -19,7 +20,7 @@ async function importProject(design: SharedDesign, { mode, provider, model }: Pr
   await store.open(project.id);
 }
 
-const models: Record<ProviderKind, { id: string; label: string }[]> = {
+const models: Partial<Record<ProviderKind, { id: string; label: string }[]>> = {
   claude_code: [
     { id: "", label: "Modelo recomendado" },
     { id: "sonnet", label: "Sonnet" },
@@ -182,7 +183,19 @@ export function NewProject() {
   const [provider, setProvider] = useState<ProviderKind>("claude_code");
   const [model, setModel] = useState("sonnet");
   const [busy, setBusy] = useState(false);
-  const status = system?.providers.find((p) => p.harness === provider);
+  const { status: ai } = useAiStatus();
+  const cloud = ai?.cloud.find((c) => c.kind === provider);
+  // The engine chosen in Ajustes is the starting point; the person can still pick another here.
+  useEffect(() => {
+    if (ai) {
+      setProvider(ai.default.provider);
+      setModel(ai.default.model ?? "");
+    }
+  }, [ai]);
+  const local = system?.providers.find((p) => p.harness === provider);
+  const status = cloud
+    ? { authenticated: (cloud.key.configured || cloud.keyOptional) && model.trim().length > 0, help: !cloud.key.configured && !cloud.keyOptional ? `Falta la clave API de ${cloud.name}. Agrégala en Ajustes.` : "Elige un modelo." }
+    : local;
   const ready = prompt.trim().length > 0 && status?.authenticated && !busy;
 
   const create = async () => {
@@ -233,20 +246,50 @@ export function NewProject() {
                 onChange={(e) => {
                   const next = e.target.value as ProviderKind;
                   setProvider(next);
-                  setModel(next === "claude_code" ? "sonnet" : "");
+                  setModel(next === "claude_code" ? "sonnet" : (ai?.settings.cloudModels[next] ?? ""));
                 }}
                 className="h-8 rounded-full bg-active px-3"
               >
-                <option value="claude_code">Claude Code</option>
-                <option value="codex">Codex</option>
+                <optgroup label="Local">
+                  <option value="claude_code">Claude Code</option>
+                  <option value="codex">Codex</option>
+                </optgroup>
+                {ai && (
+                  <optgroup label="Nube">
+                    {ai.cloud.map((c) => (
+                      <option key={c.kind} value={c.kind}>
+                        {providerLabel[c.kind]}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
               </select>
-              <select aria-label="Versión del modelo de IA" value={model} onChange={(e) => setModel(e.target.value)} className="h-8 rounded-full bg-active px-3">
-                {models[provider].map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.label}
-                  </option>
-                ))}
-              </select>
+              {cloud ? (
+                <>
+                  <input
+                    aria-label="Modelo"
+                    list="cloud-models"
+                    value={model}
+                    onChange={(e) => setModel(e.target.value.trim())}
+                    placeholder="Id del modelo"
+                    spellCheck={false}
+                    className="h-8 w-48 rounded-full bg-active px-3"
+                  />
+                  <datalist id="cloud-models">
+                    {cloud.models.map((m) => (
+                      <option key={m} value={m} />
+                    ))}
+                  </datalist>
+                </>
+              ) : (
+                <select aria-label="Modelo" value={model} onChange={(e) => setModel(e.target.value)} className="h-8 rounded-full bg-active px-3">
+                  {(models[provider] ?? []).map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.label}
+                    </option>
+                  ))}
+                </select>
+              )}
               <Segmented<Mode>
                 value={mode}
                 onChange={setMode}

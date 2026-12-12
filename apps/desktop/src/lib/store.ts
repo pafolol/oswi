@@ -33,6 +33,7 @@ interface State {
   activityOpen: boolean;
   paletteOpen: boolean;
   workshopOpen: boolean;
+  settingsOpen: boolean;
   theme: Theme;
   mode: Mode;
   boot: () => Promise<() => void>;
@@ -44,7 +45,7 @@ interface State {
   /** The question or proposal card the user closed to look at the product. */
   hiddenPrompt: number;
   select: (part: string | null) => void;
-  toggle: (key: "activityOpen" | "paletteOpen" | "workshopOpen") => void;
+  toggle: (key: "activityOpen" | "paletteOpen" | "workshopOpen" | "settingsOpen") => void;
   setTheme: (theme: Theme) => void;
   setMode: (mode: Mode) => void;
   dismissError: () => void;
@@ -269,6 +270,7 @@ export const useStore = create<State>((set, get) => {
     activityOpen: true,
     paletteOpen: false,
     workshopOpen: false,
+    settingsOpen: false,
     theme: initialTheme(),
     mode: (localStorage.getItem("oswi.mode") as Mode | null) ?? "simple",
 
