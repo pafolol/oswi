@@ -1,3 +1,4 @@
+pub mod community;
 pub mod event;
 pub mod fabrication;
 pub mod graph;

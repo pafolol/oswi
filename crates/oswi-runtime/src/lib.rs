@@ -1,3 +1,4 @@
+mod community;
 mod engine;
 mod render;
 
@@ -258,6 +259,7 @@ impl App {
             }),
             "catalog.list" => json!(self.engine.catalog.all()),
             "catalog.materials" => json!(self.engine.catalog.materials()),
+            m if m.starts_with("community.") => community::call(&self.data_dir, m, input)?,
             "projects.list" => json!(store.projects().await?),
             "projects.create" => {
                 let new: CreateProject = params(input)?;

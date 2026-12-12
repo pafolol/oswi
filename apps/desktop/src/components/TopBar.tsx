@@ -4,6 +4,7 @@ import { useState } from "react";
 import { workspaceFor } from "../lib/project";
 import { useStore, type Mode, type View } from "../lib/store";
 import type { Material, Snapshot } from "../lib/types";
+import { CommunityButtons, ForkCredit } from "./CommunityBar";
 import { Button, Segmented, StatusDot } from "./ui";
 
 type Tab = { id: View; label: string; icon: typeof Box };
@@ -93,6 +94,7 @@ export function TopBar() {
     <header data-tauri-drag-region className="grid h-14 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-3 pr-3 pl-[84px]">
       <div data-tauri-drag-region className="flex min-w-0 items-center">
         <ProjectMenu />
+        <ForkCredit />
       </div>
       {activeId ? (
         <Segmented<View>
@@ -133,6 +135,7 @@ export function TopBar() {
             <Library size={16} />
           </Button>
         )}
+        <CommunityButtons />
         <Button onClick={() => toggle("workshopOpen")} aria-label="Mis herramientas" title="Mis herramientas">
           <Wrench size={16} />
         </Button>

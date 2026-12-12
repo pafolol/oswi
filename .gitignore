@@ -12,3 +12,6 @@ __pycache__/
 apps/share/config.php
 apps/share/data/*.json
 apps/share/viewer/
+apps/share/data/community/
+apps/share/data/rl/
+apps/share/data/reports/

@@ -53,7 +53,6 @@ macOS pauses rendering while the window is fully hidden, so the conversation and
 - Product Studio, PDF manual, GLB and USDZ export, `.oswi` packages
 - User tool and workshop profile
 - Saving physical build progress, or reporting a problem from a build step
-- Cloud sharing service and web viewer
 - API providers (OpenAI, Anthropic, OpenRouter, compatible endpoints, Ollama) and Keychain storage
 - Per-role provider and model settings (the choice is per project)
 - Professional mode
@@ -119,3 +118,12 @@ Limits, stated in the tab:
 ## Written but not yet tested on hardware
 
 Upload to a board over USB and a serial monitor. Port filtering, the refusal paths and error messages are tested; nothing has been flashed to a real board yet, and the serial monitor has never received data (Arduino's tool rejects a simulated port). Only the user can start an upload, after a confirmation; agents have no tool for it.
+
+## Sharing and community
+
+- Private share by link (`apps/share/api/share.php`): unlisted, random 8-character id, 1 MB cap, 30 uploads per IP per hour. Round trip tested in Rust.
+- Community gallery (`apps/share/api/community.php`, desktop view `Comunidad`): publish with explicit metadata (title, description, 1-3 categories, author name, one of four modification-friendly CC licences, PNG thumbnail up to 300 KB), paged newest-first listing with category filter and text search, owner secret returned once (SHA-256 stored) for unpublishing, reports stored as files, per-IP rate limits, fork counter (one per IP per design per day). Fork = the existing validated import into a new local project, with provenance (original id, title, author, licence) kept in the app data directory and shown as "Fork de ...".
+- Publishing always goes through a confirmation dialog that lists what is uploaded; there is no agent tool for it. The owner secret is stored in the app data directory (file mode 0600); Keychain storage is planned.
+- Tested: Rust unit tests (metadata, thumbnail, id, provenance and secret storage, oversize design); the PHP library (58 checks) and the HTTP endpoint (publish, list, get, thumbnail, fork, report, forged secret, bad id, oversize, unpublish) under PHP 8.3 compiled to WebAssembly.
+- Not tested: the desktop interface in a running app (gallery, publish dialog, thumbnail capture from a second WebGL renderer, the embedded 3D viewer iframe), a real Apache/Hostinger deployment, and the real viewer folder (`apps/share/viewer`, built separately).
+- Not built: accounts, a moderation queue UI (reports are files read by hand), editing a publication (only unpublish and republish), thumbnail from a Blender render or the booklet picture (the thumbnail comes from the 3D view only), storing the secret in the Keychain, a database (the listing scans files; fine for a few thousand designs).

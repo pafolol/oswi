@@ -2,8 +2,9 @@ import type { Graph, Project, SharedDesign } from "./types";
 
 const FORMAT = "oswi.design";
 const VERSION = 1;
-const shareUrl = ((import.meta.env.VITE_SHARE_URL as string | undefined) || "https://oswi.pafodev.com").replace(/\/+$/, "");
-const shareKey = import.meta.env.VITE_SHARE_KEY as string | undefined;
+const MAX_DOWNLOAD = 1_048_576;
+export const shareUrl = ((import.meta.env.VITE_SHARE_URL as string | undefined) || "https://oswi.pafodev.com").replace(/\/+$/, "");
+export const shareKey = import.meta.env.VITE_SHARE_KEY as string | undefined;
 
 /** Uploads a snapshot of the design and returns the public link. Throws a message fit for the UI. */
 export async function shareDesign(project: Pick<Project, "name" | "prompt">, graph: Graph): Promise<string> {
@@ -53,7 +54,16 @@ export async function fetchDesign(input: string): Promise<SharedDesign> {
   });
   if (response.status === 404) throw new Error("No encontramos ese diseño. Puede que el link esté mal escrito.");
   if (!response.ok) throw new Error(`No se pudo descargar el diseño (error ${response.status}).`);
-  const design = (await response.json().catch(() => null)) as Partial<SharedDesign> | null;
+  // Downloaded designs are untrusted: refuse anything past the 1 MB the service itself allows before parsing it.
+  const text = await response.text().catch(() => "");
+  if (text.length > MAX_DOWNLOAD) throw new Error("Ese diseño es demasiado grande para abrirlo.");
+  const design = (() => {
+    try {
+      return JSON.parse(text) as Partial<SharedDesign> | null;
+    } catch {
+      return null;
+    }
+  })();
   if (design?.format !== FORMAT || typeof design.version !== "number") throw new Error("Ese link no es de un diseño OSWI");
   if (design.version > VERSION) throw new Error("Este diseño es de una versión más nueva de OSWI. Actualiza la app para abrirlo.");
   if (typeof design.name !== "string" || !Array.isArray(design.graph?.parts)) throw new Error("El diseño está incompleto o dañado.");
