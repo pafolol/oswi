@@ -1173,9 +1173,9 @@ fn fake_manifest(graph: &ProductGraph, volume_mm3: f64, size: [f64; 3]) -> Manif
     let parts = graph
         .parts
         .iter()
-        .map(|p| PartReport { id: p.id.clone(), valid: true, volume_mm3, size_mm: size, warnings: Vec::new(), path_length_mm: None, print_size_mm: Some(size) })
+        .map(|p| PartReport { id: p.id.clone(), valid: true, volume_mm3, size_mm: size, warnings: Vec::new(), path_length_mm: None, print: None, print_size_mm: Some(size) })
         .collect();
-    Manifest { fingerprint: "f".into(), files: Vec::new(), cad: Some(CadReport { parts, ..Default::default() }), cad_error: None, outdated: false }
+    Manifest { fingerprint: "f".into(), files: Vec::new(), cad: Some(CadReport { parts, ..Default::default() }), cad_error: None, outdated: false, print_settings: None }
 }
 
 #[test]
