@@ -1,2 +1,3 @@
 footage/raw-*
-out/
+out/*
+!out/oswi-pitch.mp4
