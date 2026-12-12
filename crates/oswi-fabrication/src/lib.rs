@@ -3,6 +3,7 @@ mod cad;
 mod checks;
 mod export;
 mod fasteners;
+mod presentation;
 mod sculpt;
 mod simulate;
 pub mod kinematics;
@@ -16,6 +17,7 @@ pub use cad::{PrintReport, SplitPlan, clearance_for, generate_with, job_parts_wi
 pub use checks::check;
 pub use export::csv_field;
 pub use fasteners::Fastener;
+pub use presentation::{Make, ModelFile, Report, SceneCounts, SceneJob, SceneSummary, TURNTABLE_FPS, TURNTABLE_SECONDS, assemble, badges, blender as blender_make, build_scene, safe_name, sheet, sheet_job};
 pub use sculpt::{SCRIPT as MODEL_SCRIPT, find_blender, photograph, sculpt};
 pub use assembly::Insertion;
 pub use plate::{MaterialPlates, PlateOut, PlatePlan, export_plates, plate_plan};

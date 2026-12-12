@@ -1,6 +1,7 @@
 import { Box, FileSpreadsheet, FileText, FolderOpen, Layers, PenTool, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { BookletButton } from "../components/BookletButton";
+import { PresentationButton } from "../components/PresentationButton";
 import { Button, Empty } from "../components/ui";
 import { useStore } from "../lib/store";
 
@@ -53,6 +54,7 @@ export default function Files() {
             </Button>
           )}
           <BookletButton disabled={running} />
+          <PresentationButton disabled={running} />
           <Button variant="primary" disabled={busy || running} onClick={() => void generate()}>
             <RefreshCw size={15} className={busy ? "animate-spin" : ""} /> {busy ? "Generando…" : files ? "Generar de nuevo" : "Generar archivos"}
           </Button>
