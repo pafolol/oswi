@@ -1,7 +1,7 @@
 import { openQuestions } from "./Questions";
-import { AlertTriangle, ArrowUp, Check, ChevronDown, CircleSlash, BookOpen, LoaderCircle } from "lucide-react";
+import { AlertTriangle, ArrowUp, Check, CircleSlash, BookOpen, LoaderCircle } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { takeDraft, usePendingDraft } from "../lib/draft";
@@ -25,6 +25,29 @@ export const Prose = memo(function Prose({ text }: { text: string }) {
   );
 });
 
+/** An agent message folded to about four lines, with a "Ver más" when there is more. */
+export function Report({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  const [long, setLong] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (el) setLong(el.scrollHeight > el.clientHeight + 2 || open);
+  }, [text, open]);
+  return (
+    <div>
+      <div ref={box} className={open ? "" : `max-h-[6.4em] overflow-hidden ${long ? "[mask-image:linear-gradient(#000_65%,transparent)]" : ""}`}>
+        <Prose text={text} />
+      </div>
+      {long && (
+        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="mt-1 font-medium text-accent">
+          {open ? "Ver menos" : "Ver más"}
+        </button>
+      )}
+    </div>
+  );
+}
+
 function made(turn: Turn): string {
   const done = [
     turn.parts.length && `agregó ${plural(turn.parts.length, "pieza", "piezas")}`,
@@ -39,10 +62,8 @@ function made(turn: Turn): string {
   return text[0].toUpperCase() + text.slice(1);
 }
 
-function TurnCard({ turn, title, defaultOpen }: { turn: Turn; title: string | null; defaultOpen: boolean }) {
-  const [open, setOpen] = useState<boolean | null>(null);
+function TurnCard({ turn, title }: { turn: Turn; title: string | null }) {
   const streaming = useStore((s) => s.streaming[turn.session]?.text);
-  const expanded = open ?? defaultOpen;
   const color = roles[turn.role].color;
   const summary = made(turn);
   return (
@@ -102,23 +123,7 @@ function TurnCard({ turn, title, defaultOpen }: { turn: Turn; title: string | nu
       {turn.done && (summary || turn.report) && (
         <div className="mt-2">
           {summary && <p className="text-muted">{summary}.</p>}
-          {turn.report && (
-            <>
-              <button type="button" onClick={() => setOpen(!expanded)} aria-expanded={expanded} className="mt-1 flex items-center gap-1 font-medium text-accent">
-                {expanded ? "Ocultar notas" : "Ver notas"}
-                <ChevronDown size={14} className={`transition-transform ${expanded ? "rotate-180" : ""}`} />
-              </button>
-              <AnimatePresence initial={false}>
-                {expanded && (
-                  <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-                    <div className="pt-2">
-                      <Prose text={turn.report} />
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </>
-          )}
+          {turn.report && <Report text={turn.report} />}
         </div>
       )}
     </div>
@@ -274,7 +279,6 @@ export function Activity() {
   const turns = useTurns();
   const items = useMemo(() => build(events, turns), [events, turns]);
   const proposed = tasks.filter((t) => t.status === "proposed");
-  const lastChief = turns.filter((t) => t.role === "chief").at(-1)?.session;
   const scroller = useRef<HTMLDivElement>(null);
   const pinned = useRef(true);
 
@@ -303,13 +307,12 @@ export function Activity() {
               key={item.turn.session}
               turn={item.turn}
               title={tasks.find((t) => t.key === item.turn.task)?.title ?? (item.turn.role === "chief" ? "Planeando" : null)}
-              defaultOpen={item.turn.session === lastChief && status !== "executing" && tasks.every((t) => t.status === "proposed" || t.status === "cancelled")}
             />
           ) : item.kind === "goal" ? (
             <div key={item.seq} className={`selectable rounded-2xl bg-raised p-3 shadow-float ring-2 ${item.met ? "ring-ok" : "ring-warn"}`}>
               <p className="flex items-center gap-2 font-semibold">
                 {item.met ? <Check size={15} className="text-ok" /> : <AlertTriangle size={15} className="text-warn" />}
-                {item.met ? "Esto ya cumple tu idea" : "Todavía falta"}
+                {item.met ? "Ya es lo que pediste" : "Aún falta algo"}
               </p>
               <p className="mt-1 text-muted">{item.summary}</p>
               {item.missing.length > 0 && (
@@ -325,7 +328,7 @@ export function Activity() {
           ) : item.kind === "checks" ? (
             <button key={item.seq} type="button" onClick={() => useStore.getState().setView("circuit")} className="flex w-full items-center justify-center gap-2 py-1 text-muted hover:text-ink">
               {item.errors ? <AlertTriangle size={15} className="text-danger" /> : <Check size={15} className="text-ok" />}
-              {item.errors ? `Las revisiones encontraron ${plural(item.errors, "problema", "problemas")}` : "Las revisiones automáticas pasaron. No prueban la resistencia ni el hardware real"}
+              {item.errors ? `Encontré ${plural(item.errors, "problema", "problemas")} por resolver` : "Revisé que todo encaje. La resistencia no se puede comprobar aquí"}
             </button>
           ) : (
             <div key={item.seq} className="rounded-2xl bg-raised p-3 shadow-float ring-2 ring-warn">
