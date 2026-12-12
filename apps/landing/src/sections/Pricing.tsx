@@ -1,12 +1,13 @@
 import { Check, Minus } from "lucide-react";
 import { BlurFade } from "@/components/ui/blur-fade";
-import { AVAILABILITY_LABEL, COMMUNITY, PLANS, ROWS, type Cell, type Plan } from "@/data/plans";
+import { AVAILABILITY_LABEL, COMMUNITY, DEMO_NOTE, PLANS, ROWS, type Cell, type Plan } from "@/data/plans";
 import { cn } from "@/lib/utils";
 
 const TONE: Record<Plan["tone"], string> = {
   chief: "bg-chief shadow-[0_6px_0_var(--color-chief-d)]",
   mechanical: "bg-mechanical shadow-[0_6px_0_var(--color-mechanical-d)]",
   firmware: "bg-firmware shadow-[0_6px_0_var(--color-firmware-d)]",
+  quality: "bg-quality shadow-[0_6px_0_var(--color-quality-d)]",
 };
 
 function PriceLine({ plan }: { plan: Plan }) {
@@ -22,8 +23,9 @@ function PriceLine({ plan }: { plan: Plan }) {
 }
 
 function CellMark({ v, plan }: { v: Cell; plan: string }) {
+  if (typeof v === "string" && v !== "proximamente") return <span className="font-display font-extrabold">{v}</span>;
   if (v === "proximamente")
-    return <span className="rounded-full bg-yel/60 px-2.5 py-0.5 text-[13px] font-bold">Próximamente</span>;
+    return <span className="rounded-full bg-yel/60 px-2 py-0.5 text-[12px] font-bold">Pronto</span>;
   return v ? (
     <>
       <Check aria-hidden="true" className="mx-auto size-5 text-pur" strokeWidth={3} />
@@ -45,12 +47,12 @@ export function Pricing() {
           <p className="mb-2.5 font-display text-[15px] font-extrabold text-pur">Precios</p>
           <h2 className="text-[clamp(32px,4vw,48px)]">Tú eliges quién pone la inteligencia.</h2>
           <p className="mt-3 max-w-[40em] text-soft">
-            Los planes cambian según cómo trabajan tus agentes. Todavía no fijamos precios: donde ves &ldquo;por definir&rdquo; no hay un
-            número oculto.
+            Empieza gratis con tus propias herramientas, o deja que OSWI Cloud ponga los modelos y hasta el servidor donde trabajan tus
+            agentes. {DEMO_NOTE}
           </p>
         </BlurFade>
 
-        <ul className="mt-9 grid list-none grid-cols-1 gap-6 p-0 min-[900px]:grid-cols-3">
+        <ul className="mt-9 grid list-none grid-cols-1 gap-6 p-0 min-[700px]:grid-cols-2 min-[1180px]:grid-cols-4">
           {PLANS.map((plan, i) => (
             <li key={plan.id}>
               <BlurFade inView delay={i * 0.08} direction="up" offset={14} className="h-full">
@@ -62,6 +64,7 @@ export function Pricing() {
                     <h3 id={`plan-${plan.id}`} className="text-[26px]">
                       {plan.name}
                     </h3>
+                    {plan.highlight && <span className="rounded-full bg-ink px-3 py-1 text-[13px] font-bold text-white">{plan.highlight}</span>}
                     <span
                       className={cn(
                         "rounded-full px-3 py-1 text-[13px] font-bold",
@@ -78,10 +81,10 @@ export function Pricing() {
                       <dt className="font-bold">Tú pagas</dt>
                       <dd className="m-0 text-ink/80">{plan.youPay}</dd>
                     </div>
-                    {plan.id === "cloud" && (
+                    {plan.credits && (
                       <div>
-                        <dt className="font-bold">Créditos y límites</dt>
-                        <dd className="m-0 text-ink/80">{plan.credits ?? "Por definir"}</dd>
+                        <dt className="font-bold">Créditos</dt>
+                        <dd className="m-0 text-ink/80">{plan.credits}</dd>
                       </div>
                     )}
                   </dl>
@@ -106,7 +109,7 @@ export function Pricing() {
             aria-label="Comparación de planes"
             className="overflow-x-auto rounded-2xl border border-line outline-none focus-visible:ring-[3px] focus-visible:ring-pur"
           >
-            <table className="w-full min-w-[640px] border-collapse text-left text-[15px]">
+            <table className="w-full min-w-[760px] border-collapse text-left text-[15px]">
               <caption className="sr-only">Qué incluye cada plan</caption>
               <thead>
                 <tr className="bg-lav">
@@ -114,7 +117,7 @@ export function Pricing() {
                     Función
                   </th>
                   {PLANS.map((p) => (
-                    <th key={p.id} scope="col" className="w-[130px] p-3.5 text-center font-display font-extrabold">
+                    <th key={p.id} scope="col" className="w-[120px] p-3.5 text-center font-display font-extrabold">
                       {p.name}
                     </th>
                   ))}
