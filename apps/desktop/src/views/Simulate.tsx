@@ -1,7 +1,7 @@
 import { Gauge, RefreshCw, Rotate3d, Scale, ShieldAlert, Target, Zap } from "lucide-react";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Button, Empty } from "../components/ui";
-import { number, useMotion } from "../lib/motion";
+import { number, sp, useMotion } from "../lib/motion";
 import { useStore } from "../lib/store";
 import { rpc } from "../lib/transport";
 import Movement, { Tag } from "./Movement";
@@ -51,7 +51,7 @@ export default function Simulate() {
   const [result, setResult] = useState<Simulation | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const { report, collisions, busy } = useMotion();
+  const { report, collisions, busy, collisionNote } = useMotion();
   const power = usePower(result?.consumers ?? []);
 
   useEffect(() => {
@@ -81,7 +81,8 @@ export default function Simulate() {
   const links = graph.links ?? [];
   const moves = links.length > 0;
   const weighs = result.weight.counted > 0;
-  if (!weighs && !moves && result.consumers.length === 0)
+  const unknownWeight = result.weight.unknown.length;
+  if (!weighs && !moves && result.consumers.length === 0 && unknownWeight === 0)
     return (
       <Empty title="Todavía no hay nada que simular">
         La simulación aparece cuando el diseño tenga piezas con material conocido, algo que gaste energía o un movimiento definido. Pídele al equipo que las agregue.
@@ -89,17 +90,16 @@ export default function Simulate() {
     );
 
   const stability = result.stability;
-  const unknownWeight = result.weight.unknown.length;
   const first = report?.find((l) => !l.driven && l.kind !== "fixed");
   const locks = (report ?? []).some((l) => l.locks_at !== null);
   const hits = collisions?.hits.length ?? 0;
   const tiles: ReactNode[] = [
-    <Tile key="w" icon={<Scale size={15} />} label="Peso" state={!weighs ? "off" : unknownWeight > 0 ? "warn" : "ok"} value={weighs ? number(result.weight.total_kg, 2) : "—"} unit={weighs ? (unknownWeight > 0 ? "kg o más" : "kg") : undefined} note={!weighs ? "Ninguna pieza tiene material conocido." : unknownWeight > 0 ? `Faltan ${unknownWeight} ${unknownWeight === 1 ? "pieza" : "piezas"} sin dato.` : `${result.weight.counted} piezas contadas.`} />,
+    <Tile key="w" icon={<Scale size={15} />} label="Peso" state={!weighs ? "off" : unknownWeight > 0 ? "warn" : "ok"} value={weighs ? number(result.weight.total_kg, 2) : "—"} unit={weighs ? (unknownWeight > 0 ? "kg o más" : "kg") : undefined} note={!weighs ? unknownWeight === 0 ? "No hay piezas fabricadas que pesar." : `Ninguna de las ${unknownWeight} ${unknownWeight === 1 ? "pieza tiene" : "piezas tiene"} un peso publicado para su material.` : unknownWeight > 0 ? `Faltan ${unknownWeight} ${unknownWeight === 1 ? "pieza" : "piezas"} sin dato.` : `${result.weight.counted} piezas contadas.`} />,
     <Tile key="c" icon={<Target size={15} />} label="Centro del peso" state={stability ? "ok" : "off"} value={stability ? number(stability.centre_height_mm / 10) : "—"} unit={stability ? "cm" : undefined} note={stability ? `Altura sobre el piso, de ${number(stability.height_mm / 10)} cm de alto.` : "Hace falta peso y una base de apoyo."} />,
     <Tile key="t" icon={<Rotate3d size={15} />} label="Se vuelca a" state={stability ? "ok" : "off"} value={stability ? number(stability.tilt_degrees, 0) : "—"} unit={stability ? "°" : undefined} note={stability ? `Con unos ${number(stability.push_kg * 9.80665)} N en lo alto.` : "No se pudo calcular el apoyo."} />,
     <Tile key="p" icon={<Zap size={15} />} label="Consumo" state={result.consumers.length === 0 ? "off" : power.missing > 0 ? "warn" : "ok"} value={result.consumers.length === 0 ? "—" : number(power.total, 0)} unit={result.consumers.length === 0 ? undefined : power.missing > 0 ? "mA o más" : "mA"} note={result.consumers.length === 0 ? "Ninguna pieza gasta energía." : power.missing > 0 ? `Falta el dato de ${power.missing}.` : "Valores típicos del catálogo."} />,
     <Tile key="m" icon={<Gauge size={15} />} label="Recorrido" state={!moves ? "off" : !report ? "off" : locks ? "warn" : first ? "ok" : "off"} value={!moves || !first ? "—" : `${number(first.min, 0)} a ${number(first.max, 0)}`} unit={first?.unit} note={!moves ? "Sin movimiento definido." : !report ? "Calculando…" : locks ? "Hay un punto donde se traba." : first ? `${first.name}, ${first.kind_label.toLowerCase()}.` : "Nada se mueve por sí solo."} />,
-    <Tile key="x" icon={<ShieldAlert size={15} />} label="Choques" state={!moves || !collisions ? "off" : hits > 0 ? "warn" : "ok"} value={!moves ? "—" : busy && !collisions ? "…" : !collisions ? "—" : hits === 0 ? "Ninguno" : String(hits)} note={!moves ? "Sin movimiento definido." : busy && !collisions ? "Revisando con las mallas del CAD." : !collisions ? "Todavía sin revisar." : hits > 0 ? `El primero en ${number(collisions.hits[0].value)} ${first?.unit ?? ""}.` : `${collisions.steps} posiciones revisadas.`} />,
+    <Tile key="x" icon={<ShieldAlert size={15} />} label="Choques" state={!moves || !collisions ? "off" : hits > 0 ? "warn" : "ok"} value={!moves ? "—" : busy && !collisions ? "…" : !collisions ? "—" : hits === 0 ? "Ninguno" : String(hits)} note={!moves ? "Sin movimiento definido." : busy && !collisions ? "Revisando con las mallas del CAD." : !collisions ? (collisionNote ?? "Todavía sin revisar.") : hits > 0 ? `El primero en ${number(collisions.hits[0].value)}${sp(first?.unit)}.` : `${collisions.steps} posiciones revisadas.`} />,
   ];
 
   return (
@@ -112,7 +112,7 @@ export default function Simulate() {
         <ul className="grid grid-cols-2 gap-3 @3xl:grid-cols-3 @5xl:grid-cols-6">{tiles}</ul>
         <Movement />
         <div className="grid items-start gap-4 lg:grid-cols-2">
-          {weighs && <WeightCard weight={result.weight} />}
+          {(weighs || unknownWeight > 0) && <WeightCard weight={result.weight} />}
           {stability && <TippingCard stability={stability} />}
           {result.consumers.length > 0 && <PowerCard power={power} />}
         </div>

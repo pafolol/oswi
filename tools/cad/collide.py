@@ -15,6 +15,7 @@ import trimesh
 from scipy.spatial import cKDTree
 
 SAMPLES = 3000
+CLEARANCE_POSES = 24
 
 
 def rotation(axis, degrees):
@@ -123,15 +124,18 @@ def triangles_of(mesh):
     return mesh.vertices[mesh.faces]
 
 
-def distance(ma, mb):
+def distance(ma, mb, best=np.inf):
     """Closest approach between two meshes as (millimetres, error in millimetres).
     A coarse pass on sampled surface points finds which triangles face each other; those are then
     measured exactly (vertex to triangle, edge to edge), so the error is 0 unless a part has more
-    than CAP triangles in the facing region, in which case the coarse sampling error is reported."""
+    than CAP triangles in the facing region, in which case the coarse sampling error is reported.
+    Returns None when the pair cannot come closer than `best`: the exact pass is the slow part and is skipped then."""
     xa = np.vstack([ma.vertices, ma.sample(SAMPLES)])
     xb = np.vstack([mb.vertices, mb.sample(SAMPLES)])
     d = float(cKDTree(xb).query(xa)[0].min())
     error = float(np.sqrt(max(ma.area, mb.area) / SAMPLES))
+    if d - 2 * error >= best:
+        return None
     na, nb = near_part(ma, mb.bounds, d + 2 * error), near_part(mb, ma.bounds, d + 2 * error)
     if na is None or nb is None or len(na.faces) > CAP or len(nb.faces) > CAP:
         return d, error
@@ -179,7 +183,10 @@ def main(path):
                 ignored.append({"a": a, "b": b, "volume_mm3": round(volume, 1)})
     hits = {}
     clearance = None
+    # Overlap is tested at every pose; the slow closest-approach measure only at about CLEARANCE_POSES evenly spread poses (and the last).
+    stride = max(1, (len(job["poses"]) - 1) // CLEARANCE_POSES)
     for index, pose in enumerate(job["poses"]):
+        measure = index % stride == 0 or index == len(job["poses"]) - 1
         meshes = {}
         def get(pid):
             if pid not in meshes:
@@ -201,9 +208,12 @@ def main(path):
                         hits[key]["max_volume_mm3"] = round(max(volume, hits[key].get("max_volume_mm3", 0)), 1)
                     clearance = {"a": a, "b": b, "step": index, "value": pose["value"], "mm": 0.0, "error_mm": 0.0}
                     continue
-            if gap > reach or (a, b) in baseline:
+            if gap > reach or (a, b) in baseline or not measure:
                 continue
-            d, spacing = distance(ma, mb)
+            found = distance(ma, mb, clearance["mm"] if clearance else np.inf)
+            if found is None:
+                continue
+            d, spacing = found
             if clearance is None or d < clearance["mm"]:
                 clearance = {"a": a, "b": b, "step": index, "value": pose["value"], "mm": round(d, 2), "error_mm": round(spacing, 2)}
     ordered = sorted(hits.values(), key=lambda h: h["step"])

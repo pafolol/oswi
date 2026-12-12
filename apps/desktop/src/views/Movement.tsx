@@ -1,5 +1,6 @@
-import { Pause, Play, Repeat, TriangleAlert } from "lucide-react";
+import { Eye, Pause, Play, Repeat, TriangleAlert } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { FilePreview } from "../components/FilePreview";
 import Viewport from "../components/Viewport";
 import { Button, Segmented } from "../components/ui";
 import { number, sp, useMotion, type Collisions, type Hit, type LinkReport, type Pose } from "../lib/motion";
@@ -45,9 +46,9 @@ function Scrubber({ min, max, step, value, label, hits, safe, onChange }: { min:
   );
 }
 
-function Placeholder({ title, children }: { title: string; children: ReactNode }) {
+function Strip({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="absolute inset-x-3 bottom-3 mx-auto max-w-xl rounded-3xl bg-glass p-4 shadow-float backdrop-blur-xl">
+    <div className={`${card} p-4`}>
       <p className="font-display text-[16px] font-semibold">{title}</p>
       <div className="mt-1 space-y-1.5 text-muted">{children}</div>
     </div>
@@ -55,14 +56,22 @@ function Placeholder({ title, children }: { title: string; children: ReactNode }
 }
 
 function Stage({ children }: { children: ReactNode }) {
-  return <div className="studio relative h-[clamp(400px,58vh,580px)] overflow-hidden rounded-3xl shadow-float">{children}</div>;
+  return <div className="studio relative h-[clamp(340px,46vh,540px)] overflow-hidden rounded-3xl shadow-float">{children}</div>;
 }
 
 export default function Movement() {
   const id = useStore((s) => s.activeId);
   const graph = useStore((s) => s.snapshot!.graph);
-  const links = useMemo(() => graph.links ?? [], [graph.links]);
-  const { report, collisions, busy, put } = useMotion();
+  // The graph object is replaced on every update from the team; only a real change of the links may restart the (slow) calculations.
+  const linksKey = JSON.stringify(graph.links ?? []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const links = useMemo(() => graph.links ?? [], [linksKey]);
+  const files = useStore((s) => s.snapshot!.files);
+  const cadReady = !!files?.cad && !files.outdated && !files.cad_error;
+  const [making, setMaking] = useState(false);
+  const running = useStore((s) => s.snapshot!.running);
+  const [looking, setLooking] = useState<string | null>(null);
+  const { report, collisions, busy, collisionNote, put } = useMotion();
   const [values, setValues] = useState<Record<string, number>>({});
   const [pose, setPose] = useState<Pose | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
@@ -91,13 +100,17 @@ export default function Movement() {
   // The backend decides what collides; ask once per movement so the verdict is there without a click.
   const collide = async (stale: () => boolean = () => false) => {
     if (!current) return;
-    put({ busy: true });
+    if (!cadReady) {
+      put({ busy: false, collisions: null, collisionNote: files ? "Los archivos CAD no están al día." : "Todavía no hay archivos CAD." });
+      return;
+    }
+    put({ busy: true, collisionNote: null });
     setPlaying(false);
     try {
       const result = await rpc<Collisions>("kinematics.collide", { id, link: current.id, steps: 72, values: latest.current.values });
       if (!stale()) (put({ collisions: result }), setFailed(null));
     } catch (e) {
-      if (!stale()) setFailed(String(e));
+      if (!stale()) put({ collisions: null, collisionNote: `No se pudo revisar: ${e instanceof Error ? e.message : String(e)}` });
     } finally {
       if (!stale()) put({ busy: false });
     }
@@ -106,7 +119,14 @@ export default function Movement() {
     let stale = false;
     void collide(() => stale);
     return () => void (stale = true);
-  }, [id, links, current?.id]);
+  }, [id, links, current?.id, cadReady, files?.fingerprint]);
+
+  const makeFiles = async () => {
+    setMaking(true);
+    await useStore.getState().run("files.generate", { id });
+    await useStore.getState().refresh();
+    setMaking(false);
+  };
 
   // Every slider change asks the backend for the pose; the latest answer wins.
   useEffect(() => {
@@ -188,19 +208,21 @@ export default function Movement() {
   // Nothing is defined to move yet.
   if (links.length === 0)
     return (
-      <Stage>
-        <Viewport />
-        <Placeholder title="Este producto todavía no tiene movimiento">
+      <div className="space-y-4">
+        <Stage>
+          <Viewport />
+        </Stage>
+        <Strip title="Este producto todavía no tiene movimiento">
           <p>Aquí verás cómo se mueve y si algo choca. Para eso el equipo tiene que definir qué se mueve y cómo: una bisagra, una corredera, un engrane o una biela con manivela.</p>
           <p>Pídeselo en el chat al mecánico o al de mecanismos, por ejemplo: «la tapa gira en una bisagra en el borde de atrás».</p>
-        </Placeholder>
-      </Stage>
+        </Strip>
+      </div>
     );
 
   return (
     <div className="space-y-4">
       <Stage>
-        <Viewport />
+        <Viewport inside />
         {shown.length > 0 && (
           <ul className="pointer-events-none absolute top-3 left-3 flex max-w-[60%] flex-wrap gap-1.5">
             {shown.map((o) => (
@@ -223,14 +245,15 @@ export default function Movement() {
           ))}
         </div>
 
-        {!report && <Placeholder title="Preparando el movimiento…"><div className="h-8 animate-pulse rounded-full bg-active" /></Placeholder>}
+      </Stage>
+        {!report && <Strip title="Preparando el movimiento…"><div className="h-8 animate-pulse rounded-full bg-active" /></Strip>}
         {report && !current && (
-          <Placeholder title="Nada se mueve por sí solo">
+          <Strip title="Nada se mueve por sí solo">
             <p>Los enlaces definidos siguen a otros (engranes, bandas) o están fijos. Define una bisagra o una corredera libre para poder recorrerla.</p>
-          </Placeholder>
+          </Strip>
         )}
         {current && (
-          <div className="absolute inset-x-3 bottom-3 mx-auto max-w-3xl rounded-3xl bg-glass p-3 shadow-float backdrop-blur-xl">
+          <div className={`${card} p-3.5`}>
             {free.length > 1 && (
               <div className="mb-2 flex flex-wrap gap-1" role="radiogroup" aria-label="Qué mover">
                 {free.map((l) => (
@@ -281,7 +304,6 @@ export default function Movement() {
             </p>
           </div>
         )}
-      </Stage>
       {failed && <p className="rounded-2xl bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] px-4 py-2.5 text-danger">{failed}</p>}
 
       <div className="grid items-start gap-4 lg:grid-cols-2">
@@ -328,7 +350,17 @@ export default function Movement() {
               <div className="h-5 w-1/2 animate-pulse rounded-full bg-active" />
             </div>
           ) : !collisions ? (
-            <p className="mt-2 text-muted">Todavía no se ha revisado este movimiento.</p>
+            <div className="mt-2 space-y-2 text-muted">
+              <p>{collisionNote ?? "Todavía no se ha revisado este movimiento."}</p>
+              {!cadReady && (
+                <>
+                  <p>Los choques se miden con las mallas reales de las piezas, que salen de los archivos de fabricación. Con el diseño al día se crean en un minuto o dos.</p>
+                  <Button variant="secondary" disabled={making || running} onClick={() => void makeFiles()}>
+                    {making ? "Creando los archivos…" : "Crear los archivos"}
+                  </Button>
+                </>
+              )}
+            </div>
           ) : hits.length === 0 ? (
             <p className="mt-2">
               Ninguna pieza choca en {collisions.steps} posiciones de {current?.name}
@@ -346,21 +378,33 @@ export default function Movement() {
                       {h.previous_value !== null && ` (libre en ${number(h.previous_value)})`}; se cruzan unos {number(h.volume_mm3, 0)} mm³.
                     </span>
                   </button>
+                  <span className="mt-1 flex flex-wrap gap-1.5 pl-5">
+                    {[[h.a, h.a_name], [h.b, h.b_name]].map(([part, label]) => (
+                      <button key={part} type="button" aria-pressed={looking === part} onClick={() => setLooking(looking === part ? null : part)} className={`flex h-7 max-w-full items-center gap-1.5 truncate rounded-full px-2.5 text-[12.5px] transition-colors ${looking === part ? "bg-accent text-accent-ink" : "bg-active text-muted hover:text-ink"}`}>
+                        <Eye size={13} /> Ver {label}
+                      </button>
+                    ))}
+                  </span>
                 </li>
               ))}
             </ul>
           )}
+          {looking && (
+            <div className="mt-3">
+              <FilePreview source={{ project: id!, part: looking }} title={graph.parts.find((p) => p.id === looking)?.name} className="h-60" />
+            </div>
+          )}
           {collisions?.clearance && hits.length === 0 && (
             <p className="mt-3 rounded-2xl bg-active/60 px-3.5 py-2.5">
               Holgura mínima <strong className="tabular-nums">{number(collisions.clearance.mm, 1)} mm</strong> entre {collisions.clearance.a_name} y {collisions.clearance.b_name}, con {current?.name} en {number(collisions.clearance.value)}{sp(current?.unit)}
-              {collisions.clearance.error_mm > 0 ? ` (aproximada, ±${number(collisions.clearance.error_mm, 1)} mm)` : ""}. Solo se mide entre piezas a menos de 100 mm.
+              {collisions.clearance.error_mm > 0 ? ` (aproximada, ±${number(collisions.clearance.error_mm, 1)} mm)` : ""}. Solo se mide entre piezas a menos de 100 mm y en unas 24 posiciones repartidas.
             </p>
           )}
           {collisions && collisions.ignored.length > 0 && <p className="mt-2 text-[12.5px] text-muted">{collisions.ignored.join(". ")}. Se vigila que ese solape no crezca.</p>}
           {collisions && collisions.unchecked.length > 0 && <p className="mt-2 text-[12.5px] text-muted">No calculado: {collisions.unchecked.join("; ")}.</p>}
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             <p className="max-w-md text-[12.5px] text-muted">Se revisa el recorrido por pasos; un choque más breve que un paso puede escaparse. Un solape menor a 2 mm³ cuenta como contacto.</p>
-            <Button variant="secondary" onClick={() => void collide()} disabled={busy || !current}>
+            <Button variant="secondary" onClick={() => void collide()} disabled={busy || !current || !cadReady}>
               {busy ? "Calculando…" : "Revisar de nuevo"}
             </Button>
           </div>

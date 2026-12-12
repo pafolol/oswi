@@ -36,6 +36,8 @@ export interface LinkReport {
   locks_at: number | null;
 }
 export interface Hit {
+  a: string;
+  b: string;
   a_name: string;
   b_name: string;
   value: number;
@@ -58,6 +60,8 @@ interface Motion {
   collisions: Collisions | null;
   busy: boolean;
   failed: boolean;
+  /** Why the collision check could not run or finish, in words the owner can read. */
+  collisionNote: string | null;
   put: (patch: Partial<Omit<Motion, "put" | "reset">>) => void;
   reset: () => void;
 }
@@ -67,11 +71,16 @@ export const useMotion = create<Motion>((set) => ({
   collisions: null,
   busy: false,
   failed: false,
+  collisionNote: null,
   put: (patch) => set(patch),
-  reset: () => set({ report: null, collisions: null, busy: false, failed: false }),
+  reset: () => set({ report: null, collisions: null, busy: false, failed: false, collisionNote: null }),
 }));
 
-export const number = (v: number, digits = 1) => v.toLocaleString("es-MX", { maximumFractionDigits: digits });
+/** Formats a number for reading; a tiny negative that rounds to zero never prints as "-0". */
+export const number = (v: number, digits = 1) => {
+  const rounded = Number(v.toFixed(digits));
+  return (Object.is(rounded, -0) ? 0 : v).toLocaleString("es-MX", { maximumFractionDigits: digits });
+};
 
 /** Unit written after a number: a space, except for degrees. */
 export const sp = (unit?: string) => (unit === "°" ? "°" : unit ? ` ${unit}` : "");

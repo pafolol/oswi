@@ -24,7 +24,8 @@ export function WeightCard({ weight }: { weight: Simulation["weight"] }) {
   const most = weight.heaviest[0]?.kg ?? 1;
   return (
     <section className={card}>
-      <Title>Qué pesa más</Title>
+      <Title>{weight.heaviest.length > 0 ? "Qué pesa más" : "Peso"}</Title>
+      {weight.heaviest.length === 0 && <p className="mt-2 text-muted">No se pudo sumar el peso: el material de estas piezas no tiene un peso por volumen publicado, y no se inventa uno.</p>}
       <ul className="mt-3 space-y-3">
         {weight.heaviest.map((p, i) => (
           <li key={i}>
@@ -41,7 +42,7 @@ export function WeightCard({ weight }: { weight: Simulation["weight"] }) {
       {weight.unknown.length > 0 && (
         <p className="mt-4 rounded-2xl bg-[color-mix(in_srgb,var(--warn)_10%,transparent)] px-3.5 py-2.5 text-[12.5px] text-warn">
           No se contó lo que no tiene un dato publicado: {weight.unknown.slice(0, 5).join(", ")}
-          {weight.unknown.length > 5 && ` y ${weight.unknown.length - 5} más`}. El total es un mínimo.
+          {weight.unknown.length > 5 && ` y ${weight.unknown.length - 5} más`}.{weight.heaviest.length > 0 && " El total es un mínimo."}
         </p>
       )}
       {weight.sources.length > 0 && (
