@@ -1,9 +1,10 @@
-import { Check, X } from "lucide-react";
+import { Check, Printer, Wrench, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { useStore } from "../lib/store";
 import { rpc } from "../lib/transport";
 import type { Workshop } from "../lib/types";
+import { toolIcon } from "./icons";
 import { Button } from "./ui";
 
 const tools: [string, string, string][] = [
@@ -21,10 +22,12 @@ const tools: [string, string, string][] = [
   ["sewing", "Máquina de coser o aguja", "Cose costuras y dobladillos"],
 ];
 
-function Toggle({ on, label, hint, onClick }: { on: boolean; label: string; hint: string; onClick: () => void }) {
+function Toggle({ on, label, hint, onClick, id }: { on: boolean; label: string; hint: string; onClick: () => void; id: string }) {
+  const Icon = toolIcon[id] ?? Wrench;
   return (
     <button type="button" role="checkbox" aria-checked={on} onClick={onClick} className={`flex items-center gap-3 rounded-2xl p-3 text-left transition ${on ? "bg-accent-soft ring-2 ring-accent" : "bg-active hover:brightness-95"}`}>
-      <span className={`grid size-5 shrink-0 place-items-center rounded-md ${on ? "bg-accent text-accent-ink" : "bg-raised ring-1 ring-line"}`}>{on && <Check size={13} strokeWidth={3} />}</span>
+      <span className={`grid size-5 shrink-0 place-items-center rounded-md ${on ? "bg-accent text-accent-ink" : "bg-raised ring-1 ring-line"}`}>{on && <Check size={14} strokeWidth={3} aria-hidden="true" />}</span>
+      <Icon size={18} className="shrink-0 text-muted" aria-hidden="true" />
       <span>
         <span className="block font-semibold">{label}</span>
         <span className="block text-[12px] text-muted">{hint}</span>
@@ -51,17 +54,17 @@ function Form({ initial }: { initial: Workshop }) {
     <>
       <div className="grid grid-cols-2 gap-2">
         {tools.map(([id, label, hint]) => (
-          <Toggle key={id} on={draft.tools.includes(id)} label={label} hint={hint} onClick={() => flip(id)} />
+          <Toggle key={id} id={id} on={draft.tools.includes(id)} label={label} hint={hint} onClick={() => flip(id)} />
         ))}
-        <Toggle on={draft.store_cuts} label="La tienda corta por mí" hint="Muchas ferreterías lo hacen" onClick={() => setDraft({ ...draft, store_cuts: !draft.store_cuts })} />
-        <Toggle on={bed !== null} label="Impresora 3D" hint="Tuya, o una que puedas usar" onClick={() => setDraft({ ...draft, printer_bed_mm: bed ? null : [0, 0, 0] })} />
+        <Toggle id="store_cuts" on={draft.store_cuts} label="La tienda corta por mí" hint="Muchas ferreterías lo hacen" onClick={() => setDraft({ ...draft, store_cuts: !draft.store_cuts })} />
+        <Toggle id="printer" on={bed !== null} label="Impresora 3D" hint="Tuya o prestada" onClick={() => setDraft({ ...draft, printer_bed_mm: bed ? null : [0, 0, 0] })} />
       </div>
       {bed && (
         <fieldset className="mt-3 flex flex-wrap items-center gap-2">
-          <legend className="mb-1 text-muted">Lo más grande que puede imprimir tu impresora, en mm</legend>
+          <legend className="mb-1 flex items-center gap-1.5 text-muted"><Printer size={14} aria-hidden="true" /> Tamaño máximo que imprime, en mm</legend>
           {["Ancho", "Fondo", "Alto"].map((label, i) => (
             <label key={label} className="flex items-center gap-1.5">
-              <span className="text-[12.5px] text-muted">{label}</span>
+              <span className="text-[12px] text-muted">{label}</span>
               <input
                 type="number"
                 min={20}
@@ -77,10 +80,10 @@ function Form({ initial }: { initial: Workshop }) {
       )}
       {bed && (
         <fieldset className="mt-3 flex flex-wrap items-center gap-2">
-          <legend className="mb-1 text-muted">Tu impresora (vacío = valor por defecto sin verificar: 0.4, 0.2 y 0)</legend>
+          <legend className="mb-1 text-muted">Ajustes de tu impresora. Vacío usa 0.4, 0.2 y 0, sin verificar</legend>
           {([["nozzle_mm", "Boquilla mm"], ["clearance_mm", "Holgura mm"], ["shrink_percent", "Contracción %"]] as const).map(([key, label]) => (
             <label key={key} className="flex items-center gap-1.5">
-              <span className="text-[12.5px] text-muted">{label}</span>
+              <span className="text-[12px] text-muted">{label}</span>
               <input
                 type="number"
                 step={0.05}
@@ -95,7 +98,7 @@ function Form({ initial }: { initial: Workshop }) {
       )}
       <div className="mt-4 flex justify-end">
         <Button variant="primary" disabled={busy || (bed?.some((v) => v < 20 || v >= 2000) ?? false)} onClick={() => void save()}>
-          Guardar mis herramientas
+          <Check size={16} aria-hidden="true" /> Guardar herramientas
         </Button>
       </div>
     </>
@@ -130,11 +133,11 @@ export function WorkshopDialog() {
           >
             <div className="mb-3 flex items-start justify-between gap-3">
               <div>
-                <h2 className="text-[21px] font-semibold">¿Qué herramientas tienes?</h2>
-                <p className="text-muted">Tu equipo diseña con ellas en mente y te dice qué pedir prestado.</p>
+                <h2 className="flex items-center gap-2 text-[21px] font-semibold"><Wrench size={20} className="text-muted" aria-hidden="true" /> ¿Qué herramientas tienes?</h2>
+                <p className="text-muted">Tu equipo diseña con ellas y te dice qué pedir prestado.</p>
               </div>
-              <Button onClick={close} aria-label="Cerrar">
-                <X size={16} />
+              <Button onClick={close} aria-label="Cerrar" title="Cerrar">
+                <X size={16} aria-hidden="true" />
               </Button>
             </div>
             {saved && <Form initial={saved} />}

@@ -13,7 +13,7 @@ export function BookletButton({ disabled }: { disabled?: boolean }) {
   };
   return (
     <Button variant="secondary" disabled={disabled || busy} onClick={() => void open()}>
-      {busy ? <LoaderCircle size={15} className="animate-spin" /> : <BookOpen size={15} />}
+      {busy ? <LoaderCircle size={16} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <BookOpen size={16} aria-hidden="true" />}
       {busy ? "Preparando…" : "Cuadernillo en PDF"}
     </Button>
   );

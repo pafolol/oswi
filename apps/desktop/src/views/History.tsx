@@ -1,4 +1,5 @@
 import { History } from "lucide-react";
+import { eventGlyph } from "../components/icons";
 import { EmptyState } from "../components/kit";
 import { categoryLabel } from "../lib/project";
 import { roles, taskStatusLabel } from "../lib/roles";
@@ -100,16 +101,22 @@ export function HistoryView() {
   const changes = events.filter((e) => !hidden.has(e.payload.type)).reverse();
   return (
     <div className="flex h-full flex-col">
-      <p className="border-b border-line px-4 py-2.5 text-muted">Revisión {revision} del diseño. Lo más reciente primero.</p>
-      {changes.length === 0 && <EmptyState icon={History} title="Todavía no hay cambios">Cada cosa que haga tu equipo quedará anotada aquí.</EmptyState>}
+      <p className="flex items-center gap-2 border-b border-line px-4 py-2.5 text-muted">
+        <History size={16} aria-hidden="true" /> Revisión {revision}, lo más reciente primero
+      </p>
+      {changes.length === 0 && <EmptyState icon={History} title="Todavía no hay cambios">Aquí se anota todo lo que haga tu equipo.</EmptyState>}
       <ol className="selectable min-h-0 flex-1 overflow-y-auto">
-        {changes.map((e) => (
-          <li key={e.seq} className="flex gap-4 border-b border-line px-4 py-1.5 hover:bg-hover">
+        {changes.map((e) => {
+          const Icon = eventGlyph(e.payload.type);
+          return (
+          <li key={e.seq} className="flex items-start gap-3 border-b border-line px-4 py-1.5 hover:bg-hover">
             <time className="w-16 shrink-0 text-muted tabular-nums">{new Date(e.at).toLocaleTimeString("es", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</time>
             <span className="w-10 shrink-0 text-muted tabular-nums" title={`Revisión ${e.revision}`}>r{e.revision}</span>
-            <span className="min-w-0 break-words">{summary(e.payload)}</span>
+            <Icon size={16} className="mt-0.5 shrink-0 text-muted" aria-hidden="true" />
+            <span className="line-clamp-4 min-w-0 break-words">{summary(e.payload)}</span>
           </li>
-        ))}
+          );
+        })}
       </ol>
     </div>
   );
