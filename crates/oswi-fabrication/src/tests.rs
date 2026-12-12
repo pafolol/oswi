@@ -961,3 +961,18 @@ fn freeform_shapes_have_a_weight_and_old_designs_load_without_them() {
     let solid: Solid = serde_json::from_str(old).unwrap();
     assert!(solid.path.is_empty() && solid.sections.is_empty() && solid.section.is_none() && !solid.smooth);
 }
+
+#[test]
+fn a_strap_or_hook_modelled_as_a_box_gets_an_info_hint_to_use_sweep() {
+    let catalog = Catalog::builtin().unwrap();
+    let mut flat = solid(["38", "3", "400"], ["0", "0", "0"]);
+    flat.material = "webbing-25".into();
+    let graph = product(&catalog, vec![("Tirante izquierdo", flat.clone()), ("Casa del panel", flat.clone()), ("Panel trasero", flat)]);
+    let findings = check(&graph, &catalog);
+    let hint = findings.iter().find(|f| f.rule == "curved_part_as_box").expect("the strap is flagged");
+    assert_eq!(hint.severity, Severity::Info);
+    assert_eq!(hint.parts.len(), 1, "only the strap: {hint:?}");
+    // The same strap as a real sweep raises nothing.
+    let graph = product(&catalog, vec![("Tirante izquierdo", curved_strap())]);
+    assert!(check(&graph, &catalog).iter().all(|f| f.rule != "curved_part_as_box"));
+}
