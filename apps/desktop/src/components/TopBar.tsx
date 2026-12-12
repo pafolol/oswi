@@ -49,7 +49,7 @@ function ProjectMenu() {
   const row = "flex h-9 w-full items-center gap-2.5 rounded-xl px-3 text-left hover:bg-active";
   return (
     <div className="relative min-w-0" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
-      <Button onClick={() => setOpen(!open)} aria-expanded={open} className="max-w-full !text-ink">
+      <Button onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="true" title="Cambiar de producto" className="max-w-full !text-ink">
         <span className="truncate font-display text-[15px] font-semibold">{name ?? "OSWI"}</span>
         <ChevronDown size={14} className="shrink-0 text-muted" />
       </Button>
@@ -101,8 +101,8 @@ export function TopBar() {
           options={tabsFor(mode, snapshot, materials).map((t) => ({
             id: t.id,
             label: (
-              <span className="flex items-center gap-1.5">
-                <t.icon size={14} /> {t.label}
+              <span className="flex items-center gap-1.5" title={t.label}>
+                <t.icon size={14} aria-hidden="true" /> <span className="max-[1240px]:sr-only">{t.label}</span>
               </span>
             ),
           }))}
@@ -139,7 +139,7 @@ export function TopBar() {
         <Button onClick={() => toggle("paletteOpen")} aria-label="Buscar" title="Buscar  ⌘K">
           <Search size={16} />
         </Button>
-        <Button onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label="Cambiar apariencia">
+        <Button onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label="Cambiar apariencia" title="Cambiar entre tema claro y oscuro">
           {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
         </Button>
         {activeId && (

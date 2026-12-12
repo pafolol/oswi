@@ -9,8 +9,8 @@ export function Button({
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "plain" }) {
   const styles = {
-    primary: "bg-accent text-accent-ink hover:brightness-110",
-    secondary: "bg-active hover:brightness-95",
+    primary: "bg-accent text-accent-ink hover:brightness-110 active:brightness-95",
+    secondary: "bg-active hover:brightness-95 active:brightness-90",
     plain: "text-muted hover:bg-active hover:text-ink",
   };
   return (
@@ -63,7 +63,7 @@ const statusColor: Record<TaskStatus | ProjectStatus, string> = {
 
 export function StatusDot({ status }: { status: TaskStatus | ProjectStatus }) {
   const live = status === "running" || status === "planning" || status === "executing";
-  return <span className={`size-2 shrink-0 rounded-full ${live ? "animate-pulse" : ""}`} style={{ background: statusColor[status] }} />;
+  return <span className={`size-2 shrink-0 rounded-full ${live ? "animate-pulse motion-reduce:animate-none" : ""}`} style={{ background: statusColor[status] }} />;
 }
 
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
