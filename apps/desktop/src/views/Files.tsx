@@ -1,4 +1,4 @@
-import { Box, CircleCheck, Eye, FileSpreadsheet, FileStack, FileText, FolderOpen, Layers, Loader, PenTool, RefreshCw, TriangleAlert } from "lucide-react";
+import { CircleCheck, Eye, FileStack, FolderOpen, Loader, RefreshCw, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { BookletButton } from "../components/BookletButton";
 import { FilePreview, previewable } from "../components/FilePreview";
