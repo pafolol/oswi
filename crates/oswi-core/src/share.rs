@@ -40,6 +40,9 @@ impl SharedDesign {
         if name.is_empty() || name.len() > 200 {
             return Err("el diseño necesita un nombre de 1 a 200 caracteres".into());
         }
+        if serde_json::to_vec(self).map_or(true, |bytes| bytes.len() > crate::community::MAX_DESIGN_BYTES) {
+            return Err("este diseño pesa más de 1 MB y no se puede importar".into());
+        }
         Ok(())
     }
 }
@@ -63,6 +66,10 @@ mod tests {
         let mut newer = back.clone();
         newer.version = SHARE_VERSION + 1;
         assert!(newer.check().is_err());
+
+        let mut huge = back.clone();
+        huge.prompt = "x".repeat(crate::community::MAX_DESIGN_BYTES);
+        assert!(huge.check().is_err());
 
         let mut blank = back;
         blank.name = "  ".into();

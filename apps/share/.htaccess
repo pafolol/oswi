@@ -5,6 +5,10 @@ RewriteEngine On
 <Files "config.php">
     Require all denied
 </Files>
+<Files "lib.php">
+    Require all denied
+</Files>
+RedirectMatch 404 ^/tests/
 
 RewriteRule ^p/([A-Za-z0-9]{8})\.json$ p.php?id=$1&json=1 [L,QSA]
 RewriteRule ^p/([A-Za-z0-9]{8})$ p.php?id=$1 [L,QSA]

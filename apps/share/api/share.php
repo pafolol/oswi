@@ -1,7 +1,9 @@
 <?php
 declare(strict_types=1);
 
-const MAX_BYTES = 1048576; // 1 MB
+require __DIR__ . '/lib.php';
+
+const MAX_BYTES = MAX_DESIGN_BYTES; // 1 MB
 
 $cfgFile = __DIR__ . '/../config.php';
 $cfg = is_file($cfgFile) ? (require $cfgFile) : [];
@@ -11,29 +13,6 @@ $base = rtrim((string)($cfg['base_url'] ?? 'https://oswi.pafodev.com'), '/');
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: POST, OPTIONS');
 header('Access-Control-Allow-Headers: content-type, x-oswi-key');
-
-function fail(int $code, string $msg)
-{
-    http_response_code($code);
-    header('Content-Type: application/json');
-    echo json_encode(['error' => $msg]);
-    exit;
-}
-
-function newId(): string
-{
-    $alphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
-    $id = '';
-    while (strlen($id) < 8) {
-        foreach (str_split(random_bytes(16)) as $c) {
-            // 248 = 62 * 4: drop higher bytes to avoid modulo bias
-            if (ord($c) < 248 && strlen($id) < 8) {
-                $id .= $alphabet[ord($c) % 62];
-            }
-        }
-    }
-    return $id;
-}
 
 $method = $_SERVER['REQUEST_METHOD'] ?? '';
 if ($method === 'OPTIONS') {
@@ -51,6 +30,8 @@ if ($key !== '') {
         fail(403, 'forbidden');
     }
 }
+
+require_rate('share', 30, 3600);
 
 $body = file_get_contents('php://input', false, null, 0, MAX_BYTES + 1);
 if ($body === false || strlen($body) > MAX_BYTES) {
@@ -70,9 +51,9 @@ if (!is_object($d)
     fail(400, 'invalid design');
 }
 
-$dir = __DIR__ . '/../data';
+$dir = data_dir();
 do {
-    $id = newId();
+    $id = new_id();
     $path = "$dir/$id.json";
 } while (file_exists($path));
 
