@@ -85,8 +85,8 @@ function Ask({ questions, onClose }: { questions: Asked[]; onClose: () => void }
       <div className="flex items-center gap-3 pr-10">
         <Pet role="chief" mood="waiting" size={56} />
         <div>
-          <p className="font-semibold">Antes de diseñarlo</p>
-          <p className="text-muted">{questions.length > 1 ? `Pregunta ${index + 1} de ${questions.length}` : "Una pregunta rápida"}</p>
+          <p className="font-semibold">Una pregunta</p>
+          <p className="text-muted">{questions.length > 1 ? `${index + 1} de ${questions.length}` : "Rápida"}</p>
         </div>
       </div>
       {questions.length > 1 && (
@@ -98,8 +98,8 @@ function Ask({ questions, onClose }: { questions: Asked[]; onClose: () => void }
       )}
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={current.seq} initial={{ opacity: 0, x: 22 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -22 }} transition={{ duration: 0.16 }}>
-          <h2 className="selectable mt-4 text-[21px] leading-snug font-semibold">{current.question}</h2>
-          {current.multiple && <p className="mt-1 text-muted">Elige todas las que quieras.</p>}
+          <h2 className="selectable mt-4 text-[20px] leading-snug font-semibold">{current.question}</h2>
+          {current.multiple && <p className="mt-1 text-muted">Puedes elegir varias.</p>}
           <div className="mt-4 space-y-2">
             {current.options.map((option, i) => {
               const chosen = answer.picked.includes(option);
@@ -120,7 +120,7 @@ function Ask({ questions, onClose }: { questions: Asked[]; onClose: () => void }
                       {option}
                       {i === 0 && <span className="rounded-full bg-raised px-2 py-0.5 text-[11.5px] font-medium text-accent">Recomendada</span>}
                     </span>
-                    {current.details[i] && <span className="block text-muted">{current.details[i]}</span>}
+                    {current.details[i] && <span className="line-clamp-2 block text-[13px] text-muted">{current.details[i]}</span>}
                   </span>
                 </motion.button>
               );
@@ -170,7 +170,7 @@ function Proposal({ summary, onClose }: { summary: string; onClose: () => void }
     <Sheet onClose={onClose}>
       <div className="flex items-center gap-3 pr-10">
         <Pet role="chief" mood="happy" size={56} />
-        <h2 className="text-[21px] leading-snug font-semibold">Esto es lo que vamos a hacer</h2>
+        <h2 className="text-[20px] leading-snug font-semibold">Esto haremos</h2>
       </div>
       <ul className="selectable mt-4 space-y-2.5 text-[15px]">
         {lines.map((line, i) => (

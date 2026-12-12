@@ -20,8 +20,9 @@ export function AtWork() {
         .flatMap((e) =>
           e.payload.type === "ToolCalled" ? [{ seq: e.seq, role: e.payload.role, text: sentence(e.payload.tool.replace(/^mcp__oswi__/, ""), e.payload.input ?? {}, graph, catalog) }] : [],
         )
-        .filter((step, i, all) => step.text !== all[i - 1]?.text)
-        .slice(-5),
+        .filter((step) => step.text !== "Trabajando")
+        .filter((step, i, all) => !all.slice(i + 1).some((later) => later.text === step.text))
+        .slice(-4),
     [events, graph, catalog],
   );
   const lead = active[0]?.role ?? "chief";
@@ -53,7 +54,7 @@ export function AtWork() {
               {roles[t.role].short}: {t.doing}…
             </motion.p>
           ))}
-          {running && thinking && <p className="line-clamp-3 text-muted">{thinking}</p>}
+          {running && thinking && <p className="line-clamp-2 text-muted">{thinking}</p>}
         </div>
 
         {steps.length > 0 && (
