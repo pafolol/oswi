@@ -7,6 +7,7 @@ const LINKS = [
   { href: "#equipo", label: "La pandilla" },
   { href: "#trabajo", label: "Qué hace" },
   { href: "#iphone", label: "iPhone" },
+  { href: "#precios", label: "Precios" },
   { href: "#preguntas", label: "Preguntas" },
 ];
 

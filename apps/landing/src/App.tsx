@@ -5,6 +5,7 @@ import { Team } from "@/sections/Team";
 import { Work } from "@/sections/Work";
 import { Ios } from "@/sections/Ios";
 import { How } from "@/sections/How";
+import { Pricing } from "@/sections/Pricing";
 import { Faq } from "@/sections/Faq";
 import { Closing, Footer } from "@/sections/Closing";
 
@@ -19,6 +20,7 @@ export default function App() {
         <Work />
         <Ios />
         <How />
+        <Pricing />
         <Faq />
         <Closing />
       </main>
