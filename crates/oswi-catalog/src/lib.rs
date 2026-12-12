@@ -31,6 +31,29 @@ pub enum Family {
     Textile,
 }
 
+/// How a material is turned into a part. Steps and checks branch on this, not only on the family.
+/// Only `FdmPrint`, `Laser` and `Sew` change the build steps today; the rest are listed in the
+/// catalog data so they can be declared, but nothing generates steps or checks for them yet.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Hash)]
+#[serde(rename_all = "snake_case")]
+pub enum Process {
+    FdmPrint,
+    Laser,
+    Cnc,
+    SheetBend,
+    Sew,
+    Wood,
+    Weld,
+    Cast,
+}
+
+impl Process {
+    /// Whether steps and checks exist for this process.
+    pub fn supported(self) -> bool {
+        matches!(self, Process::FdmPrint | Process::Laser | Process::Sew | Process::Wood)
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Material {
     pub id: String,
@@ -85,6 +108,29 @@ pub struct Material {
     /// Anything in this entry that no fetched source confirmed.
     #[serde(default)]
     pub unverified: Vec<String>,
+    /// Processes this material can go through. Empty means "infer from form and family".
+    #[serde(default)]
+    pub processes: Vec<Process>,
+}
+
+impl Material {
+    /// Declared processes, or the obvious ones when the entry declares none: filament is printed,
+    /// textile is sewn, wood sheets and boards are woodworked.
+    pub fn processes(&self) -> Vec<Process> {
+        if !self.processes.is_empty() {
+            return self.processes.clone();
+        }
+        match (self.form, self.family) {
+            (Form::Filament, _) => vec![Process::FdmPrint],
+            (Form::Sheet | Form::Board, Family::Textile) => vec![Process::Sew],
+            (Form::Sheet | Form::Board, Family::Wood) => vec![Process::Wood],
+            _ => Vec::new(),
+        }
+    }
+
+    pub fn has_process(&self, process: Process) -> bool {
+        self.processes().contains(&process)
+    }
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]

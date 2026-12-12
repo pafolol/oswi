@@ -6,9 +6,17 @@ license.workspace = true
 
 [dependencies]
 anyhow.workspace = true
+futures.workspace = true
 libc.workspace = true
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "stream", "json"] }
 serde.workspace = true
 serde_json.workspace = true
 tokio.workspace = true
 tokio-util.workspace = true
 tracing.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+keyring = { version = "3", default-features = false, features = ["apple-native"] }
+
+[dev-dependencies]
+axum.workspace = true

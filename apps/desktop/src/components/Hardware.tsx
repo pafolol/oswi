@@ -160,6 +160,42 @@ function Screw({ fastener, scale, state }: { fastener: Fastener; scale: number; 
   );
 }
 
+/** A fastener whose place along its axis is set by a clock, not by its own loop: `drive` says how far in it is (0 outside, 1 seated) and whether it shows yet. */
+export function Driven({ fastener, scale, distance, turns, drive }: { fastener: Fastener; scale: number; distance: number; turns: number; drive: () => { at: number; shown: boolean } }) {
+  const group = useRef<THREE.Group>(null);
+  const spin = useRef<THREE.Group>(null);
+  const invalidate = useThree((s) => s.invalidate);
+  const direction = new THREE.Vector3(...fastener.direction);
+  const turn = new THREE.Quaternion().setFromUnitVectors(UP, direction);
+  const url = models[fastener.hardware];
+  const screw = fastener.kind === "screw";
+  const place = () => {
+    const g = group.current;
+    if (!g) return;
+    const { at, shown } = drive();
+    g.visible = shown;
+    g.position
+      .set(...fastener.start)
+      .addScaledVector(direction, -((screw ? PROUD_MM : 0) + distance * (1 - at)))
+      .multiplyScalar(scale);
+    if (spin.current) spin.current.rotation.y = at * turns * Math.PI * 2;
+  };
+  useEffect(() => {
+    place();
+    invalidate();
+  });
+  useFrame(place);
+  return (
+    <group ref={group}>
+      <group quaternion={turn}>
+        <group ref={spin}>
+          <Suspense fallback={null}>{url ? <Real url={url} scale={scale} overlay={!screw} /> : <Plain fastener={fastener} scale={scale} />}</Suspense>
+        </group>
+      </group>
+    </group>
+  );
+}
+
 function Head({ hardware, scale }: { hardware: string; scale: number }) {
   const r = headRadius(hardware) * scale;
   return (

@@ -1,8 +1,9 @@
-import { X } from "lucide-react";
+import { Cable, CircleDot, Layers, Move, Ruler, X } from "lucide-react";
 import { motion } from "motion/react";
 import { partName } from "../lib/story";
 import { useStore } from "../lib/store";
 import type { Part, Vec3 } from "../lib/types";
+import { familyIcon, verificationIcon } from "./icons";
 import { Button } from "./ui";
 
 function PositionEditor({ part }: { part: Part }) {
@@ -48,24 +49,43 @@ export function PartCard({ part }: { part: Part }) {
     >
       <div className="flex items-start gap-2">
         <h2 className="selectable flex-1 text-[16px] leading-snug font-semibold">{part.name}</h2>
-        <Button onClick={() => useStore.getState().select(null)} aria-label="Cerrar" className="w-8 !px-0">
-          <X size={15} />
+        <Button onClick={() => useStore.getState().select(null)} aria-label="Cerrar" title="Cerrar" className="w-8 !px-0">
+          <X size={16} aria-hidden="true" />
         </Button>
       </div>
-      <p className="text-muted">{size.map((v) => Math.round(v * 10) / 10).join(" × ")} mm</p>
-      {material && <p className="mt-1">{material.name}</p>}
+      <p className="mt-1 flex items-center gap-2 text-muted">
+        <Ruler size={16} aria-hidden="true" /> {size.map((v) => Math.round(v * 10) / 10).join(" × ")} mm
+      </p>
+      {material && (
+        <p className="mt-1 flex items-center gap-2">
+          {(() => {
+            const Icon = material.family ? familyIcon[material.family] : Layers;
+            return <Icon size={16} className="text-muted" aria-hidden="true" />;
+          })()}
+          {material.name}
+        </p>
+      )}
       {part.resolved && part.resolved.holes.length > 0 && (
-        <p className="text-muted">
+        <p className="mt-1 flex items-center gap-2 text-muted">
+          <CircleDot size={16} aria-hidden="true" />
           {part.resolved.holes.length} {part.resolved.holes.length === 1 ? "agujero" : "agujeros"}
         </p>
       )}
       {component && <p className="selectable mt-2">{component.description}</p>}
-      {component?.verification === "unverified" && <p className="mt-2 text-warn">Revisa el tamaño y los pines con la pieza real antes de armar.</p>}
+      {component?.verification === "unverified" && (
+        <p className="mt-2 flex items-start gap-2 text-warn">
+          {(() => {
+            const Icon = verificationIcon.unverified;
+            return <Icon size={16} className="mt-0.5 shrink-0" aria-hidden="true" />;
+          })()}
+          Compara el tamaño y los pines con la pieza real antes de armar.
+        </p>
+      )}
       {links.length > 0 && (
         <ul className="selectable mt-3 space-y-1.5">
           {links.map((l) => (
             <li key={l.id} className="flex items-center gap-2">
-              <span className="h-1.5 w-5 shrink-0 rounded-full" style={{ background: l.color }} />
+              <Cable size={16} className="shrink-0" style={{ color: l.color }} aria-hidden="true" />
               <span>
                 {l.mine} a {partName(graph, l.other.part)} <span className="text-muted">{l.other.pin}</span>
               </span>
@@ -75,7 +95,7 @@ export function PartCard({ part }: { part: Part }) {
       )}
       {!part.solid && (
         <details className="mt-3">
-          <summary className="cursor-pointer text-muted">Mover esta pieza</summary>
+          <summary className="flex cursor-pointer items-center gap-2 text-muted"><Move size={16} aria-hidden="true" /> Mover esta pieza</summary>
           <div className="mt-2">
             <PositionEditor part={part} />
           </div>

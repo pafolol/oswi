@@ -48,12 +48,11 @@ macOS pauses rendering while the window is fully hidden, so the conversation and
 ## Not built
 
 - PlatformIO, flashing a physical board and the serial console
-- Emulation, simulation (Rapier, ngspice), virtual instruments, Failure Lab
+- Emulation, rigid-body physics (Rapier), circuit simulation (ngspice), virtual instruments, Failure Lab. Kinematics and mesh collision exist, see Simulation.
 - Blender worker and product renders
 - Product Studio, PDF manual, GLB and USDZ export, `.oswi` packages
 - User tool and workshop profile
 - Saving physical build progress, or reporting a problem from a build step
-- Cloud sharing service and web viewer
 - API providers (OpenAI, Anthropic, OpenRouter, compatible endpoints, Ollama) and Keychain storage
 - Per-role provider and model settings (the choice is per project)
 - Professional mode
@@ -100,6 +99,31 @@ macOS pauses rendering while the window is fully hidden, so the conversation and
 - The Money Advisor is a read-only agent. It cannot change the design or buy anything.
 - The Arduino Uno pin positions in the catalog do not match a real Uno's layout. Pin names are right.
 
+## Simulation (kinematics and collision)
+
+What is computed, from the product graph, with no hand-made animation:
+- Typed links (`links` in the graph, patches `SetLink` and `RemoveLink`, tools `set_link`, `remove_link`, `check_motion` for the Mechanical and Mechanism roles): fixed, revolute (pivot, axis, min/max degrees), prismatic (axis, min/max mm), gear (turns opposite to its driver by a ratio), belt (same direction), crank (arm, rod and slider with radius, rod length and offset). Links can be parented to each other. Graphs saved before links existed load with none. The drawn pose is value 0 of every link; a crank must be drawn pointing along its slide direction.
+- `oswi-fabrication/src/kinematics.rs` solves the poses exactly (rigid transforms, the crank-slider in closed form). Tested: a crank-slider of radius r has stroke 2r (60 mm for r 30), the slider is at sqrt(L^2 - r^2) at 90 degrees, the rod keeps its length and stays attached to the crank pin and the slider for an offset slider, a rod shorter than the crank jams at asin(L/r) (found by bisection), a hinge stops at its limit, gear and belt ratios, chained links.
+- Mesh collision (`collision.rs`, `tools/cad/collide.py`, same sandbox as the CAD worker): the CAD meshes are moved through the sampled poses, overlaps are measured with manifold3d, clearance is exact vertex-to-triangle and edge-to-edge distance on the facing triangles. Tested against real CAD output: a hinged door hits a wall between 25 and 30 degrees, a crank-slider locks against a stop between 50 and 60 degrees, a clear door reports 90 mm of clearance.
+- Simulation tab: sliders, a play button that steps through poses the backend returned, a collision list, and "calculado" / "no calculado" labels. The 3D view applies the poses through a small wrapper (`Posed`).
+
+Limits, stated in the tab:
+- Only geometry. No forces, torque, friction, stress, deformation, load or timing. Gears and belts have no tooth or tension model.
+- Collisions are sampled in steps (72 by default): a contact shorter than one step can be missed. Overlaps under 2 mm3 count as contact. Pairs that already overlap as drawn (a pin in its hole) are ignored unless the overlap grows. Parts without a CAD mesh (bought parts, components) are not checked and are listed.
+- Clearance is measured only between parts closer than 100 mm. When a part has more than 1200 triangles facing the other, the distance is a sampled estimate and the tab shows its error.
+- Collision needs the CAD files; the tab creates them if they are missing or out of date. Needs the CAD engine installed.
+- The old `set_motion` preview is still illustrative and unrelated to links.
+- Not exercised: a real agent run that defines links, the tab in the running desktop app (checked by type-check and Rust tests only).
+
 ## Written but not yet tested on hardware
 
 Upload to a board over USB and a serial monitor. Port filtering, the refusal paths and error messages are tested; nothing has been flashed to a real board yet, and the serial monitor has never received data (Arduino's tool rejects a simulated port). Only the user can start an upload, after a confirmation; agents have no tool for it.
+
+## Sharing and community
+
+- Private share by link (`apps/share/api/share.php`): unlisted, random 8-character id, 1 MB cap, 30 uploads per IP per hour. Round trip tested in Rust.
+- Community gallery (`apps/share/api/community.php`, desktop view `Comunidad`): publish with explicit metadata (title, description, 1-3 categories, author name, one of four modification-friendly CC licences, PNG thumbnail up to 300 KB), paged newest-first listing with category filter and text search, owner secret returned once (SHA-256 stored) for unpublishing, reports stored as files, per-IP rate limits, fork counter (one per IP per design per day). Fork = the existing validated import into a new local project, with provenance (original id, title, author, licence) kept in the app data directory and shown as "Fork de ...".
+- Publishing always goes through a confirmation dialog that lists what is uploaded; there is no agent tool for it. The owner secret is stored in the app data directory (file mode 0600); Keychain storage is planned.
+- Tested: Rust unit tests (metadata, thumbnail, id, provenance and secret storage, oversize design); the PHP library (58 checks) and the HTTP endpoint (publish, list, get, thumbnail, fork, report, forged secret, bad id, oversize, unpublish) under PHP 8.3 compiled to WebAssembly.
+- Not tested: the desktop interface in a running app (gallery, publish dialog, thumbnail capture from a second WebGL renderer, the embedded 3D viewer iframe), a real Apache/Hostinger deployment, and the real viewer folder (`apps/share/viewer`, built separately).
+- Not built: accounts, a moderation queue UI (reports are files read by hand), editing a publication (only unpublish and republish), thumbnail from a Blender render or the booklet picture (the thumbnail comes from the 3D view only), storing the secret in the Keychain, a database (the listing scans files; fine for a few thousand designs).

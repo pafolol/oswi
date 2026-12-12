@@ -7,11 +7,46 @@
   "description": "Placa de desarrollo con ATmega2560, 54 pines digitales y 16 entradas anal\u00f3gicas, l\u00f3gica de 5 V. Se alimenta por VIN o por USB.",
   "keywords": "Arduino Mega 2560 Rev3. ATmega2560 development board with 54 digital pins and 16 analog inputs, 5 V logic, powered through VIN or USB.",
   "dimensions_mm": [
-    101.52,
+    101.6,
     15.0,
-    53.3
+    53.34
   ],
   "pins": [
+    {
+      "name": "SCL",
+      "kind": "digital_io",
+      "position": [
+        -32.004,
+        10.1,
+        -24.13
+      ],
+      "max_voltage": 5.5,
+      "functions": [
+        "i2c_scl"
+      ]
+    },
+    {
+      "name": "SDA",
+      "kind": "digital_io",
+      "position": [
+        -29.464,
+        10.1,
+        -24.13
+      ],
+      "max_voltage": 5.5,
+      "functions": [
+        "i2c_sda"
+      ]
+    },
+    {
+      "name": "AREF",
+      "kind": "passive",
+      "position": [
+        -26.924,
+        10.1,
+        -24.13
+      ]
+    },
     {
       "name": "GND",
       "kind": "ground",
@@ -252,6 +287,16 @@
       "functions": [
         "i2c_scl"
       ]
+    },
+    {
+      "name": "IOREF",
+      "kind": "power_out",
+      "position": [
+        -20.32,
+        10.1,
+        24.13
+      ],
+      "voltage": 5.0
     },
     {
       "name": "RESET",
@@ -1104,7 +1149,7 @@
       "color": "#111213"
     }
   ],
-  "verification": "unverified",
+  "verification": "datasheet_checked",
   "protocols": [
     "i2c",
     "spi",
@@ -1113,7 +1158,17 @@
   ],
   "supply_current_ma": 70,
   "references": [
-    "https://docs.arduino.cc/hardware/mega-2560/"
+    "https://docs.arduino.cc/hardware/mega-2560/",
+    "https://docs.arduino.cc/static/00ab83283ad8f7aae17832d0fe1b1d51/A000067-cad-files.zip (MEGA2560_Rev3e.brd, Eagle board: header pads, holes, outline)",
+    "https://docs.arduino.cc/resources/pinouts/A000067-full-pinout.pdf",
+    "https://github.com/arduino/ArduinoCore-avr/blob/master/variants/mega/pins_arduino.h (pin to port map)"
   ],
-  "usb_powered": true
+  "usb_powered": true,
+  "unverified_fields": [
+    "geometry (component placement on the 3D model is representative, not traced)",
+    "dimensions_mm[1] height 15 mm (connector heights not in the CAD files)",
+    "supply_current_ma",
+    "VIN voltage range",
+    "pin functions other than I2C/UART (spi, pwm tags are not per-pin)"
+  ]
 }

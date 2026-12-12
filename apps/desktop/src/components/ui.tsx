@@ -1,6 +1,7 @@
 import { Pet } from "./Pet";
 import { motion } from "motion/react";
 import { useId, type ButtonHTMLAttributes, type ReactNode } from "react";
+import type { LucideIcon } from "lucide-react";
 import type { ProjectStatus, RoleId, TaskStatus } from "../lib/types";
 
 export function Button({
@@ -9,8 +10,8 @@ export function Button({
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "plain" }) {
   const styles = {
-    primary: "bg-accent text-accent-ink hover:brightness-110",
-    secondary: "bg-active hover:brightness-95",
+    primary: "bg-accent text-accent-ink hover:brightness-110 active:brightness-95",
+    secondary: "bg-active hover:brightness-95 active:brightness-90",
     plain: "text-muted hover:bg-active hover:text-ink",
   };
   return (
@@ -63,15 +64,16 @@ const statusColor: Record<TaskStatus | ProjectStatus, string> = {
 
 export function StatusDot({ status }: { status: TaskStatus | ProjectStatus }) {
   const live = status === "running" || status === "planning" || status === "executing";
-  return <span className={`size-2 shrink-0 rounded-full ${live ? "animate-pulse" : ""}`} style={{ background: statusColor[status] }} />;
+  return <span className={`size-2 shrink-0 rounded-full ${live ? "animate-pulse motion-reduce:animate-none" : ""}`} style={{ background: statusColor[status] }} />;
 }
 
-export function Empty({ title, children }: { title: string; children?: ReactNode }) {
+export function Empty({ title, children, icon: Icon }: { title: string; children?: ReactNode; icon?: LucideIcon }) {
   return (
     <div className="grid h-full place-items-center p-8 text-center">
-      <div className="max-w-80">
+      <div className="flex max-w-80 flex-col items-center">
+        {Icon && <Icon size={28} className="mb-2 text-faint" aria-hidden="true" />}
         <p className="font-display text-[17px] font-semibold">{title}</p>
-        {children && <p className="mt-1 text-muted">{children}</p>}
+        {children && <div className="mt-1 text-muted">{children}</div>}
       </div>
     </div>
   );

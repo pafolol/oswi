@@ -6,6 +6,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import cadquery as cq
+import numpy as np
+from PIL import Image
 from OCP.BRepLib import BRepLib
 from OCP.gp import gp_Ax2, gp_Dir, gp_Pnt
 from OCP.HLRAlgo import HLRAlgo_Projector
@@ -13,7 +15,7 @@ from OCP.HLRBRep import HLRBRep_Algo, HLRBRep_HLRToShape
 from reportlab.lib.colors import HexColor, white
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
-from reportlab.lib.utils import simpleSplit
+from reportlab.lib.utils import ImageReader, simpleSplit
 from reportlab.pdfgen import canvas as pdf
 
 from worker import placed, solid_of
@@ -602,16 +604,50 @@ def cloth_triangles(part):
             yield (a, c, d)
 
 
-def split(triangle, longest, depth=0):
-    sides = [math.dist(triangle[i], triangle[(i + 1) % 3]) for i in range(3)]
-    worst = max(range(3), key=lambda i: sides[i])
-    if depth > 7 or sides[worst] <= longest:
-        yield triangle
-        return
-    a, b, c = triangle[worst], triangle[(worst + 1) % 3], triangle[(worst + 2) % 3]
-    middle = tuple((x + y) / 2 for x, y in zip(a, b))
-    yield from split((a, middle, c), longest, depth + 1)
-    yield from split((middle, b, c), longest, depth + 1)
+SUPER = 3  # the picture is drawn this many times larger and averaged down, which smooths every edge
+
+
+def rasterise(box, shadows, solids):
+    """Draw the triangles with a depth buffer, so a thin strap beside a wall is hidden or shown exactly,
+    never in a wrong order. Returns a PIL image the size of the panel."""
+    x0, y0, w, h = box
+    width, height = int(w * SUPER), int(h * SUPER)
+    colour = np.empty((height, width, 3), dtype=np.float32)
+    colour[:] = [PANEL.red, PANEL.green, PANEL.blue]
+    depth = np.full((height, width), -1e30, dtype=np.float32)
+
+    def fill(corners, depths, rgb, use_depth):
+        xs = [(px - x0) * SUPER for px, _ in corners]
+        ys = [(y0 + h - py) * SUPER for _, py in corners]
+        lo_x, hi_x = max(int(math.floor(min(xs))), 0), min(int(math.ceil(max(xs))) + 1, width)
+        lo_y, hi_y = max(int(math.floor(min(ys))), 0), min(int(math.ceil(max(ys))) + 1, height)
+        if lo_x >= hi_x or lo_y >= hi_y:
+            return
+        area = (xs[1] - xs[0]) * (ys[2] - ys[0]) - (xs[2] - xs[0]) * (ys[1] - ys[0])
+        if abs(area) < 1e-9:
+            return
+        gx, gy = np.meshgrid(np.arange(lo_x, hi_x) + 0.5, np.arange(lo_y, hi_y) + 0.5)
+        w1 = ((gx - xs[0]) * (ys[2] - ys[0]) - (xs[2] - xs[0]) * (gy - ys[0])) / area
+        w2 = ((xs[1] - xs[0]) * (gy - ys[0]) - (gx - xs[0]) * (ys[1] - ys[0])) / area
+        w0 = 1 - w1 - w2
+        eps = -1e-4  # a hair of overlap so neighbouring triangles leave no cracks
+        inside = (w0 >= eps) & (w1 >= eps) & (w2 >= eps)
+        if not inside.any():
+            return
+        window = (slice(lo_y, hi_y), slice(lo_x, hi_x))
+        if use_depth:
+            z = w0 * depths[0] + w1 * depths[1] + w2 * depths[2]
+            inside &= z > depth[window]
+            depth[window] = np.where(inside, z, depth[window])
+        colour[window][inside] = rgb
+
+    flat = HexColor("#d3d6e0")
+    for corners in shadows:
+        fill(corners, None, (flat.red, flat.green, flat.blue), False)
+    for corners, depths, rgb in solids:
+        fill(corners, depths, rgb, True)
+    image = Image.fromarray((colour.clip(0, 1) * 255).astype(np.uint8))
+    return image.resize((int(w * 2), int(h * 2)), Image.LANCZOS)
 
 
 def picture(job):
@@ -623,14 +659,12 @@ def picture(job):
         if part.get("sling"):
             triangles = list(cloth_triangles(part))
         else:
-            points, faces = book.shapes[part["id"]].tessellate(1.0, 0.3)
+            points, faces = book.shapes[part["id"]].tessellate(0.4, 0.15)
             triangles = [tuple((points[i].x, points[i].y, points[i].z) for i in face) for face in faces]
         meshes.append((part, triangles))
     every = [p for _, triangles in meshes for t in triangles for p in t]
     if not every:
         raise SystemExit("there is nothing to draw yet")
-    longest = max(60.0, max(max(p[k] for p in every) - min(p[k] for p in every) for k in range(3)) / 25)
-    meshes = [(part, [s for t in triangles for s in split(t, longest)]) for part, triangles in meshes]
     page_w, page_h = 1600, 1040
     cell_w, cell_h = page_w // 3, page_h // 2
     c = pdf.Canvas(str(out), pagesize=(page_w, page_h))
@@ -663,18 +697,12 @@ def picture(job):
         light = unit(tuple(0.45 * a + 0.75 * b + 0.4 * d for a, b, d in zip(view.toward, view.y, view.x)))
         reach = [shadow(p) for p in every] if grounded else []
         frame = Frame([view.flat(p) for p in every + reach], box, pad=26)
+        shadows = []
         if grounded:
-            c.setFillColor(HexColor("#d3d6e0"))
-            c.setStrokeColor(HexColor("#d3d6e0"))
-            c.setLineWidth(0.4)
             for _, triangles in meshes:
                 for t in triangles:
-                    path = c.beginPath()
-                    for k, p in enumerate(map(shadow, t)):
-                        (path.moveTo if k == 0 else path.lineTo)(*frame.at(view.flat(p)))
-                    path.close()
-                    c.drawPath(path, fill=1, stroke=1)
-        drawn = []
+                    shadows.append([frame.at(view.flat(shadow(p))) for p in t])
+        solids = []
         for part, triangles in meshes:
             base = HexColor(part.get("color") or "#8a9199")
             for t in triangles:
@@ -682,17 +710,9 @@ def picture(job):
                 if dot(normal, view.toward) < 0:
                     normal = tuple(-a for a in normal)
                 shade = 0.5 + 0.5 * max(0.0, dot(normal, light))
-                drawn.append((sum(dot(p, view.toward) for p in t) / 3, t, (base.red * shade, base.green * shade, base.blue * shade)))
-        for _, t, colour in sorted(drawn, key=lambda d: d[0]):
-            c.setFillColorRGB(*colour)
-            c.setStrokeColorRGB(*colour)
-            c.setLineWidth(0.4)
-            path = c.beginPath()
-            path.moveTo(*frame.at(view.flat(t[0])))
-            path.lineTo(*frame.at(view.flat(t[1])))
-            path.lineTo(*frame.at(view.flat(t[2])))
-            path.close()
-            c.drawPath(path, fill=1, stroke=1)
+                corners = [frame.at(view.flat(p)) for p in t]
+                solids.append((corners, [dot(p, view.toward) for p in t], (base.red * shade, base.green * shade, base.blue * shade)))
+        c.drawImage(ImageReader(rasterise(box, shadows, solids)), box[0], box[1], box[2], box[3])
         c.setFillColor(INK)
         c.setFont("Helvetica-Bold", 13)
         c.drawString(box[0] + 8, box[1] + box[3] - 18, title)

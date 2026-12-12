@@ -15,7 +15,7 @@ export type RoleId =
 
 /// Kinds of product; a product can be several at once. Computed by the engine from the graph.
 export type Category = "furniture" | "printed" | "mechanism" | "electronics" | "textile" | "metalwork";
-export type ProviderKind = "claude_code" | "codex";
+export type ProviderKind = "claude_code" | "codex" | "anthropic" | "open_ai" | "open_router" | "open_ai_compatible";
 export type Mode = "autopilot" | "collaborative";
 export type ProjectStatus = "idle" | "planning" | "awaiting_approval" | "executing" | "failed";
 export type TaskStatus = "proposed" | "pending" | "running" | "completed" | "failed" | "cancelled" | "blocked";
@@ -76,6 +76,7 @@ export interface Component {
   supply_current_ma: number | null;
   verification: "unverified" | "datasheet_checked" | "physically_measured";
   references: string[];
+  unverified_fields?: string[];
   geometry: Primitive[];
 }
 
@@ -88,7 +89,7 @@ export interface Part {
   model?: string;
   position: Vec3;
   rotation: Vec3;
-  solid?: { shape: "box" | "cylinder" | "extrusion" | "shell"; material: string };
+  solid?: { shape: "box" | "cylinder" | "extrusion" | "shell" | "revolve" | "sling" | "sweep" | "loft"; material: string; color?: string };
   resolved?: {
     size: Vec3;
     position: Vec3;
@@ -164,6 +165,18 @@ export interface FabStep {
   focus: [Vec3, Vec3] | null;
   closes: boolean;
   marks: Mark[];
+  /** Where each part added by this step comes from; absent in snapshots saved before the guide animated. */
+  insertion?: Insertion[];
+  /** How each of `fasteners` enters, in the same order. */
+  fastener_insertion?: Insertion[];
+  /** Subassembly this step belongs to, when the backend groups steps. */
+  group?: string | null;
+}
+
+export interface Insertion {
+  part: string;
+  direction: Vec3;
+  distance: number;
 }
 
 export interface Mark {
@@ -195,10 +208,63 @@ export interface Fabrication {
   steps: FabStep[];
 }
 
+export interface PatternPiece {
+  part: string;
+  label: string;
+  /** Cut size, seam allowance included. */
+  width_mm: number;
+  height_mm: number;
+  /** Finished size, at the sewing line. */
+  sew_width_mm?: number | null;
+  sew_height_mm?: number | null;
+  approximate: boolean;
+}
+
+export interface PatternSheet {
+  fabric: string;
+  fabric_width_mm: number;
+  length_used_mm: number;
+  pieces: PatternPiece[];
+}
+
+export interface PatternReport {
+  seam_allowance_mm: number;
+  sheets: PatternSheet[];
+  notes: string[];
+}
+
+export interface PlateSlot {
+  part: string;
+  name: string;
+  x: number;
+  y: number;
+  w: number;
+  d: number;
+  turned: boolean;
+  height_mm: number;
+}
+
+export interface Plate {
+  index: number;
+  slots: PlateSlot[];
+  covered_percent: number;
+  grams: number | null;
+  grams_range: [number, number] | null;
+  file: string | null;
+}
+
+export interface PlatePlan {
+  status: "ready" | "no_bed" | "no_files" | "outdated";
+  bed_mm: [number, number, number] | null;
+  gap_mm: number;
+  materials: { material: string; name: string; color: string; density_kg_m3: number | null; density_range_kg_m3: [number, number] | null; density_source: string | null; plates: Plate[] }[];
+  oversize: { part: string; name: string; size_mm: [number, number, number] }[];
+}
+
 export interface Files {
   fingerprint?: string;
   files: { path: string; kind: string; part: string | null }[];
-  cad: { parts: { id: string; valid: boolean; warnings: string[] }[]; overlaps: unknown[]; step_solids: number } | null;
+  cad: { parts: { id: string; valid: boolean; warnings: string[]; volume_mm3?: number }[]; overlaps: unknown[]; step_solids: number; patterns?: PatternReport | null } | null;
   cad_error: string | null;
   outdated: boolean;
 }
@@ -225,8 +291,32 @@ export interface Motion {
   seconds: number;
 }
 
+export type LinkKind = "fixed" | "revolute" | "prismatic" | "gear" | "belt" | "crank";
+
+/** A typed mechanical link: how parts move relative to each other. The drawn pose is value 0. */
+export interface Link {
+  id: string;
+  name: string;
+  kind: LinkKind;
+  parent: string | null;
+  parts: string[];
+  pivot: Vec3;
+  axis: Vec3;
+  min: number;
+  max: number;
+  driver: string | null;
+  ratio: number;
+  slide_axis: Vec3;
+  crank_radius: number;
+  rod_length: number;
+  offset: number;
+  rod_parts: string[];
+  slider_parts: string[];
+}
+
 export interface Graph {
   motions?: Motion[];
+  links?: Link[];
   requirements: { id: string; text: string }[];
   assumptions: string[];
   parts: Part[];
@@ -278,6 +368,8 @@ export type Payload =
   | { type: "ComponentRemoved"; part_id: string }
   | { type: "ModelSet"; part_id: string; model: string }
   | { type: "MotionSet"; motion: Motion }
+  | { type: "LinkSet"; link: Link }
+  | { type: "LinkRemoved"; link_id: string }
   | { type: "ComponentMoved"; part_id: string; position: Vec3; rotation: Vec3 }
   | { type: "WireConnected"; wire: Wire }
   | { type: "WireDisconnected"; wire_id: string }
@@ -306,6 +398,7 @@ export interface OswiEvent {
 export type Update =
   | { kind: "event"; event: OswiEvent }
   | { kind: "delta"; project_id: string; session_id: string; role: RoleId; text: string }
+  | { kind: "serial"; port: string; lines: [number, string][] }
   | { kind: "resync" };
 
 export interface Snapshot {
@@ -321,6 +414,7 @@ export interface Snapshot {
   missingTools: { id: string; name: string; instead: string }[];
   fabrication: Fabrication | null;
   files: Files | null;
+  plates?: PlatePlan | null;
 }
 
 export interface ProviderStatus {
@@ -396,4 +490,6 @@ export interface Workshop {
   tools: string[];
   printer_bed_mm: [number, number, number] | null;
   store_cuts: boolean;
+  /** Empty fields use defaults that are not verified against a primary source. */
+  printer?: { nozzle_mm: number | null; clearance_mm: number | null; shrink_percent: number | null };
 }

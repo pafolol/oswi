@@ -310,3 +310,157 @@ pub fn plan_stock(graph: &ProductGraph, catalog: &Catalog) -> (Vec<CutItem>, Vec
     }
     (cuts, stock)
 }
+
+/// Space left between printed parts on a plate. A layout choice, not a printer figure: the slicer may need
+/// more room for a brim or skirt.
+pub const PLATE_GAP_MM: f32 = 5.0;
+
+/// A printed part as it lies on the bed: footprint (x, y) and height (z) in its print orientation.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PlateItem {
+    pub part: String,
+    pub w: f32,
+    pub d: f32,
+    pub h: f32,
+}
+
+/// Where a part goes on a plate. `x`, `y` is the corner nearest the bed origin; `w`, `d` are the footprint
+/// as placed, so they are swapped when `turned` is true (a quarter turn about the vertical axis).
+#[derive(Debug, Clone, Serialize, PartialEq)]
+pub struct PlateSlot {
+    pub part: String,
+    pub x: f32,
+    pub y: f32,
+    pub w: f32,
+    pub d: f32,
+    pub turned: bool,
+}
+
+#[derive(Debug, Clone, Default, Serialize, PartialEq)]
+pub struct PlatePack {
+    pub plates: Vec<Vec<PlateSlot>>,
+    /// Parts that do not fit the bed in any orientation on the bed plane, or are taller than it.
+    pub oversize: Vec<String>,
+}
+
+struct Shelf {
+    y: f32,
+    height: f32,
+    x: f32,
+}
+
+/// Shelf packing of footprints on one or more beds of `bed` = [x, y, z] mm. Parts may be turned a quarter turn
+/// on the bed plane but are never tipped, because the worker already chose the face they lie on.
+/// Tallest-footprint first; the first plate, then shelf, that has room wins.
+pub fn pack_plates(items: &[PlateItem], bed: [f32; 3]) -> PlatePack {
+    let [bx, by, bz] = bed;
+    let mut pack = PlatePack::default();
+    let mut ordered: Vec<(&PlateItem, f32, f32, bool)> = Vec::new();
+    for item in items {
+        let fits = |w: f32, d: f32| w <= bx && d <= by;
+        // Prefer the orientation with the long side along x: shelves come out shorter.
+        let (w, d, turned) = if item.w >= item.d { (item.w, item.d, false) } else { (item.d, item.w, true) };
+        let choice = if fits(w, d) {
+            Some((w, d, turned))
+        } else if fits(d, w) {
+            Some((d, w, !turned))
+        } else {
+            None
+        };
+        match choice {
+            Some((w, d, turned)) if item.h <= bz => ordered.push((item, w, d, turned)),
+            _ => pack.oversize.push(item.part.clone()),
+        }
+    }
+    ordered.sort_by(|a, b| b.2.total_cmp(&a.2).then(b.1.total_cmp(&a.1)));
+    let mut shelves: Vec<Vec<Shelf>> = Vec::new();
+    for (item, w, d, turned) in ordered {
+        let mut spot = None;
+        'search: for (p, plate) in shelves.iter_mut().enumerate() {
+            for shelf in plate.iter_mut() {
+                if d <= shelf.height && shelf.x + w <= bx {
+                    spot = Some((p, shelf.x, shelf.y));
+                    shelf.x += w + PLATE_GAP_MM;
+                    break 'search;
+                }
+            }
+            let next = plate.last().map_or(0.0, |s| s.y + s.height + PLATE_GAP_MM);
+            if next + d <= by {
+                plate.push(Shelf { y: next, height: d, x: w + PLATE_GAP_MM });
+                spot = Some((p, 0.0, next));
+                break;
+            }
+        }
+        let (p, x, y) = spot.unwrap_or_else(|| {
+            shelves.push(vec![Shelf { y: 0.0, height: d, x: w + PLATE_GAP_MM }]);
+            pack.plates.push(Vec::new());
+            (shelves.len() - 1, 0.0, 0.0)
+        });
+        while pack.plates.len() < shelves.len() {
+            pack.plates.push(Vec::new());
+        }
+        pack.plates[p].push(PlateSlot { part: item.part.clone(), x, y, w, d, turned });
+    }
+    pack
+}
+
+#[cfg(test)]
+mod plate_tests {
+    use super::*;
+
+    fn item(part: &str, w: f32, d: f32, h: f32) -> PlateItem {
+        PlateItem { part: part.into(), w, d, h }
+    }
+
+    fn overlap(a: &PlateSlot, b: &PlateSlot) -> bool {
+        a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.d && b.y < a.y + a.d
+    }
+
+    #[test]
+    fn parts_fit_do_not_overlap_and_keep_their_gap() {
+        let bed = [220.0, 220.0, 250.0];
+        let items: Vec<PlateItem> = (0..14).map(|i| item(&format!("p{i}"), 60.0 + (i % 3) as f32 * 20.0, 40.0 + (i % 4) as f32 * 10.0, 12.0)).collect();
+        let pack = pack_plates(&items, bed);
+        assert!(pack.oversize.is_empty());
+        assert!(pack.plates.len() >= 2, "14 parts of this size cannot share one 220 mm plate");
+        let placed: usize = pack.plates.iter().map(Vec::len).sum();
+        assert_eq!(placed, items.len(), "every part is on exactly one plate");
+        for plate in &pack.plates {
+            for (i, a) in plate.iter().enumerate() {
+                assert!(a.x >= 0.0 && a.y >= 0.0 && a.x + a.w <= bed[0] + 1e-3 && a.y + a.d <= bed[1] + 1e-3, "{a:?} outside the bed");
+                for b in &plate[i + 1..] {
+                    assert!(!overlap(a, b), "{a:?} overlaps {b:?}");
+                    let apart = a.x + a.w + PLATE_GAP_MM <= b.x + 1e-3 || b.x + b.w + PLATE_GAP_MM <= a.x + 1e-3 || a.y + a.d + PLATE_GAP_MM <= b.y + 1e-3 || b.y + b.d + PLATE_GAP_MM <= a.y + 1e-3;
+                    assert!(apart, "{a:?} is closer than the gap to {b:?}");
+                }
+            }
+        }
+        for slot in pack.plates.iter().flatten() {
+            let original = items.iter().find(|i| i.part == slot.part).unwrap();
+            let same = (slot.w - original.w).abs() < 1e-3 && (slot.d - original.d).abs() < 1e-3;
+            let swapped = (slot.w - original.d).abs() < 1e-3 && (slot.d - original.w).abs() < 1e-3;
+            assert!(if slot.turned { swapped } else { same }, "footprint changed");
+        }
+    }
+
+    #[test]
+    fn a_part_that_only_fits_turned_is_turned() {
+        let pack = pack_plates(&[item("long", 100.0, 250.0, 5.0)], [300.0, 120.0, 100.0]);
+        assert!(pack.oversize.is_empty());
+        let slot = &pack.plates[0][0];
+        assert!(slot.turned && slot.w == 250.0 && slot.d == 100.0);
+    }
+
+    #[test]
+    fn oversize_parts_are_flagged_not_squeezed_in() {
+        let pack = pack_plates(&[item("big", 300.0, 50.0, 5.0), item("tall", 20.0, 20.0, 400.0), item("ok", 20.0, 20.0, 5.0)], [220.0, 220.0, 250.0]);
+        assert_eq!(pack.oversize, vec!["big".to_string(), "tall".to_string()]);
+        assert_eq!(pack.plates.len(), 1);
+        assert_eq!(pack.plates[0][0].part, "ok");
+    }
+
+    #[test]
+    fn nothing_to_print_means_no_plates() {
+        assert!(pack_plates(&[], [220.0, 220.0, 250.0]).plates.is_empty());
+    }
+}

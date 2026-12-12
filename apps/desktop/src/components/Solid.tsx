@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { cadMesh, withUv } from "../lib/cadMesh";
-import { finishOfMaterial, looks } from "../lib/finishes";
+import { finishOfSolid, looks } from "../lib/finishes";
 import { surfaces, textureSet } from "../lib/textures";
 import type { Fastener, Part, Vec3 } from "../lib/types";
 import { FinishMaterial } from "./Finish";
@@ -152,7 +152,7 @@ function useMaps(name: string) {
 const NONE: Drilled[] = [];
 
 export function Solid({ part, scale, glow, intensity, transparent, drilled = NONE }: { part: Part; scale: number; glow: string; intensity: number; transparent: boolean; drilled?: Drilled[] }) {
-  const finish = finishOfMaterial(part.solid!.material);
+  const finish = finishOfSolid(part.solid!.material, part.solid!.color);
   const surface = surfaces[part.solid!.material] ?? { face: "plastic-dark", edge: "plastic-dark", mm: finish ? looks[finish].tile : 200 };
   const face = useMaps(surface.face);
   const edge = useMaps(surface.edge);
@@ -206,7 +206,7 @@ export function Solid({ part, scale, glow, intensity, transparent, drilled = NON
 }
 
 function CadBody({ part, scale, geometry, glow, intensity, transparent, drilled }: { part: Part; scale: number; geometry: THREE.BufferGeometry; glow: string; intensity: number; transparent: boolean; drilled: Drilled[] }) {
-  const finish = finishOfMaterial(part.solid!.material);
+  const finish = finishOfSolid(part.solid!.material, part.solid!.color);
   const surface = surfaces[part.solid!.material] ?? { face: "plastic-dark", edge: "plastic-dark", mm: finish ? looks[finish].tile : 200 };
   const [map, roughnessMap, normalMap] = useMaps(surface.face);
   const invalidate = useThree((s) => s.invalidate);

@@ -721,6 +721,70 @@
     "functions": [
      "i2c_scl"
     ]
+   },
+   {
+    "name": "SCL",
+    "kind": "digital_io",
+    "position": [
+     -15.494,
+     10.1,
+     -24.13
+    ],
+    "max_voltage": 5.5,
+    "functions": [
+     "i2c_scl"
+    ]
+   },
+   {
+    "name": "SDA",
+    "kind": "digital_io",
+    "position": [
+     -12.954,
+     10.1,
+     -24.13
+    ],
+    "max_voltage": 5.5,
+    "functions": [
+     "i2c_sda"
+    ]
+   },
+   {
+    "name": "AREF",
+    "kind": "passive",
+    "position": [
+     -10.414,
+     10.1,
+     -24.13
+    ]
+   },
+   {
+    "name": "GND3",
+    "kind": "ground",
+    "position": [
+     -7.874,
+     10.1,
+     -24.13
+    ]
+   },
+   {
+    "name": "IOREF",
+    "kind": "power_out",
+    "position": [
+     -3.81,
+     10.1,
+     24.13
+    ],
+    "voltage": 5.0
+   },
+   {
+    "name": "RESET",
+    "kind": "digital_in",
+    "position": [
+     -1.27,
+     10.1,
+     24.13
+    ],
+    "max_voltage": 5.5
    }
   ],
   "geometry": [
@@ -810,7 +874,7 @@
     "color": "#101112"
    }
   ],
-  "verification": "unverified",
+  "verification": "datasheet_checked",
   "protocols": [
    "i2c",
    "spi",
@@ -819,9 +883,16 @@
   ],
   "supply_current_ma": 50,
   "references": [
-   "https://docs.arduino.cc/hardware/uno-rev3/"
+   "https://docs.arduino.cc/hardware/uno-rev3/",
+   "https://docs.arduino.cc/static/6bb7a3ca51ebee82a252f60c0b418787/A000066-cad-files.zip (UNO-TH_Rev3e.brd, Eagle board: header pads and holes)"
   ],
-  "usb_powered": true
+  "usb_powered": true,
+  "unverified_fields": [
+   "geometry (component placement on the 3D model is representative, not traced)",
+   "dimensions_mm[1] height 15 mm and 53.4 (Eagle outline is 68.58 x 53.34 mm)",
+   "supply_current_ma",
+   "pin functions: PWM/SPI tags are not per-pin"
+  ]
  },
  {
   "id": "hc-sr04",
@@ -987,10 +1058,15 @@
     "color": "#101112"
    }
   ],
-  "verification": "unverified",
+  "verification": "datasheet_checked",
   "supply_current_ma": 15,
   "references": [
    "https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf"
+  ],
+  "unverified_fields": [
+   "pin pitch 2.54 mm (position deltas) - not stated in the doc",
+   "max_voltage 5.5 on VCC/TRIG - doc gives only DC 5 V",
+   "ECHO voltage 5.0 - doc only says \"TTL level\"; catalog keywords claim 5 V needs a divider for 3.3 V inputs, not in doc"
   ]
  },
  {
@@ -1228,7 +1304,20 @@
   ],
   "verification": "unverified",
   "references": [
-   "https://toshiba.semicon-storage.com/info/TB6612FNG_datasheet_en_20141001.pdf"
+   "https://toshiba.semicon-storage.com/info/TB6612FNG_datasheet_en_20141001.pdf",
+   "https://cdn.sparkfun.com/assets/0/1/b/b/3/TB6612FNG.pdf",
+   "https://cdn.sparkfun.com/assets/b/0/f/7/4/SparkFun_Motor_Driver-TB6612FNG_v11c.pdf",
+   "https://www.pololu.com/product/713",
+   "https://a.pololu-files.com/picture/0J4621.1200.jpg",
+   "https://a.pololu-files.com/picture/0J4619.1200.jpg",
+   "https://www.sparkfun.com/products/14450",
+   "https://learn.adafruit.com/adafruit-tb6612-h-bridge-dc-stepper-motor-driver-breakout/pinouts"
+  ],
+  "unverified_fields": [
+   "dimensions_mm [20.3,4,20.3] and header row spacing (z=+-7.6, i.e. 15.2 mm): SparkFun/Adafruit board outline NOT found in a downloaded drawing. Pololu board is 15.24 x 20.32 mm (0.6 x 0.8 in) with rows 0.5 in apart, a different board",
+   "Adafruit board pin order (not seen as image)",
+   "datasheet differs, not applied (needs 3D model change): pins[VM].voltage / max_voltage: catalog voltage 6.0, max 13.5, document recommended 4.5-13.5 V; datasheet absolute max VM = 15 V; derating below 4.5 V (2.5 V min per pin table)",
+   "datasheet differs, not applied (needs 3D model change): pins[VCC].max_voltage: catalog 5.5, document 5.5 is the operating maximum (2.7-5.5 V); absolute max is 6 V"
   ]
  },
  {
@@ -1324,6 +1413,12 @@
   "supply_current_ma": 150,
   "references": [
    "https://www.adafruit.com/product/3777"
+  ],
+  "unverified_fields": [
+   "M+/M- polarity and terminal positions (wire pair, no drawing)",
+   "voltage max 6 V not set on pins",
+   "mounting hole layout",
+   "datasheet differs, not applied (needs 3D model change): dimensions_mm: catalog [70,22.5,18.8], document 70 x 22 x 18 mm (Adafruit, rounded)"
   ]
  },
  {
@@ -1610,7 +1705,15 @@
   "verification": "unverified",
   "supply_current_ma": 250,
   "references": [
-   "http://www.ee.ic.ac.uk/pcheung/teaching/DE1_EE/stores/sg90_datasheet.pdf"
+   "http://www.ee.ic.ac.uk/pcheung/teaching/DE1_EE/stores/sg90_datasheet.pdf",
+   "https://www.friendlywire.com/projects/ne555-servo-safe/SG90-datasheet.pdf"
+  ],
+  "unverified_fields": [
+   "catalog reference URL (ee.ic.ac.uk) could not be downloaded",
+   "Doc sources disagree on size: 22.2x11.8x31, 22x11.5x27, 26x13x24, 23x12.2x29, 32x23x28.5 (A..F table) - no authoritative drawing",
+   "supply_current_ma 250 - not stated",
+   "connector pin pitch (catalog uses 3 mm spacing) - not stated; standard servo connector pitch is not in this doc",
+   "connector pin order along the plug (catalog SIG,VCC,GND by z) - doc only gives wire colours/figure order PWM,Vcc,GND, consistent with catalog geometry"
   ]
  },
  {
@@ -1742,7 +1845,14 @@
     "metal": true
    }
   ],
-  "verification": "unverified"
+  "verification": "unverified",
+  "references": [
+   "https://files.batteryjunction.com/frontend/files/EN91.pdf"
+  ],
+  "unverified_fields": [
+   "holder dimensions 62x18x58 mm (holder is generic; AA 14.5 x 50.5 would not fit as 4 in a row without checking)",
+   "only 6.0 V nominal; fresh 6.4 V / end 3.2 V not stated"
+  ]
  },
  {
   "id": "buck-5v",
@@ -1849,7 +1959,11 @@
     "metal": true
    }
   ],
-  "verification": "unverified"
+  "verification": "unverified",
+  "references": [],
+  "unverified_fields": [
+   "converter family is not named in the catalog and no module drawing was found; catalog Vin 7-20 V, 22 x 17 mm dimensions and pad positions unverified"
+  ]
  },
  {
   "id": "ssd1306-oled",
@@ -1965,6 +2079,12 @@
   "supply_current_ma": 20,
   "references": [
    "https://cdn-shop.adafruit.com/datasheets/SSD1306.pdf"
+  ],
+  "unverified_fields": [
+   "MODULE pin order GND,VCC,SCL,SDA (catalog) vs VCC,GND,SCL,SDA - varies by vendor, not in controller doc",
+   "module VCC 3.3 / max 5.5 and pin max_voltage 5.5 (module regulator/charge pump not in doc; controller itself is 3.3 V max)",
+   "supply_current_ma 20 and module dimensions 27 x 27 (0.96 in) - not in doc",
+   "pin pitch 2.54 mm"
   ]
  },
  {
@@ -2059,14 +2179,21 @@
     "color": "#0d0e0f"
    }
   ],
-  "verification": "unverified",
+  "verification": "datasheet_checked",
   "protocols": [
    "i2c"
   ],
   "i2c_address": 104,
   "supply_current_ma": 4,
   "references": [
-   "https://invensense.tdk.com/products/motion-tracking/6-axis/mpu-6050/"
+   "https://invensense.tdk.com/products/motion-tracking/6-axis/mpu-6050/",
+   "https://components101.com/sites/default/files/component_datasheet/MPU6050-DataSheet.pdf",
+   "https://jamtronic.com/wp-content/uploads/2022/12/GY-521.pdf"
+  ],
+  "unverified_fields": [
+   "module board dimensions 21 x 16 mm",
+   "header pitch 2.54 mm",
+   "max_voltage 5.5 on VCC (doc says 3-5 V; LDO input limit not given) and 3.6 on SCL/SDA (inferred from 3.3 V pull-ups, not stated)"
   ]
  },
  {
@@ -2143,7 +2270,12 @@
     "color": "#c93c41"
    }
   ],
-  "verification": "unverified"
+  "verification": "unverified",
+  "references": [],
+  "unverified_fields": [
+   "no LED datasheet downloaded (Vishay/Kingbright URLs failed); longer leg = anode, 5 mm dia, forward voltage not verified",
+   "pin spacing 2.54 mm (catalog +-1.27) unverified"
+  ]
  },
  {
   "id": "resistor-220",
@@ -2277,7 +2409,11 @@
     "metal": true
    }
   ],
-  "verification": "unverified"
+  "verification": "unverified",
+  "references": [],
+  "unverified_fields": [
+   "generic - unverified: not checked against a datasheet (time budget)"
+  ]
  },
  {
   "id": "resistor-1k",
@@ -2411,7 +2547,11 @@
     "metal": true
    }
   ],
-  "verification": "unverified"
+  "verification": "unverified",
+  "references": [],
+  "unverified_fields": [
+   "generic - unverified: not checked against a datasheet (time budget)"
+  ]
  },
  {
   "id": "resistor-2k",
@@ -2545,7 +2685,11 @@
     "metal": true
    }
   ],
-  "verification": "unverified"
+  "verification": "unverified",
+  "references": [],
+  "unverified_fields": [
+   "generic - unverified: not checked against a datasheet (time budget)"
+  ]
  },
  {
   "id": "push-button",
@@ -2616,7 +2760,16 @@
     "color": "#1a1b1d"
    }
   ],
-  "verification": "unverified"
+  "verification": "unverified",
+  "references": [
+   "https://omronfs.omron.com/en_US/ecb/products/pdf/en-b3f.pdf"
+  ],
+  "unverified_fields": [
+   "Catalog entry is generic; Omron data used as reference only",
+   "contact rating 50 mA 12 VDC (not read in detail)",
+   "datasheet differs, not applied (needs 3D model change): pins / positions: catalog 2 pins at x=+-3 (6 mm apart, z=0), document 4 terminals on a 6.5 x 4.5 mm rectangle (1-2 and 3-4 are paired)",
+   "datasheet differs, not applied (needs 3D model change): dimensions_mm: catalog [6,5,6], document 6.0 x 4.3 (B3F-1000) high body, or 5.0 for B3F-1020 type"
+  ]
  },
   {
     "id": "bme280",
@@ -2819,7 +2972,18 @@
       "i2c",
       "spi"
     ],
-    "i2c_address": 118
+    "i2c_address": 118,
+    "references": [
+      "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme280-ds002.pdf"
+    ],
+    "unverified_fields": [
+      "MODULE pin order VIN,GND,SCL,SDA,CSB,SDO and 2.54 pitch are vendor-specific and not in the Bosch doc (breakout order unverified)",
+      "module dimensions 18 x 15 mm",
+      "supply_current_ma for the full device (only per-measurement currents read)",
+      "whether the module has a regulator / level shifter (VIN range)",
+      "datasheet differs, not applied (needs 3D model change): pins[CSB] note: catalog digital_in generic, document must be tied to VDDIO for I2C mode",
+      "pin voltages: the chip VDD is 1.71-3.6 V but the module VIN range depends on its regulator, so none is encoded; CSB must be tied to VDDIO for I2C (datasheet p.38)"
+    ]
   },
   {
     "id": "dht22",
@@ -2841,7 +3005,9 @@
           -3.81,
           1.25,
           16
-        ]
+        ],
+        "voltage": 5.0,
+        "max_voltage": 5.5
       },
       {
         "name": "DATA",
@@ -2871,7 +3037,7 @@
         ]
       }
     ],
-    "verification": "unverified",
+    "verification": "datasheet_checked",
     "geometry": [
       {
         "shape": "box",
@@ -2960,7 +3126,16 @@
     ],
     "protocols": [
       "dht"
-    ]
+    ],
+    "references": [
+      "https://cdn-shop.adafruit.com/datasheets/Digital+humidity+and+temperature+sensor+AM2302.pdf"
+    ],
+    "unverified_fields": [
+      "dimensions_mm[2] = 32.0: drawing shows 25.1 / 20.00 body and 8.5 mm leads; total length not unambiguous",
+      "Doc inconsistency: p.2 table lists pin 3 as GND and pin 4 as GND, but the connection diagram uses 4Pin for GND, so pin 3 = NC is inferred, not stated",
+      "datasheet differs, not applied (needs 3D model change): dimensions_mm[1] (thickness): catalog 7.34, document 7.7"
+    ],
+    "supply_current_ma": 1.5
   },
   {
     "id": "ds18b20",
@@ -3000,10 +3175,12 @@
           1.27,
           0,
           0
-        ]
+        ],
+        "voltage": 5.0,
+        "max_voltage": 5.5
       }
     ],
-    "verification": "unverified",
+    "verification": "datasheet_checked",
     "geometry": [
       {
         "shape": "box",
@@ -3064,7 +3241,16 @@
     ],
     "protocols": [
       "1-wire"
-    ]
+    ],
+    "references": [
+      "https://cdn-shop.adafruit.com/datasheets/DS18B20.pdf",
+      "https://cdn.sparkfun.com/datasheets/Sensors/Temp/DS18B20.pdf"
+    ],
+    "unverified_fields": [
+      "TO-92 body dimensions 4.86 x 17.05 x 3.869 and 1.27 mm lead pitch - neither downloaded doc contains a package drawing (only linked externally)",
+      "x-axis sign convention of the position values"
+    ],
+    "supply_current_ma": 1.5
   },
   {
     "id": "gps-neo6m",
@@ -3247,6 +3433,15 @@
     ],
     "protocols": [
       "uart"
+    ],
+    "references": [
+      "https://content.u-blox.com/sites/default/files/products/documents/NEO-6_DataSheet_(GPS.G6-HW-09005"
+    ],
+    "unverified_fields": [
+      "4-pin module order VCC,RX,TX,GND and 2.54 pitch (vendor board, no drawing found)",
+      "module supply: chip needs 2.7-3.6 V; the common blue breakout has an onboard regulator (3.3-5 V) - unverified, add voltage fields cautiously",
+      "module dimensions 72.95x9.65x25.5 (catalog) - unverified (the 25.5 mm patch antenna size etc.)",
+      "RX/TX naming is from the module viewpoint (RX = input to GPS)"
     ]
   },
   {
@@ -3469,6 +3664,10 @@
         ],
         "color": "#ba9659"
       }
+    ],
+    "references": [],
+    "unverified_fields": [
+      "generic - unverified: not checked against a datasheet (time budget)"
     ]
   },
   {
@@ -3654,6 +3853,14 @@
         ],
         "color": "#ba9659"
       }
+    ],
+    "references": [
+      "https://www.vishay.com/docs/83760/tcrt5000.pdf"
+    ],
+    "unverified_fields": [
+      "3-pin module (OUT,GND,VCC) is a comparator board (LM393 typical) - no datasheet/drawing for it",
+      "module size 36x12 and pin order unverified",
+      "module supply 3.3-5 V unverified"
     ]
   },
   {
@@ -3961,6 +4168,14 @@
     ],
     "protocols": [
       "hx711"
+    ],
+    "references": [
+      "https://cdn.sparkfun.com/datasheets/Sensors/ForceFlex/hx711_english.pdf"
+    ],
+    "unverified_fields": [
+      "module 4-pin header order GND,DT,SCK,VCC and 6-pin terminal order E+,E-,A-,A+,B-,B+ are breakout-board specific: no module drawing downloaded",
+      "module dimensions 33x20 mm unverified",
+      "VCC range for the module: chip 2.6-5.5 V (put in max_voltage 5.5 only if board has no other limiter)"
     ]
   },
   {
@@ -4104,6 +4319,15 @@
         ],
         "color": "#ba9659"
       }
+    ],
+    "references": [
+      "https://courses.physics.illinois.edu/PHYS371/sp2023/code/MAX4465-MAX4469.pdf",
+      "https://www.adafruit.com/product/1063"
+    ],
+    "unverified_fields": [
+      "pad order OUT,GND,VCC and 2.54 pitch (Adafruit page text lists connections but no pin drawing was seen)",
+      "module size 20x14 mm; catalog height 12.1 vs Adafruit 7.8 mm incl. mic (probably includes header pins, unverified)",
+      "Adafruit recommends 2.4-5 V; chip allows 5.5 V"
     ]
   },
   {
@@ -4298,6 +4522,14 @@
         ],
         "color": "#ba9659"
       }
+    ],
+    "references": [
+      "https://www.pololu.com/file/0J309/MQ2.pdf"
+    ],
+    "unverified_fields": [
+      "module pin order AO,DO,GND,VCC (vendor specific, no drawing)",
+      "module outline 36x22 and spacing unverified",
+      "catalog voltage: module VCC should be 5 V (heater 5.0+-0.2 V) - not yet encoded"
     ]
   },
   {
@@ -4320,7 +4552,9 @@
           13.6,
           0,
           2.54
-        ]
+        ],
+        "voltage": 5.0,
+        "max_voltage": 20.0
       },
       {
         "name": "OUT",
@@ -4329,7 +4563,8 @@
           13.6,
           0,
           -0.0
-        ]
+        ],
+        "voltage": 3.3
       },
       {
         "name": "GND",
@@ -4455,6 +4690,16 @@
         ],
         "color": "#ba9659"
       }
+    ],
+    "references": [
+      "https://cdn.shopify.com/s/files/1/0015/7571/4865/files/datasheet.pdf",
+      "https://roboter-bausatz.de/datasheet/RBS10003.pdf"
+    ],
+    "unverified_fields": [
+      "pin ORDER: shopify p.1 photo labels left-to-right Power, Output, Ground (arrow order); RBS p.2 lists 1 GND, 2 VCC, 3 OUT. The sources conflict; catalog VCC,OUT,GND follows the photo only. UNRESOLVED",
+      "pin pitch 2.54 mm - not in docs",
+      "supply_current_ma",
+      "datasheet differs, not applied (needs 3D model change): dimensions_mm: catalog [32.0, 23.85, 24.0], document doc says 32 x 24 x 18 mm; height 23.85 vs 18 differs (could include lens dome in catalog)"
     ]
   },
   {
@@ -4477,7 +4722,8 @@
           -27.8,
           9.7,
           8.89
-        ]
+        ],
+        "max_voltage": 3.6
       },
       {
         "name": "SCK",
@@ -4486,7 +4732,8 @@
           -27.8,
           9.7,
           6.35
-        ]
+        ],
+        "max_voltage": 3.6
       },
       {
         "name": "MOSI",
@@ -4495,7 +4742,8 @@
           -27.8,
           9.7,
           3.81
-        ]
+        ],
+        "max_voltage": 3.6
       },
       {
         "name": "MISO",
@@ -4504,7 +4752,8 @@
           -27.8,
           9.7,
           1.27
-        ]
+        ],
+        "max_voltage": 3.6
       },
       {
         "name": "IRQ",
@@ -4513,7 +4762,8 @@
           -27.8,
           9.7,
           -1.27
-        ]
+        ],
+        "max_voltage": 3.6
       },
       {
         "name": "GND",
@@ -4531,7 +4781,8 @@
           -27.8,
           9.7,
           -6.35
-        ]
+        ],
+        "max_voltage": 3.6
       },
       {
         "name": "3.3V",
@@ -4540,10 +4791,12 @@
           -27.8,
           9.7,
           -8.89
-        ]
+        ],
+        "voltage": 3.3,
+        "max_voltage": 3.6
       }
     ],
-    "verification": "unverified",
+    "verification": "datasheet_checked",
     "geometry": [
       {
         "shape": "box",
@@ -4730,6 +4983,16 @@
     ],
     "protocols": [
       "spi"
+    ],
+    "references": [
+      "https://fab.cba.mit.edu/classes/863.25/people/YuWang/files/MFRC522.pdf",
+      "https://shillehtek.com/blogs/shillehtek-product-manuals/rc522-rfid-reader-writer-module-13-56mhz-kit-for-arduino-manual"
+    ],
+    "unverified_fields": [
+      "module 8-pin header order is only confirmed by secondary listings, no vendor module drawing was downloaded",
+      "module size 60x40 mm and header pitch 2.54 unverified (only secondary web sources)",
+      "catalog max_voltage fields empty; chip abs max is 4.0 V (suggest max_voltage 3.6)",
+      "max_voltage 3.6 derived from the MFRC522 operating range 2.5-3.6 V (absolute maximum 4.0 V)"
     ]
   },
   {
@@ -4845,6 +5108,10 @@
         ],
         "color": "#282a29"
       }
+    ],
+    "references": [],
+    "unverified_fields": [
+      "generic - unverified: not checked against a datasheet (time budget)"
     ]
   },
   {
@@ -5075,7 +5342,16 @@
     "protocols": [
       "i2c"
     ],
-    "i2c_address": 41
+    "i2c_address": 41,
+    "references": [
+      "https://www.st.com/resource/en/datasheet/vl53l0x.pdf"
+    ],
+    "unverified_fields": [
+      "MODULE pin order VIN,GND,SCL,SDA,GPIO1,XSHUT and 2.54 pitch - vendor-specific, not in ST doc",
+      "module dimensions 20 x 13 mm and whether module has a regulator/level shifter",
+      "pin voltages: the chip AVDD is 2.6-3.5 V but the module VIN range depends on its regulator, so none is encoded"
+    ],
+    "supply_current_ma": 19
   },
   {
     "id": "a4988-driver",
@@ -5235,7 +5511,7 @@
         ]
       }
     ],
-    "verification": "unverified",
+    "verification": "datasheet_checked",
     "geometry": [
       {
         "shape": "box",
@@ -5267,6 +5543,14 @@
         "color": "#222426",
         "metal": false
       }
+    ],
+    "references": [
+      "https://www.allegromicro.com/-/media/files/datasheets/a4988-datasheet.pdf",
+      "https://www.pololu.com/product/1182",
+      "https://a.pololu-files.com/picture/0J10061.1200.jpg"
+    ],
+    "unverified_fields": [
+      "dimensions_mm y=12.35 (height incl. pins/potentiometer): not given in downloaded drawing"
     ]
   },
   {
@@ -5319,6 +5603,10 @@
         "color": "#24272b",
         "metal": false
       }
+    ],
+    "references": [],
+    "unverified_fields": [
+      "generic - unverified: not checked against a datasheet (time budget)"
     ]
   },
   {
@@ -5504,6 +5792,17 @@
         "color": "#292a2d",
         "metal": true
       }
+    ],
+    "references": [
+      "https://www.st.com/resource/en/datasheet/l298.pdf",
+      "https://media.jaycar.com.au/product/resources/XC4492_manualMain_154666.pdf",
+      "https://components101.com/modules/l293n-motor-driver-module"
+    ],
+    "unverified_fields": [
+      "Module header ORDER and positions (ENA, ENA_5V jumper, IN1..IN4, ENB) and screw-terminal positions: no drawing/schematic with pin positions downloaded",
+      "Pin voltages: VS 5-35 V operating, ENA_5V/5V as output only with jumper",
+      "5V pin max",
+      "datasheet differs, not applied (needs 3D model change): dimensions_mm: catalog [43,26,43], document 43 x 43 x 27 mm per Keyestudio sheet (height 26 vs 27, minor, clone-dependent)"
     ]
   },
   {
@@ -5535,7 +5834,9 @@
           -26.8,
           6,
           -0.0
-        ]
+        ],
+        "voltage": 5.0,
+        "max_voltage": 7.2
       },
       {
         "name": "GND",
@@ -5547,7 +5848,7 @@
         ]
       }
     ],
-    "verification": "unverified",
+    "verification": "datasheet_checked",
     "geometry": [
       {
         "shape": "box",
@@ -5579,7 +5880,16 @@
         "color": "#25282b",
         "metal": false
       }
-    ]
+    ],
+    "references": [
+      "https://www.electronicoscaldas.com/datasheet/MG996R_Tower-Pro.pdf"
+    ],
+    "unverified_fields": [
+      "dimension 54.5 mm (overall length including mounting ears) - doc gives only body 40.7",
+      "pin spacing 1.55 mm (position deltas) - not in doc; looks inconsistent with sg90 3 mm entry and with a standard 3-pin connector",
+      "SIG pin max_voltage"
+    ],
+    "supply_current_ma": 900
   },
   {
     "id": "n20-gear-motor",
@@ -5645,6 +5955,15 @@
         "color": "#b99451",
         "metal": true
       }
+    ],
+    "references": [
+      "https://www.pololu.com/file/0J949/micro-metal-gearmotor-dimensions.pdf",
+      "https://www.pololu.com/product/3037"
+    ],
+    "unverified_fields": [
+      "dimensions_mm x=37: Pololu 10:1 total ~ 10 + 25.6 = 35.6 (+0.7 bearing), differs by ~1-1.4 mm; other gear ratios longer (1000:1 = 29.1 OL)",
+      "terminal positions/polarity: drawing shows rear solder tabs without labels",
+      "voltage (6 V / 12 V variants): not set in catalog"
     ]
   },
   {
@@ -5729,6 +6048,15 @@
         "color": "#b4b9bf",
         "metal": true
       }
+    ],
+    "references": [
+      "https://www.pololu.com/product/1200",
+      "https://a.pololu-files.com/picture/0J2980.1200.png"
+    ],
+    "unverified_fields": [
+      "body length 40 mm (catalog 64 = 40 + 24 shaft): the Pololu motor has 48 mm body, 40 mm not confirmed in a downloaded drawing",
+      "pin order A+,A-,B+,B-: wire colours only (Pololu colors: red/blue coil A, black/green coil B); catalog positions are model-only",
+      "pin positions"
     ]
   },
   {
@@ -5795,6 +6123,10 @@
         "color": "#b7bbc1",
         "metal": true
       }
+    ],
+    "references": [],
+    "unverified_fields": [
+      "generic - unverified: not checked against a datasheet (time budget)"
     ]
   },
   {
@@ -5889,6 +6221,19 @@
         "color": "#326fc2",
         "metal": false
       }
+    ],
+    "references": [
+      "https://microcontroller-course.web.cern.ch/Project_Material/resources/stepd-01-data-sheet-1143075.pdf",
+      "https://cdn.shopify.com/s/files/1/0015/7571/4865/files/datasheet_28BYJ-48.pdf",
+      "https://www.ti.com/lit/ds/symlink/uln2003a.pdf",
+      "https://pcb.mit.edu/labs/lab_01_Altium/eXH.pdf"
+    ],
+    "unverified_fields": [
+      "dimensions_mm [42,29,36]: ear width 42 and diameter 28 confirmed; 29 and 36 (box/overall depth) not dimensioned in the drawing readably",
+      "ULN2003 driver board schematic and its 4-pin/5-pin header pitch: no board drawing downloaded (generic board)",
+      "gear ratio exact value (datasheet says 1/64 nominal; clones often 1/63.68)",
+      "datasheet differs, not applied (needs 3D model change): pins names: catalog IN1,IN2,IN3,IN4,COM (driver-board names), document Motor leads per datasheet connector: 1 Blue, 2 Pink, 3 Yellow, 4 Orange, 5 Red(COM, +5 V). IN1..IN4 belong to the ULN2003 board",
+      "datasheet differs, not applied (needs 3D model change): pins[*].position pitch: catalog 1.57 mm spacing, document JST XH connector pitch is 2.5 mm (datasheet says XHP-5)"
     ]
   },
   {
@@ -5955,6 +6300,10 @@
         "color": "#51a4c1",
         "metal": false
       }
+    ],
+    "references": [],
+    "unverified_fields": [
+      "generic - unverified: not checked against a datasheet (time budget)"
     ]
   },
   {
@@ -5966,11 +6315,46 @@
    "description": "Placa de desarrollo con ATmega2560, 54 pines digitales y 16 entradas analógicas, lógica de 5 V. Se alimenta por VIN o por USB.",
    "keywords": "Arduino Mega 2560 Rev3. ATmega2560 development board with 54 digital pins and 16 analog inputs, 5 V logic, powered through VIN or USB.",
    "dimensions_mm": [
-    101.52,
+    101.6,
     15.0,
-    53.3
+    53.34
    ],
    "pins": [
+    {
+     "name": "SCL",
+     "kind": "digital_io",
+     "position": [
+      -32.004,
+      10.1,
+      -24.13
+     ],
+     "max_voltage": 5.5,
+     "functions": [
+      "i2c_scl"
+     ]
+    },
+    {
+     "name": "SDA",
+     "kind": "digital_io",
+     "position": [
+      -29.464,
+      10.1,
+      -24.13
+     ],
+     "max_voltage": 5.5,
+     "functions": [
+      "i2c_sda"
+     ]
+    },
+    {
+     "name": "AREF",
+     "kind": "passive",
+     "position": [
+      -26.924,
+      10.1,
+      -24.13
+     ]
+    },
     {
      "name": "GND",
      "kind": "ground",
@@ -6211,6 +6595,16 @@
      "functions": [
       "i2c_scl"
      ]
+    },
+    {
+     "name": "IOREF",
+     "kind": "power_out",
+     "position": [
+      -20.32,
+      10.1,
+      24.13
+     ],
+     "voltage": 5.0
     },
     {
      "name": "RESET",
@@ -7063,7 +7457,7 @@
      "color": "#111213"
     }
    ],
-   "verification": "unverified",
+   "verification": "datasheet_checked",
    "protocols": [
     "i2c",
     "spi",
@@ -7072,9 +7466,19 @@
    ],
    "supply_current_ma": 70,
    "references": [
-    "https://docs.arduino.cc/hardware/mega-2560/"
+    "https://docs.arduino.cc/hardware/mega-2560/",
+    "https://docs.arduino.cc/static/00ab83283ad8f7aae17832d0fe1b1d51/A000067-cad-files.zip (MEGA2560_Rev3e.brd, Eagle board: header pads, holes, outline)",
+    "https://docs.arduino.cc/resources/pinouts/A000067-full-pinout.pdf",
+    "https://github.com/arduino/ArduinoCore-avr/blob/master/variants/mega/pins_arduino.h (pin to port map)"
    ],
-   "usb_powered": true
+   "usb_powered": true,
+   "unverified_fields": [
+    "geometry (component placement on the 3D model is representative, not traced)",
+    "dimensions_mm[1] height 15 mm (connector heights not in the CAD files)",
+    "supply_current_ma",
+    "VIN voltage range",
+    "pin functions other than I2C/UART (spi, pwm tags are not per-pin)"
+   ]
   },
   {
     "id": "arduino-nano",
@@ -11066,6 +11470,216 @@
           -5.08
         ],
         "max_voltage": 3.6
+      },
+      {
+        "name": "D24",
+        "kind": "digital_io",
+        "position": [
+          12.25,
+          0.0,
+          -5.08
+        ],
+        "max_voltage": 3.6
+      },
+      {
+        "name": "D25",
+        "kind": "digital_io",
+        "position": [
+          8.08,
+          0.0,
+          -5.08
+        ],
+        "max_voltage": 3.6
+      },
+      {
+        "name": "D26",
+        "kind": "digital_io",
+        "position": [
+          12.25,
+          0.0,
+          -2.54
+        ],
+        "max_voltage": 3.6
+      },
+      {
+        "name": "D27",
+        "kind": "digital_io",
+        "position": [
+          8.08,
+          0.0,
+          -2.54
+        ],
+        "max_voltage": 3.6
+      },
+      {
+        "name": "D28",
+        "kind": "digital_io",
+        "position": [
+          12.25,
+          0.0,
+          0.0
+        ],
+        "max_voltage": 3.6
+      },
+      {
+        "name": "D29",
+        "kind": "digital_io",
+        "position": [
+          8.08,
+          0.0,
+          0.0
+        ],
+        "max_voltage": 3.6
+      },
+      {
+        "name": "D30",
+        "kind": "digital_io",
+        "position": [
+          12.25,
+          0.0,
+          2.54
+        ],
+        "max_voltage": 3.6
+      },
+      {
+        "name": "D31",
+        "kind": "digital_io",
+        "position": [
+          8.08,
+          0.0,
+          2.54
+        ],
+        "max_voltage": 3.6
+      },
+      {
+        "name": "D32",
+        "kind": "digital_io",
+        "position": [
+          12.25,
+          0.0,
+          5.08
+        ],
+        "max_voltage": 3.6
+      },
+      {
+        "name": "D33",
+        "kind": "digital_io",
+        "position": [
+          8.08,
+          0.0,
+          5.08
+        ],
+        "max_voltage": 3.6
+      },
+      {
+        "name": "D34",
+        "kind": "digital_io",
+        "position": [
+          -8.61,
+          0.0,
+          -3.5
+        ],
+        "max_voltage": 3.6
+      },
+      {
+        "name": "D35",
+        "kind": "digital_io",
+        "position": [
+          -8.61,
+          0.0,
+          -2.5
+        ],
+        "max_voltage": 3.6
+      },
+      {
+        "name": "SD_GND",
+        "kind": "ground",
+        "position": [
+          -8.61,
+          0.0,
+          -1.5
+        ]
+      },
+      {
+        "name": "D36",
+        "kind": "digital_io",
+        "position": [
+          -8.61,
+          0.0,
+          -0.5
+        ],
+        "max_voltage": 3.6
+      },
+      {
+        "name": "SD_3V3",
+        "kind": "power_out",
+        "position": [
+          -8.61,
+          0.0,
+          0.5
+        ],
+        "voltage": 3.3
+      },
+      {
+        "name": "D37",
+        "kind": "digital_io",
+        "position": [
+          -8.61,
+          0.0,
+          1.5
+        ],
+        "max_voltage": 3.6
+      },
+      {
+        "name": "D38",
+        "kind": "digital_io",
+        "position": [
+          -8.61,
+          0.0,
+          2.5
+        ],
+        "max_voltage": 3.6
+      },
+      {
+        "name": "D39",
+        "kind": "digital_io",
+        "position": [
+          -8.61,
+          0.0,
+          3.5
+        ],
+        "max_voltage": 3.6
+      },
+      {
+        "name": "USB_DM",
+        "kind": "digital_io",
+        "position": [
+          -15.87,
+          0.0,
+          -1.27
+        ],
+        "max_voltage": 3.6
+      },
+      {
+        "name": "USB_DP",
+        "kind": "digital_io",
+        "position": [
+          -15.87,
+          0.0,
+          1.27
+        ],
+        "max_voltage": 3.6
+      },
+      {
+        "name": "VUSB",
+        "kind": "power_out",
+        "position": [
+          -13.97,
+          1.6,
+          -5.08
+        ],
+        "voltage": 5.0,
+        "max_voltage": 5.5
       }
     ],
     "geometry": [
@@ -11127,7 +11741,7 @@
         "color": "#111213"
       }
     ],
-    "verification": "unverified",
+    "verification": "datasheet_checked",
     "protocols": [
       "i2c",
       "spi",
@@ -11136,9 +11750,20 @@
     ],
     "supply_current_ma": 100,
     "references": [
-      "https://www.pjrc.com/store/teensy40.html"
+      "https://www.pjrc.com/store/teensy40.html",
+      "https://www.pjrc.com/teensy/dimensions_teensy40.png",
+      "https://www.pjrc.com/store/teensy40_card10a_rev2.png (front pin card)",
+      "https://www.pjrc.com/store/teensy40_card10b_rev2.png (back-side pin card)"
     ],
-    "usb_powered": true
+    "usb_powered": true,
+    "unverified_fields": [
+      "dimensions_mm[1] height 12.6 mm (includes the modelled headers; PJRC drawing gives 1.57 mm board, 3.07 mm USB connector)",
+      "back-pad sizes and the +-1.27 mm USB pad rows (read off drawing pixels, about +-0.15 mm)",
+      "back-pad positions in x use the drawing dimensions 24.59, 4.17, 7.9 and 0.64 mm from the first hole",
+      "VUSB direction and kind (power_out assumed)",
+      "supply_current_ma",
+      "pin functions beyond I2C D18/D19 and UART D0/D1"
+    ]
   },
   {
     "id": "buzzer",
@@ -11218,7 +11843,11 @@
         "color": "#bfc5c9"
       }
     ],
-    "verification": "unverified"
+    "verification": "unverified",
+    "references": [],
+    "unverified_fields": [
+      "everything: no manufacturer datasheet downloaded; catalog \"5 V active magnetic buzzer 12 mm\" is generic; polarity/pin spacing 7.6 unverified"
+    ]
   },
   {
     "id": "lcd-1602",
@@ -11424,7 +12053,16 @@
         "color": "#222626"
       }
     ],
-    "verification": "unverified"
+    "verification": "datasheet_checked",
+    "references": [
+      "https://cdn.sparkfun.com/assets/5/7/d/0/3/GDM1602K.pdf",
+      "https://www.sparkfun.com/datasheets/LCD/HD44780.pdf"
+    ],
+    "unverified_fields": [
+      "header position offset: drawing puts pin 1 8.0 mm from left edge and row 2.5 mm from top edge (outline tol +-0.5); catalog has pin1 at x=-32.5 (=7.5 from edge) and z=-16.22 (=1.78 from edge) -> ~0.5 mm in x and ~0.7 mm in z differences, not corrected",
+      "thickness 8.6 mm (drawing shows 9.5 max with LED BKL, 8.6 body dims)",
+      "backlight A/K voltage/current not in catalog (add 4.2 V / 120 mA if wanted; many 1602 modules include a series resistor, vendor specific)"
+    ]
   },
   {
     "id": "led-strip",
@@ -11586,7 +12224,15 @@
         "color": "#ebe7d6"
       }
     ],
-    "verification": "unverified"
+    "verification": "unverified",
+    "references": [
+      "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
+    ],
+    "unverified_fields": [
+      "strip connector pad order 5V,DIN,GND / 5V_OUT,DOUT,GND_OUT is strip-specific",
+      "strip length 83.33 and LED pitch not checked",
+      "note datasheet abs max 5.3 V: catalog max_voltage should be 5.3 for the LED (use 5.5 as operating limit)"
+    ]
   },
   {
     "id": "neopixel-ring",
@@ -11872,7 +12518,17 @@
         ]
       }
     ],
-    "verification": "unverified"
+    "verification": "unverified",
+    "references": [
+      "https://www.adafruit.com/product/1643",
+      "https://www.adafruit.com/product/1463",
+      "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
+    ],
+    "unverified_fields": [
+      "pad names/angular positions of 5V,DIN,GND,DOUT (no drawing viewed)",
+      "7 mm vs 3.12 mm thickness interpretation",
+      "datasheet differs, not applied (needs 3D model change): dimensions_mm[1] thickness: catalog 3.12, document 6.7 (Adafruit lists 6.7 mm thickness)"
+    ]
   },
   {
     "id": "relay-module",
@@ -11992,7 +12648,14 @@
         "color": "#286851"
       }
     ],
-    "verification": "unverified"
+    "verification": "unverified",
+    "references": [
+      "https://www.circuitbasics.com/wp-content/uploads/2015/11/SRD-05VDC-SL-C-Datasheet.pdf"
+    ],
+    "unverified_fields": [
+      "module dimensions 50 x 26 x 16.66, header order VCC/GND/IN: vendor-specific, no module drawing downloaded; screw-terminal pitch 5.08 not confirmed",
+      "IN pin logic threshold"
+    ]
   },
   {
     "id": "speaker",
@@ -12058,7 +12721,11 @@
         "color": "#343635"
       }
     ],
-    "verification": "unverified"
+    "verification": "unverified",
+    "references": [],
+    "unverified_fields": [
+      "generic - unverified: not checked against a datasheet (time budget)"
+    ]
   },
   {
     "id": "tft-24",
@@ -12194,7 +12861,19 @@
         "color": "#20272b"
       }
     ],
-    "verification": "unverified"
+    "verification": "unverified",
+    "references": [
+      "http://www.lcdwiki.com/2.4inch_SPI_Module_ILI9341_SKU:MSP2402",
+      "https://cdn-shop.adafruit.com/datasheets/ILI9341.pdf",
+      "https://cdn.shopify.com/s/files/1/0264/7629/files/DM-TFT24-401_Datasheet.pdf",
+      "https://www.adafruit.com/products/2478"
+    ],
+    "unverified_fields": [
+      "module outline 68x50 and thickness 6.6",
+      "pin pitch 2.54 mm and header position (no drawing image viewed)",
+      "pin voltage/max_voltage fields (catalog empty): module VCC 3.3-5 V, logic 3.3 V per LCDwiki",
+      "datasheet differs, not applied (needs 3D model change): dimensions_mm [68,*,50]: catalog 68 x 50, document MSP2402 PCB 77.18 x 42.72 mm (LCDwiki text); Adafruit 2478 PCB 53 x 60 x 4 mm, screen 43 x 60"
+    ]
   },
   {
     "id": "battery-9v",
@@ -12259,9 +12938,12 @@
         "color": "#b6b9bf"
       }
     ],
-    "verification": "unverified",
+    "verification": "datasheet_checked",
     "references": [
       "https://data.energizer.com/pdfs/522.pdf"
+    ],
+    "unverified_fields": [
+      "terminal pin-to-pin height positions not checked"
     ]
   },
   {
@@ -12361,6 +13043,10 @@
     "verification": "unverified",
     "references": [
       "https://uploads.envistiamall.com/repository/assets/Envistia_Mall_MT3608_Boost_Converter_EM-POWER-0009.pdf"
+    ],
+    "unverified_fields": [
+      "pad coordinates (+-16 / +-5.5) not dimensioned in the sheet",
+      "MT3608 chip datasheet not downloaded; vendor sheet only"
     ]
   },
   {
@@ -12434,7 +13120,16 @@
         "color": "#b3b6b7"
       }
     ],
-    "verification": "unverified"
+    "verification": "unverified",
+    "references": [
+      "https://www.sameskydevices.com/product/resource/pj-102a.pdf"
+    ],
+    "unverified_fields": [
+      "pin positions (CENTER x=5, SLEEVE x=-1, SWITCH) not verified",
+      "catalog has no voltage/current: add rated 24 V, 2.5 A for PJ-102A",
+      "plug inner 2.1 mm vs jack 2.0 mm pin: the 2.0 mm pin mates with a 2.1 mm plug, standard",
+      "datasheet differs, not applied (needs 3D model change): dimensions_mm [14.5,14,9]: catalog 14.5 x 14 x 9, document 14.4 x 11 x 9 for PJ-102A (14 mm height does not match this jack)"
+    ]
   },
   {
     "id": "holder-18650",
@@ -12513,7 +13208,14 @@
         "color": "#262930"
       }
     ],
-    "verification": "unverified"
+    "verification": "unverified",
+    "references": [
+      "https://e2e.ti.com/cfs-file/__key/communityserver-discussions-components-files/196/Panasonic-NCR18650B-datasheet.pdf"
+    ],
+    "unverified_fields": [
+      "holder body 78x20x21 mm unverified (generic holder)",
+      "datasheet differs, not applied (needs 3D model change): V+ voltage: catalog 3.7, document 3.6 nominal (Panasonic NCR18650B); full 4.2 V, cut-off 2.5 V"
+    ]
   },
   {
     "id": "lipo-battery",
@@ -12578,7 +13280,11 @@
         "color": "#c38117"
       }
     ],
-    "verification": "unverified"
+    "verification": "unverified",
+    "references": [],
+    "unverified_fields": [
+      "no manufacturer datasheet downloaded; 3.7 V nominal / 4.2 V full / 3.0 V cut-off is typical but unverified; dimensions 62x6x30 generic"
+    ]
   },
   {
     "id": "tp4056-charger",
@@ -12681,7 +13387,13 @@
     ],
     "verification": "unverified",
     "references": [
-      "https://www.nznelectronics.co.nz/apps/nzn/doc/tp4056-usb-c-lithium-battery-charging-module-5v-1a-18650-protection/28575571542112"
+      "https://www.nznelectronics.co.nz/apps/nzn/doc/tp4056-usb-c-lithium-battery-charging-module-5v-1a-18650-protection/28575571542112",
+      "https://dlnmh9ip6v2uc.cloudfront.net/datasheets/Prototyping/TP4056.pdf"
+    ],
+    "unverified_fields": [
+      "IN+/IN- pads at left (x=-11.8): not shown on NZN diagram (USB-C at left) -> positions unverified",
+      "dimensions_mm 28 x 4.8 x 17: not in a downloaded drawing",
+      "OUT voltage follows the cell (not regulated); catalog fine"
     ]
   },
   {
@@ -12792,7 +13504,11 @@
         "color": "#303237"
       }
     ],
-    "verification": "unverified"
+    "verification": "unverified",
+    "references": [],
+    "unverified_fields": [
+      "everything: KY-023 style module has no official maker drawing; order GND,+5V,VRx,VRy,SW and 2.54 pitch unverified"
+    ]
   },
   {
     "id": "keypad-4x4",
@@ -12932,7 +13648,11 @@
         "color": "#25272c"
       }
     ],
-    "verification": "unverified"
+    "verification": "unverified",
+    "references": [],
+    "unverified_fields": [
+      "everything: no datasheet downloaded; row/column order and 2.54 pitch connector unverified"
+    ]
   },
   {
     "id": "potentiometer",
@@ -13022,7 +13742,11 @@
         "color": "#a26e46"
       }
     ],
-    "verification": "unverified"
+    "verification": "unverified",
+    "references": [],
+    "unverified_fields": [
+      "everything: no datasheet downloaded; pin pitch 5.0 and dimensions unverified; wiper = terminal 2 is the universal convention but not verified by a document"
+    ]
   },
   {
     "id": "rotary-encoder",
@@ -13132,7 +13856,15 @@
         "color": "#c0c3c4"
       }
     ],
-    "verification": "unverified"
+    "verification": "unverified",
+    "references": [
+      "https://www.bourns.com/docs/Product-Datasheets/PEC11R.pdf"
+    ],
+    "unverified_fields": [
+      "dimensions_mm [12.63,29,14.44]: Bourns shows 12.5 and 13.4 (14.0 for another version); differences 0.13 / 1.0 mm; 29 height (shaft) not confirmed",
+      "Alps EC11 not downloaded",
+      "switch pin offset (z=-7)"
+    ]
   },
   {
     "id": "toggle-switch",
@@ -13222,7 +13954,11 @@
         "color": "#b4b6b7"
       }
     ],
-    "verification": "unverified"
+    "verification": "unverified",
+    "references": [],
+    "unverified_fields": [
+      "generic - unverified: not checked against a datasheet (time budget)"
+    ]
   },
   {
     "id": "breadboard",
@@ -14784,7 +15520,15 @@
         "color": "#edeae0"
       }
     ],
-    "verification": "unverified"
+    "verification": "unverified",
+    "references": [
+      "https://www.farnell.com/datasheets/4789863.pdf",
+      "https://sparkfun.com/products/12043"
+    ],
+    "unverified_fields": [
+      "height 6.5 mm (sources give 8-10 mm for 170-point minis)",
+      "pitch 2.54 mm (no manufacturer drawing downloaded)"
+    ]
   },
   {
     "id": "capacitor",
@@ -14834,7 +15578,11 @@
         "color": "#183354"
       }
     ],
-    "verification": "unverified"
+    "verification": "unverified",
+    "references": [],
+    "unverified_fields": [
+      "generic - unverified: not checked against a datasheet (time budget)"
+    ]
   },
   {
     "id": "diode",
@@ -14898,7 +15646,18 @@
         "color": "#a7a9aa"
       }
     ],
-    "verification": "unverified"
+    "verification": "datasheet_checked",
+    "references": [
+      "https://www.vishay.com/docs/88503/1n4001.pdf"
+    ],
+    "unverified_fields": [
+      "catalog length 14 mm (pins at +-7) is lead span, not specified by datasheet",
+      "catalog has no voltage/current: add 1000 V / 1 A"
+    ],
+    "specs": {
+      "reverse_voltage_v": 1000.0,
+      "forward_current_a": 1.0
+    }
   },
   {
     "id": "jumper-wires",
@@ -15096,7 +15855,11 @@
         "color": "#2976a3"
       }
     ],
-    "verification": "unverified"
+    "verification": "unverified",
+    "references": [],
+    "unverified_fields": [
+      "generic - unverified: not checked against a datasheet (time budget)"
+    ]
   },
   {
     "id": "transistor",
@@ -15155,7 +15918,21 @@
         "color": "#252627"
       }
     ],
-    "verification": "unverified"
+    "verification": "datasheet_checked",
+    "references": [
+      "https://www.onsemi.com/pdf/datasheet/2n3903-d.pdf"
+    ],
+    "unverified_fields": [
+      "body dimensions 4.9 x 10.5 x 3.7 mm (TO-92 outline drawing not read)",
+      "lead pitch 1.27 mm",
+      "hFE and switching figures not encoded"
+    ],
+    "specs": {
+      "vceo_v": 40.0,
+      "vcbo_v": 60.0,
+      "vebo_v": 6.0,
+      "ic_max_ma": 200.0
+    }
   },
   {
     "id": "gears",
